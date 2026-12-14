@@ -1,5 +1,6 @@
 import React from 'react';
-import { GripVertical, Minus, Plus, Users } from 'lucide-react';
+import { GripVertical, Lock, Minus, Plus, Unlock, Users } from 'lucide-react';
+import { isPlayerEligibleForSlot } from '../../engine/ratings';
 import { Player, Position } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 
@@ -28,6 +29,7 @@ interface RotationsStarterGridProps {
   onToggleSelectMove: (playerId: string) => void;
   onOpenProfile: (playerId: string) => void;
   onUpdateMinutes: (playerId: string, minutes: number) => void;
+  onToggleRotationLock: (playerId: string) => void;
   onAssignToStarterSlot: (playerId: string, pos: Position) => void;
   onSwapPlayers: (idA: string, idB: string) => void;
 }
@@ -49,6 +51,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
   onToggleSelectMove,
   onOpenProfile,
   onUpdateMinutes,
+  onToggleRotationLock,
   onAssignToStarterSlot,
   onSwapPlayers,
 }) => {
@@ -136,7 +139,12 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                   {player && (
                     <>
                       <CountryFlag nationality={player.nationality} size="sm" />
-                      <FormationBadge isItalianFormation={player.isItalianFormation} />
+                      <FormationBadge
+                        isItalianFormation={player.isItalianFormation}
+                        formationCountry={player.formationCountry}
+                        nationality={player.nationality}
+                        naturalizedNationality={player.naturalizedNationality}
+                      />
                     </>
                   )}
                 </div>
@@ -180,21 +188,46 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                       </div>
                     </div>
                     {player.injuryWeeks === 0 && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleSelectMove(player.id);
-                        }}
-                        title="Seleziona per spostare o scambiare"
-                        className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer border ${
-                          isSelectedForMove
-                            ? 'bg-amber-500 text-slate-950 border-amber-400'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
-                        }`}
-                      >
-                        {isSelectedForMove ? 'Selezionato' : 'Sposta'}
-                      </button>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleRotationLock(player.id);
+                          }}
+                          title={
+                            player.rotationLocked
+                              ? 'Sblocca rotazione (oggi protetta dal bilanciamento automatico)'
+                              : 'Blocca slot e minutaggio durante il bilanciamento automatico'
+                          }
+                          className={`p-1 rounded-lg border cursor-pointer transition-colors ${
+                            player.rotationLocked
+                              ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                              : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          {player.rotationLocked ? (
+                            <Lock className="w-3 h-3" />
+                          ) : (
+                            <Unlock className="w-3 h-3" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleSelectMove(player.id);
+                          }}
+                          title="Seleziona per spostare o scambiare"
+                          className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer border ${
+                            isSelectedForMove
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
+                          }`}
+                        >
+                          {isSelectedForMove ? 'Selezionato' : 'Sposta'}
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -254,31 +287,40 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                     className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300 focus:outline-none focus:border-orange-500 cursor-pointer"
                   >
                     <option value="">Sposta / Scambia con...</option>
-                    <optgroup label="Ruoli Quintetto Base">
+                    <optgroup label="Ruoli Quintetto Base (compatibili)">
                       {starterSlots
-                        .filter((s) => s.pos !== pos)
+                        .filter(
+                          (s) =>
+                            s.pos !== pos &&
+                            isPlayerEligibleForSlot(player, s.pos) &&
+                            (!s.player || isPlayerEligibleForSlot(s.player, pos))
+                        )
                         .map((s) => (
                           <option key={s.pos} value={`pos:${s.pos}`}>
                             Slot {s.pos}: {s.player ? `${s.player.lastName} (${s.player.overall})` : '[Vuoto]'}
                           </option>
                         ))}
                     </optgroup>
-                    {bench.length > 0 && (
-                      <optgroup label="Panchina (6° - 12°)">
-                        {bench.map((x, bIdx) => (
-                          <option key={x.id} value={x.id}>
-                            {bIdx + 6}° • {x.primaryPosition} • {x.lastName} ({x.overall})
-                          </option>
-                        ))}
+                    {bench.filter((x) => isPlayerEligibleForSlot(x, pos)).length > 0 && (
+                      <optgroup label={`Panchina compatibile per ${pos}`}>
+                        {bench
+                          .filter((x) => isPlayerEligibleForSlot(x, pos))
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {x.primaryPosition} • {x.lastName} ({x.overall})
+                            </option>
+                          ))}
                       </optgroup>
                     )}
-                    {healthyReserves.length > 0 && (
-                      <optgroup label="Tribuna / Riserve">
-                        {healthyReserves.map((x) => (
-                          <option key={x.id} value={x.id}>
-                            Ris. • {x.primaryPosition} • {x.lastName} ({x.overall})
-                          </option>
-                        ))}
+                    {healthyReserves.filter((x) => isPlayerEligibleForSlot(x, pos)).length > 0 && (
+                      <optgroup label={`Riserve compatibili per ${pos}`}>
+                        {healthyReserves
+                          .filter((x) => isPlayerEligibleForSlot(x, pos))
+                          .map((x) => (
+                            <option key={x.id} value={x.id}>
+                              Ris. • {x.primaryPosition} • {x.lastName} ({x.overall})
+                            </option>
+                          ))}
                       </optgroup>
                     )}
                   </select>
@@ -301,12 +343,14 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                       className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-orange-500/40 text-[11px] text-orange-200 focus:outline-none focus:border-orange-500 cursor-pointer"
                     >
                       <option value="">Metti titolare in {pos}...</option>
-                      {healthyPromotable.map((cand) => (
-                        <option key={cand.id} value={cand.id}>
-                          {cand.primaryPosition} • {cand.lastName} ({cand.overall})
-                          {cand.rosterSlot === 'reserve' ? ' [Ris.]' : ''}
-                        </option>
-                      ))}
+                      {healthyPromotable
+                        .filter((cand) => isPlayerEligibleForSlot(cand, pos))
+                        .map((cand) => (
+                          <option key={cand.id} value={cand.id}>
+                            {cand.primaryPosition} • {cand.lastName} ({cand.overall})
+                            {cand.rosterSlot === 'reserve' ? ' [Ris.]' : ''}
+                          </option>
+                        ))}
                     </select>
                   )}
                 </div>

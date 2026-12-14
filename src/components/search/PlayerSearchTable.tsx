@@ -8,6 +8,7 @@ import {
 } from '../../engine/scoutingEngine';
 import { LeagueId, Player } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
+import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
 import { SortableTh, SortDir } from '../SortableHeader';
 
 export type SearchSortKey =
@@ -86,6 +87,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
               <SortableTh label="Ruolo" sortKey="position" activeKey={sortKey} sortDir={sortDir} onSort={onSort} className="py-3 px-2" />
               <SortableTh label="Età" sortKey="age" activeKey={sortKey} sortDir={sortDir} onSort={onSort} align="center" className="py-3 px-2" />
               <SortableTh label="OVR" sortKey="overall" activeKey={sortKey} sortDir={sortDir} onSort={onSort} align="center" className="py-3 px-2" />
+              <th className="py-3 px-2 text-center">Val. Scout</th>
               <SortableTh label="3PT" sortKey="threePoint" activeKey={sortKey} sortDir={sortDir} onSort={onSort} align="center" className="py-3 px-2" />
               <SortableTh label="DIF" sortKey="defense" activeKey={sortKey} sortDir={sortDir} onSort={onSort} align="center" className="py-3 px-2" />
               <SortableTh label="REB" sortKey="rebounding" activeKey={sortKey} sortDir={sortDir} onSort={onSort} align="center" className="py-3 px-2" />
@@ -97,7 +99,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
           <tbody className="divide-y divide-slate-800/60">
             {visibleRows.length === 0 ? (
               <tr>
-                <td colSpan={12} className="py-10 text-center text-slate-400">
+                <td colSpan={13} className="py-10 text-center text-slate-400">
                   Nessun giocatore corrisponde ai filtri di ricerca impostati.
                 </td>
               </tr>
@@ -125,7 +127,15 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-500">{p.personality}</div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] text-slate-500">{p.personality}</span>
+                        <PlayerTraitBadges
+                          player={p}
+                          isScouted={isScouted}
+                          scoutRating={scoutRating}
+                          compact
+                        />
+                      </div>
                     </td>
                     <td className="py-2.5 px-2">
                       <span
@@ -143,7 +153,12 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                     <td className="py-2.5 px-2">
                       <div className="flex items-center gap-1.5">
                         <CountryFlag nationality={p.nationality} size="sm" />
-                        <FormationBadge isItalianFormation={p.isItalianFormation} />
+                        <FormationBadge
+                          isItalianFormation={p.isItalianFormation}
+                          formationCountry={p.formationCountry}
+                          nationality={p.nationality}
+                          naturalizedNationality={p.naturalizedNationality}
+                        />
                       </div>
                     </td>
                     <td className="py-2.5 px-2 font-semibold text-slate-200">
@@ -160,6 +175,13 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                       >
                         {formatEst(p.overall, p.id, 'ovr', isScouted)}
                       </span>
+                    </td>
+                    <td className="py-2.5 px-2 text-center">
+                      <ScoutScorePill
+                        player={p}
+                        isScouted={isScouted}
+                        scoutRating={scoutRating}
+                      />
                     </td>
                     <td className="py-2.5 px-2 text-center text-slate-300 tabular-nums">
                       {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}

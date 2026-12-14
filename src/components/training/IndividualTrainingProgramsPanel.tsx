@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import {
   Activity,
+  GraduationCap,
   MessageSquare,
   PlusCircle,
   Sliders,
   UserCheck,
   XCircle,
 } from 'lucide-react';
+import { getEffectivePotential } from '../../engine/playerProgressionEngine';
 import {
   canLearnAdditionalRole,
   createIndividualTrainingProgram,
@@ -37,6 +39,7 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
     openChatModal,
   } = useGameStore();
 
+  const [squadTab, setSquadTab] = useState<'first' | 'youth'>('first');
   const [configuringPlayerId, setConfiguringPlayerId] = useState<string | null>(null);
   const [draftFocus, setDraftFocus] =
     useState<Exclude<IndividualTrainingFocus, 'Nessuno'>>('Tiro da 3');
@@ -48,9 +51,12 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
   const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
   const scoutRating = userTeam?.staff?.scout_director?.rating ?? 60;
   const managerYouthDev = career?.managerProfile?.attributes.youthDev ?? 10;
+  const youthRoster = userTeam?.youthRoster ?? [];
 
   const configuringPlayer: Player | undefined = useMemo(
-    () => userTeam?.roster.find((p) => p.id === configuringPlayerId),
+    () =>
+      userTeam?.roster.find((p) => p.id === configuringPlayerId) ??
+      (userTeam?.youthRoster ?? []).find((p) => p.id === configuringPlayerId),
     [userTeam, configuringPlayerId]
   );
 
@@ -77,18 +83,51 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
     }
   };
 
-  const activeProgramsCount = userTeam.roster.filter((p) => Boolean(p.trainingProgram)).length;
+  const activeFirstCount = userTeam.roster.filter((p) => Boolean(p.trainingProgram)).length;
+  const activeYouthCount = youthRoster.filter((p) => Boolean(p.trainingProgram)).length;
+  const activeProgramsCount = activeFirstCount + activeYouthCount;
+  const displayedPlayers = squadTab === 'first' ? userTeam.roster : youthRoster;
 
   return (
     <div className="fm-card rounded-2xl overflow-hidden">
-      <div className="px-5 py-3.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-sm font-bold text-white">
-          <UserCheck className="w-4 h-4 text-sky-400" />
-          Programmi di Allenamento Individuale ({activeProgramsCount} attivi)
+      <div className="px-5 py-3.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <UserCheck className="w-4 h-4 text-sky-400" />
+            Programmi di Allenamento Individuale ({activeProgramsCount} attivi)
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Imposta ciclo (1 sett / 2 sett / 1 mese) × intensità o insegna un 2° ruolo — sui giovani U21 un ciclo mensile può dare anche +1 POT!
+          </span>
         </div>
-        <span className="text-xs text-slate-400">
-          Imposta ciclo (1 sett / 2 sett / 1 mese) × intensità o insegna un 2° ruolo (max 2 ruoli)
-        </span>
+
+        <div className="fm-tabs">
+          <button
+            type="button"
+            onClick={() => {
+              setSquadTab('first');
+              setConfiguringPlayerId(null);
+            }}
+            className={`fm-tab ${squadTab === 'first' ? 'fm-tab-active' : ''}`}
+          >
+            Prima Squadra ({userTeam.roster.length} • {activeFirstCount} att.)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSquadTab('youth');
+              setConfiguringPlayerId(null);
+            }}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+              squadTab === 'youth'
+                ? 'bg-emerald-500 text-slate-950'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <GraduationCap className="w-3.5 h-3.5" />
+            Giovanili U19 ({youthRoster.length} • {activeYouthCount} att.)
+          </button>
+        </div>
       </div>
 
       <div className="overflow-x-auto">
@@ -98,14 +137,21 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
               <th className="py-2.5 px-4">Giocatore</th>
               <th className="py-2.5 px-2">Ruoli (Max 2)</th>
               <th className="py-2.5 px-2 text-center">Età</th>
-              <th className="py-2.5 px-2 text-center">OVR</th>
+              <th className="py-2.5 px-2 text-center">OVR / POT</th>
               <th className="py-2.5 px-2 text-center">Cond.</th>
               <th className="py-2.5 px-3">Programma in Corso</th>
               <th className="py-2.5 px-4 text-right">Azioni</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
-            {userTeam.roster.map((p) => {
+            {displayedPlayers.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 text-center text-slate-500">
+                  Nessun giocatore presente in questa lista.
+                </td>
+              </tr>
+            ) : (
+              displayedPlayers.map((p) => {
               const prog = p.trainingProgram;
               const pct = prog
                 ? Math.min(100, Math.round((prog.daysCompleted / Math.max(1, prog.totalDays)) * 100))
@@ -164,8 +210,15 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-2.5 px-2 text-center text-slate-300 tabular-nums">{p.age}</td>
-                    <td className="py-2.5 px-2 text-center font-black text-orange-400 tabular-nums">
-                      {p.overall}
+                    <td className="py-2.5 px-2 text-center tabular-nums">
+                      <div className="inline-flex items-center gap-1.5">
+                        <span className="font-black text-orange-400">{p.overall}</span>
+                        {getEffectivePotential(p) > p.overall && (
+                          <span className="font-mono text-[10px] font-bold text-sky-300">
+                            /{getEffectivePotential(p)}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-2.5 px-2 text-center text-emerald-400 font-semibold tabular-nums">
                       {p.condition}%
@@ -196,14 +249,16 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
                     </td>
                     <td className="py-2.5 px-4 text-right">
                       <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openChatModal({ channel: 'player', playerId: p.id })}
-                          title="Parla con il giocatore"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-orange-300 cursor-pointer"
-                        >
-                          <MessageSquare className="w-3.5 h-3.5" />
-                        </button>
+                        {squadTab === 'first' && (
+                          <button
+                            type="button"
+                            onClick={() => openChatModal({ channel: 'player', playerId: p.id })}
+                            title="Parla con il giocatore"
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-orange-300 cursor-pointer"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         {prog && (
                           <button
                             type="button"
@@ -418,7 +473,8 @@ export const IndividualTrainingProgramsPanel: React.FC = () => {
                   )}
                 </React.Fragment>
               );
-            })}
+            })
+            )}
           </tbody>
         </table>
       </div>

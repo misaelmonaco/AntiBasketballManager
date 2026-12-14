@@ -10,6 +10,11 @@ import {
   Team,
   TrainingIntensity,
 } from '../types';
+import {
+  getMedicalFacilityModifiers,
+  getTrainingFacilityMultiplier,
+} from './facilitiesEngine';
+import { getEffectivePotential } from './playerProgressionEngine';
 import { calculateOverall } from './ratings';
 
 export const ALL_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -160,6 +165,7 @@ export function createIndividualTrainingProgram(
     duration: IndividualTrainingDuration;
     startDate: string;
     targetPosition?: Position;
+    roleLearnDiscountPct?: number;
   }
 ): {
   ok: boolean;
@@ -191,11 +197,16 @@ export function createIndividualTrainingProgram(
   }
 
   const durMeta = TRAINING_DURATION_META[duration];
+  const discountPct = focus === 'Nuovo Ruolo' ? params.roleLearnDiscountPct ?? 0 : 0;
+  const effectiveDays =
+    discountPct > 0
+      ? Math.max(7, Math.round(durMeta.days * (1 - discountPct / 100)))
+      : durMeta.days;
   const program: IndividualTrainingProgram = {
     focus,
     intensity,
     duration,
-    totalDays: durMeta.days,
+    totalDays: effectiveDays,
     daysCompleted: 0,
     startedAt: startDate,
     targetPosition: focus === 'Nuovo Ruolo' ? targetPosition : undefined,
@@ -360,10 +371,25 @@ function completeProgramOnPlayer(
     changeNotes.push(`OVR ${prevOverall}→${nextOverall}`);
   }
 
+  // Possibile breakout di +1 Potenziale sui giovani U21 che completano un ciclo mensile (28 gg)
+  let nextPotential = Math.max(nextOverall, getEffectivePotential(player));
+  if (
+    player.age <= 21 &&
+    program.duration === '1_month' &&
+    program.intensity !== 'Leggera' &&
+    nextPotential < 95 &&
+    Math.random() < 0.35
+  ) {
+    const prevPot = nextPotential;
+    nextPotential = Math.min(95, nextPotential + 1);
+    changeNotes.push(`POT ${prevPot}→${nextPotential}`);
+  }
+
   const updatedPlayer: Player = {
     ...player,
     attributes: attr,
     overall: nextOverall,
+    potential: nextPotential,
     individualFocus: 'Nessuno',
     trainingProgram: null,
   };
@@ -382,13 +408,21 @@ export function advanceDailyIndividualTrainingPrograms(params: {
   currentDate: string;
   round: number;
   managerYouthDev?: number;
+  drillEffectivenessPct?: number;
 }): {
   teams: Team[];
   messages: InboxMessage[];
   news: NewsItem[];
   completedSummaries: string[];
 } {
-  const { teams, userTeamId, currentDate, round, managerYouthDev = 10 } = params;
+  const {
+    teams,
+    userTeamId,
+    currentDate,
+    round,
+    managerYouthDev = 10,
+    drillEffectivenessPct = 0,
+  } = params;
   const messages: InboxMessage[] = [];
   const news: NewsItem[] = [];
   const completedSummaries: string[] = [];
@@ -396,118 +430,132 @@ export function advanceDailyIndividualTrainingPrograms(params: {
   const updatedTeams = teams.map((team) => {
     const scoutRating = team.staff?.scout_director?.rating ?? 60;
     const fitnessRating = team.staff?.fitness_coach?.rating ?? 60;
-    const preventionFactor = clamp(1 - (fitnessRating - 50) * 0.012, 0.45, 1.1);
+    const preventionFactor =
+      clamp(1 - (fitnessRating - 50) * 0.012, 0.45, 1.1) *
+      getMedicalFacilityModifiers(team).injuryRiskMultiplier;
+    const trainingCourtMult = getTrainingFacilityMultiplier(team);
     const isUser = team.id === userTeamId;
 
+    const youthCourtMult = 1 + ((team.facilities?.youthLevel ?? 1) - 1) * 0.08;
+
     let anyChanged = false;
-    const updatedRoster = team.roster.map((player) => {
-      const prog = player.trainingProgram;
-      if (!prog || player.injuryWeeks > 0) {
-        return player;
-      }
+    const stepSquadList = (list: Player[], isYouth: boolean): Player[] =>
+      list.map((player) => {
+        const prog = player.trainingProgram;
+        if (!prog || player.injuryWeeks > 0) {
+          return player;
+        }
 
-      anyChanged = true;
-      const nextDays = prog.daysCompleted + 1;
-      const intMeta = TRAINING_INTENSITY_META[prog.intensity];
-      const dailyWork =
-        intMeta.efficacyMultiplier *
-        getAgeDevMultiplier(player.age) *
-        getStaffDevMultiplier(scoutRating, isUser ? managerYouthDev : 10, player.age);
-      const nextAccumulatedWork = prog.accumulatedWork + dailyWork;
+        anyChanged = true;
+        const nextDays = prog.daysCompleted + 1;
+        const intMeta = TRAINING_INTENSITY_META[prog.intensity];
+        const treeMult = isUser && drillEffectivenessPct > 0 ? 1 + drillEffectivenessPct / 100 : 1;
+        const dailyWork =
+          intMeta.efficacyMultiplier *
+          trainingCourtMult *
+          (isYouth ? youthCourtMult : 1) *
+          getAgeDevMultiplier(player.age) *
+          getStaffDevMultiplier(scoutRating, isUser ? managerYouthDev : 10, player.age) *
+          treeMult;
+        const nextAccumulatedWork = prog.accumulatedWork + dailyWork;
 
-      const drain = getDailyConditionDrain(prog.intensity, nextDays);
-      let nextCondition = clamp(player.condition - drain, 55, 100);
-      let nextInjuryWeeks = player.injuryWeeks;
-      let nextInjuryDescription = player.injuryDescription;
+        const drain = getDailyConditionDrain(prog.intensity, nextDays);
+        let nextCondition = clamp(player.condition - drain, 55, 100);
+        let nextInjuryWeeks = player.injuryWeeks;
+        let nextInjuryDescription = player.injuryDescription;
 
-      // Piccolo rischio sovraccarico solo sui cicli Intensa
-      if (prog.intensity === 'Intensa' && nextDays < prog.totalDays) {
-        const fatigueMult = nextCondition < 74 ? 1.8 : 0.7;
-        const dailyRisk = (intMeta.weeklyInjuryRisk / 7) * preventionFactor * fatigueMult;
-        if (Math.random() < dailyRisk) {
-          nextInjuryWeeks = 1;
-          nextInjuryDescription = 'Sovraccarico muscolare da allenamento individuale intenso';
-          nextCondition = Math.max(55, nextCondition - 8);
-          if (isUser) {
-            news.push({
-              id: `news_prog_inj_${player.id}_${currentDate}`,
-              round,
-              category: 'Infortunio',
-              title: `Affaticamento in palestra per ${player.firstName[0]}. ${player.lastName}`,
-              body: `Il programma intenso "${prog.focus}" ha causato un lieve sovraccarico a ${player.firstName} ${player.lastName} (1 settimana di stop).`,
-            });
+        if (prog.intensity === 'Intensa' && nextDays < prog.totalDays) {
+          const fatigueMult = nextCondition < 74 ? 1.8 : 0.7;
+          const dailyRisk = (intMeta.weeklyInjuryRisk / 7) * preventionFactor * fatigueMult;
+          if (Math.random() < dailyRisk) {
+            nextInjuryWeeks = 1;
+            nextInjuryDescription = 'Sovraccarico muscolare da allenamento individuale intenso';
+            nextCondition = Math.max(55, nextCondition - 8);
+            if (isUser) {
+              news.push({
+                id: `news_prog_inj_${player.id}_${currentDate}`,
+                round,
+                category: 'Infortunio',
+                title: `Affaticamento in palestra per ${player.firstName[0]}. ${player.lastName}`,
+                body: `Il programma intenso "${prog.focus}" ha causato un lieve sovraccarico a ${player.firstName} ${player.lastName} (1 settimana di stop).`,
+              });
+            }
+            return {
+              ...player,
+              condition: nextCondition,
+              injuryWeeks: nextInjuryWeeks,
+              injuryDescription: nextInjuryDescription,
+              trainingProgram: {
+                ...prog,
+                daysCompleted: nextDays,
+                accumulatedWork: nextAccumulatedWork,
+              },
+            };
           }
+        }
+
+        const advancedProg: IndividualTrainingProgram = {
+          ...prog,
+          daysCompleted: nextDays,
+          accumulatedWork: nextAccumulatedWork,
+        };
+
+        if (nextDays < prog.totalDays) {
           return {
             ...player,
             condition: nextCondition,
-            injuryWeeks: nextInjuryWeeks,
-            injuryDescription: nextInjuryDescription,
-            trainingProgram: {
-              ...prog,
-              daysCompleted: nextDays,
-              accumulatedWork: nextAccumulatedWork,
-            },
+            trainingProgram: advancedProg,
           };
         }
-      }
 
-      const advancedProg: IndividualTrainingProgram = {
-        ...prog,
-        daysCompleted: nextDays,
-        accumulatedWork: nextAccumulatedWork,
-      };
+        const completion = completeProgramOnPlayer(
+          { ...player, condition: nextCondition },
+          advancedProg
+        );
 
-      if (nextDays < prog.totalDays) {
-        return {
-          ...player,
-          condition: nextCondition,
-          trainingProgram: advancedProg,
-        };
-      }
+        if (isUser) {
+          const durLabel = TRAINING_DURATION_META[prog.duration].label;
+          const tag = isYouth ? ' [U19]' : '';
+          const summary = `${player.firstName} ${player.lastName}${tag}: ${completion.headline}`;
+          completedSummaries.push(summary);
 
-      const completion = completeProgramOnPlayer(
-        { ...player, condition: nextCondition },
-        advancedProg
-      );
+          messages.push({
+            id: `msg_train_done_${player.id}_${currentDate}_${Date.now()}`,
+            category: 'staff',
+            senderName: team.staff?.scout_director
+              ? `${team.staff.scout_director.firstName} ${team.staff.scout_director.lastName}`
+              : 'Staff Tecnico',
+            senderRole: isYouth ? 'Report Sviluppo Vivaio U19' : 'Report Allenamento Individuale',
+            subject: `Programma completato${tag}: ${player.firstName[0]}. ${player.lastName} (${prog.focus})`,
+            body: `${player.firstName} ${player.lastName}${tag} ha terminato il programma "${prog.focus}" (${durLabel} • intensità ${prog.intensity}).\n\nMiglioramenti registrati: ${completion.headline}.`,
+            date: currentDate,
+            round,
+            read: false,
+            playerId: player.id,
+            actionTab: 'training',
+            actionLabel: 'Apri Allenamento',
+          });
 
-      if (isUser) {
-        const durLabel = TRAINING_DURATION_META[prog.duration].label;
-        const summary = `${player.firstName} ${player.lastName}: ${completion.headline}`;
-        completedSummaries.push(summary);
+          news.push({
+            id: `news_train_done_${player.id}_${currentDate}`,
+            round,
+            category: 'Lega',
+            title: `Progresso tecnico${tag} per ${player.firstName[0]}. ${player.lastName}`,
+            body: `Concluso il ciclo ${durLabel} (${prog.intensity}) di ${prog.focus}: ${completion.headline}.`,
+          });
+        }
 
-        messages.push({
-          id: `msg_train_done_${player.id}_${currentDate}_${Date.now()}`,
-          category: 'staff',
-          senderName: team.staff?.scout_director
-            ? `${team.staff.scout_director.firstName} ${team.staff.scout_director.lastName}`
-            : 'Staff Tecnico',
-          senderRole: 'Report Allenamento Individuale',
-          subject: `Programma completato: ${player.firstName[0]}. ${player.lastName} (${prog.focus})`,
-          body: `${player.firstName} ${player.lastName} ha terminato il programma "${prog.focus}" (${durLabel} • intensità ${prog.intensity}).\n\nMiglioramenti registrati: ${completion.headline}.`,
-          date: currentDate,
-          round,
-          read: false,
-          playerId: player.id,
-          actionTab: 'training',
-          actionLabel: 'Apri Allenamento',
-        });
+        return completion.updatedPlayer;
+      });
 
-        news.push({
-          id: `news_train_done_${player.id}_${currentDate}`,
-          round,
-          category: 'Lega',
-          title: `Progresso tecnico per ${player.firstName[0]}. ${player.lastName}`,
-          body: `Concluso il ciclo ${durLabel} (${prog.intensity}) di ${prog.focus}: ${completion.headline}.`,
-        });
-      }
-
-      return completion.updatedPlayer;
-    });
+    const updatedRoster = stepSquadList(team.roster, false);
+    const updatedYouth = stepSquadList(team.youthRoster ?? [], true);
 
     if (!anyChanged) return team;
     return {
       ...team,
       roster: updatedRoster,
+      youthRoster: updatedYouth,
     };
   });
 

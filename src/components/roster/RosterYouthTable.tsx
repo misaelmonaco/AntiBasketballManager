@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowUpRight, Eye, GraduationCap } from 'lucide-react';
+import { getEffectivePotential } from '../../engine/playerProgressionEngine';
 import { formatEuro } from '../../engine/ratings';
 import { Player } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
@@ -95,15 +96,25 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
                   <td className="py-3 px-2">
                     <div className="flex items-center gap-1.5">
                       <CountryFlag nationality={p.nationality} size="sm" />
-                      <FormationBadge isItalianFormation={p.isItalianFormation} />
+                      <FormationBadge
+                        isItalianFormation={p.isItalianFormation}
+                        formationCountry={p.formationCountry}
+                        nationality={p.nationality}
+                        naturalizedNationality={p.naturalizedNationality}
+                      />
                     </div>
                   </td>
                   <td className="py-3 px-2 font-semibold text-slate-200">{p.primaryPosition}</td>
                   <td className="py-3 px-2 text-center text-slate-300">{p.age}</td>
                   <td className="py-3 px-2 text-center">
-                    <span className="inline-block w-8 py-0.5 rounded bg-slate-800 font-extrabold text-emerald-400">
-                      {p.overall}
-                    </span>
+                    <div className="inline-flex flex-col items-center gap-0.5">
+                      <span className="inline-block w-8 py-0.5 rounded bg-slate-800 font-extrabold text-emerald-400">
+                        {p.overall}
+                      </span>
+                      <span className="font-mono text-[9.5px] font-extrabold text-sky-300">
+                        POT {getEffectivePotential(p)}
+                      </span>
+                    </div>
                   </td>
                   <td className="py-3 px-2 text-center text-emerald-400 font-semibold">
                     {p.condition}%

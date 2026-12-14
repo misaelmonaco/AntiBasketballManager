@@ -4,6 +4,7 @@ import { formatEuro } from '../../engine/ratings';
 import { getAttributeEstimate } from '../../engine/scoutingEngine';
 import { Player, Team } from '../../types';
 import { CountryFlag } from '../CountryFlag';
+import { OpponentCoachCard } from './OpponentCoachCard';
 import { OpponentTeamMetrics } from './opponentAnalytics';
 
 interface OpponentOverviewTabProps {
@@ -123,6 +124,8 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
 
   return (
     <div className="space-y-4">
+      <OpponentCoachCard team={team} />
+
       {/* 1. KPI Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="fm-card rounded-xl p-3">

@@ -1,23 +1,38 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Search,
   Handshake,
   Binoculars,
   Eye,
   Star,
-  RotateCcw,
 } from 'lucide-react';
+import { getLeagueConfig, LEAGUES } from '../data/teams';
+import { getPlayerLastLeague, getPlayerPreviousLeagues } from '../engine/careerStatsUtils';
 import { useGameStore } from '../store/gameStore';
 import { formatItalianDate, getMarketOpenDate } from '../engine/calendarUtils';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
+import {
+  getEffectivePotential,
+  getPotentialEstimate,
+} from '../engine/playerProgressionEngine';
+import {
+  calculateWageBill,
+  formatEuro,
+  isPlayerLocalForLeague,
+} from '../engine/ratings';
 import { getAttributeEstimate, getSalaryEstimate } from '../engine/scoutingEngine';
-import { Player, Position } from '../types';
+import { LeagueId, Player, Position } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { CountryFlag, FormationBadge } from './CountryFlag';
+import {
+  AgeFilter,
+  FreeAgentsFiltersBar,
+  LeagueOriginFilter,
+} from './market/FreeAgentsFiltersBar';
+import { PendingFreeAgencyPanel } from './market/PendingFreeAgencyPanel';
+import { computePendingCapHold } from '../engine/freeAgencyEngine';
 import { PageHeader } from './PageHeader';
+import { PlayerTraitBadges, ScoutScorePill } from './PlayerTraitBadges';
 import { nextSortState, SortableTh, SortDir } from './SortableHeader';
 
-type AgeFilter = 'ALL' | 'U22' | '23_27' | '28_32' | '33_PLUS';
 type FASortKey =
   | 'name'
   | 'nationality'
@@ -35,6 +50,7 @@ export const FreeAgentsView: React.FC = () => {
   const {
     career,
     negotiateFreeAgent,
+    withdrawFreeAgentOffer,
     toggleShortlistPlayer,
     startScoutingPlayer,
     openPlayerProfile,
@@ -43,11 +59,13 @@ export const FreeAgentsView: React.FC = () => {
 
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
   const [natFilter, setNatFilter] = useState<'ALL' | 'ITA' | 'FOREIGN'>('ALL');
+  const [leagueFilter, setLeagueFilter] = useState<LeagueOriginFilter>('ALL');
   const [ageFilter, setAgeFilter] = useState<AgeFilter>('ALL');
-  const [minOvr, setMinOvr] = useState<number>(55);
+  const [minOvr, setMinOvr] = useState<number>(0);
   const [maxSalary, setMaxSalary] = useState<number>(1500000);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [onlyShortlist, setOnlyShortlist] = useState(false);
+  const [onlyAffordable, setOnlyAffordable] = useState(false);
 
   const [sortKey, setSortKey] = useState<FASortKey>('overall');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
@@ -63,32 +81,53 @@ export const FreeAgentsView: React.FC = () => {
   const hasActiveFilters =
     posFilter !== 'ALL' ||
     natFilter !== 'ALL' ||
+    leagueFilter !== 'ALL' ||
     ageFilter !== 'ALL' ||
-    minOvr !== 55 ||
+    minOvr !== 0 ||
     maxSalary !== 1500000 ||
     searchQuery.trim() !== '' ||
-    onlyShortlist;
+    onlyShortlist ||
+    onlyAffordable;
 
   const resetFilters = () => {
     setPosFilter('ALL');
     setNatFilter('ALL');
+    setLeagueFilter('ALL');
     setAgeFilter('ALL');
-    setMinOvr(55);
+    setMinOvr(0);
     setMaxSalary(1500000);
     setSearchQuery('');
     setOnlyShortlist(false);
+    setOnlyAffordable(false);
   };
 
   const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
+  const userLeagueId: LeagueId = userTeam?.leagueId ?? 'ITA_LBA';
+  const userLeagueCfg = getLeagueConfig(userLeagueId);
   const freeAgents = career?.freeAgents ?? [];
   const shortlistIds = career?.shortlistPlayerIds ?? [];
 
   const filteredAndSortedFA = useMemo(() => {
+    const teamFreeCap = userTeam
+      ? Math.max(0, userTeam.budget - calculateWageBill(userTeam.roster))
+      : 1500000;
+    const maxRealisticOvr =
+      userLeagueId === 'ITA_B' ? 64 : userLeagueId === 'ITA_A2' ? 72 : 99;
+
     const filtered = freeAgents.filter((p) => {
       if (onlyShortlist && !shortlistIds.includes(p.id)) return false;
+      if (onlyAffordable) {
+        if (p.overall > maxRealisticOvr) return false;
+        if (p.salary > Math.max(teamFreeCap * 1.15, 35000)) return false;
+      }
+      if (leagueFilter !== 'ALL') {
+        const targetLeague = leagueFilter === 'MY_LEAGUE' ? userLeagueId : leagueFilter;
+        if (!getPlayerPreviousLeagues(p).includes(targetLeague)) return false;
+      }
       if (posFilter !== 'ALL' && p.primaryPosition !== posFilter) return false;
-      if (natFilter === 'ITA' && !p.isItalianFormation) return false;
-      if (natFilter === 'FOREIGN' && p.isItalianFormation) return false;
+      const isLocal = isPlayerLocalForLeague(p, userTeam?.leagueId);
+      if (natFilter === 'ITA' && !isLocal) return false;
+      if (natFilter === 'FOREIGN' && isLocal) return false;
       if (ageFilter === 'U22' && p.age > 22) return false;
       if (ageFilter === '23_27' && (p.age < 23 || p.age > 27)) return false;
       if (ageFilter === '28_32' && (p.age < 28 || p.age > 32)) return false;
@@ -153,11 +192,21 @@ export const FreeAgentsView: React.FC = () => {
     sortDir,
   ]);
 
-  if (!career || !userTeam) return null;
+  if (!career) return null;
 
-  const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
-  const scoutRating = userTeam.staff?.scout_director?.rating ?? 60;
-  const scoutedSet = new Set(career.scoutedPlayerIds);
+  const isObserver = Boolean(career.observerMode);
+  const pendingOffers = career.pendingFreeAgentOffers ?? [];
+  const pendingByPlayerId = new Map(pendingOffers.map((o) => [o.playerId, o]));
+  const { heldSalary, heldCash } = computePendingCapHold(pendingOffers);
+  const freeCap = userTeam
+    ? userTeam.budget - calculateWageBill(userTeam.roster) - heldSalary
+    : 0;
+  const scoutRating = isObserver
+    ? 99
+    : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
+  const scoutedSet = isObserver
+    ? new Set(career.freeAgents.map((p) => p.id))
+    : new Set(career.scoutedPlayerIds);
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
 
   const formatEst = (val: number, pid: string, key: string, isScouted: boolean) => {
@@ -178,125 +227,78 @@ export const FreeAgentsView: React.FC = () => {
         eyebrow="Svincolati"
         title={`Free Agent (${filteredAndSortedFA.length}/${career.freeAgents.length})`}
         subtitle={
-          <>
-            Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
-            <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
-              {formatEuro(freeCap)}
-            </span>{' '}
-            • Mercato estivo:{' '}
-            <span className="text-sky-400 font-semibold">
-              apertura {formatItalianDate(getMarketOpenDate(career.seasonYear))}
-            </span>
-          </>
+          isObserver ? (
+            <>
+              Modalità Simulazione • Visualizzazione globale di tutti gli svincolati e regen
+            </>
+          ) : (
+            <>
+              Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
+              <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
+                {formatEuro(freeCap)}
+              </span>{' '}
+              • Mercato estivo:{' '}
+              <span className="text-sky-400 font-semibold">
+                apertura {formatItalianDate(getMarketOpenDate(career.seasonYear))}
+              </span>
+            </>
+          )
         }
         right={
-          <button
-            onClick={() => setActiveTab('market')}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
-          >
-            Vai a Mercato & Offerte →
-          </button>
+          !isObserver ? (
+            <button
+              onClick={() => setActiveTab('market')}
+              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+            >
+              Vai a Mercato & Offerte →
+            </button>
+          ) : undefined
         }
       />
 
+      {/* PENDING OFFSEASON FREE AGENCY NEGOTIATIONS (NBA 2K STYLE) */}
+      {!isObserver && career.phase === 'offseason' && (
+        <PendingFreeAgencyPanel
+          pendingOffers={pendingOffers}
+          recentOutcomes={career.recentFreeAgentOutcomes ?? []}
+          heldSalary={heldSalary}
+          heldCash={heldCash}
+          onEditOffer={(pid) => {
+            const target = career.freeAgents.find((p) => p.id === pid);
+            if (target) setNegotiationPlayer(target);
+          }}
+          onWithdrawOffer={withdrawFreeAgentOffer}
+          onOpenProfile={openPlayerProfile}
+        />
+      )}
+
       {/* FILTERS */}
-      <div className="fm-card rounded-2xl p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              placeholder="Cerca nome..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-            />
-          </div>
-
-          <select
-            value={posFilter}
-            onChange={(e) => setPosFilter(e.target.value as 'ALL' | Position)}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value="ALL">Tutti i Ruoli</option>
-            <option value="PG">Playmaker (PG)</option>
-            <option value="SG">Guardia (SG)</option>
-            <option value="SF">Ala Piccola (SF)</option>
-            <option value="PF">Ala Grande (PF)</option>
-            <option value="C">Centro (C)</option>
-          </select>
-
-          <select
-            value={natFilter}
-            onChange={(e) => setNatFilter(e.target.value as 'ALL' | 'ITA' | 'FOREIGN')}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value="ALL">Tutte le Nazionalità</option>
-            <option value="ITA">Solo Formazione ITA</option>
-            <option value="FOREIGN">Solo Stranieri</option>
-          </select>
-
-          <select
-            value={ageFilter}
-            onChange={(e) => setAgeFilter(e.target.value as AgeFilter)}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value="ALL">Età: Tutte</option>
-            <option value="U22">Under 22 (≤22 anni)</option>
-            <option value="23_27">23 - 27 anni</option>
-            <option value="28_32">28 - 32 anni</option>
-            <option value="33_PLUS">Over 33 (33+ anni)</option>
-          </select>
-
-          <select
-            value={minOvr}
-            onChange={(e) => setMinOvr(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value={55}>Overall: Tutti</option>
-            <option value={65}>Stima: ~65+</option>
-            <option value={70}>Stima: ~70+</option>
-            <option value={74}>Stima: ~74+</option>
-          </select>
-
-          <select
-            value={maxSalary}
-            onChange={(e) => setMaxSalary(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value={1500000}>Richiesta: Qualsiasi</option>
-            <option value={150000}>Max ~150k €</option>
-            <option value={250000}>Max ~250k €</option>
-            <option value={400000}>Max ~400k €</option>
-          </select>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            onClick={() => setOnlyShortlist((v) => !v)}
-            className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer ${
-              onlyShortlist
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
-                : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
-            }`}
-          >
-            <Star className="w-3.5 h-3.5" />
-            {onlyShortlist
-              ? `Mostrando solo Lista di Monitoraggio (${shortlistIds.length})`
-              : `Filtra Lista di Monitoraggio (${shortlistIds.length})`}
-          </button>
-
-          {hasActiveFilters && (
-            <button
-              onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              Reset Filtri
-            </button>
-          )}
-        </div>
-      </div>
+      <FreeAgentsFiltersBar
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        posFilter={posFilter}
+        onPosChange={setPosFilter}
+        natFilter={natFilter}
+        onNatChange={setNatFilter}
+        leagueFilter={leagueFilter}
+        onLeagueChange={setLeagueFilter}
+        ageFilter={ageFilter}
+        onAgeChange={setAgeFilter}
+        minOvr={minOvr}
+        onMinOvrChange={setMinOvr}
+        maxSalary={maxSalary}
+        onMaxSalaryChange={setMaxSalary}
+        onlyAffordable={onlyAffordable}
+        onToggleAffordable={() => setOnlyAffordable((v) => !v)}
+        onlyShortlist={onlyShortlist}
+        onToggleShortlist={() => setOnlyShortlist((v) => !v)}
+        shortlistCount={shortlistIds.length}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={resetFilters}
+        userLeagueId={userTeam?.leagueId}
+        userLeagueShortName={userLeagueCfg.shortName}
+        userTeamShortName={userTeam?.shortName}
+      />
 
       {/* TABLE */}
       <div className="fm-card rounded-2xl overflow-hidden">
@@ -346,6 +348,7 @@ export const FreeAgentsView: React.FC = () => {
                   align="center"
                   className="py-3 px-2"
                 />
+                <th className="py-3 px-2 text-center">Val. Scout</th>
                 <SortableTh
                   label="3PT"
                   sortKey="threePoint"
@@ -378,7 +381,7 @@ export const FreeAgentsView: React.FC = () => {
             <tbody className="divide-y divide-slate-800/60">
               {filteredAndSortedFA.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-10 text-center text-slate-400">
+                  <td colSpan={10} className="py-10 text-center text-slate-400">
                     Nessun Free Agent corrisponde ai filtri selezionati.
                   </td>
                 </tr>
@@ -404,13 +407,41 @@ export const FreeAgentsView: React.FC = () => {
                               Osservato
                             </span>
                           )}
+                          {(() => {
+                            const lastLg = getPlayerLastLeague(p);
+                            if (!lastLg) return null;
+                            const label =
+                              lastLg === 'NCAA'
+                                ? 'NCAA'
+                                : `Ex ${
+                                    LEAGUES.find((l) => l.id === lastLg)?.shortName ?? lastLg
+                                  }`;
+                            return (
+                              <span className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-slate-300 text-[10px] font-medium">
+                                {label}
+                              </span>
+                            );
+                          })()}
                         </div>
-                        <div className="text-[11px] text-slate-500">{p.personality}</div>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] text-slate-500">{p.personality}</span>
+                          <PlayerTraitBadges
+                            player={p}
+                            isScouted={isScouted}
+                            scoutRating={scoutRating}
+                            compact
+                          />
+                        </div>
                       </td>
                       <td className="py-3 px-2">
                         <div className="flex items-center gap-1.5">
                           <CountryFlag nationality={p.nationality} size="sm" />
-                          <FormationBadge isItalianFormation={p.isItalianFormation} />
+                          <FormationBadge
+                            isItalianFormation={p.isItalianFormation}
+                            formationCountry={p.formationCountry}
+                            nationality={p.nationality}
+                            naturalizedNationality={p.naturalizedNationality}
+                          />
                         </div>
                       </td>
                       <td className="py-3 px-2 font-semibold text-slate-200">
@@ -420,15 +451,41 @@ export const FreeAgentsView: React.FC = () => {
                         {p.age}
                       </td>
                       <td className="py-3 px-2 text-center">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded font-extrabold ${
-                            isScouted
-                              ? 'bg-slate-800 text-orange-400'
-                              : 'bg-slate-950 text-slate-300 border border-slate-800'
-                          }`}
-                        >
-                          {formatEst(p.overall, p.id, 'ovr', isScouted)}
-                        </span>
+                        <div className="inline-flex flex-col items-center gap-0.5">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded font-extrabold ${
+                              isScouted
+                                ? 'bg-slate-800 text-orange-400'
+                                : 'bg-slate-950 text-slate-300 border border-slate-800'
+                            }`}
+                          >
+                            {formatEst(p.overall, p.id, 'ovr', isScouted)}
+                          </span>
+                          {(() => {
+                            const truePot = getEffectivePotential(p);
+                            if (isScouted) {
+                              return truePot > p.overall ? (
+                                <span className="font-mono text-[9.5px] font-bold text-sky-300">
+                                  POT {truePot}
+                                </span>
+                              ) : null;
+                            }
+                            const est = getPotentialEstimate(p, scoutRating);
+                            return est.max > p.overall ? (
+                              <span className="font-mono text-[9.5px] text-sky-300/80">
+                                POT {est.min}-{est.max}
+                              </span>
+                            ) : null;
+                          })()}
+                        </div>
+                      </td>
+                      <td className="py-3 px-2 text-center">
+                        <ScoutScorePill
+                          player={p}
+                          isScouted={isScouted}
+                          scoutRating={scoutRating}
+                          userTactics={userTeam?.tactics}
+                        />
                       </td>
                       <td className="py-3 px-2 text-center text-slate-300">
                         {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}
@@ -475,13 +532,24 @@ export const FreeAgentsView: React.FC = () => {
                               {isScouting ? 'In corso' : 'Osserva'}
                             </button>
                           )}
-                          <button
-                            onClick={() => setNegotiationPlayer(p)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold cursor-pointer"
-                          >
-                            <Handshake className="w-3.5 h-3.5" />
-                            Offri
-                          </button>
+                          {!isObserver && (() => {
+                            const activeBid = pendingByPlayerId.get(p.id);
+                            return (
+                              <button
+                                onClick={() => setNegotiationPlayer(p)}
+                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
+                                  activeBid
+                                    ? 'bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200'
+                                    : 'bg-orange-500 hover:bg-orange-400 text-slate-950'
+                                }`}
+                              >
+                                <Handshake className="w-3.5 h-3.5" />
+                                {activeBid
+                                  ? `Rilancia (${activeBid.daysRemaining}g)`
+                                  : 'Offri'}
+                              </button>
+                            );
+                          })()}
                         </div>
                       </td>
                     </tr>
@@ -493,15 +561,25 @@ export const FreeAgentsView: React.FC = () => {
         </div>
       </div>
 
-      {negotiationPlayer && (
+      {negotiationPlayer && userTeam && (
         <ContractNegotiationModal
           player={negotiationPlayer}
           mode="free_agent"
-          freeCap={freeCap}
+          freeCap={
+            freeCap +
+            (pendingByPlayerId.get(negotiationPlayer.id)?.offeredSalary ?? 0)
+          }
           isScouted={scoutedSet.has(negotiationPlayer.id)}
           onClose={() => setNegotiationPlayer(null)}
-          onSubmit={(salary, years, role) =>
-            negotiateFreeAgent(negotiationPlayer.id, salary, years, role)
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+            negotiateFreeAgent(
+              negotiationPlayer.id,
+              salary,
+              years,
+              role,
+              signingBonus,
+              sixMonthExitClause
+            )
           }
         />
       )}

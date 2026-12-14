@@ -121,6 +121,71 @@ export function addDays(isoDate: string, days: number): string {
   return toIsoUtc(dt);
 }
 
+/**
+ * Restituisce la data infrasettimanale (Martedì/Mercoledì/Giovedì) per una partita di EuroLega o EuroCup.
+ * - EuroLega (38 giornate): ~30 settimane con 8 doppi turni (Mar + Gio) e 22 turni singoli (Mer/Gio).
+ * - EuroCup (18 giornate): 18 settimane consecutive (Girone A Mercoledì, Girone B Giovedì).
+ */
+export function getEuroMatchDate(
+  seasonYear: number,
+  compId: 'EL' | 'EC',
+  round: number,
+  matchIndexInRound: number,
+  group?: 'A' | 'B' | 'C' | 'D'
+): string {
+  const seasonStart = getSeasonStartDate(seasonYear); // Domenica 3ª settimana di settembre
+  if (compId === 'EC') {
+    const weekOffset = Math.max(0, round - 1);
+    // Gironi A e B Mercoledì (+3), Gironi C e D Giovedì (+4), a partire dalla settimana 1 (dopo G1 campionato)
+    const dayOfWeekOffset = group === 'C' || group === 'D' ? 4 : 3;
+    return addDays(seasonStart, weekOffset * 7 + dayOfWeekOffset);
+  }
+
+  // EuroLega: mappa 38 giornate su 30 settimane (8 settimane con doppio turno Mar+Gio), a partire dalla settimana 1
+  const doubleWeeks = new Set([2, 5, 8, 11, 15, 19, 23, 27]);
+  let curRound = 1;
+  for (let week = 0; week <= 31; week++) {
+    if (doubleWeeks.has(week)) {
+      if (curRound === round) {
+        return addDays(seasonStart, week * 7 + 2); // Martedì (1ª gara doppio turno)
+      }
+      curRound += 1;
+      if (curRound === round) {
+        return addDays(seasonStart, week * 7 + 4); // Giovedì (2ª gara doppio turno)
+      }
+      curRound += 1;
+    } else {
+      if (curRound === round) {
+        const dayOffset = matchIndexInRound % 2 === 0 ? 3 : 4; // Metà Mercoledì, metà Giovedì
+        return addDays(seasonStart, week * 7 + dayOffset);
+      }
+      curRound += 1;
+    }
+  }
+  return addDays(seasonStart, 30 * 7 + 3);
+}
+
+/**
+ * Data infrasettimanale (Mercoledì/Giovedì) per gli step di Play-In / Playoff / Final Four europei.
+ */
+export function getEuroPostseasonDate(
+  seasonYear: number,
+  compId: 'EL' | 'EC',
+  stepIndex: number
+): string {
+  const seasonStart = getSeasonStartDate(seasonYear);
+  if (compId === 'EC') {
+    // 14 giornate RS -> Ottavi (sett. 17 Mer), Quarti (sett. 19 Mer), Semifinali (sett. 21 Gio), Finale (sett. 23 Gio)
+    const weeks = [17, 19, 21, 23];
+    const w = weeks[Math.min(stepIndex, weeks.length - 1)];
+    return addDays(seasonStart, w * 7 + (stepIndex >= 2 ? 4 : 3));
+  }
+  // EuroLega: Play-In (sett. 31 Mer), Quarti Bo5 (sett. 32 Gio), Final Four (sett. 34 Gio)
+  const weeks = [31, 32, 34];
+  const w = weeks[Math.min(stepIndex, weeks.length - 1)];
+  return addDays(seasonStart, w * 7 + (stepIndex === 0 ? 3 : 4));
+}
+
 export function daysBetween(fromIso: string, toIso: string): number {
   const a = parseIsoUtc(fromIso).getTime();
   const b = parseIsoUtc(toIso).getTime();

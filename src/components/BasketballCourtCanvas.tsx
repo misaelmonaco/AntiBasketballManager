@@ -30,6 +30,9 @@ interface Props {
 type CourtTheme = 'parquet' | 'tactical';
 type CourtViewMode = 'live' | 'shotchart';
 
+const LOGICAL_W = 640;
+const LOGICAL_H = 340;
+
 const SHOT_ACTIONS = new Set([
   'three_shot',
   'two_shot',
@@ -106,8 +109,18 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const w = canvas.width;
-      const h = canvas.height;
+      // HiDPI Retina crisp scaling while keeping logical 640x340 coordinate space
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const targetW = Math.round(LOGICAL_W * dpr);
+      const targetH = Math.round(LOGICAL_H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = LOGICAL_W;
+      const h = LOGICAL_H;
       const pad = 18;
       const cw = w - pad * 2;
       const ch = h - pad * 2;
@@ -116,7 +129,21 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
       const rawT = playing ? clamp01(elapsed / animRef.current.duration) : 1;
       const t = easeInOutCubic(rawT);
 
-      const { leftHoopX, rightHoopX, midY } = drawFibaCourtFloor(ctx, w, h, pad, theme);
+      const { leftHoopX, rightHoopX, midY } = drawFibaCourtFloor(
+        ctx,
+        w,
+        h,
+        pad,
+        theme,
+        match.home.primaryColor,
+        match.away.primaryColor,
+        {
+          teamId: match.home.teamId,
+          shortName: match.home.shortName,
+          arenaName: match.home.name,
+          secondaryColor: match.home.secondaryColor,
+        }
+      );
       const toPx = (v: Vec2) => ({
         px: pad + (v.x / 100) * cw,
         py: pad + (v.y / 100) * ch,
@@ -197,21 +224,23 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
   const possessionTeam = match.visual.attackSide === 'home' ? match.home : match.away;
 
   return (
-    <div className="fm-card rounded-2xl p-2.5 space-y-2 shrink-0">
+    <div className="fm-panel rounded-2xl p-3 space-y-2.5 shrink-0">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px]">
         <div className="flex items-center gap-2">
           <span
-            className="w-2 h-2 rounded-full"
+            className="w-2.5 h-2.5 rounded-full ring-2 ring-white/20"
             style={{ backgroundColor: possessionTeam.primaryColor }}
           />
-          <span className="font-bold text-slate-200">{possessionTeam.shortName}</span>
-          <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-amber-300 font-bold">
+          <span className="font-display font-bold text-white uppercase tracking-wide">
+            {possessionTeam.shortName}
+          </span>
+          <span className="px-2.5 py-0.5 rounded-md bg-slate-950/90 border border-orange-500/30 text-amber-300 font-bold">
             {activeScheme}
           </span>
           {viewMode === 'shotchart' && (
             <div className="flex items-center gap-2 ml-1 text-[10px] font-bold">
-              <span className="text-emerald-400">● Segnato</span>
-              <span className="text-rose-400">✕ Sbagliato</span>
+              <span className="text-emerald-400">● Canestro</span>
+              <span className="text-rose-400">✕ Errore</span>
             </div>
           )}
         </div>
@@ -220,21 +249,21 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
           <button
             type="button"
             onClick={() => setViewMode((m) => (m === 'live' ? 'shotchart' : 'live'))}
-            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
               viewMode === 'shotchart'
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400'
+                : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
             }`}
           >
-            {viewMode === 'shotchart' ? 'Live 2D' : 'Mappa Tiri'}
+            {viewMode === 'shotchart' ? 'Campo Live' : 'Shot Chart'}
           </button>
           <button
             type="button"
             onClick={() => setShowNames((v) => !v)}
-            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
               showNames
                 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400'
+                : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
             }`}
           >
             Nomi
@@ -242,20 +271,20 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
           <button
             type="button"
             onClick={() => setShowArrows((v) => !v)}
-            className={`px-2 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
               showArrows
                 ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
-                : 'bg-slate-950 border-slate-800 text-slate-400'
+                : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
             }`}
           >
-            Frecce
+            Traiettorie
           </button>
-          <div className="flex items-center gap-1 bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+          <div className="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-white/10">
             <button
               type="button"
               onClick={() => setTheme('parquet')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
-                theme === 'parquet' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
+              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                theme === 'parquet' ? 'bg-orange-500 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
               Parquet
@@ -263,8 +292,8 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
             <button
               type="button"
               onClick={() => setTheme('tactical')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
-                theme === 'tactical' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
+              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+                theme === 'tactical' ? 'bg-orange-500 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
               Lavagna
@@ -275,9 +304,10 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
 
       <canvas
         ref={canvasRef}
-        width={640}
-        height={340}
-        className="w-full h-auto rounded-xl border border-slate-800 shadow-inner bg-slate-950"
+        width={LOGICAL_W}
+        height={LOGICAL_H}
+        style={{ aspectRatio: `${LOGICAL_W} / ${LOGICAL_H}` }}
+        className="w-full h-auto rounded-xl border border-white/12 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.85)] bg-[#050811]"
       />
     </div>
   );

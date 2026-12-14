@@ -1,5 +1,6 @@
 import {
   BoardObjective,
+  LeagueId,
   ManagerAttributes,
   ManagerAvatarConfig,
   ManagerBackground,
@@ -7,7 +8,9 @@ import {
   ManagerProfile,
   StandingRow,
   Tactics,
+  Team,
 } from '../types';
+import { getXpForNextLevel, MAX_COACH_LEVEL } from './managerSkillTree';
 
 export interface BackgroundDef {
   id: ManagerBackground;
@@ -246,9 +249,12 @@ export function getCoachPreset(presetId?: string): CoachFacePreset {
   return COACH_FACE_PRESETS.find((p) => p.id === presetId) ?? COACH_FACE_PRESETS[0];
 }
 
-export function getTotalAttributePool(background: ManagerBackground): number {
+export function getTotalAttributePool(
+  background: ManagerBackground,
+  earnedBonusPoints = 0
+): number {
   const def = MANAGER_BACKGROUNDS.find((b) => b.id === background);
-  return 60 + (def?.bonusPoints ?? 0);
+  return 60 + (def?.bonusPoints ?? 0) + Math.max(0, earnedBonusPoints);
 }
 
 export function getAutoAllocatedAttributes(
@@ -317,7 +323,192 @@ export function createDefaultManagerProfile(managerName: string): ManagerProfile
     reputation: 58,
     attributes: getAutoAllocatedAttributes('pick_and_roll_master', 66),
     allowFiring: true,
+    level: 1,
+    xp: 0,
+    skillPoints: 0,
+    earnedSkillPointsTotal: 0,
+    treePointsAvailable: 0,
+    treePointsSpent: 0,
+    unlockedNodes: {},
+    careerWins: 0,
+    careerLosses: 0,
+    trophiesWon: 0,
+    personalPlaybook: [],
   };
+}
+
+export function awardManagerExperience(params: {
+  profile: ManagerProfile;
+  xpGain: number;
+  wonGame?: boolean;
+  lostGame?: boolean;
+  wonTrophy?: boolean;
+}): { profile: ManagerProfile; pointsEarned: number; levelsGained: number } {
+  let currentLevel = Math.max(1, Math.min(MAX_COACH_LEVEL, params.profile.level ?? 1));
+  let xpPool = (params.profile.xp ?? 0) + Math.max(0, Math.round(params.xpGain));
+  let levelsGained = 0;
+  let treePointsGained = params.wonTrophy ? 2 : 0;
+
+  while (currentLevel < MAX_COACH_LEVEL) {
+    const needed = getXpForNextLevel(currentLevel);
+    if (needed <= 0 || xpPool < needed) break;
+    xpPool -= needed;
+    currentLevel += 1;
+    levelsGained += 1;
+    treePointsGained += 1;
+    if (currentLevel % 10 === 0) {
+      treePointsGained += 1; // Bonus traguardo decennale
+    }
+  }
+  if (currentLevel >= MAX_COACH_LEVEL) {
+    xpPool = 0;
+  }
+
+  const levelRepBonus = Math.floor(levelsGained / 5) + (levelsGained > 0 && currentLevel % 5 === 0 ? 1 : 0);
+  const repDelta =
+    (params.wonGame ? 1 : params.lostGame ? -0.5 : 0) +
+    (params.wonTrophy ? 5 : 0) +
+    levelRepBonus;
+
+  return {
+    pointsEarned: levelsGained,
+    levelsGained,
+    profile: {
+      ...params.profile,
+      level: currentLevel,
+      xp: xpPool,
+      skillPoints: (params.profile.skillPoints ?? 0) + levelsGained,
+      earnedSkillPointsTotal:
+        (params.profile.earnedSkillPointsTotal ?? 0) + levelsGained,
+      treePointsAvailable:
+        (params.profile.treePointsAvailable ?? 0) + treePointsGained,
+      treePointsSpent: params.profile.treePointsSpent ?? 0,
+      unlockedNodes: params.profile.unlockedNodes ?? {},
+      careerWins: (params.profile.careerWins ?? 0) + (params.wonGame ? 1 : 0),
+      careerLosses: (params.profile.careerLosses ?? 0) + (params.lostGame ? 1 : 0),
+      trophiesWon: (params.profile.trophiesWon ?? 0) + (params.wonTrophy ? 1 : 0),
+      reputation: Math.max(
+        10,
+        Math.min(100, Math.round((params.profile.reputation ?? 58) + repDelta))
+      ),
+    },
+  };
+}
+
+export function getBoardObjectiveTargetRank(objective: BoardObjective): number {
+  if (objective === 'Vincere lo Scudetto') return 2;
+  if (objective === 'Semifinale Playoff') return 4;
+  if (objective === 'Qualificazione Playoff') return 8;
+  return 14;
+}
+
+export function isBoardObjectiveMet(
+  objective: BoardObjective,
+  rank: number,
+  wonTitle = false
+): boolean {
+  if (objective === 'Vincere lo Scudetto' && wonTitle) return true;
+  if (rank <= 0) return false;
+  return rank <= getBoardObjectiveTargetRank(objective);
+}
+
+/**
+ * Calcola il prestigio massimo dei club accessibili all'allenatore in base a
+ * livello, reputazione e trofei vinti.
+ */
+export function getMaxClubPrestigeForCoach(profile?: ManagerProfile): number {
+  const level = Math.max(1, profile?.level ?? 1);
+  const reputation = Math.max(10, Math.min(100, profile?.reputation ?? 58));
+  const trophies = Math.max(0, profile?.trophiesWon ?? 0);
+  const levelBonus = Math.min(26, Math.floor((level - 1) / 6));
+  const trophyBonus = Math.min(8, trophies * 2);
+  return Math.max(
+    48,
+    Math.min(100, Math.round(52 + (reputation - 50) * 0.45 + levelBonus + trophyBonus))
+  );
+}
+
+const EURO_TOP_LEAGUES: LeagueId[] = [
+  'ITA_LBA',
+  'ESP_ACB',
+  'TUR_BSL',
+  'FRA_LNB',
+  'GRE_GBL',
+  'GER_BBL',
+];
+
+/**
+ * Seleziona offerte di panchina di fine stagione (promozione di categoria in Italia
+ * e/o salto cross-lega europeo) coerenti con livello, reputazione e fiducia.
+ */
+export function selectCrossLeagueJobSuitors(params: {
+  teams: Team[];
+  userTeamId: string;
+  currentLeagueId: LeagueId;
+  boardConfidence: number;
+  profile?: ManagerProfile;
+}): Team[] {
+  const { teams, userTeamId, currentLeagueId, boardConfidence, profile } = params;
+  const coachLevel = profile?.level ?? 1;
+  const minConf = coachLevel >= 25 ? 72 : 78;
+  if (boardConfidence < minConf) return [];
+
+  const maxPrestige = getMaxClubPrestigeForCoach(profile);
+  const candidates = teams.filter((t) => t.id !== userTeamId);
+  const result: Team[] = [];
+  const picked = new Set<string>();
+
+  const nextItalianTier: Partial<Record<LeagueId, LeagueId[]>> = {
+    ITA_B_INT: ['ITA_B', 'ITA_B2'],
+    ITA_B: ['ITA_A2'],
+    ITA_B2: ['ITA_A2'],
+    ITA_A2: ['ITA_LBA'],
+  };
+
+  const domesticTargets = nextItalianTier[currentLeagueId] ?? [];
+  if (domesticTargets.length > 0) {
+    const domesticPool = candidates
+      .filter(
+        (t) =>
+          domesticTargets.includes(t.leagueId ?? 'ITA_LBA') &&
+          t.prestige <= maxPrestige + 5
+      )
+      .sort((a, b) => b.prestige - a.prestige);
+    const pool =
+      domesticPool.length > 0
+        ? domesticPool
+        : candidates
+            .filter((t) => domesticTargets.includes(t.leagueId ?? 'ITA_LBA'))
+            .sort((a, b) => a.prestige - b.prestige);
+    if (pool.length > 0) {
+      const topSlice = pool.slice(0, Math.min(4, pool.length));
+      const pick = topSlice[Math.floor(Math.random() * topSlice.length)];
+      picked.add(pick.id);
+      result.push(pick);
+    }
+  }
+
+  // Offerte cross-lega europee se il prestigio/livello dell'allenatore lo consente
+  if (maxPrestige >= 68 && (boardConfidence >= 80 || coachLevel >= 20)) {
+    const euroPool = candidates
+      .filter(
+        (t) =>
+          !picked.has(t.id) &&
+          EURO_TOP_LEAGUES.includes(t.leagueId ?? 'ITA_LBA') &&
+          (t.leagueId ?? 'ITA_LBA') !== currentLeagueId &&
+          t.prestige <= maxPrestige + 3 &&
+          t.prestige >= Math.max(58, maxPrestige - 18)
+      )
+      .sort((a, b) => b.prestige - a.prestige);
+
+    if (euroPool.length > 0) {
+      const topSlice = euroPool.slice(0, Math.min(5, euroPool.length));
+      const pick = topSlice[Math.floor(Math.random() * topSlice.length)];
+      result.push(pick);
+    }
+  }
+
+  return result;
 }
 
 export function updateBoardConfidence(params: {
@@ -331,14 +522,7 @@ export function updateBoardConfidence(params: {
   allowFiring?: boolean;
 }): number {
   const rank = params.standings.findIndex((s) => s.teamId === params.userTeamId) + 1;
-  const targetMaxRank =
-    params.objective === 'Vincere lo Scudetto'
-      ? 2
-      : params.objective === 'Semifinale Playoff'
-      ? 4
-      : params.objective === 'Qualificazione Playoff'
-      ? 8
-      : 14;
+  const targetMaxRank = getBoardObjectiveTargetRank(params.objective);
 
   let delta = params.userWonLastGame ? 2 : -2;
   if (rank > 0) {

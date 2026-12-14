@@ -145,39 +145,39 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
   };
 
   return (
-    <div className="w-full max-w-6xl fm-panel rounded-2xl shadow-2xl relative z-10 max-h-[90vh] flex flex-col overflow-hidden border border-white/15">
+    <div className="w-full max-w-6xl fm-modal rounded-3xl shadow-2xl relative z-10 max-h-[92vh] flex flex-col overflow-hidden">
       {/* Top Wizard Header + Stepper */}
       <div
-        className="relative px-6 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0 overflow-hidden"
+        className="relative px-6 py-4 border-b border-white/12 flex flex-wrap items-center justify-between gap-4 shrink-0 overflow-hidden"
         style={{
-          background: `linear-gradient(135deg, ${selectedTeam.primaryColor}b8 0%, #090d16f5 58%)`,
+          background: `linear-gradient(135deg, ${selectedTeam.primaryColor}c4 0%, #090e1af7 56%)`,
         }}
       >
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 w-72 opacity-20"
+          className="pointer-events-none absolute inset-y-0 left-0 w-80 opacity-25"
           style={{
-            clipPath: 'polygon(0 0, 100% 0, 75% 100%, 0% 100%)',
+            clipPath: 'polygon(0 0, 100% 0, 72% 100%, 0% 100%)',
             backgroundColor: selectedTeam.secondaryColor,
           }}
         />
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center gap-3.5">
           <button
             onClick={onCancel}
-            className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 cursor-pointer transition-colors"
+            className="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-white/15 text-slate-200 cursor-pointer transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
-              Nuova Carriera • Basket Manager Italia
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-300">
+              Nuova Carriera • AntiBM Italia
             </div>
-            <h2 className="text-lg font-black text-white tracking-tight">
-              Creazione Carriera & Profilo Allenatore
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
+              Creazione Carriera &amp; Tesserino Allenatore
             </h2>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs font-bold">
+        <div className="relative z-10 flex items-center gap-1.5 text-xs font-bold">
           {[
             { n: 1, label: 'Identità & Look' },
             { n: 2, label: 'Filosofia & Attributi' },
@@ -186,20 +186,20 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
             <React.Fragment key={s.n}>
               <button
                 onClick={() => setStep(s.n as 1 | 2 | 3)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border transition-all cursor-pointer ${
                   step === s.n
-                    ? 'bg-orange-500 text-slate-950 border-orange-400 shadow-md shadow-orange-500/20'
+                    ? 'fm-btn-primary border-orange-300/60'
                     : step > s.n
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                    : 'bg-slate-950/75 text-slate-400 border-white/10 hover:text-slate-200'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full bg-black/20 flex items-center justify-center text-[10px] font-black">
+                <span className="w-4 h-4 rounded-full bg-black/25 flex items-center justify-center font-mono text-[10px] font-black">
                   {s.n}
                 </span>
                 <span className="hidden sm:inline">{s.label}</span>
               </button>
-              {idx < 2 && <div className="w-4 h-px bg-slate-800 hidden sm:block" />}
+              {idx < 2 && <div className="w-4 h-px bg-white/15 hidden sm:block" />}
             </React.Fragment>
           ))}
         </div>

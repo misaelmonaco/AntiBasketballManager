@@ -1,0 +1,9 @@
+league_id,team_id,team_name,first_name,last_name,jersey_number,primary_position,secondary_position,birth_date,height_cm,weight_kg,nationality,is_local_formation,overall,potential,salary,contract_years
+ESP_ACB,esp_real_madrid,Real Madrid Baloncesto,Facundo,Campazzo,7,PG,,23/03/1991,178,84,ARG,false,87,87,1850000,2
+ESP_ACB,esp_real_madrid,Real Madrid Baloncesto,Mario,Hezonja,11,SF,PF,25/02/1995,203,100,CRO,true,85,85,1700000,2
+ESP_ACB,esp_real_madrid,Real Madrid Baloncesto,Walter,Tavares,22,C,,22/03/1992,220,125,ESP,true,88,88,2100000,2
+GRE_GBL,gre_panathinaikos,Panathinaikos AKTOR,Kostas,Sloukas,10,PG,SG,15/01/1990,190,87,GRE,true,85,85,1900000,2
+GRE_GBL,gre_panathinaikos,Panathinaikos AKTOR,Kendrick,Nunn,25,SG,PG,03/08/1995,191,86,USA,false,88,89,2200000,2
+FRA_LNB,fra_monaco,AS Monaco Basket,Mike,James,55,PG,SG,18/08/1990,185,84,USA,false,88,88,2400000,2
+FRA_LNB,fra_monaco,AS Monaco Basket,Matthew,Strazel,32,PG,,05/08/2002,182,81,FRA,true,77,84,650000,2
+TUR_BSL,tur_fenerbahce,Fenerbahce Beko,Nigel,Hayes-Davis,11,PF,SF,16/12/1994,203,103,USA,false,87,87,1950000,2

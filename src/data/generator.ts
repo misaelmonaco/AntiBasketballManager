@@ -1,10 +1,12 @@
 import {
+  LeagueId,
   MinutePriority,
   Nationality,
   NewsItem,
   Player,
   PlayerAttributes,
   PlayerPersonality,
+  PlayerShortTermGoal,
   Position,
   RosterSlot,
   ScheduledGame,
@@ -14,14 +16,19 @@ import {
 } from '../types';
 import {
   adaptAttributesToOverall,
+  autoFixRosterLineup,
   calculateOverall,
-  getForeignLimitForLeague,
+  getNaturalizedNationalityForPlayer,
 } from '../engine/ratings';
+import { computeInitialClubCash, normalizeClubFacilities } from '../engine/facilitiesEngine';
+import { generateOpponentCoachForTeam } from '../engine/opponentCoachesEngine';
+import { generateInitialPotential } from '../engine/playerProgressionEngine';
 import {
   computeAgeFromBirthDate,
   getSeasonAgeReferenceDate,
   parseBirthDateToItalian,
 } from '../engine/calendarUtils';
+import { NCAA_PROSPECTS } from './ncaaFreeAgents';
 import { getLeagueConfig } from './teams';
 import {
   getEffectiveRosterTemplatesForTeam,
@@ -33,65 +40,191 @@ const ITALIAN_FIRST_NAMES = [
   'Marco', 'Niccolò', 'Alessandro', 'Matteo', 'Simone', 'Lorenzo', 'Giordano', 'Davide',
   'Federico', 'Stefano', 'Riccardo', 'Gabriele', 'Tommaso', 'Luca', 'Michele', 'Andrea',
   'Amedeo', 'Diego', 'Leonardo', 'Guglielmo', 'Pietro', 'Filippo', 'Emanuele', 'Sasha',
-];
+  'Giacomo', 'Edoardo', 'Francesco', 'Antonio', 'Giovanni', 'Samuele', 'Mattia', 'Daniele',
+  'Alberto', 'Enrico', 'Paolo', 'Fabio', 'Valerio', 'Christian', 'Mirko', 'Jacopo',
+  'Nicola', 'Alessio', 'Ettore', 'Claudio', 'Giulio', 'Raffaele', 'Salvatore', 'Vincenzo',
+  'Cesare', 'Ruggero', 'Damiano', 'Flavio', 'Manuel', 'Ivan', 'Tiziano', 'Corrado',
+  'bruno', 'Carlo', 'Elia', 'Gennaro', 'Massimo', 'Sergio', 'Umberto', 'Vittorio',
+].map((n) => n.charAt(0).toUpperCase() + n.slice(1));
 
 const ITALIAN_LAST_NAMES = [
-  'Bellini', 'Tonut', 'Melli', 'Fontecchio', 'Spissu', 'Pajola', 'Polonara', 'Ricci',
-  'Mannion', 'Flaccadori', 'Bortolani', 'Tessitori', 'Della Valle', 'Petrucelli', 'Rossato',
-  'Severini', 'Cappelletti', 'Zanelli', 'Casarin', 'Spagnolo', 'Procida', 'Bilian',
-  'Maresca', 'Ferraro', 'Conti', 'Moretti', 'Baldasso', 'Visconti', 'Alviti', 'Caruso',
-];
+  'Bellini', 'Moretti', 'Conti', 'Ferraro', 'Maresca', 'Caruso', 'Visconti', 'Alviti',
+  'Baldasso', 'Severini', 'Cappelletti', 'Zanelli', 'Casarin', 'Rossato', 'Marchetti',
+  'Lombardi', 'Rinaldi', 'Galli', 'Barbieri', 'Fontana', 'Santoro', 'Mariani', 'Colombo',
+  'Esposito', 'Riccardi', 'Bianchi', 'Romano', 'Greco', 'Bruno', 'Gallo', 'De Luca',
+  'Mancini', 'Costa', 'Giordano', 'Rizzo', 'Longo', 'Leone', 'Martinelli', 'Vitale',
+  'Serra', 'Coppola', 'De Santis', 'D’Angelo', 'Marino', 'Amato', 'Silvestri', 'Fabbri',
+  'Sartori', 'Pellegrini', 'Palumbo', 'Sorrentino', 'Farina', 'Monti', 'Ferri', 'Bianco',
+  'Neri', 'Grassi', 'Carbone', 'Giuliani', 'Benedetti', 'Barone', 'Rossetti', 'Caputo',
+  'Valentini', 'Messina', 'Sala', 'Gatti', 'Orlando', 'Piras', 'Donati', 'Cattaneo',
+  'Pagano', 'Ruggiero', 'Testa', 'Bernardi', 'Fiore', 'Basile', 'Sanna', 'Palmieri',
+  'De Angelis', 'Mazza', 'Villa', 'Ferretti', 'Riva', 'Piazza', 'Guerra', 'bellomo',
+].map((n) => n.charAt(0).toUpperCase() + n.slice(1));
 
-const FOREIGN_POOLS: Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }> = {
+const FOREIGN_POOLS: Partial<Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }>> = {
   USA: {
-    first: ['Marcus', 'Shabazz', 'Devon', 'Tornike', 'Keenan', 'Jordan', 'Jalen', 'Darius', 'Isaiah', 'Bryce', 'Kaleb', 'Tyler'],
-    last: ['Shields', 'Napier', 'Hall', 'Mirotic', 'Evans', 'Loyd', 'Howard', 'Thompson', 'Cordinier', 'Taylor', 'Brooks', 'Tucker'],
+    first: [
+      'Marcus', 'Devon', 'Keenan', 'Jordan', 'Jalen', 'Darius', 'Isaiah', 'Bryce',
+      'Kaleb', 'Tyler', 'Caleb', 'Malik', 'Trevon', 'Kameron', 'Devin', 'Xavier',
+      'Quentin', 'Kendall', 'Trey', 'Brandon', 'Austin', 'Grant', 'Spencer', 'Jared',
+      'Nolan', 'Wesley', 'Trevor', 'Derrick', 'Corey', 'Lamar',
+    ],
+    last: [
+      'Shields', 'Evans', 'Howard', 'Thompson', 'Taylor', 'Brooks', 'Tucker', 'Mitchell',
+      'Jenkins', 'Crawford', 'Reynolds', 'Patterson', 'Coleman', 'Simmons', 'Foster',
+      'Bryant', 'Griffin', 'Hayes', 'Wallace', 'Barnes', 'Henderson', 'Russell', 'Powell',
+      'Sanders', 'Price', 'Bennett', 'Wood', 'Watson', 'Morgan', 'Cooper',
+    ],
   },
   SRB: {
-    first: ['Miloš', 'Nikola', 'Nemanja', 'Bogdan', 'Stefan', 'Marko', 'Aleksa', 'Ognjen'],
-    last: ['Teodosić', 'Nedović', 'Gudurić', 'Jović', 'Avramović', 'Dobrić', 'Petrušev', 'Marinković'],
+    first: ['Miloš', 'Nikola', 'Nemanja', 'Bogdan', 'Stefan', 'Marko', 'Aleksa', 'Ognjen', 'Vasilije', 'Uroš', 'Filip', 'Dušan', 'Luka', 'Branko'],
+    last: ['Kovačević', 'Petrović', 'Jovanović', 'Stojanović', 'Ilić', 'Marković', 'Nikolić', 'Đorđević', 'Popović', 'Stanković', 'Pavlović', 'Mitrović', 'Todorović', 'Radić'],
   },
   ESP: {
-    first: ['Sergio', 'Álex', 'Darío', 'Alberto', 'Juancho', 'Jaime', 'Santi', 'Willy'],
-    last: ['Llull', 'Abrines', 'Brizuela', 'Abalde', 'Fernández', 'Pradilla', 'Parra', 'Garuba'],
+    first: [
+      'Sergio', 'Álex', 'Darío', 'Alberto', 'Jaime', 'Santi', 'Willy', 'Pablo', 'Carlos', 'Oriol',
+      'Ferran', 'Marc', 'Iker', 'Víctor', 'Juancho', 'Rudy', 'Ricky', 'Usman', 'Xabi', 'Joel',
+    ],
+    last: [
+      'Martínez', 'López', 'Sánchez', 'Gómez', 'Ruiz', 'Díaz', 'Moreno', 'Alonso', 'Torres', 'Vázquez',
+      'Navarro', 'Romero', 'Serrano', 'Molina', 'Fernández', 'González', 'Jiménez', 'Rubio', 'Garuba', 'Pradilla',
+    ],
   },
   LTU: {
-    first: ['Rokas', 'Marius', 'Ignas', 'Donatas', 'Lukas', 'Edgaras', 'Mindaugas'],
-    last: ['Jokubaitis', 'Grigonis', 'Brazdeikis', 'Motiejūnas', 'Lekavičius', 'Ulanovas', 'Kuzminskas'],
+    first: ['Rokas', 'Marius', 'Ignas', 'Donatas', 'Lukas', 'Edgaras', 'Mindaugas', 'Tadas', 'Gytis', 'Dovydas', 'Arnas', 'Paulius', 'Martynas', 'Jonas'],
+    last: ['Kazlauskas', 'Jankauskas', 'Petrauskas', 'Stankevičius', 'Vasiliauskas', 'Butkus', 'Kavaliauskas', 'Žukauskas', 'Urbonas', 'Šimkus', 'Kairys', 'Normantas'],
   },
   FRA: {
-    first: ['Élie', 'Nando', 'Isaïa', 'Mathias', 'Guerschon', 'Evan', 'Théo', 'Sylvain'],
-    last: ['Okobo', 'De Colo', 'Cordinier', 'Lessort', 'Yabusele', 'Fournier', 'Maledon', 'Francisco'],
+    first: [
+      'Élie', 'Nando', 'Isaïa', 'Mathias', 'Guerschon', 'Evan', 'Théo', 'Sylvain', 'Bastien', 'Killian',
+      'Hugo', 'Clément', 'Lucas', 'Antoine', 'Nicolas', 'Rudy', 'Bilal', 'Zaccharie', 'Nolan', 'Matthew',
+    ],
+    last: [
+      'Morel', 'Laurent', 'Simon', 'Michel', 'Lefebvre', 'Leroy', 'Roux', 'David', 'Bertrand', 'Fournier',
+      'Girard', 'Bonnet', 'Dupont', 'Lambert', 'Mercier', 'Blanc', 'Garnier', 'Faure', 'Andre', 'Perrin',
+    ],
   },
   GER: {
-    first: ['Maodo', 'Andreas', 'Johannes', 'Isaac', 'Moritz', 'Niels', 'Justus'],
-    last: ['Lô', 'Obst', 'Voigtmann', 'Bonga', 'Thiemann', 'Giffey', 'Hollatz'],
+    first: [
+      'Maodo', 'Andreas', 'Johannes', 'Isaac', 'Moritz', 'Niels', 'Justus', 'Lukas', 'Jonas', 'Tim',
+      'David', 'Philipp', 'Leon', 'Jan', 'Dennis', 'Franz', 'Oscar', 'Christian', 'Daniel', 'Malte',
+    ],
+    last: [
+      'Weber', 'Wagner', 'Becker', 'Schäfer', 'Koch', 'Richter', 'Klein', 'Wolf', 'Schröder', 'Neumann',
+      'Schwarz', 'Braun', 'Zimmermann', 'Krüger', 'Hoffmann', 'Hartmann', 'Lange', 'Schmitt', 'Werner', 'Krause',
+    ],
   },
   ARG: {
-    first: ['Facundo', 'Gabriel', 'Nicolás', 'Luca', 'Leandro', 'Patricio'],
-    last: ['Campazzo', 'Deck', 'Laprovíttola', 'Vildoza', 'Bolmaro', 'Garino'],
+    first: ['Facundo', 'Gabriel', 'Nicolás', 'Luca', 'Leandro', 'Patricio', 'Mateo', 'Tomás', 'Santiago', 'Agustín', 'Franco', 'Juan'],
+    last: ['González', 'Rodríguez', 'Fernández', 'Pérez', 'Gutiérrez', 'Sosa', 'Álvarez', 'Acosta', 'Benítez', 'Medina', 'Castro', 'Herrera'],
   },
   GRE: {
-    first: ['Kostas', 'Nick', 'Tyler', 'Georgios', 'Ioannis', 'Dinos'],
-    last: ['Sloukas', 'Calathes', 'Dorsey', 'Papagiannis', 'Papapetrou', 'Mitoglou'],
+    first: [
+      'Kostas', 'Nikos', 'Georgios', 'Ioannis', 'Dimitris', 'Vasilis', 'Panagiotis', 'Giannis', 'Alexandros', 'Michalis',
+      'Christos', 'Lefteris', 'Kostantinos', 'Thanasis', 'Evangelos', 'Andreas', 'Spyridon', 'Antonios', 'Petros', 'Stavros',
+    ],
+    last: [
+      'Papadopoulos', 'Georgiou', 'Oikonomou', 'Vasileiou', 'Nikolaou', 'Pappas', 'Athanasiou', 'Karagiannis', 'Dimitriou', 'Theodorou',
+      'Larentzakis', 'Mantzoukas', 'Sloukas', 'Calathes', 'Papanikolaou', 'Mitoglou', 'Papagiannis', 'Printezis', 'Spanoulis', 'Diamantidis',
+    ],
   },
   SLO: {
-    first: ['Klemen', 'Jaka', 'Aleksej', 'Mike', 'Zoran', 'Gregor'],
-    last: ['Prepelič', 'Blažič', 'Nikolić', 'Tobey', 'Dragić', 'Hrovat'],
+    first: ['Klemen', 'Jaka', 'Aleksej', 'Zoran', 'Gregor', 'Žiga', 'Rok', 'Miha', 'Luka', 'Nejc', 'Jan', 'Matic'],
+    last: ['Kovač', 'Horvat', 'Krajnc', 'Zupančič', 'Potočnik', 'Mlakar', 'Vidmar', 'Kos', 'Golob', 'Turk', 'Kralj', 'Božič'],
   },
   CRO: {
-    first: ['Mario', 'Jaleen', 'Dario', 'Ivica', 'Roko', 'Toni'],
-    last: ['Hezonja', 'Smith', 'Šarić', 'Nakić', 'Prkačin', 'Perković'],
+    first: ['Mario', 'Dario', 'Ivica', 'Roko', 'Toni', 'Luka', 'Mateo', 'Lovro', 'Filip', 'Josip', 'Ivan', 'Borna'],
+    last: ['Babić', 'Kovačić', 'Vuković', 'Knežević', 'Matić', 'Božić', 'Jurić', 'Tomić', 'Barišić', 'Perković', 'Šimić', 'Pavlović'],
   },
   LAT: {
-    first: ['Artūrs', 'Rihards', 'Rolands', 'Dāvis', 'Kristers', 'Andrejs'],
-    last: ['Žagars', 'Lomažs', 'Šmits', 'Bertāns', 'Zoriks', 'Gražulis'],
+    first: ['Artūrs', 'Rihards', 'Rolands', 'Dāvis', 'Kristers', 'Andrejs', 'Jānis', 'Mārtiņš', 'Edgars', 'Kārlis', 'Toms', 'Roberts'],
+    last: ['Bērziņš', 'Kalniņš', 'Ozoliņš', 'Jansons', 'Ozols', 'Liepiņš', 'Krūmiņš', 'Balodis', 'Eglītis', 'Zariņš', 'Vītols', 'Kļaviņš'],
+  },
+  TUR: {
+    first: [
+      'Alperen', 'Furkan', 'Cedi', 'Sertaç', 'Melih', 'Onuralp', 'Kenan', 'Yigit', 'Emre', 'Kerem',
+      'Burak', 'Doğuş', 'Ercan', 'Tarık', 'Şehmus', 'Tolga', 'Can', 'Buğrahan', 'Sadık', 'Berk',
+    ],
+    last: [
+      'Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Yıldız', 'Aydın', 'Öztürk', 'Arslan', 'Doğan',
+      'Kılıç', 'Aslan', 'Koç', 'Yüksel', 'Erdoğan', 'Aksoy', 'Güneş', 'Karahan', 'Tuncer', 'Osmani',
+    ],
+  },
+  CAN: {
+    first: ['Shai', 'Jamal', 'Andrew', 'Luguentz', 'Dwight', 'Kelly', 'Nickeil', 'Oshae', 'Dylan', 'Liam', 'Ryan', 'Noah'],
+    last: ['Murray', 'Barrett', 'Brooks', 'Alexander', 'Powell', 'Joseph', 'Nembhard', 'Boucher', 'Clarke', 'Wiggins', 'Campbell', 'Stewart'],
+  },
+  AUS: {
+    first: ['Josh', 'Patty', 'Joe', 'Matthew', 'Dante', 'Jock', 'Matisse', 'Xavier', 'Lachlan', 'Will', 'Sam', 'Jack'],
+    last: ['Giddey', 'Ingles', 'Mills', 'Green', 'Exum', 'Landale', 'White', 'Cooks', 'Kay', 'Goulding', 'McVeigh', 'Travers'],
+  },
+  BRA: {
+    first: ['Bruno', 'Yago', 'Raul', 'Marcelinho', 'Gui', 'Lucas', 'Georginho', 'Leonardo', 'Rafael', 'Gabriel', 'Matheus', 'Caio'],
+    last: ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Ferreira'],
+  },
+  BIH: {
+    first: ['Džanan', 'Jusuf', 'Edin', 'Kenan', 'Amar', 'Adin', 'Emir', 'Tarik', 'Haris', 'Mirza'],
+    last: ['Hodžić', 'Kovačević', 'Hadžić', 'Begić', 'Delić', 'Mujić', 'Karić', 'Halilović', 'Šehić', 'Avdić'],
+  },
+  MNE: {
+    first: ['Nikola', 'Bojan', 'Marko', 'Petar', 'Vladimir', 'Nemanja', 'Igor', 'Luka', 'Stefan', 'Miloš'],
+    last: ['Popović', 'Vukčević', 'Radović', 'Ivanović', 'Đukanović', 'Kovačević', 'Bajić', 'Milošević', 'Šehović', 'Nikolić'],
   },
 };
 
 const FOREIGN_NATIONALITIES: Exclude<Nationality, 'ITA'>[] = [
-  'USA', 'USA', 'USA', 'USA', 'SRB', 'FRA', 'ESP', 'LTU', 'GER', 'ARG', 'GRE', 'SLO', 'CRO', 'LAT',
+  'USA', 'USA', 'USA', 'USA', 'SRB', 'FRA', 'ESP', 'LTU', 'GER', 'ARG', 'GRE', 'SLO', 'CRO', 'LAT', 'TUR', 'CAN', 'AUS', 'BRA', 'BIH', 'MNE',
 ];
+
+const usedGeneratedFullNames = new Set<string>();
+
+function normalizeFullNameKey(firstName: string, lastName: string): string {
+  return `${firstName.trim().toLowerCase()} ${lastName.trim().toLowerCase()}`;
+}
+
+export function resetUsedPlayerNames(): void {
+  usedGeneratedFullNames.clear();
+}
+
+export function registerUsedPlayerNames(
+  players: ReadonlyArray<{ firstName: string; lastName: string }>
+): void {
+  for (const p of players) {
+    if (p.firstName && p.lastName) {
+      usedGeneratedFullNames.add(normalizeFullNameKey(p.firstName, p.lastName));
+    }
+  }
+}
+
+function pickUniqueFullName(firstPool: string[], lastPool: string[]): { firstName: string; lastName: string } {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const firstName = pick(firstPool);
+    const lastName = pick(lastPool);
+    const key = normalizeFullNameKey(firstName, lastName);
+    if (!usedGeneratedFullNames.has(key)) {
+      usedGeneratedFullNames.add(key);
+      return { firstName, lastName };
+    }
+  }
+
+  // Fallback deterministico: cerca la prima combinazione non ancora usata
+  const shuffledFirst = [...firstPool].sort(() => Math.random() - 0.5);
+  const shuffledLast = [...lastPool].sort(() => Math.random() - 0.5);
+  for (const firstName of shuffledFirst) {
+    for (const lastName of shuffledLast) {
+      const key = normalizeFullNameKey(firstName, lastName);
+      if (!usedGeneratedFullNames.has(key)) {
+        usedGeneratedFullNames.add(key);
+        return { firstName, lastName };
+      }
+    }
+  }
+
+  const firstName = pick(firstPool);
+  const lastName = pick(lastPool);
+  usedGeneratedFullNames.add(normalizeFullNameKey(firstName, lastName));
+  return { firstName, lastName };
+}
 
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -261,9 +394,10 @@ export function createPlayer(params: {
   age?: number;
   birthDate?: string;
   salary?: number;
-  contractYears?: 1 | 2;
+  contractYears?: 1 | 2 | 3;
   personality?: PlayerPersonality;
   attributes?: Partial<PlayerAttributes>;
+  potential?: number;
 }): Player {
   const nationality: Nationality =
     params.nationality ?? (params.isItalian ? 'ITA' : pick(FOREIGN_NATIONALITIES));
@@ -273,13 +407,16 @@ export function createPlayer(params: {
   if (params.firstName && params.lastName) {
     firstName = params.firstName;
     lastName = params.lastName;
+    usedGeneratedFullNames.add(normalizeFullNameKey(firstName, lastName));
   } else if (nationality === 'ITA') {
-    firstName = pick(ITALIAN_FIRST_NAMES);
-    lastName = pick(ITALIAN_LAST_NAMES);
+    const picked = pickUniqueFullName(ITALIAN_FIRST_NAMES, ITALIAN_LAST_NAMES);
+    firstName = picked.firstName;
+    lastName = picked.lastName;
   } else {
-    const pool = FOREIGN_POOLS[nationality];
-    firstName = pick(pool.first);
-    lastName = pick(pool.last);
+    const pool = FOREIGN_POOLS[nationality] ?? FOREIGN_POOLS.USA!;
+    const picked = pickUniqueFullName(pool.first, pool.last);
+    firstName = picked.firstName;
+    lastName = picked.lastName;
   }
 
   const generatedAttrs = generateAttributes(params.position, params.tier);
@@ -329,11 +466,37 @@ export function createPlayer(params: {
       : randInt(20, 34);
   const age = params.age ?? ageFromBirthDate ?? fallbackAge;
   const personalityPool: PlayerPersonality[] =
-    age <= 23
-      ? ['Giovane ambizioso', 'Professionista', 'Egocentrico']
-      : ['Leader', 'Professionista', 'Professionista', 'Egocentrico'];
+    age <= 22
+      ? ['Giovane ambizioso', 'Giovane ambizioso', 'Professionista', 'Egocentrico']
+      : age >= 30
+      ? ['Leader', 'Professionista', 'Fedele alla maglia', 'Uomo spogliatoio', 'Mercenario']
+      : [
+          'Leader',
+          'Professionista',
+          'Professionista',
+          'Egocentrico',
+          'Mercenario',
+          'Fedele alla maglia',
+          'Uomo spogliatoio',
+        ];
+  const chosenPersonality = params.personality ?? pick(personalityPool);
 
-  const contractYears: 1 | 2 = params.contractYears ?? (Math.random() < 0.6 ? 1 : 2);
+  const shortTermGoal: PlayerShortTermGoal =
+    chosenPersonality === 'Mercenario'
+      ? 'massimizzare_ingaggio'
+      : chosenPersonality === 'Giovane ambizioso' || age <= 22
+      ? Math.random() < 0.65
+        ? 'minutaggio_crescita'
+        : 'salto_categoria'
+      : chosenPersonality === 'Egocentrico'
+      ? 'ruolo_centrale'
+      : chosenPersonality === 'Fedele alla maglia' || age >= 31
+      ? 'stabilita_familiare'
+      : overall >= 76
+      ? 'vincere_titolo'
+      : pick(['salto_categoria', 'ruolo_centrale', 'vincere_titolo', 'stabilita_familiare']);
+
+  const contractYears: 1 | 2 | 3 = params.contractYears ?? (Math.random() < 0.55 ? 1 : Math.random() < 0.78 ? 2 : 3);
   const promisedRole =
     params.rosterSlot === 'starter'
       ? overall >= 78
@@ -375,6 +538,7 @@ export function createPlayer(params: {
     heightCm: params.heightCm ?? randInt(hMin, hMax),
     weightKg: params.weightKg ?? randInt(wMin, wMax),
     nationality,
+    naturalizedNationality: getNaturalizedNationalityForPlayer(firstName, lastName),
     isItalianFormation: params.isItalianFormation ?? nationality === 'ITA',
     primaryPosition: params.position,
     secondaryPosition: params.secondaryPosition ?? secondaryFor(params.position),
@@ -382,13 +546,18 @@ export function createPlayer(params: {
     contractYears,
     condition: randInt(91, 100),
     morale: randInt(72, 88),
-    personality: params.personality ?? pick(personalityPool),
+    personality: chosenPersonality,
+    shortTermGoal,
     injuryProneness: randInt(12, 68),
     promisedRole,
     buyoutClause: Math.round(roundedSalary * contractYears * 0.65),
     injuryWeeks: 0,
     attributes,
     overall,
+    potential:
+      typeof params.potential === 'number' && Number.isFinite(params.potential)
+        ? Math.max(overall, Math.min(96, Math.round(params.potential)))
+        : generateInitialPotential({ age, overall }),
     rosterSlot: params.rosterSlot,
     minutePriority: params.minutePriority,
     seasonStats: {
@@ -420,6 +589,7 @@ const STAFF_SPECIALTIES: Record<StaffRole, string[]> = {
   assistant_coach: ['Matchup Difensivi', 'Pick & Roll Offense', 'Gestione Timeout'],
   fitness_coach: ['Prevenzione Infortuni', 'Recupero Rapido', 'Resistenza Aerobica'],
   scout_director: ['Sviluppo Giovani', 'Valutazione Talenti', 'Scouting Svincolati'],
+  scout: ['Ricerca Perimetrale', 'Scouting Lunghi', 'Talenti Esteri'],
 };
 
 export function createStaffMember(role: StaffRole, targetRating: number): StaffMember {
@@ -437,7 +607,7 @@ export function createStaffMember(role: StaffRole, targetRating: number): StaffM
 }
 
 export function generateStaffMarket(countPerRole = 4): StaffMember[] {
-  const roles: StaffRole[] = ['assistant_coach', 'fitness_coach', 'scout_director'];
+  const roles: StaffRole[] = ['assistant_coach', 'fitness_coach', 'scout_director', 'scout'];
   const list: StaffMember[] = [];
   for (const role of roles) {
     for (let i = 0; i < countPerRole; i++) {
@@ -447,33 +617,129 @@ export function generateStaffMarket(countPerRole = 4): StaffMember[] {
   return list.sort((a, b) => b.rating - a.rating);
 }
 
-export function generateYouthRoster(prestige: number): Player[] {
-  const specs: { position: Position; isItalian: boolean }[] = [
-    { position: 'PG', isItalian: true },
-    { position: 'SG', isItalian: true },
-    { position: 'SF', isItalian: true },
-    { position: 'PF', isItalian: true },
-    { position: 'C', isItalian: true },
-    { position: pick(['PG', 'SG', 'SF', 'PF']), isItalian: true },
-    { position: pick(['PG', 'SG', 'SF']), isItalian: false },
-    { position: pick(['PF', 'C']), isItalian: false },
-  ];
+export function getLocalNationalityForLeague(leagueId?: LeagueId): Nationality {
+  switch (leagueId) {
+    case 'GRE_GBL':
+    case 'GRE_A2':
+      return 'GRE';
+    case 'FRA_LNB':
+    case 'FRA_PROB':
+      return 'FRA';
+    case 'TUR_BSL':
+    case 'TUR_TBL':
+      return 'TUR';
+    case 'ESP_ACB':
+    case 'ESP_FEB1':
+      return 'ESP';
+    case 'GER_BBL':
+      return 'GER';
+    default:
+      return 'ITA';
+  }
+}
 
-  return specs.map(({ position, isItalian }, idx) => {
-    const tier = Math.round(53 + prestige * 0.1 + (idx === 0 || !isItalian ? 4 : randInt(-2, 5)));
+function pickYouthNationality(leagueId: LeagueId | undefined, isLocal: boolean): Nationality {
+  const localNat = getLocalNationalityForLeague(leagueId);
+  if (isLocal) return localNat;
+  const foreignPool = FOREIGN_NATIONALITIES.filter((n) => n !== localNat);
+  return pick(foreignPool.length > 0 ? foreignPool : FOREIGN_NATIONALITIES);
+}
+
+export function generateYouthIntakePlayers(
+  prestige: number,
+  count = 2,
+  seasonYear = 2026,
+  youthLevel = 1,
+  leagueId?: LeagueId
+): Player[] {
+  const positions: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
+  const result: Player[] = [];
+  const usedPositions = new Set<Position>();
+
+  for (let idx = 0; idx < count; idx++) {
+    const availablePositions = positions.filter((pos) => !usedPositions.has(pos));
+    const position = pick(availablePositions.length > 0 ? availablePositions : positions);
+    usedPositions.add(position);
+    const isLocal = idx === 0 ? true : Math.random() < 0.8;
+    const nationality = pickYouthNationality(leagueId, isLocal);
+    const age = randInt(17, 18);
+    const tier = Math.round(
+      52 + prestige * 0.1 + (youthLevel - 1) * 1.5 + randInt(-2, 4)
+    );
     const p = createPlayer({
       position,
       tier,
-      isItalian,
+      isItalian: isLocal,
+      nationality,
+      isItalianFormation: isLocal,
+      rosterSlot: 'reserve',
+      minutePriority: 'Bassa',
+    });
+    const salary = randInt(18, 26) * 1000;
+    const youthUpsideBonus =
+      (prestige >= 78 ? 3 : prestige >= 62 ? 2 : 1) + (youthLevel >= 4 ? 1 : 0);
+    const potential = generateInitialPotential({
+      age,
+      overall: p.overall,
+      youthUpsideBonus,
+    });
+    result.push({
+      ...p,
+      id: `u19_${seasonYear}_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+      age,
+      potential,
+      formationCountry: isLocal ? getLocalNationalityForLeague(leagueId) : undefined,
+      birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${seasonYear - age}`,
+      salary,
+      contractYears: 2,
+      buyoutClause: Math.round(salary * 1.2),
+      personality: idx % 2 === 0 ? 'Giovane ambizioso' : 'Professionista',
+      promisedRole: 'Giocatore di rotazione',
+      targetMinutes: 0,
+    });
+  }
+
+  return result;
+}
+
+export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Player[] {
+  const specs: { position: Position; isLocal: boolean }[] = [
+    { position: 'PG', isLocal: true },
+    { position: 'SG', isLocal: true },
+    { position: 'SF', isLocal: true },
+    { position: 'PF', isLocal: true },
+    { position: 'C', isLocal: true },
+    { position: pick(['PG', 'SG', 'SF', 'PF']), isLocal: true },
+    { position: pick(['PG', 'SG', 'SF']), isLocal: false },
+    { position: pick(['PF', 'C']), isLocal: false },
+  ];
+
+  return specs.map(({ position, isLocal }, idx) => {
+    const nationality = pickYouthNationality(leagueId, isLocal);
+    const tier = Math.round(53 + prestige * 0.1 + (idx === 0 || !isLocal ? 4 : randInt(-2, 5)));
+    const p = createPlayer({
+      position,
+      tier,
+      isItalian: isLocal,
+      nationality,
+      isItalianFormation: isLocal,
       rosterSlot: 'reserve',
       minutePriority: 'Bassa',
     });
     const age = randInt(17, 19);
     const salary = randInt(18, 28) * 1000;
+    const youthUpsideBonus = prestige >= 78 ? 3 : prestige >= 62 ? 2 : 1;
+    const potential = generateInitialPotential({
+      age,
+      overall: p.overall,
+      youthUpsideBonus,
+    });
     return {
       ...p,
       id: `u19_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       age,
+      potential,
+      formationCountry: isLocal ? getLocalNationalityForLeague(leagueId) : undefined,
       birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${2026 - age}`,
       salary,
       contractYears: 2,
@@ -488,53 +754,26 @@ export function generateYouthRoster(prestige: number): Player[] {
 export function generateLeagueTeams(): Team[] {
   const editorDb = loadEditorDatabase();
   const effectiveTemplates = getEffectiveTeamTemplates(editorDb);
+  resetUsedPlayerNames();
+  for (const tpl of effectiveTemplates) {
+    const customRoster = getEffectiveRosterTemplatesForTeam(tpl.id, editorDb);
+    registerUsedPlayerNames(customRoster);
+  }
 
   return effectiveTemplates.map((tpl) => {
     const salaryScale = tpl.budget / 3200000;
     const customRoster = getEffectiveRosterTemplatesForTeam(tpl.id, editorDb);
-    const { maxForeign } = getForeignLimitForLeague(tpl.leagueId);
 
-    // Se la rosa ha più di 12 giocatori (es. LBA reale), seleziona fino a 12 attivi
-    // rispettando il limite stranieri (maxForeign) e mettendo gli altri in tribuna ('reserve').
-    const activeIndices = new Set<number>();
-    let selectedForeign = 0;
-    for (let i = 0; i < customRoster.length && activeIndices.size < 12; i++) {
-      if (customRoster[i].isItalianFormation) {
-        activeIndices.add(i);
-      } else if (selectedForeign < maxForeign) {
-        activeIndices.add(i);
-        selectedForeign++;
-      }
-    }
-    for (let i = 0; i < customRoster.length && activeIndices.size < 12; i++) {
-      if (!activeIndices.has(i) && (customRoster[i].isItalianFormation || selectedForeign < maxForeign)) {
-        activeIndices.add(i);
-        if (!customRoster[i].isItalianFormation) selectedForeign++;
-      }
-    }
-
-    let activeAssigned = 0;
-    const roster = customRoster.map((spec, idx) => {
-      const isActive = activeIndices.has(idx);
-      const slot: RosterSlot = !isActive
-        ? 'reserve'
-        : activeAssigned < 5
-          ? 'starter'
-          : 'bench';
-      const prio: MinutePriority = !isActive
-        ? 'Bassa'
-        : activeAssigned < 5
-          ? 'Alta'
-          : activeAssigned < 10
-            ? 'Media'
-            : 'Bassa';
-      if (isActive) activeAssigned++;
-      return createPlayer({
+    // Se la rosa ha più di 12 giocatori (es. LBA/GBL reale), autoFixRosterLineup seleziona
+    // i migliori 12 attivi e il quintetto base posizionale PG-SG-SF-PF-C rispettando le quote.
+    const leagueFormationCountry = getLocalNationalityForLeague(tpl.leagueId);
+    const rawRoster = customRoster.map((spec) => ({
+      ...createPlayer({
         position: spec.primaryPosition,
         tier: spec.overall,
         isItalian: spec.isItalianFormation,
-        rosterSlot: slot,
-        minutePriority: prio,
+        rosterSlot: 'bench',
+        minutePriority: 'Media',
         salaryScale: Math.max(0.02, Math.min(1.45, salaryScale)),
         firstName: spec.firstName,
         lastName: spec.lastName,
@@ -550,8 +789,11 @@ export function generateLeagueTeams(): Team[] {
         contractYears: spec.contractYears,
         personality: spec.personality,
         attributes: spec.attributes,
-      });
-    });
+        potential: spec.potential,
+      }),
+      formationCountry: spec.isItalianFormation ? leagueFormationCountry : undefined,
+    }));
+    const roster = autoFixRosterLineup(rawRoster, tpl.leagueId);
 
     // Scala leggermente gli stipendi se il totale supera l'88% del budget iniziale
     const totalWage = roster.reduce((s, p) => s + p.salary, 0);
@@ -565,6 +807,12 @@ export function generateLeagueTeams(): Team[] {
       });
     }
 
+    const rosterWageBill = roster.reduce((s, p) => s + p.salary, 0);
+    const calibratedBudget = Math.max(
+      tpl.budget,
+      Math.round((rosterWageBill * 1.08) / 5000) * 5000
+    );
+
     return {
       id: tpl.id,
       name: tpl.name,
@@ -576,15 +824,24 @@ export function generateLeagueTeams(): Team[] {
       secondaryColor: tpl.secondaryColor,
       leagueId: tpl.leagueId,
       euroCup: tpl.euroCup,
-      budget: tpl.budget,
+      budget: calibratedBudget,
+      cash: computeInitialClubCash(calibratedBudget, tpl.prestige, tpl.euroCup),
       prestige: tpl.prestige,
+      headCoach: generateOpponentCoachForTeam({
+        teamId: tpl.id,
+        prestige: tpl.prestige,
+        leagueId: tpl.leagueId,
+        tactics: tpl.defaultTactics,
+      }),
+      facilities: normalizeClubFacilities(undefined, tpl.leagueId, tpl.prestige),
       tactics: { ...tpl.defaultTactics },
       roster,
-      youthRoster: generateYouthRoster(tpl.prestige),
+      youthRoster: generateYouthRoster(tpl.prestige, tpl.leagueId),
       staff: {
         assistant_coach: createStaffMember('assistant_coach', Math.round(45 + tpl.prestige * 0.4)),
         fitness_coach: createStaffMember('fitness_coach', Math.round(44 + tpl.prestige * 0.4)),
         scout_director: createStaffMember('scout_director', Math.round(44 + tpl.prestige * 0.4)),
+        scout: createStaffMember('scout', Math.round(44 + tpl.prestige * 0.4)),
       },
       training: {
         focus: 'Tattica Pre-Partita',
@@ -607,6 +864,26 @@ const OTHER_FOREIGN_NATS: Exclude<Nationality, 'ITA' | 'USA'>[] = [
   'CRO',
   'LAT',
 ];
+
+function inferGeneratedFreeAgentLeague(
+  tier: number,
+  isItalian: boolean,
+  idx: number
+): string {
+  if (tier < 58) {
+    return isItalian || idx % 3 !== 0 ? 'ITA_B' : 'ITA_A2';
+  }
+  if (tier < 68) {
+    if (isItalian) {
+      return idx % 4 === 0 ? 'ITA_LBA' : 'ITA_A2';
+    }
+    return ['ITA_A2', 'FRA_LNB', 'GRE_GBL', 'ESP_ACB'][idx % 4];
+  }
+  if (isItalian) {
+    return 'ITA_LBA';
+  }
+  return ['ITA_LBA', 'ESP_ACB', 'FRA_LNB', 'GRE_GBL'][idx % 4];
+}
 
 export function generateFreeAgents(count = 140): Player[] {
   const positions: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -640,8 +917,8 @@ export function generateFreeAgents(count = 140): Player[] {
         ? randInt(57, 68)
         : randInt(68, 79);
     const scale = tier < 54 ? 0.1 : tier < 65 ? 0.32 : 0.85;
-    list.push(
-      createPlayer({
+    list.push({
+      ...createPlayer({
         position: pos,
         tier,
         isItalian,
@@ -650,16 +927,17 @@ export function generateFreeAgents(count = 140): Player[] {
         rosterSlot: 'bench',
         minutePriority: 'Media',
         salaryScale: scale,
-      })
-    );
+      }),
+      lastLeague: inferGeneratedFreeAgentLeague(tier, isItalian, i),
+    });
   }
 
   // Aggiungi eventuali Free Agent creati dall'utente nell'Editor Database
   const db = loadEditorDatabase();
-  for (const tpl of db.freeAgents ?? []) {
+  for (const [idx, tpl] of (db.freeAgents ?? []).entries()) {
     const scale = tpl.overall < 54 ? 0.1 : tpl.overall < 65 ? 0.32 : 0.85;
-    list.push(
-      createPlayer({
+    list.push({
+      ...createPlayer({
         position: tpl.primaryPosition,
         tier: tpl.overall,
         isItalian: tpl.isItalianFormation,
@@ -679,17 +957,70 @@ export function generateFreeAgents(count = 140): Player[] {
         rosterSlot: 'bench',
         minutePriority: 'Media',
         salaryScale: scale,
-      })
-    );
+      }),
+      lastLeague: inferGeneratedFreeAgentLeague(tpl.overall, tpl.isItalianFormation, idx),
+    });
   }
 
   return list.sort((a, b) => b.overall - a.overall);
 }
 
+export function generateNcaaFreeAgents(seasonYear: number): Player[] {
+  const simulationYear = seasonYear - 2026 + 1;
+  if (simulationYear < 2 || simulationYear > 5) {
+    return [];
+  }
+
+  const refDate = getSeasonAgeReferenceDate(seasonYear);
+  return NCAA_PROSPECTS.filter((seed) => seed.unlockYear === simulationYear)
+    .map((seed, idx) => {
+      const age = computeAgeFromBirthDate(seed.birthDate, refDate);
+      const base = createPlayer({
+        position: seed.primaryPosition,
+        tier: seed.overall,
+        isItalian: seed.isItalianFormation,
+        firstName: seed.firstName,
+        lastName: seed.lastName,
+        jerseyNumber: seed.jerseyNumber,
+        nationality: seed.nationality,
+        isItalianFormation: seed.isItalianFormation,
+        secondaryPosition: seed.secondaryPosition,
+        heightCm: seed.heightCm,
+        weightKg: seed.weightKg,
+        age,
+        birthDate: seed.birthDate,
+        salary: seed.salary,
+        contractYears: 1,
+        potential: seed.potential,
+        rosterSlot: 'bench',
+        minutePriority: 'Media',
+        personality: idx % 2 === 0 ? 'Giovane ambizioso' : 'Professionista',
+      });
+      return {
+        ...base,
+        id: seed.id,
+        overall: seed.overall,
+        potential: seed.potential,
+        lastLeague: 'NCAA',
+        promisedRole:
+          seed.overall >= 70
+            ? ('Sesto uomo' as const)
+            : ('Giocatore di rotazione' as const),
+      };
+    })
+    .sort((a, b) => b.overall - a.overall);
+}
+
 /**
- * Genera calendario Girone all'italiana (Andata + Ritorno) per ciascun campionato
+ * Genera calendario Girone all'italiana (Andata + Ritorno) con tabelle di Berger canoniche:
+ * - Alternanza stretta Casa / Trasferta per tutto il campionato (al massimo 1 singolo break per girone, mai 3 di fila).
+ * - Se `priorityAlternatingTeamId` è specificato, quel club viene collocato nello slot pivot a 0 break
+ *   (alternanza perfetta 100% Casa–Trasferta–Casa–Trasferta dall'inizio alla fine della stagione).
  */
-export function generateSchedule(teams: Team[]): ScheduledGame[] {
+export function generateSchedule(
+  teams: Team[],
+  priorityAlternatingTeamId?: string
+): ScheduledGame[] {
   const byLeague = new Map<string, Team[]>();
   for (const t of teams) {
     const lid = t.leagueId ?? 'ITA_LBA';
@@ -701,49 +1032,99 @@ export function generateSchedule(teams: Team[]): ScheduledGame[] {
   const allGames: ScheduledGame[] = [];
 
   for (const [leagueId, leagueTeams] of byLeague.entries()) {
+    if (leagueId === 'EUR_REST') continue;
     const teamIds = leagueTeams.map((t) => t.id);
     if (teamIds.length < 2) continue;
-    if (teamIds.length % 2 === 1) teamIds.push('BYE');
+
+    // Colloca l'eventuale squadra prioritaria (utente) in ultima posizione (slot pivot a 0 break)
+    if (priorityAlternatingTeamId) {
+      const pIdx = teamIds.indexOf(priorityAlternatingTeamId);
+      if (pIdx >= 0 && pIdx !== teamIds.length - 1) {
+        teamIds.splice(pIdx, 1);
+        teamIds.push(priorityAlternatingTeamId);
+      }
+    }
+
+    if (teamIds.length % 2 === 1) {
+      // Se dispari, inserisci BYE prima del pivot così il pivot resta fisso in coda
+      teamIds.splice(teamIds.length - 1, 0, 'BYE');
+    }
 
     const n = teamIds.length;
+    const m = n - 1;
     const half = n / 2;
-    const roundsFirstHalf = n - 1;
+    const fixed = teamIds[n - 1];
+    const rawRounds: ScheduledGame[][] = [];
 
-    const rotating = teamIds.slice(1);
-    const fixed = teamIds[0];
-    const firstHalfGames: ScheduledGame[] = [];
+    for (let r = 0; r < m; r++) {
+      const startIdx = (r * half) % m;
+      const roundGames: ScheduledGame[] = [];
+      let matchSlot = 1;
 
-    for (let r = 0; r < roundsFirstHalf; r++) {
-      const roundNum = r + 1;
-      const currentOrder = [fixed, ...rotating];
-
-      for (let i = 0; i < half; i++) {
-        const t1 = currentOrder[i];
-        const t2 = currentOrder[n - 1 - i];
-        if (t1 === 'BYE' || t2 === 'BYE') continue;
-        const swap = (r + i) % 2 === 1;
-        firstHalfGames.push({
-          id: `g_${leagueId}_r${roundNum}_${i + 1}`,
+      // Coppia pivot (i = 0): il pivot alterna rigorosamente C/T ad ogni giornata
+      const pivotOpp = teamIds[startIdx];
+      if (pivotOpp !== 'BYE' && fixed !== 'BYE') {
+        const fixedIsHome = r % 2 === 0;
+        roundGames.push({
+          id: `g_${leagueId}_r${r + 1}_${matchSlot++}`,
           leagueId: leagueId as Team['leagueId'],
-          round: roundNum,
-          homeTeamId: swap ? t2 : t1,
-          awayTeamId: swap ? t1 : t2,
+          round: r + 1,
+          homeTeamId: fixedIsHome ? fixed : pivotOpp,
+          awayTeamId: fixedIsHome ? pivotOpp : fixed,
           played: false,
         });
       }
 
-      const last = rotating.pop()!;
-      rotating.unshift(last);
+      // Altre coppie canoniche di Berger (i = 1 .. half - 1)
+      for (let i = 1; i < half; i++) {
+        const homeId = teamIds[(startIdx + i) % m];
+        const awayId = teamIds[(startIdx - i + m) % m];
+        if (homeId === 'BYE' || awayId === 'BYE') continue;
+        roundGames.push({
+          id: `g_${leagueId}_r${r + 1}_${matchSlot++}`,
+          leagueId: leagueId as Team['leagueId'],
+          round: r + 1,
+          homeTeamId: homeId,
+          awayTeamId: awayId,
+          played: false,
+        });
+      }
+
+      rawRounds.push(roundGames);
     }
 
-    const secondHalfGames: ScheduledGame[] = firstHalfGames.map((g, idx) => ({
-      id: `g_${leagueId}_r${g.round + roundsFirstHalf}_${(idx % half) + 1}`,
-      leagueId: leagueId as Team['leagueId'],
-      round: g.round + roundsFirstHalf,
-      homeTeamId: g.awayTeamId,
-      awayTeamId: g.homeTeamId,
-      played: false,
-    }));
+    // Andata in ordine canonico di Berger (0..m-1) e Ritorno speculare inverso (m-1..0) a campi invertiti:
+    // al giro di boa OGNI squadra inverte casa/trasferta -> 0 break totali per il pivot (squadra utente)
+    // su tutto il campionato e nessuna squadra ha mai 3 gare consecutive in casa o in trasferta.
+    const firstOrder = Array.from({ length: m }, (_, idx) => idx);
+    const secondOrder = Array.from({ length: m }, (_, idx) => m - 1 - idx);
+
+    const firstHalfGames: ScheduledGame[] = [];
+    firstOrder.forEach((srcIdx, pos) => {
+      const roundNum = pos + 1;
+      rawRounds[srcIdx].forEach((g, gIdx) => {
+        firstHalfGames.push({
+          ...g,
+          id: `g_${leagueId}_r${roundNum}_${gIdx + 1}`,
+          round: roundNum,
+        });
+      });
+    });
+
+    const secondHalfGames: ScheduledGame[] = [];
+    secondOrder.forEach((srcIdx, pos) => {
+      const roundNum = m + pos + 1;
+      rawRounds[srcIdx].forEach((g, gIdx) => {
+        secondHalfGames.push({
+          ...g,
+          id: `g_${leagueId}_r${roundNum}_${gIdx + 1}`,
+          round: roundNum,
+          homeTeamId: g.awayTeamId,
+          awayTeamId: g.homeTeamId,
+          played: false,
+        });
+      });
+    });
 
     allGames.push(...firstHalfGames, ...secondHalfGames);
   }
@@ -776,4 +1157,95 @@ export function generateInitialNews(userTeam: Team): NewsItem[] {
       body: 'Giocatori di ogni fascia tecnica sono senza contratto e pronti a firmare per rinforzare i roster.',
     },
   ];
+}
+
+/**
+ * Determina se un giocatore si ritira a fine stagione (35–36 anni fascia principale,
+ * rare eccezioni d'élite a 37, ritiro automatico a 38+).
+ */
+export function shouldPlayerRetire(
+  player: Pick<Player, 'age' | 'overall'>,
+  rng: () => number = Math.random
+): boolean {
+  if (player.age < 35) return false;
+  if (player.age >= 38) return true;
+  if (player.age === 37) {
+    return rng() < (player.overall >= 75 ? 0.75 : 0.92);
+  }
+  if (player.age === 36) {
+    if (player.overall >= 74) return rng() < 0.35;
+    if (player.overall >= 65) return rng() < 0.7;
+    return rng() < 0.85;
+  }
+  // age === 35
+  if (player.overall >= 75) return rng() < 0.15;
+  if (player.overall >= 65) return rng() < 0.45;
+  return rng() < 0.65;
+}
+
+/**
+ * Decide se un giocatore ritirato lascia un regen (100% stelle >=75, ~65% fascia 60-74, 0% sotto 60)
+ * per mantenere una commistione naturale tra regen e giovani/FA casuali.
+ */
+export function shouldSpawnRegenForRetiredPlayer(
+  player: Pick<Player, 'overall' | 'potential'>,
+  rng: () => number = Math.random
+): boolean {
+  const peak = Math.max(player.overall, player.potential ?? player.overall);
+  if (peak < 60) return false;
+  if (peak >= 75) return true;
+  return rng() < 0.65;
+}
+
+/**
+ * Genera un regen 17–19enne che eredita nazionalità, formazione, ruolo e fascia di potenziale
+ * del giocatore ritirato, partendo con OVR da giovane prospetto.
+ */
+export function createRegenFromRetiredPlayer(
+  retired: Player,
+  options: {
+    seasonYear: number;
+    leagueId?: string;
+    isYouthTarget?: boolean;
+  }
+): Player {
+  const age = randInt(17, 19);
+  const peak = Math.max(retired.overall + 3, retired.potential ?? retired.overall);
+  const targetPotential = Math.max(62, Math.min(94, Math.round(peak + randInt(-2, 3))));
+  const startingOvr = Math.max(
+    46,
+    Math.min(64, Math.round(targetPotential - randInt(16, 23)))
+  );
+  const isYouth = Boolean(options.isYouthTarget);
+
+  const base = createPlayer({
+    position: retired.primaryPosition,
+    secondaryPosition: retired.secondaryPosition ?? undefined,
+    tier: startingOvr,
+    isItalian: retired.isItalianFormation,
+    nationality: retired.nationality,
+    isItalianFormation: retired.isItalianFormation,
+    age,
+    potential: targetPotential,
+    rosterSlot: isYouth ? 'reserve' : 'bench',
+    minutePriority: isYouth ? 'Bassa' : 'Media',
+    salaryScale: isYouth ? 0.08 : 0.16,
+  });
+
+  const salary = randInt(18, 34) * 1000;
+  return {
+    ...base,
+    id: nextId('regen'),
+    age,
+    potential: Math.max(base.overall + 4, targetPotential),
+    formationCountry: retired.formationCountry,
+    lastLeague: options.leagueId ?? retired.lastLeague,
+    birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${options.seasonYear - age}`,
+    salary,
+    contractYears: isYouth ? 2 : 1,
+    buyoutClause: Math.round(salary * (isYouth ? 1.5 : 0.65)),
+    personality: Math.random() < 0.6 ? 'Giovane ambizioso' : 'Professionista',
+    promisedRole: 'Giocatore di rotazione',
+    targetMinutes: isYouth ? 0 : base.targetMinutes,
+  };
 }

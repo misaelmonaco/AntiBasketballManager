@@ -76,6 +76,13 @@ export function applyMatchStatsToTeams(teams: Team[], match: MatchState): Team[]
   for (const p of match.home.players) boxMap.set(p.playerId, p);
   for (const p of match.away.players) boxMap.set(p.playerId, p);
 
+  const shotsByPlayer = new Map<string, NonNullable<MatchState['shotLog']>>();
+  for (const sh of match.shotLog ?? []) {
+    const arr = shotsByPlayer.get(sh.playerId) ?? [];
+    arr.push(sh);
+    shotsByPlayer.set(sh.playerId, arr);
+  }
+
   return teams.map((team) => {
     if (team.id !== match.home.teamId && team.id !== match.away.teamId) {
       return team;
@@ -128,6 +135,14 @@ export function applyMatchStatsToTeams(teams: Team[], match: MatchState): Team[]
           pir: box.pir,
         };
 
+        const newShots = (shotsByPlayer.get(player.id) ?? []).map((sh) => ({
+          hx: sh.hx,
+          hy: sh.hy,
+          made: sh.made,
+          pts: sh.pts,
+        }));
+        const mergedShotChart = [...(s.shotChart ?? []), ...newShots].slice(-220);
+
         return {
           ...player,
           condition: Math.max(76, Math.min(100, Math.round(box.stamina + 18))),
@@ -150,6 +165,7 @@ export function applyMatchStatsToTeams(teams: Team[], match: MatchState): Team[]
             ftm: s.ftm + box.ftm,
             fta: s.fta + box.fta,
             pir: s.pir + box.pir,
+            shotChart: mergedShotChart,
           },
           gameLog: [logEntry, ...(player.gameLog ?? [])].slice(0, 60),
         };
@@ -162,9 +178,11 @@ export function createPlayoffQuarterfinals(
   standings: StandingRow[],
   leagueId?: LeagueId
 ): PlayoffSeries[] {
+  if (leagueId === 'ITA_B_INT') return [];
   // In Serie A2 la 1ª sale direttamente in LBA e i playoff coinvolgono i posti 2–9.
   const startIdx = leagueId === 'ITA_A2' ? 1 : 0;
   const top8 = standings.slice(startIdx, startIdx + 8);
+  if (top8.length < 8) return [];
   const pairs: [number, number][] = [
     [0, 7], // 1 vs 8 (oppure 2 vs 9 in A2)
     [3, 4], // 4 vs 5 (oppure 5 vs 6 in A2)
@@ -182,6 +200,25 @@ export function createPlayoffQuarterfinals(
     lowerSeedWins: 0,
     games: [],
   }));
+}
+
+export function createLbaPlayoutSeries(
+  standings: StandingRow[]
+): PlayoffSeries | undefined {
+  if (standings.length < 4) return undefined;
+  // Terzultima (14ª, idx n-3) vs Penultima (15ª, idx n-2)
+  const higher = standings[standings.length - 3];
+  const lower = standings[standings.length - 2];
+  return {
+    id: 'po_playout_lba',
+    stage: 'Playout',
+    bestOf: 3,
+    higherSeedId: higher.teamId,
+    lowerSeedId: lower.teamId,
+    higherSeedWins: 0,
+    lowerSeedWins: 0,
+    games: [],
+  };
 }
 
 export function getNextPlayoffGameTeams(series: PlayoffSeries): {

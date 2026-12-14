@@ -1,4 +1,5 @@
 import { Player } from '../types';
+import { getCombinedSeasonStats } from './careerStatsUtils';
 
 export interface PlayerPerGameStats {
   gp: number;
@@ -19,7 +20,7 @@ export interface PlayerPerGameStats {
 }
 
 export function computePlayerPerGameStats(p: Player): PlayerPerGameStats {
-  const s = p.seasonStats;
+  const s = getCombinedSeasonStats(p);
   const gp = s.gamesPlayed;
   if (gp <= 0) {
     return {

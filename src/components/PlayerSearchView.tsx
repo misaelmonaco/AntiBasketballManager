@@ -1,5 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
+import {
+  calculateWageBill,
+  formatEuro,
+  getLocalFilterLabelForLeague,
+  isPlayerLocalForLeague,
+} from '../engine/ratings';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Player, Position } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
@@ -163,8 +168,9 @@ export const PlayerSearchView: React.FC = () => {
         return false;
       }
       if (posFilter !== 'ALL' && p.primaryPosition !== posFilter) return false;
-      if (natFilter === 'ITA' && !p.isItalianFormation) return false;
-      if (natFilter === 'FOREIGN' && p.isItalianFormation) return false;
+      const isLocal = isPlayerLocalForLeague(p, userTeam?.leagueId);
+      if (natFilter === 'ITA' && !isLocal) return false;
+      if (natFilter === 'FOREIGN' && isLocal) return false;
       if (ageFilter === 'U20' && p.age > 20) return false;
       if (ageFilter === 'U22' && p.age > 22) return false;
       if (ageFilter === '23_27' && (p.age < 23 || p.age > 27)) return false;
@@ -265,11 +271,16 @@ export const PlayerSearchView: React.FC = () => {
     sortDir,
   ]);
 
-  if (!career || !userTeam) return null;
+  if (!career) return null;
 
-  const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
-  const scoutRating = userTeam.staff?.scout_director?.rating ?? 60;
-  const scoutedSet = new Set(career.scoutedPlayerIds);
+  const isObserver = Boolean(career.observerMode);
+  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
+  const scoutRating = isObserver
+    ? 99
+    : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
+  const scoutedSet = isObserver
+    ? new Set(allIndexed.map((e) => e.player.id))
+    : new Set(career.scoutedPlayerIds);
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
   const shortlistSet = new Set(career.shortlistPlayerIds ?? []);
 
@@ -279,13 +290,17 @@ export const PlayerSearchView: React.FC = () => {
         eyebrow="Database & Osservatori"
         title={`Ricerca Avanzata & Scouting (${filteredSorted.length} trovati)`}
         subtitle={
-          <>
-            Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
-            <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
-              {formatEuro(freeCap)}
-            </span>{' '}
-            • Database globale: tutti i club italiani + svincolati
-          </>
+          isObserver ? (
+            <>Modalità Simulazione • Database globale: tutti i 237 club + svincolati e regen</>
+          ) : (
+            <>
+              Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
+              <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
+                {formatEuro(freeCap)}
+              </span>{' '}
+              • Database globale: tutti i club + svincolati
+            </>
+          )
         }
       />
 
@@ -294,6 +309,7 @@ export const PlayerSearchView: React.FC = () => {
         sourceFilter={sourceFilter}
         posFilter={posFilter}
         natFilter={natFilter}
+        localFilterLabel={getLocalFilterLabelForLeague(userTeam?.leagueId)}
         ageFilter={ageFilter}
         contractFilter={contractFilter}
         minOvr={minOvr}
@@ -354,7 +370,7 @@ export const PlayerSearchView: React.FC = () => {
         }
       />
 
-      {negotiation && (
+      {negotiation && userTeam && (
         <ContractNegotiationModal
           player={negotiation.player}
           mode={negotiation.mode}
@@ -363,21 +379,30 @@ export const PlayerSearchView: React.FC = () => {
           rivalTeamName={negotiation.fromTeamName}
           isScouted={scoutedSet.has(negotiation.player.id)}
           onClose={() => setNegotiation(null)}
-          onSubmit={(salary, years, role) =>
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
             negotiation.mode === 'free_agent'
-              ? negotiateFreeAgent(negotiation.player.id, salary, years, role)
+              ? negotiateFreeAgent(
+                  negotiation.player.id,
+                  salary,
+                  years,
+                  role,
+                  signingBonus,
+                  sixMonthExitClause
+                )
               : buyoutRivalPlayer(
                   negotiation.fromTeamId!,
                   negotiation.player.id,
                   salary,
                   years,
-                  role
+                  role,
+                  signingBonus,
+                  sixMonthExitClause
                 )
           }
         />
       )}
 
-      {loanModal && (
+      {loanModal && userTeam && (
         <MarketLoanModal
           player={loanModal.player}
           fromTeamName={loanModal.fromTeamName}
@@ -397,7 +422,7 @@ export const PlayerSearchView: React.FC = () => {
         />
       )}
 
-      {tradeTarget && (
+      {tradeTarget && userTeam && (
         <MarketTradeModal
           rivalTeamName={tradeTarget.fromTeamName}
           requestedPlayer={tradeTarget.player}

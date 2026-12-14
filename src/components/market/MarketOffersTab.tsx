@@ -16,6 +16,8 @@ interface MarketOffersTabProps {
   onRespondOffer: (offerId: string, accept: boolean) => void;
   onCounterOffer: (offerId: string, requestedAmount: number) => BuyoutCounterFeedback;
   onToggleTransferList: (playerId: string) => void;
+  onToggleLoanList: (playerId: string) => void;
+  onExerciseLoanBuyout: (playerId: string) => void;
 }
 
 function roundToFiveK(amount: number, minAmount: number): number {
@@ -59,6 +61,8 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
   onRespondOffer,
   onCounterOffer,
   onToggleTransferList,
+  onToggleLoanList,
+  onExerciseLoanBuyout,
 }) => {
   const [negotiatingOfferId, setNegotiatingOfferId] = useState<string | null>(null);
   const [counterAmount, setCounterAmount] = useState<number>(0);
@@ -108,11 +112,11 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
       <div className="fm-card rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-white">
-            Offerte di Buyout Ricevute per i Tuoi Giocatori
+            Offerte Ricevute (Buyout & Prestiti)
           </h2>
           {incomingOffers.length > 0 && (
             <span className="text-xs text-slate-400">
-              Puoi accettare subito, rifiutare o contrattare un rilancio (max 3 round)
+              Accetta, rifiuta o contratta le offerte di buyout (max 3 round) oppure approva le richieste di prestito
             </span>
           )}
         </div>
@@ -171,17 +175,26 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                           {off.fromTeamName} vuole{' '}
                           <span className="text-orange-400">{off.playerName}</span>
                         </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${
+                            off.offerType === 'loan'
+                              ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
+                              : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                          }`}
+                        >
+                          {off.offerType === 'loan' ? 'Prestito' : 'Buyout'}
+                        </span>
                         {off.reason && (
                           <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold">
                             {off.reason}
                           </span>
                         )}
-                        {roundsUsed > 0 && !off.isFinalOffer && (
+                        {roundsUsed > 0 && !off.isFinalOffer && off.offerType !== 'loan' && (
                           <span className="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">
                             Trattativa {roundsUsed}/3
                           </span>
                         )}
-                        {off.isFinalOffer && (
+                        {off.isFinalOffer && off.offerType !== 'loan' && (
                           <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
                             Offerta Definitiva
                           </span>
@@ -189,23 +202,37 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                       </div>
 
                       <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span>
-                          Offerta Buyout:{' '}
-                          <span className="text-emerald-400 font-extrabold">
-                            {formatEuro(off.buyoutAmount)}
+                        {off.offerType === 'loan' ? (
+                          <span>
+                            Proposta Prestito Stagionale • Copertura ingaggio{' '}
+                            <span className="text-sky-300 font-extrabold">
+                              {off.loanSalarySharePct ?? 75}%
+                            </span>
                           </span>
-                        </span>
-                        {gainedDelta > 0 && (
+                        ) : (
+                          <span>
+                            Offerta Buyout:{' '}
+                            <span className="text-emerald-400 font-extrabold">
+                              {formatEuro(off.buyoutAmount)}
+                            </span>
+                          </span>
+                        )}
+                        {off.offerType !== 'loan' && gainedDelta > 0 && (
                           <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
                             +{formatEuro(gainedDelta)} da {formatEuro(initialAmount)}
                           </span>
                         )}
-                        {player && clause !== null && (
+                        {player && clause !== null && off.offerType !== 'loan' && (
                           <span>
                             • [{player.primaryPosition}] OVR {player.overall} • Clausola{' '}
                             <span className="text-slate-200 font-semibold">
                               {formatEuro(clause)}
                             </span>
+                          </span>
+                        )}
+                        {player && off.offerType === 'loan' && (
+                          <span>
+                            • [{player.primaryPosition}] OVR {player.overall} • Età {player.age}
                           </span>
                         )}
                         <span>• Giornata {off.round}</span>
@@ -219,24 +246,26 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                         className="flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        Accetta e Incassa
+                        {off.offerType === 'loan' ? 'Accetta Prestito' : 'Accetta e Incassa'}
                       </button>
 
-                      <button
-                        type="button"
-                        disabled={Boolean(off.isFinalOffer)}
-                        onClick={() => openNegotiation(off)}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border font-bold text-xs transition ${
-                          off.isFinalOffer
-                            ? 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
-                            : isNegotiating
-                            ? 'bg-amber-500 text-slate-950 border-amber-400 cursor-pointer'
-                            : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/50 text-amber-300 cursor-pointer'
-                        }`}
-                      >
-                        <Handshake className="w-3.5 h-3.5" />
-                        {off.isFinalOffer ? 'Definitiva' : 'Contratta'}
-                      </button>
+                      {off.offerType !== 'loan' && (
+                        <button
+                          type="button"
+                          disabled={Boolean(off.isFinalOffer)}
+                          onClick={() => openNegotiation(off)}
+                          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl border font-bold text-xs transition ${
+                            off.isFinalOffer
+                              ? 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
+                              : isNegotiating
+                              ? 'bg-amber-500 text-slate-950 border-amber-400 cursor-pointer'
+                              : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/50 text-amber-300 cursor-pointer'
+                          }`}
+                        >
+                          <Handshake className="w-3.5 h-3.5" />
+                          {off.isFinalOffer ? 'Definitiva' : 'Contratta'}
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -396,52 +425,97 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
           <div>
             <h2 className="text-base font-bold text-white flex items-center gap-2">
               <Tag className="w-4 h-4 text-amber-400" />
-              Lista Trasferimenti (Metti sul Mercato)
+              Lista Trasferimenti & Lista Prestiti
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              I giocatori messi sul mercato attirano subito l’interesse di altri club con offerte di buyout.
+              Metti i tuoi giocatori sul mercato per ricevere offerte di buyout oppure in Lista Prestiti per cederli temporaneamente. I giocatori già in prestito non sono cedibili.
             </p>
           </div>
-          <span className="text-xs font-bold text-amber-300">
-            {roster.filter((p) => p.onTransferList).length} sul mercato
-          </span>
+          <div className="flex items-center gap-3 text-xs font-bold">
+            <span className="text-amber-300">
+              {roster.filter((p) => p.onTransferList).length} sul mercato
+            </span>
+            <span className="text-sky-300">
+              {roster.filter((p) => p.onLoanList).length} in lista prestiti
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
           {[...roster]
             .sort(
               (a, b) =>
-                Number(Boolean(b.onTransferList)) - Number(Boolean(a.onTransferList)) ||
+                Number(Boolean(b.onTransferList || b.onLoanList)) -
+                  Number(Boolean(a.onTransferList || a.onLoanList)) ||
                 b.overall - a.overall
             )
-            .map((p) => (
-              <div
-                key={p.id}
-                className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
-                  p.onTransferList ? 'bg-amber-500/10 border-amber-500/40' : 'fm-subcard'
-                }`}
-              >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-white truncate">
-                    {p.firstName[0]}. {p.lastName}
-                  </div>
-                  <div className="text-[11px] text-slate-400">
-                    {p.primaryPosition} • OVR {p.overall} • Buyout{' '}
-                    {formatEuro(getPlayerBuyoutClause(p))}
-                  </div>
-                </div>
-                <button
-                  onClick={() => onToggleTransferList(p.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer ${
-                    p.onTransferList
-                      ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+            .map((p) => {
+              const isLoanedIn = Boolean(p.loanedFromTeamId);
+              return (
+                <div
+                  key={p.id}
+                  className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
+                    isLoanedIn
+                      ? 'bg-slate-900/50 border-slate-800/80 opacity-80'
+                      : p.onTransferList
+                      ? 'bg-amber-500/10 border-amber-500/40'
+                      : p.onLoanList
+                      ? 'bg-sky-500/10 border-sky-500/40'
+                      : 'fm-subcard'
                   }`}
                 >
-                  {p.onTransferList ? 'Sul Mercato' : 'Metti in Lista'}
-                </button>
-              </div>
-            ))}
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-white truncate">
+                      {p.firstName[0]}. {p.lastName}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      {p.primaryPosition} • OVR {p.overall} •{' '}
+                      {isLoanedIn
+                        ? `In prestito (${p.loanedFromTeamName ?? 'Altro club'})`
+                        : `Buyout ${formatEuro(getPlayerBuyoutClause(p))}`}
+                    </div>
+                  </div>
+                  {isLoanedIn ? (
+                    p.loanBuyoutOption ? (
+                      <button
+                        type="button"
+                        onClick={() => onExerciseLoanBuyout(p.id)}
+                        className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold shrink-0 cursor-pointer"
+                      >
+                        Riscatta ({formatEuro(p.loanBuyoutOption)})
+                      </button>
+                    ) : (
+                      <span className="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">
+                        In Prestito
+                      </span>
+                    )
+                  ) : (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        onClick={() => onToggleTransferList(p.id)}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          p.onTransferList
+                            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                        }`}
+                      >
+                        {p.onTransferList ? 'Sul Mercato' : 'Cedi'}
+                      </button>
+                      <button
+                        onClick={() => onToggleLoanList(p.id)}
+                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
+                          p.onLoanList
+                            ? 'bg-sky-500 text-slate-950 hover:bg-sky-400'
+                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+                        }`}
+                      >
+                        {p.onLoanList ? 'In Prestito' : 'Prestito'}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
         </div>
       </div>
     </div>

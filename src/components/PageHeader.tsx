@@ -14,21 +14,30 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   right,
 }) => {
   return (
-    <header className="fm-card rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div className="min-w-0">
+    <header className="fm-panel rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden">
+      {/* Club 2px signature hairline */}
+      <div
+        className="pointer-events-none absolute inset-y-0 left-0 w-0.5"
+        style={{ backgroundColor: 'var(--club-primary)' }}
+      />
+
+      <div className="min-w-0 pl-2">
         {eyebrow && (
-          <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400 mb-0.5">
+          <div className="text-xs font-medium text-[#a3a9b8] mb-0.5">
             {eyebrow}
           </div>
         )}
-        <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-tight">
+        <h1 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#eef0f5] leading-tight">
           {title}
         </h1>
         {subtitle && (
-          <p className="text-xs text-slate-400 mt-1">{subtitle}</p>
+          <p className="text-xs text-[#7a8296] mt-1 leading-relaxed">{subtitle}</p>
         )}
       </div>
-      {right && <div className="flex flex-wrap items-center gap-2">{right}</div>}
+
+      {right && (
+        <div className="flex flex-wrap items-center gap-2">{right}</div>
+      )}
     </header>
   );
 };

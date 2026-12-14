@@ -379,7 +379,7 @@ export class CoachEntity implements Coach {
   }
 }
 
-const PROCEDURAL_NAMES: Record<Nationality, { first: string[]; last: string[] }> = {
+const PROCEDURAL_NAMES: Partial<Record<Nationality, { first: string[]; last: string[] }>> = {
   ITA: {
     first: ['Marco', 'Ettore', 'Luca', 'Andrea', 'Simone', 'Matteo', 'Paolo', 'Stefano'],
     last: ['Banchi', 'Messina', 'Trinchieri', 'Scariolo', 'Pozzecco', 'Pianigiani', 'Repesa', 'Diana'],
@@ -445,7 +445,7 @@ export function generateCoach(
 ): CoachEntity {
   const rng = options.rng ?? Math.random;
   const nationality: Nationality = options.nationality ?? 'ITA';
-  const pool = PROCEDURAL_NAMES[nationality] ?? PROCEDURAL_NAMES.ITA;
+  const pool = PROCEDURAL_NAMES[nationality] ?? PROCEDURAL_NAMES.ITA!;
   const pick = <T,>(arr: T[]): T => arr[Math.floor(rng() * arr.length)];
 
   const name = options.name?.trim() || `${pick(pool.first)} ${pick(pool.last)}`;

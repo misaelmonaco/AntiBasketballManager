@@ -267,60 +267,94 @@ export function drawPlayerCircle(
 ): void {
   const { px, py } = toPx(pos);
 
+  // Active Ball Carrier / Shooter Halo
   if (isBallFocus) {
+    const glow = ctx.createRadialGradient(px, py, 9, px, py, 18);
+    glow.addColorStop(0, 'rgba(251, 191, 36, 0.45)');
+    glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(px, py, 18, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.beginPath();
     ctx.arc(px, py, 14.5, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
   }
 
+  // Soft Ground Shadow
   ctx.beginPath();
-  ctx.arc(px + 1, py + 2, 10.5, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.ellipse(px + 1, py + 3, 10.5, 8.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
   ctx.fill();
 
+  // Jersey Token Body
   ctx.beginPath();
-  ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+  ctx.arc(px, py, 10.8, 0, Math.PI * 2);
   ctx.fillStyle = bg;
   ctx.fill();
-  ctx.lineWidth = isOffense ? 2.2 : 1.8;
+
+  // Top Specular Highlight
+  const sheen = ctx.createLinearGradient(px, py - 10.8, px, py + 10.8);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+  sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
+  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.25)');
+  ctx.fillStyle = sheen;
+  ctx.fill();
+
+  ctx.lineWidth = isOffense ? 2.2 : 1.7;
   ctx.strokeStyle = isOffense ? '#fbbf24' : '#0f172a';
   ctx.stroke();
 
+  // Jersey Number
   ctx.fillStyle = fg;
-  ctx.font = 'bold 9px Inter, sans-serif';
+  ctx.font = '800 9.5px "Plus Jakarta Sans", Inter, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(num, px, py + 0.5);
 
+  // Foul Trouble Alert Dot (4+ fouls)
   if (player.fouls >= 4) {
     ctx.beginPath();
-    ctx.arc(px + 8.5, py - 8.5, 3.5, 0, Math.PI * 2);
+    ctx.arc(px + 8.5, py - 8.5, 3.6, 0, Math.PI * 2);
     ctx.fillStyle = '#ef4444';
     ctx.fill();
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1.1;
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   }
 
   if (showNames) {
     const stamRatio = Math.max(0, Math.min(1, player.stamina / 100));
-    const barW = 20;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    ctx.fillRect(px - barW / 2, py + 12, barW, 2.5);
+    const barW = 22;
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+    ctx.fillRect(px - barW / 2, py + 12, barW, 2.8);
     ctx.fillStyle =
       stamRatio >= 0.65 ? '#22c55e' : stamRatio >= 0.4 ? '#fbbf24' : '#ef4444';
-    ctx.fillRect(px - barW / 2, py + 12, barW * stamRatio, 2.5);
+    ctx.fillRect(px - barW / 2, py + 12, barW * stamRatio, 2.8);
 
     const label = getSurname(player.name);
-    ctx.font = '700 8.5px Inter, sans-serif';
-    const tw = ctx.measureText(label).width + 6;
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-    ctx.fillRect(px - tw / 2, py + 16, tw, 10);
+    ctx.font = '700 8.5px "Plus Jakarta Sans", Inter, sans-serif';
+    const tw = ctx.measureText(label).width + 8;
+    const pillX = px - tw / 2;
+    const pillY = py + 16;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(pillX, pillY, tw, 11, 3.5);
+    } else {
+      ctx.rect(pillX, pillY, tw, 11);
+    }
+    ctx.fillStyle = 'rgba(5, 8, 17, 0.84)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 0.75;
+    ctx.stroke();
+
     ctx.fillStyle = '#f8fafc';
-    ctx.textBaseline = 'top';
-    ctx.fillText(label, px, py + 17);
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, px, pillY + 5.7);
   }
 }
 
@@ -330,27 +364,42 @@ export function drawCourtBasketball(
   toPx: CourtToPxFn
 ): void {
   const bpx = toPx({ x: ballState.x, y: ballState.y });
-  const br = 6.2 * ballState.scale;
+  const br = 6.3 * ballState.scale;
 
+  // Dynamic Shadow (expands slightly when ball is high in the air)
   ctx.beginPath();
-  ctx.arc(bpx.px + 1.5, bpx.py + 2.5, br, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(0,0,0,0.4)';
+  ctx.arc(bpx.px + 1.8 * ballState.scale, bpx.py + 3 * ballState.scale, br * 0.95, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
   ctx.fill();
+
+  // 3D Shaded Basketball Sphere
+  const ballGrad = ctx.createRadialGradient(
+    bpx.px - br * 0.3,
+    bpx.py - br * 0.3,
+    br * 0.15,
+    bpx.px,
+    bpx.py,
+    br
+  );
+  ballGrad.addColorStop(0, '#fdba74');
+  ballGrad.addColorStop(0.45, '#f97316');
+  ballGrad.addColorStop(1, '#9a3412');
 
   ctx.beginPath();
   ctx.arc(bpx.px, bpx.py, br, 0, Math.PI * 2);
-  ctx.fillStyle = '#f97316';
+  ctx.fillStyle = ballGrad;
   ctx.fill();
-  ctx.lineWidth = 1.4;
-  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#431407';
   ctx.stroke();
 
+  // Basketball Seams
   ctx.beginPath();
-  ctx.moveTo(bpx.px - br * 0.7, bpx.py);
-  ctx.lineTo(bpx.px + br * 0.7, bpx.py);
-  ctx.moveTo(bpx.px, bpx.py - br * 0.7);
-  ctx.lineTo(bpx.px, bpx.py + br * 0.7);
-  ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
-  ctx.lineWidth = 1;
+  ctx.moveTo(bpx.px - br * 0.82, bpx.py);
+  ctx.lineTo(bpx.px + br * 0.82, bpx.py);
+  ctx.moveTo(bpx.px, bpx.py - br * 0.82);
+  ctx.lineTo(bpx.px, bpx.py + br * 0.82);
+  ctx.strokeStyle = 'rgba(67, 20, 7, 0.8)';
+  ctx.lineWidth = 0.95;
   ctx.stroke();
 }

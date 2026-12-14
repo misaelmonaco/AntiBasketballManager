@@ -135,7 +135,9 @@ function toMeta(saveData: CareerSave): SaveSlotMeta {
     slotName: saveData.slotName || 'Carriera',
     savedAt: saveData.savedAt || new Date().toISOString(),
     managerName: saveData.managerName || 'Coach',
-    teamName: userTeam?.name ?? saveData.userTeamId ?? 'Club',
+    teamName: saveData.observerMode
+      ? 'Modalità Simulazione'
+      : userTeam?.name ?? saveData.userTeamId ?? 'Club',
     seasonYear: saveData.seasonYear ?? 2026,
     currentRound: saveData.currentRound ?? 1,
     phase: saveData.phase ?? 'regular',

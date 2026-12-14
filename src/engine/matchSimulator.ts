@@ -1,47 +1,63 @@
 import {
   CourtActionType,
   CustomPlay,
-  DefenseType,
-  DefensiveIntensity,
   MatchState,
   MatchTeamState,
-  OffensiveAggression,
-  OffensiveFocus,
-  OpponentDefensiveFocus,
   OpponentPlayerRule,
-  PaceType,
-  PickAndRollCoverage,
   PlayByPlayEvent,
   Player,
   PlayerBoxScore,
-  Position,
-  ReboundPolicy,
   Team,
 } from '../types';
+import { clamp, pickWeighted } from '../utils/math';
+import { computeArenaMatchdayEconomics } from './facilitiesEngine';
 import { calculatePIR, formatClock } from './ratings';
-import { analyzeCustomPlay, getFinalStepPositions } from './customPlayEngine';
+import {
+  analyzeCustomPlay,
+  getFinalStepPositions,
+  pickSituationalCustomPlay,
+} from './customPlayEngine';
+import {
+  computeLineupTacticalSynergy,
+  LineupTacticalSynergy,
+  pickShotLocation,
+} from './matchLineupSynergy';
+import {
+  applyTimeoutTactics,
+  callTimeout,
+  nextPbpId,
+  performAutoSubstitutions,
+  substitutePlayer,
+  TimeoutTacticalPlan,
+} from './matchCommandsEngine';
 
-let pbpId = 1;
-function nextPbpId(): string {
-  pbpId += 1;
-  return `pbp_${pbpId}_${Math.random().toString(36).slice(2, 6)}`;
-}
+export {
+  applyTimeoutTactics,
+  callTimeout,
+  computeLineupTacticalSynergy,
+  substitutePlayer,
+};
+export type { LineupTacticalSynergy, TimeoutTacticalPlan };
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
-
-function pickWeighted<T>(items: T[], weights: number[]): T {
-  const total = weights.reduce((a, b) => a + Math.max(0.01, b), 0);
-  let r = Math.random() * total;
-  for (let i = 0; i < items.length; i++) {
-    r -= Math.max(0.01, weights[i]);
-    if (r <= 0) return items[i];
+function computeProgressiveStaminaShotPenalty(stamina: number): number {
+  if (stamina >= 60) return 0;
+  if (stamina >= 45) {
+    // 60 -> 45: calo graduale da -0.012 a -0.038
+    const t = (60 - stamina) / 15;
+    return -(0.012 + t * 0.026);
   }
-  return items[items.length - 1];
+  // < 45: calo marcato da -0.045 fino a -0.095
+  const t = clamp((45 - stamina) / 30, 0, 1);
+  return -(0.045 + t * 0.05);
 }
 
-function buildTeamState(team: Team, opponentTeamId?: string): MatchTeamState {
+function computeProgressiveStaminaTurnoverMod(stamina: number): number {
+  if (stamina >= 58) return 0;
+  if (stamina >= 45) return 0.012;
+  return 0.03;
+}
+
+function buildTeamState(team: Team, opponentTeam?: Team): MatchTeamState {
   // Prendi i 12 a referto (5 starter + 7 bench), fallback se roster diverso
   const starters = team.roster.filter((p) => p.rosterSlot === 'starter' && p.injuryWeeks === 0).slice(0, 5);
   const bench = team.roster.filter((p) => p.rosterSlot === 'bench' && p.injuryWeeks === 0).slice(0, 7);
@@ -96,6 +112,7 @@ function buildTeamState(team: Team, opponentTeamId?: string): MatchTeamState {
     };
   });
 
+  const opponentTeamId = opponentTeam?.id;
   const matchingGamePlan =
     opponentTeamId && team.tactics.opponentGamePlan?.opponentTeamId === opponentTeamId
       ? team.tactics.opponentGamePlan
@@ -115,6 +132,21 @@ function buildTeamState(team: Team, opponentTeamId?: string): MatchTeamState {
           defensiveFocusPlayerId = oppPlayerId;
         }
       }
+    }
+  } else if (opponentTeam && opponentTeam.roster.length > 0) {
+    // Piano Partita automatico: individua la stella offensiva avversaria e imposta una marcatura dedicata
+    const oppHealthy = opponentTeam.roster.filter((p) => p.injuryWeeks === 0);
+    const oppStar = [...oppHealthy].sort(
+      (a, b) =>
+        b.overall * 1.4 +
+        (b.attributes.threePoint + b.attributes.twoPoint + b.attributes.finishing) * 0.25 -
+        (a.overall * 1.4 +
+          (a.attributes.threePoint + a.attributes.twoPoint + a.attributes.finishing) * 0.25)
+    )[0];
+    if (oppStar && oppStar.overall >= 74) {
+      opponentPlayerRules[oppStar.id] =
+        oppStar.overall >= 80 ? 'Raddoppia' : 'Nega Ricezione';
+      defensiveFocusPlayerId = oppStar.id;
     }
   }
 
@@ -147,8 +179,8 @@ export function initMatchState(
   isPlayoff = false,
   playoffSeriesId?: string
 ): MatchState {
-  const home = buildTeamState(homeTeam, awayTeam.id);
-  const away = buildTeamState(awayTeam, homeTeam.id);
+  const home = buildTeamState(homeTeam, awayTeam);
+  const away = buildTeamState(awayTeam, homeTeam);
   const firstPossession = Math.random() < 0.5 ? 'home' : 'away';
 
   return {
@@ -163,6 +195,7 @@ export function initMatchState(
     finished: false,
     home,
     away,
+    shotLog: [],
     playByPlay: [
       {
         id: nextPbpId(),
@@ -193,273 +226,6 @@ function getPlayerMap(team: Team): Map<string, Player> {
   return map;
 }
 
-function performAutoSubstitutions(
-  teamState: MatchTeamState,
-  rosterMap: Map<string, Player>,
-  quarter: number,
-  clockRemaining: number
-): string[] {
-  const events: string[] = [];
-  const onCourt = teamState.players.filter((p) => p.onCourt);
-  const bench = teamState.players.filter((p) => !p.onCourt && !p.fouledOut);
-
-  if (bench.length === 0) return events;
-
-  const elapsedMinutes = Math.min(
-    40,
-    Math.max(0, (Math.min(quarter, 4) - 1) * 10 + (600 - clockRemaining) / 60)
-  );
-  const progressRatio = elapsedMinutes / 40;
-  const isCrunchTime = quarter >= 4 && clockRemaining <= 210;
-
-  // 1. Sostituisci chi ha commesso 5 falli, è in crisi di falli, stanco o oltre il proprio minutaggio target
-  for (const p of onCourt) {
-    const foulTrouble =
-      p.fouledOut ||
-      (quarter === 1 && p.fouls >= 2) ||
-      (quarter === 2 && p.fouls >= 3) ||
-      (quarter === 3 && p.fouls >= 4);
-    const lowStamina = p.stamina < 46;
-    const targetMins = p.targetMinutes ?? (p.isStarter ? 28 : 10);
-    const playedMins = p.secondsPlayed / 60;
-    const expectedNow = targetMins * progressRatio;
-    const overMinutes =
-      !isCrunchTime &&
-      elapsedMinutes >= 3.5 &&
-      targetMins < 38 &&
-      playedMins > expectedNow + 2.2;
-
-    if (foulTrouble || lowStamina || overMinutes) {
-      const candidates = bench
-        .filter((b) => !b.onCourt && !b.fouledOut && b.stamina > (lowStamina ? p.stamina + 8 : 35))
-        .sort((a, b) => {
-          const targetA = a.targetMinutes ?? (a.isStarter ? 28 : 10);
-          const targetB = b.targetMinutes ?? (b.isStarter ? 28 : 10);
-          const deficitA = targetA * progressRatio - a.secondsPlayed / 60;
-          const deficitB = targetB * progressRatio - b.secondsPlayed / 60;
-          const samePosA = a.position === p.position ? 3.5 : 0;
-          const samePosB = b.position === p.position ? 3.5 : 0;
-          const orderBonusA = a.isStarter ? 1.5 : Math.max(0, 2 - (a.benchOrder ?? 6) * 0.3);
-          const orderBonusB = b.isStarter ? 1.5 : Math.max(0, 2 - (b.benchOrder ?? 6) * 0.3);
-          const ovrA = ((rosterMap.get(a.playerId)?.overall ?? 65) - 65) * 0.05;
-          const ovrB = ((rosterMap.get(b.playerId)?.overall ?? 65) - 65) * 0.05;
-          return deficitB + samePosB + orderBonusB + ovrB - (deficitA + samePosA + orderBonusA + ovrA);
-        });
-
-      if (candidates.length > 0) {
-        const subIn = candidates[0];
-        const subInTarget = subIn.targetMinutes ?? (subIn.isStarter ? 28 : 10);
-        // Evita di far entrare giocatori con 0 minuti target salvo emergenza falli/stamina
-        if (foulTrouble || lowStamina || subInTarget > 0) {
-          p.onCourt = false;
-          subIn.onCourt = true;
-          events.push(`Cambio ${teamState.shortName}: esce ${p.name}, entra ${subIn.name}.`);
-        }
-      }
-    }
-  }
-
-  // 2. Nei momenti decisivi (Q4 <= 3.5 min), rimetti i titolari riposati con target >= 20m
-  if (isCrunchTime) {
-    const nonStartersOnCourt = teamState.players.filter((p) => p.onCourt && !p.isStarter);
-    const restedStarters = teamState.players
-      .filter(
-        (p) =>
-          !p.onCourt &&
-          !p.fouledOut &&
-          p.isStarter &&
-          p.stamina >= 40 &&
-          (p.targetMinutes ?? 28) >= 18
-      )
-      .sort((a, b) => (b.targetMinutes ?? 28) - (a.targetMinutes ?? 28));
-    for (let i = 0; i < Math.min(nonStartersOnCourt.length, restedStarters.length); i++) {
-      const outP = nonStartersOnCourt[i];
-      const inP = restedStarters[i];
-      outP.onCourt = false;
-      inP.onCourt = true;
-      events.push(`Cambio ${teamState.shortName}: rientra il titolare ${inP.name} per ${outP.name}.`);
-    }
-  }
-
-  // Garantisci sempre 5 giocatori in campo se possibile
-  const currentOnCourt = teamState.players.filter((p) => p.onCourt && !p.fouledOut);
-  if (currentOnCourt.length < 5) {
-    const needed = 5 - currentOnCourt.length;
-    const fill = teamState.players
-      .filter((p) => !p.onCourt && !p.fouledOut)
-      .sort((a, b) => b.stamina - a.stamina)
-      .slice(0, needed);
-    for (const f of fill) {
-      f.onCourt = true;
-    }
-  }
-
-  return events;
-}
-
-export function callTimeout(state: MatchState, side: 'home' | 'away'): MatchState {
-  if (state.finished) return state;
-  const team = side === 'home' ? state.home : state.away;
-  const opp = side === 'home' ? state.away : state.home;
-
-  if (team.timeoutsRemaining <= 0) return state;
-
-  team.timeoutsRemaining -= 1;
-  opp.momentum = Math.max(0, opp.momentum - 5);
-  team.momentum = Math.min(4, team.momentum + 2);
-
-  for (const p of team.players) {
-    if (!p.fouledOut) {
-      p.stamina = clamp(p.stamina + 11, 0, 100);
-    }
-  }
-  for (const p of opp.players) {
-    if (!p.fouledOut) {
-      p.stamina = clamp(p.stamina + 4, 0, 100);
-    }
-  }
-
-  state.playByPlay.unshift({
-    id: nextPbpId(),
-    quarter: state.quarter,
-    clockRemaining: state.clockRemaining,
-    teamId: team.teamId,
-    type: 'timeout',
-    text: `TIMEOUT chiamato da ${team.name}! La squadra recupera energie e spezza il ritmo avversario.`,
-    homeScore: state.home.score,
-    awayScore: state.away.score,
-  });
-
-  state.visual = {
-    possessionTeamId: team.teamId,
-    attackSide: state.possession,
-    actionType: 'timeout',
-    ballX: 50,
-    ballY: 88,
-  };
-
-  return { ...state };
-}
-
-export interface TimeoutTacticalPlan {
-  pace: PaceType;
-  offensiveFocus: OffensiveFocus;
-  defense: DefenseType;
-  offensiveAggression: OffensiveAggression;
-  reboundPolicy?: ReboundPolicy;
-  pnrCoverage?: PickAndRollCoverage;
-  defensiveIntensity?: DefensiveIntensity;
-  opponentFocus?: OpponentDefensiveFocus;
-  goToPlayerId: string | null;
-  secondaryOptionPlayerId?: string | null;
-  defensiveFocusPlayerId: string | null;
-  defensiveMatchups: Record<string, string>;
-  opponentPlayerRules?: Record<string, OpponentPlayerRule>;
-  nextAtoPlayId?: string | null;
-}
-
-export function applyTimeoutTactics(
-  state: MatchState,
-  side: 'home' | 'away',
-  plan: TimeoutTacticalPlan
-): MatchState {
-  const team = side === 'home' ? state.home : state.away;
-  const opp = side === 'home' ? state.away : state.home;
-
-  team.tactics = {
-    ...team.tactics,
-    pace: plan.pace,
-    offensiveFocus: plan.offensiveFocus,
-    defense: plan.defense,
-    offensiveAggression: plan.offensiveAggression,
-    ...(plan.reboundPolicy ? { reboundPolicy: plan.reboundPolicy } : {}),
-    ...(plan.pnrCoverage ? { pnrCoverage: plan.pnrCoverage } : {}),
-    ...(plan.defensiveIntensity ? { defensiveIntensity: plan.defensiveIntensity } : {}),
-    ...(plan.opponentFocus ? { opponentFocus: plan.opponentFocus } : {}),
-  };
-  team.goToPlayerId = plan.goToPlayerId;
-  if (plan.secondaryOptionPlayerId !== undefined) {
-    team.secondaryOptionPlayerId = plan.secondaryOptionPlayerId;
-  }
-  team.defensiveFocusPlayerId = plan.defensiveFocusPlayerId;
-  team.defensiveMatchups = { ...plan.defensiveMatchups };
-  if (plan.opponentPlayerRules) {
-    team.opponentPlayerRules = { ...plan.opponentPlayerRules };
-  }
-  if (plan.nextAtoPlayId !== undefined) {
-    team.nextAtoPlayId = plan.nextAtoPlayId;
-  }
-
-  const parts: string[] = [
-    `${plan.pace}`,
-    `${plan.offensiveFocus}`,
-    `Difesa ${plan.defense}`,
-  ];
-  if (plan.offensiveAggression !== 'Normale') {
-    parts.push(plan.offensiveAggression);
-  }
-  if (plan.pnrCoverage && plan.pnrCoverage !== 'Hedge & Recover') {
-    parts.push(`P&R ${plan.pnrCoverage}`);
-  }
-  if (plan.defensiveIntensity && plan.defensiveIntensity !== 'Standard') {
-    parts.push(`Intensità ${plan.defensiveIntensity}`);
-  }
-  if (plan.nextAtoPlayId) {
-    const atoPlay = team.tactics.customPlays?.find((cp) => cp.id === plan.nextAtoPlayId);
-    if (atoPlay) parts.push(`Schema ATO: "${atoPlay.name}"`);
-  }
-  if (plan.goToPlayerId) {
-    const goTo = team.players.find((p) => p.playerId === plan.goToPlayerId);
-    if (goTo) parts.push(`+Tiri: ${goTo.name}`);
-  }
-  if (plan.defensiveFocusPlayerId) {
-    const target = opp.players.find((p) => p.playerId === plan.defensiveFocusPlayerId);
-    if (target) parts.push(`Marcatura stretta su ${target.name}`);
-  }
-
-  state.playByPlay.unshift({
-    id: nextPbpId(),
-    quarter: state.quarter,
-    clockRemaining: state.clockRemaining,
-    teamId: team.teamId,
-    type: 'timeout',
-    text: `Indicazioni tattiche ${team.shortName}: ${parts.join(' • ')}.`,
-    homeScore: state.home.score,
-    awayScore: state.away.score,
-  });
-
-  return { ...state };
-}
-
-export function substitutePlayer(
-  state: MatchState,
-  side: 'home' | 'away',
-  outPlayerId: string,
-  inPlayerId: string
-): MatchState {
-  const team = side === 'home' ? state.home : state.away;
-  const outP = team.players.find((p) => p.playerId === outPlayerId);
-  const inP = team.players.find((p) => p.playerId === inPlayerId);
-
-  if (!outP || !inP || inP.fouledOut || outP.playerId === inP.playerId) return state;
-
-  outP.onCourt = false;
-  inP.onCourt = true;
-
-  state.playByPlay.unshift({
-    id: nextPbpId(),
-    quarter: state.quarter,
-    clockRemaining: state.clockRemaining,
-    teamId: team.teamId,
-    type: 'sub',
-    text: `Sostituzione ${team.shortName}: esce ${outP.name}, entra ${inP.name}.`,
-    homeScore: state.home.score,
-    awayScore: state.away.score,
-  });
-
-  return { ...state };
-}
-
 function addPoints(team: MatchTeamState, scorer: PlayerBoxScore, pts: number, quarter: number) {
   team.score += pts;
   const qIdx = Math.min(quarter - 1, team.quarterScores.length - 1);
@@ -473,78 +239,30 @@ function updatePIRForTeam(team: MatchTeamState) {
   }
 }
 
-interface ShotZoneSpec {
-  xMin: number;
-  xMax: number;
-  yMin: number;
-  yMax: number;
-  weight: number;
-  zoneLabel: string;
-}
-
-function randBetween(min: number, max: number): number {
-  return min + Math.random() * (max - min);
-}
-
-function pickShotLocation(params: {
-  isThree: boolean;
-  actionType: CourtActionType;
-  shooterPos: Position;
+function recordShotAttempt(params: {
+  state: MatchState;
+  side: 'home' | 'away';
+  shooter: PlayerBoxScore;
+  shotLoc: { x: number; y: number };
   isAttackLeft: boolean;
-}): { x: number; y: number; zoneLabel: string } {
-  const { isThree, actionType, shooterPos, isAttackLeft } = params;
-  const isGuard = shooterPos === 'PG' || shooterPos === 'SG';
-  const isBig = shooterPos === 'PF' || shooterPos === 'C';
-
-  let zones: ShotZoneSpec[];
-  if (isThree) {
-    zones = [
-      { xMin: 88, xMax: 93, yMin: 6, yMax: 12, weight: isGuard ? 1.1 : isBig ? 0.5 : 1.35, zoneLabel: "dall'angolo" },
-      { xMin: 88, xMax: 93, yMin: 88, yMax: 94, weight: isGuard ? 1.1 : isBig ? 0.5 : 1.35, zoneLabel: "dall'angolo" },
-      { xMin: 70, xMax: 76, yMin: 14, yMax: 24, weight: isGuard ? 1.3 : 1.0, zoneLabel: 'a 45°' },
-      { xMin: 70, xMax: 76, yMin: 76, yMax: 86, weight: isGuard ? 1.3 : 1.0, zoneLabel: 'a 45°' },
-      { xMin: 66, xMax: 71, yMin: 27, yMax: 38, weight: isGuard ? 1.25 : 0.9, zoneLabel: 'dallo slot' },
-      { xMin: 66, xMax: 71, yMin: 62, yMax: 73, weight: isGuard ? 1.25 : 0.9, zoneLabel: 'dallo slot' },
-      { xMin: 64, xMax: 69, yMin: 42, yMax: 58, weight: shooterPos === 'PG' || isBig ? 1.4 : 0.85, zoneLabel: 'dalla punta' },
-    ];
-  } else if (actionType === 'drive' || actionType === 'fastbreak') {
-    zones = [
-      { xMin: 89, xMax: 94, yMin: 43, yMax: 57, weight: 1.5, zoneLabel: 'al ferro' },
-      { xMin: 85, xMax: 91, yMin: 34, yMax: 43, weight: 1.0, zoneLabel: 'dal lato sinistro' },
-      { xMin: 85, xMax: 91, yMin: 57, yMax: 66, weight: 1.0, zoneLabel: 'dal lato destro' },
-      { xMin: 81, xMax: 86, yMin: 41, yMax: 59, weight: isGuard ? 1.1 : 0.7, zoneLabel: 'in floater' },
-    ];
-  } else if (actionType === 'post_up') {
-    zones = [
-      { xMin: 86, xMax: 92, yMin: 32, yMax: 42, weight: 1.15, zoneLabel: 'dal post basso' },
-      { xMin: 86, xMax: 92, yMin: 58, yMax: 68, weight: 1.15, zoneLabel: 'dal post basso' },
-      { xMin: 84, xMax: 89, yMin: 44, yMax: 56, weight: 0.9, zoneLabel: 'a centro area' },
-    ];
-  } else if (actionType === 'pick_and_roll') {
-    zones = [
-      { xMin: 88, xMax: 93, yMin: 43, yMax: 57, weight: isBig ? 1.6 : 0.9, zoneLabel: 'sul roll al ferro' },
-      { xMin: 79, xMax: 85, yMin: 42, yMax: 58, weight: 1.0, zoneLabel: 'sullo short roll' },
-      { xMin: 75, xMax: 81, yMin: 30, yMax: 41, weight: isGuard ? 1.25 : 0.45, zoneLabel: 'dal gomito' },
-      { xMin: 75, xMax: 81, yMin: 59, yMax: 70, weight: isGuard ? 1.25 : 0.45, zoneLabel: 'dal gomito' },
-    ];
-  } else {
-    zones = [
-      { xMin: 75, xMax: 80, yMin: 28, yMax: 39, weight: 1.15, zoneLabel: 'dal gomito' },
-      { xMin: 75, xMax: 80, yMin: 61, yMax: 72, weight: 1.15, zoneLabel: 'dal gomito' },
-      { xMin: 74, xMax: 79, yMin: 43, yMax: 57, weight: 1.05, zoneLabel: 'dalla lunetta' },
-      { xMin: 85, xMax: 91, yMin: 17, yMax: 28, weight: 0.9, zoneLabel: 'dalla linea di fondo' },
-      { xMin: 85, xMax: 91, yMin: 72, yMax: 83, weight: 0.9, zoneLabel: 'dalla linea di fondo' },
-    ];
-  }
-
-  const chosen = pickWeighted(
-    zones,
-    zones.map((z) => z.weight)
-  );
-  const rawX = randBetween(chosen.xMin, chosen.xMax);
-  const x = Number((isAttackLeft ? rawX : 100 - rawX).toFixed(1));
-  const y = Number(randBetween(chosen.yMin, chosen.yMax).toFixed(1));
-  return { x, y, zoneLabel: chosen.zoneLabel };
+  made: boolean;
+  pts: 2 | 3;
+}): void {
+  const { state, side, shooter, shotLoc, isAttackLeft, made, pts } = params;
+  const rawHx = isAttackLeft ? shotLoc.x : 100 - shotLoc.x;
+  const hx = clamp(Number(rawHx.toFixed(1)), 52, 98);
+  const hy = clamp(Number(shotLoc.y.toFixed(1)), 3, 97);
+  if (!state.shotLog) state.shotLog = [];
+  state.shotLog.push({
+    hx,
+    hy,
+    made,
+    pts,
+    side,
+    playerId: shooter.playerId,
+    playerName: shooter.name,
+    quarter: state.quarter,
+  });
 }
 
 /**
@@ -558,6 +276,67 @@ export function simulateNextPossession(
 ): MatchState {
   if (state.finished) return state;
 
+  const offSide = state.possession;
+  const offTeam = offSide === 'home' ? state.home : state.away;
+  const defTeam = offSide === 'home' ? state.away : state.home;
+  const scoreBefore = offTeam.score;
+
+  // Eventuale schema disegnato dall'utente (ATO / chiamata live da panchina oppure scelta situazionale dal Playbook attivo)
+  let activeCustomPlay: CustomPlay | undefined;
+  let wasAtoCall = false;
+  if (offTeam.nextAtoPlayId) {
+    activeCustomPlay = offTeam.tactics.customPlays?.find((p) => p.id === offTeam.nextAtoPlayId);
+    wasAtoCall = Boolean(activeCustomPlay);
+    offTeam.nextAtoPlayId = null;
+  } else {
+    activeCustomPlay = pickSituationalCustomPlay({
+      plays: offTeam.tactics.customPlays ?? [],
+      opponentDefense: defTeam.tactics.defense,
+      quarter: state.quarter,
+      clockRemaining: state.clockRemaining,
+      scoreDiff: offTeam.score - defTeam.score,
+    });
+  }
+
+  const nextState = simulateNextPossessionCore(
+    state,
+    homeTeam,
+    awayTeam,
+    autoSubHome,
+    activeCustomPlay,
+    wasAtoCall
+  );
+
+  // Registra efficacia schema se il possesso si è concluso (escluso fallo non su tiro con rimessa)
+  if (activeCustomPlay && offTeam.nextAtoPlayId !== activeCustomPlay.id) {
+    const ptsDelta = Math.max(0, offTeam.score - scoreBefore);
+    const prevUsage = offTeam.customPlayUsage ?? {};
+    const cur = prevUsage[activeCustomPlay.id] ?? {
+      possessions: 0,
+      scoringPossessions: 0,
+      points: 0,
+    };
+    offTeam.customPlayUsage = {
+      ...prevUsage,
+      [activeCustomPlay.id]: {
+        possessions: cur.possessions + 1,
+        scoringPossessions: cur.scoringPossessions + (ptsDelta > 0 ? 1 : 0),
+        points: cur.points + ptsDelta,
+      },
+    };
+  }
+
+  return nextState;
+}
+
+function simulateNextPossessionCore(
+  state: MatchState,
+  homeTeam: Team,
+  awayTeam: Team,
+  autoSubHome: boolean,
+  activeCustomPlay: CustomPlay | undefined,
+  wasAtoCall: boolean
+): MatchState {
   const homeMap = getPlayerMap(homeTeam);
   const awayMap = getPlayerMap(awayTeam);
 
@@ -567,19 +346,6 @@ export function simulateNextPossession(
   const offRoster = offSide === 'home' ? homeMap : awayMap;
   const defRoster = offSide === 'home' ? awayMap : homeMap;
 
-  // Eventuale schema disegnato dall'utente (ATO da timeout oppure chiamata random dal Playbook attivo)
-  let activeCustomPlay: CustomPlay | undefined;
-  let wasAtoCall = false;
-  if (offTeam.nextAtoPlayId) {
-    activeCustomPlay = offTeam.tactics.customPlays?.find((p) => p.id === offTeam.nextAtoPlayId);
-    wasAtoCall = Boolean(activeCustomPlay);
-    offTeam.nextAtoPlayId = null;
-  } else {
-    const enabledCustom = (offTeam.tactics.customPlays ?? []).filter((p) => p.active);
-    if (enabledCustom.length > 0 && Math.random() < 0.34) {
-      activeCustomPlay = enabledCustom[Math.floor(Math.random() * enabledCustom.length)];
-    }
-  }
   const customAnalysis = activeCustomPlay ? analyzeCustomPlay(activeCustomPlay) : null;
 
   // Durata possesso in base al ritmo (5 livelli), focus e intensità
@@ -665,6 +431,15 @@ export function simulateNextPossession(
 
   const offOnCourt = offTeam.players.filter((p) => p.onCourt && !p.fouledOut);
   const defOnCourt = defTeam.players.filter((p) => p.onCourt && !p.fouledOut);
+
+  const offPlayersFull = offOnCourt
+    .map((p) => offRoster.get(p.playerId))
+    .filter((p): p is Player => Boolean(p));
+  const defPlayersFull = defOnCourt
+    .map((p) => defRoster.get(p.playerId))
+    .filter((p): p is Player => Boolean(p));
+  const offSynergy = computeLineupTacticalSynergy(offPlayersFull, offTeam.tactics);
+  const defSynergy = computeLineupTacticalSynergy(defPlayersFull, defTeam.tactics);
 
   // Scegli tiratore / portatore di palla pesato per tattica, gerarchie e regole individuali
   const defTopStar = [...defOnCourt].sort(
@@ -783,12 +558,21 @@ export function simulateNextPossession(
       ? 0.01
       : 0;
   const pnrTrapToBonus = defTeam.tactics.pnrCoverage === 'Trap' ? 0.014 : 0;
+  const noPlaymakerVsPressPenalty =
+    offSynergy.bestPlaymakerScore < 68 &&
+    (defTeam.tactics.defense === 'Pressing' || defTeam.tactics.pnrCoverage === 'Trap')
+      ? 0.018
+      : 0;
+  const iqTurnoverMod = -((shooterAttr?.basketballIQ ?? 70) - 70) * 0.0006;
   const tightMarkToBonus = isTightMarked ? 0.02 : isDoubleTeamed ? 0.03 : 0;
-  const fatigueTo = shooter.stamina < 45 ? 0.025 : 0;
+  const fatigueTo = computeProgressiveStaminaTurnoverMod(shooter.stamina);
   const customToMod = customAnalysis ? customAnalysis.turnoverRiskMod : 0;
   const turnoverProb = clamp(
-    0.142 +
-      (defSteal - ballHandling) * 0.0014 +
+    0.14 +
+      (defSteal - ballHandling) * 0.0016 +
+      iqTurnoverMod +
+      offSynergy.turnoverMod +
+      noPlaymakerVsPressPenalty +
       pressingBonus +
       zonePenalty +
       clockControlToBonus +
@@ -800,8 +584,8 @@ export function simulateNextPossession(
       chemistryToMod +
       trainingToMod +
       customToMod,
-    0.07,
-    0.25
+    0.065,
+    0.26
   );
 
   const isAttackLeft = offSide === 'home';
@@ -914,12 +698,13 @@ export function simulateNextPossession(
     }
   }
 
-  // 3. Decisione tiro: da 3 punti vs da 2 punti
+  // 3. Decisione tiro: da 3 punti vs da 2 punti fortemente ancorata agli attributi reali del tiratore
   const playbook = offTeam.tactics.playbook ?? [];
-  let threeRate = 0.36;
-  if (offFocus === 'Tiro da 3') threeRate += 0.1;
-  if (offFocus === 'Gioco interno') threeRate -= 0.1;
-  if (offFocus === 'Isolamento') threeRate -= 0.05;
+  const shooterThreeAttr = shooterAttr?.threePoint ?? 70;
+  let threeRate = 0.34 + (shooterThreeAttr - 70) * 0.0105;
+  if (offFocus === 'Tiro da 3') threeRate += 0.09;
+  if (offFocus === 'Gioco interno') threeRate -= 0.09;
+  if (offFocus === 'Isolamento') threeRate -= 0.04;
   if (offFocus === 'Motion') threeRate += 0.03;
   if (offTeam.tactics.offensiveAggression === 'Attacca il ferro') threeRate -= 0.06;
   if (offTeam.tactics.offensiveAggression === 'Tiro rapido') threeRate += 0.05;
@@ -933,20 +718,25 @@ export function simulateNextPossession(
     threeRate -= 0.025;
   }
   if (defRuleOnShooter === 'Passa Sotto (3PT)') threeRate += 0.09;
-  if (shooter.position === 'C') threeRate -= 0.2;
-  if (shooter.position === 'SG' || shooter.position === 'PG') threeRate += 0.05;
-  threeRate = clamp(threeRate, 0.1, 0.58);
+  if (shooter.position === 'C' && shooterThreeAttr < 74) threeRate -= 0.16;
+  if (shooter.position === 'SG' || shooter.position === 'PG') threeRate += 0.04;
+  threeRate =
+    shooterThreeAttr < 55
+      ? clamp(threeRate, 0.02, 0.08)
+      : clamp(threeRate, 0.08, 0.62);
 
   const isThree = customAnalysis ? customAnalysis.isThree : Math.random() < threeRate;
 
-  // Possibile Assistman
+  // Possibile Assistman (pesato su passing + basketballIQ)
   const teammates = offOnCourt.filter((p) => p.playerId !== shooter.playerId);
   const passer =
     teammates.length > 0
       ? pickWeighted(
           teammates,
           teammates.map((t) => {
-            const passBase = offRoster.get(t.playerId)?.attributes.passing ?? 65;
+            const pAttr = offRoster.get(t.playerId)?.attributes;
+            const passBase =
+              (pAttr?.passing ?? 65) * 0.72 + (pAttr?.basketballIQ ?? 65) * 0.28;
             if (customAnalysis?.passerRole && t.position === customAnalysis.passerRole) {
               return passBase * 8;
             }
@@ -954,9 +744,25 @@ export function simulateNextPossession(
           })
         )
       : null;
+  const passerAttr = passer ? offRoster.get(passer.playerId)?.attributes : undefined;
+  const passerCreationBonus = passerAttr
+    ? clamp(
+        ((passerAttr.passing * 0.62 + passerAttr.basketballIQ * 0.38) - 70) * 0.0015,
+        -0.014,
+        0.026
+      )
+    : 0;
 
-  // Check Fallo sul tiro (~11% sui tiri da 2, ~2.5% sui tiri da 3)
-  let shootingFoulProb = isThree ? 0.025 : 0.115;
+  // Check Fallo sul tiro (~11% sui tiri da 2, ~2.5% sui tiri da 3, pesato su atletismo/finishing)
+  const slasherFoulBonus = !isThree
+    ? clamp(
+        (((shooterAttr?.finishing ?? 70) * 0.5 + (shooterAttr?.athleticism ?? 70) * 0.5) - 70) *
+          0.0016,
+        -0.015,
+        0.032
+      )
+    : 0;
+  let shootingFoulProb = (isThree ? 0.025 : 0.112) + slasherFoulBonus;
   if (offTeam.tactics.offensiveAggression === 'Attacca il ferro') shootingFoulProb += 0.035;
   if (offFocus === 'Isolamento') shootingFoulProb += 0.028;
   if (
@@ -973,6 +779,7 @@ export function simulateNextPossession(
     shootingFoulProb -= 0.015;
   }
   shootingFoulProb += intensityFoulDelta + (customAnalysis ? customAnalysis.foulDrawBonus : 0);
+  if (defender.stamina < 50) shootingFoulProb += 0.018;
   if (isTightMarked || isDoubleTeamed) shootingFoulProb += 0.02;
   shootingFoulProb = clamp(shootingFoulProb, 0.01, 0.24);
   const isShootingFoul = Math.random() < shootingFoulProb;
@@ -1016,14 +823,28 @@ export function simulateNextPossession(
     return { ...state };
   }
 
-  // 4. Risoluzione Tiro da 3 o da 2
-  const homeCourtBonus = offSide === 'home' ? 0.015 : 0;
-  const staminaPenalty = shooter.stamina < 45 ? -0.045 : 0;
+  // 4. Risoluzione Tiro da 3 o da 2 (Fattore Campo Europeo: bonus casa + pressione trasferta)
+  const arenaEcon = computeArenaMatchdayEconomics({ team: homeTeam });
+  const homeCourtBonus =
+    offSide === 'home'
+      ? arenaEcon.homeCourtShotBonus
+      : -(state.isPlayoff ? 0.02 : 0.013) - Math.min(0.008, arenaEcon.homeCourtShotBonus * 0.35);
+  const staminaPenalty = computeProgressiveStaminaShotPenalty(shooter.stamina);
+  const defenderFatigueBonus =
+    defender.stamina < 58
+      ? clamp(((58 - defender.stamina) / 40) * 0.022, 0, 0.022)
+      : 0;
   const momentumBonus = clamp(offTeam.momentum * 0.003, -0.02, 0.025);
-  const assistantEdge =
-    ((offClub.staff?.assistant_coach?.rating ?? 70) -
-      (defClub.staff?.assistant_coach?.rating ?? 70)) *
-    0.0005;
+  const isClutch = state.quarter >= 4 && state.clockRemaining <= 180;
+  const offCoachRating =
+    (offClub.headCoach?.rating ?? 70) * 0.6 +
+    (offClub.staff?.assistant_coach?.rating ?? 70) * 0.4 +
+    (isClutch ? ((offClub.headCoach?.clutchRating ?? 12) - 12) * 0.8 : 0);
+  const defCoachRating =
+    (defClub.headCoach?.rating ?? 70) * 0.6 +
+    (defClub.staff?.assistant_coach?.rating ?? 70) * 0.4 +
+    (isClutch ? ((defClub.headCoach?.clutchRating ?? 12) - 12) * 0.8 : 0);
+  const assistantEdge = (offCoachRating - defCoachRating) * 0.00055;
   const trainingEdge =
     (offClub.training?.focus === 'Tiro e Spaziature' ? 0.008 : 0) +
     (defClub.training?.focus === 'Difesa di Squadra' ? -0.008 : 0);
@@ -1103,13 +924,17 @@ export function simulateNextPossession(
       : isTightMarked
       ? -0.032
       : 0;
-    // Target realistico FIBA: 32-40% (media ~35.5%)
+    // Target realistico FIBA: 32-40% (media ~35.5%), basato sul matchup relativo (così anche Serie B/B2 hanno punteggi realistici 64-78 pt)
     const makeProb = clamp(
-      0.332 +
-        (threeSkill - 72) * 0.004 -
-        (perimDef - 72) * 0.0022 +
+      0.308 +
+        (threeSkill - perimDef) * 0.0038 +
+        clamp((threeSkill - 72) * 0.0012, -0.018, 0.024) +
+        passerCreationBonus +
+        offSynergy.shotQualityMod +
+        offSynergy.threeTacticalMod +
         homeCourtBonus +
         staminaPenalty +
+        defenderFatigueBonus +
         momentumBonus +
         assistantEdge +
         trainingEdge +
@@ -1122,11 +947,20 @@ export function simulateNextPossession(
         mismatchAttackEdge +
         customShotBonus +
         customZoneBonus,
-      0.2,
-      0.47
+      0.18,
+      0.49
     );
 
     const made = Math.random() < makeProb;
+    recordShotAttempt({
+      state,
+      side: offSide,
+      shooter,
+      shotLoc,
+      isAttackLeft,
+      made,
+      pts: 3,
+    });
     if (made) {
       shooter.fgm += 1;
       shooter.tpm += 1;
@@ -1250,12 +1084,29 @@ export function simulateNextPossession(
             isAttackLeft,
           });
 
-    // Check Stoppata
+    // Check Stoppata (sensibile a blocks difensore, ancora interna di squadra e atletismo tiratore)
     const blkSkill = defAttr?.blocks ?? 65;
-    const blockProb = clamp(0.038 + (blkSkill - 68) * 0.0014, 0.02, 0.095);
+    const shooterAthl = shooterAttr?.athleticism ?? 70;
+    const blockProb = clamp(
+      0.038 +
+        (blkSkill - 68) * 0.0016 +
+        defSynergy.blockBonusMod -
+        (shooterAthl - 72) * 0.0006,
+      0.015,
+      0.115
+    );
     if (Math.random() < blockProb) {
       shooter.fga += 1;
       defender.blocks += 1;
+      recordShotAttempt({
+        state,
+        side: offSide,
+        shooter,
+        shotLoc,
+        isAttackLeft,
+        made: false,
+        pts: 2,
+      });
       addPlayByPlay(
         state,
         defTeam.teamId,
@@ -1336,12 +1187,25 @@ export function simulateNextPossession(
       : isTightMarked
       ? -0.032
       : 0;
+    const insideSpacingAndRimMod = isDriveOrPost
+      ? offSynergy.spacingInsideMod + defSynergy.oppInsideDefenseMod
+      : offSynergy.spacingInsideMod * 0.35;
+    const athleticismDriveBonus =
+      (actionType === 'drive' || actionType === 'fastbreak')
+        ? clamp(((shooterAttr?.athleticism ?? 70) - 72) * 0.0015, -0.014, 0.03)
+        : 0;
     const makeProb = clamp(
-      0.478 +
-        (twoSkill - 73) * 0.0045 -
-        (defSkill - 72) * 0.0028 +
+      0.468 +
+        (twoSkill - defSkill) * 0.004 +
+        clamp((twoSkill - 73) * 0.0012, -0.018, 0.024) +
+        athleticismDriveBonus +
+        passerCreationBonus +
+        offSynergy.shotQualityMod +
+        offSynergy.twoTacticalMod +
+        insideSpacingAndRimMod +
         homeCourtBonus +
         staminaPenalty +
+        defenderFatigueBonus +
         momentumBonus +
         assistantEdge +
         trainingEdge +
@@ -1355,11 +1219,20 @@ export function simulateNextPossession(
         mismatchAttackEdge +
         customShotBonus +
         customZoneBonus,
-      0.34,
-      0.68
+      0.32,
+      0.69
     );
 
     const made = Math.random() < makeProb;
+    recordShotAttempt({
+      state,
+      side: offSide,
+      shooter,
+      shotLoc,
+      isAttackLeft,
+      made,
+      pts: 2,
+    });
     if (made) {
       shooter.fgm += 1;
       addPoints(offTeam, shooter, 2, state.quarter);
@@ -1435,22 +1308,31 @@ export function simulateNextPossession(
     }
   }
 
-  // 5. Rimbalzo su tiro sbagliato (~76% difensivo, ~24% offensivo modulato da ReboundPolicy)
+  // 5. Rimbalzo su tiro sbagliato (~76% difensivo, ~24% offensivo pesato sulla taglia e rimbalzo dei due quintetti)
+  const teamRebDelta = (offSynergy.reboundPower - defSynergy.reboundPower) * 0.0045;
   const offRebProb = clamp(
     0.24 +
+      teamRebDelta +
       (offTeam.tactics.reboundPolicy === 'Aggredisci Rimbalzo'
         ? 0.06
         : offTeam.tactics.reboundPolicy === 'Rientro Difensivo'
         ? -0.06
         : 0),
-    0.15,
-    0.34
+    0.13,
+    0.37
   );
   const isOffReb = Math.random() < offRebProb;
   if (isOffReb) {
     const offReb = pickWeighted(
       offOnCourt,
-      offOnCourt.map((p) => offRoster.get(p.playerId)?.attributes.rebounding ?? 68)
+      offOnCourt.map((p) => {
+        const pl = offRoster.get(p.playerId);
+        return (
+          (pl?.attributes.rebounding ?? 68) * 0.75 +
+          (pl?.attributes.athleticism ?? 68) * 0.25 +
+          Math.max(0, (pl?.heightCm ?? 198) - 196) * 0.8
+        );
+      })
     );
     offReb.rebounds += 1;
     offReb.oreb += 1;
@@ -1464,7 +1346,14 @@ export function simulateNextPossession(
   } else {
     const defReb = pickWeighted(
       defOnCourt,
-      defOnCourt.map((p) => defRoster.get(p.playerId)?.attributes.rebounding ?? 68)
+      defOnCourt.map((p) => {
+        const pl = defRoster.get(p.playerId);
+        return (
+          (pl?.attributes.rebounding ?? 68) * 0.75 +
+          (pl?.attributes.athleticism ?? 68) * 0.25 +
+          Math.max(0, (pl?.heightCm ?? 198) - 196) * 0.8
+        );
+      })
     );
     defReb.rebounds += 1;
     defReb.dreb += 1;
@@ -1646,6 +1535,35 @@ function checkQuarterEnd(
         'period',
         `Inizia il ${state.quarter}° Quarto!`
       );
+    }
+
+    // Adattamento tattico IA all'intervallo (Q3) e inizio Q4 contro il miglior realizzatore o in svantaggio
+    if (state.quarter === 3 || state.quarter === 4) {
+      const adaptTeamDefense = (
+        defending: MatchTeamState,
+        attacking: MatchTeamState,
+        isManualUserSide: boolean
+      ) => {
+        if (isManualUserSide) return;
+        const hotScorer = [...attacking.players].sort((a, b) => b.points - a.points)[0];
+        if (hotScorer && (hotScorer.points >= 14 || hotScorer.tpm >= 4)) {
+          defending.defensiveFocusPlayerId = hotScorer.playerId;
+          defending.opponentPlayerRules = {
+            ...(defending.opponentPlayerRules ?? {}),
+            [hotScorer.playerId]: 'Raddoppia',
+          };
+        }
+        const deficit = attacking.score - defending.score;
+        if (deficit >= 8) {
+          defending.tactics = {
+            ...defending.tactics,
+            defense: state.quarter === 4 && deficit >= 10 ? 'Pressing' : 'Zona 2-3',
+            defensiveIntensity: 'Fisica',
+          };
+        }
+      };
+      adaptTeamDefense(state.away, state.home, false);
+      adaptTeamDefense(state.home, state.away, !autoSubHome);
     }
 
     // Recupero stamina tra i quarti

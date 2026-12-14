@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Dices, RefreshCw, Save, Sliders, Sparkles, X } from 'lucide-react';
 import {
+  ALL_NATIONALITIES,
   Nationality,
   PlayerAttributes,
   PlayerPersonality,
@@ -12,43 +13,19 @@ import {
 } from '../../services/editorDbService';
 import { buildDefaultAttributesForTemplate } from '../../data/generator';
 import { adaptAttributesToOverall, calculateOverall } from '../../engine/ratings';
+import { COUNTRY_NAMES } from '../CountryFlag';
 
 const POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
-const NATIONALITIES: Nationality[] = [
-  'ITA',
-  'USA',
-  'SRB',
-  'ESP',
-  'LTU',
-  'FRA',
-  'GER',
-  'ARG',
-  'GRE',
-  'SLO',
-  'CRO',
-  'LAT',
-];
+const NATIONALITIES: readonly Nationality[] = ALL_NATIONALITIES;
 const PERSONALITIES: PlayerPersonality[] = [
   'Leader',
   'Professionista',
   'Egocentrico',
   'Giovane ambizioso',
+  'Mercenario',
+  'Fedele alla maglia',
+  'Uomo spogliatoio',
 ];
-
-const COUNTRY_NAMES: Record<Nationality, string> = {
-  ITA: 'Italia',
-  USA: 'Stati Uniti',
-  SRB: 'Serbia',
-  ESP: 'Spagna',
-  LTU: 'Lituania',
-  FRA: 'Francia',
-  GER: 'Germania',
-  ARG: 'Argentina',
-  GRE: 'Grecia',
-  SLO: 'Slovenia',
-  CRO: 'Croazia',
-  LAT: 'Lettonia',
-};
 
 const SKILL_GROUPS: {
   title: string;

@@ -1,12 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Crown, Sparkles, Trophy, UserCheck, BarChart3 } from 'lucide-react';
+import { Sparkles, BarChart3 } from 'lucide-react';
 import { LEAGUES } from '../data/teams';
+import { getCombinedSeasonStats } from '../engine/careerStatsUtils';
 import { computePlayerPerGameStats, PlayerPerGameStats } from '../engine/leagueStats';
+import { isPlayerLocalForLeague } from '../engine/ratings';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Player, Position, Team } from '../types';
+import { HallOfFameSection } from './awards/HallOfFameSection';
 import { ClubBadge } from './ClubBadge';
 import { PageHeader } from './PageHeader';
 import { nextSortState, SortableTh, SortDir } from './SortableHeader';
+import { ClubTrophyCabinet } from './TrophyShowcase';
 
 type LeaderSortKey =
   | 'name'
@@ -61,13 +65,24 @@ export const AwardsView: React.FC = () => {
     [career?.teams, selectedLeagueId]
   );
 
+  const activePlayerIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const t of career?.teams ?? []) {
+      for (const p of t.roster) ids.add(p.id);
+      for (const yp of t.youthRoster ?? []) ids.add(yp.id);
+    }
+    for (const fa of career?.freeAgents ?? []) ids.add(fa.id);
+    return ids;
+  }, [career?.teams, career?.freeAgents]);
+
   const playerEntries: LeaguePlayerStatRow[] = useMemo(() => {
     const raw = leagueTeams.flatMap((t) =>
       t.roster
         .filter((p) => {
           if (posFilter !== 'ALL' && p.primaryPosition !== posFilter) return false;
-          if (natFilter === 'ITA' && !p.isItalianFormation) return false;
-          if (natFilter === 'FOREIGN' && p.isItalianFormation) return false;
+          const isLocal = isPlayerLocalForLeague(p, selectedLeagueId);
+          if (natFilter === 'ITA' && !isLocal) return false;
+          if (natFilter === 'FOREIGN' && isLocal) return false;
           return true;
         })
         .map((p) => ({
@@ -78,7 +93,7 @@ export const AwardsView: React.FC = () => {
     );
     const withGames = raw.filter((e) => e.stats.gp >= 1);
     return withGames.length > 0 ? withGames : raw;
-  }, [leagueTeams, posFilter, natFilter]);
+  }, [leagueTeams, posFilter, natFilter, selectedLeagueId]);
 
   const sortedLeaders = useMemo(() => {
     const dir = sortDir === 'asc' ? 1 : -1;
@@ -137,7 +152,7 @@ export const AwardsView: React.FC = () => {
     },
     {
       label: 'Tiro da 3 (3P%)',
-      entry: pickTop((e) => (e.player.seasonStats.tpa >= 3 ? e.stats.tpPct : -1)),
+      entry: pickTop((e) => (getCombinedSeasonStats(e.player).tpa >= 3 ? e.stats.tpPct : -1)),
       value: (e: LeaguePlayerStatRow) => `${e.stats.tpPct.toFixed(1)}%`,
       color: 'text-purple-400',
     },
@@ -203,12 +218,15 @@ export const AwardsView: React.FC = () => {
               className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
             >
               <option value="ALL">Tutte Naz.</option>
-              <option value="ITA">Formazione ITA</option>
+              <option value="ITA">Formazione Locale</option>
               <option value="FOREIGN">Stranieri</option>
             </select>
           </div>
         }
       />
+
+      {/* Bacheca Trofei Illustrata */}
+      <ClubTrophyCabinet career={career} />
 
       {/* 6 Leader Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -358,63 +376,14 @@ export const AwardsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Storico Albo d'Oro */}
-      <div className="fm-card rounded-2xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-800/80 flex items-center gap-2 text-sm font-bold text-white">
-          <Trophy className="w-4 h-4 text-amber-400" />
-          Albo d&apos;Oro Stagioni Concluse ({awards.length})
-        </div>
-
-        {awards.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-400">
-            Nessuna stagione ancora conclusa. Completa una stagione per registrare Campioni, MVP e premi individuali nell&apos;Albo d&apos;Oro.
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-800/60">
-            {awards.map((rec, idx) => (
-              <div key={`${rec.seasonLabel}_${idx}`} className="p-5 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-sm font-black text-white">
-                    Stagione {rec.seasonLabel} —{' '}
-                    <span className="text-orange-400">{rec.leagueName}</span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-                    <Crown className="w-3.5 h-3.5" />
-                    Campione: {rec.championTeamName}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <div className="fm-subcard rounded-xl p-3">
-                    <div className="text-[10px] font-bold uppercase text-orange-400 flex items-center gap-1">
-                      <Award className="w-3 h-3" /> MVP Stagione
-                    </div>
-                    <div className="font-bold text-white mt-1">{rec.mvpName}</div>
-                  </div>
-                  <div className="fm-subcard rounded-xl p-3">
-                    <div className="text-[10px] font-bold uppercase text-emerald-400">
-                      Miglior Giovane U22
-                    </div>
-                    <div className="font-bold text-white mt-1">{rec.bestYoungName}</div>
-                  </div>
-                  <div className="fm-subcard rounded-xl p-3">
-                    <div className="text-[10px] font-bold uppercase text-sky-400">
-                      Miglior Sesto Uomo
-                    </div>
-                    <div className="font-bold text-white mt-1">{rec.sixthManName}</div>
-                  </div>
-                  <div className="fm-subcard rounded-xl p-3">
-                    <div className="text-[10px] font-bold uppercase text-purple-400 flex items-center gap-1">
-                      <UserCheck className="w-3 h-3" /> Coach dell&apos;Anno
-                    </div>
-                    <div className="font-bold text-white mt-1">{rec.coachOfTheYearName}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Storico Albo d'Oro: Campioni, Coppe, MVP e Premi Individuali */}
+      <HallOfFameSection
+        awards={awards}
+        selectedLeagueId={selectedLeagueId}
+        activeLeagueName={activeLeagueName}
+        activePlayerIds={activePlayerIds}
+        onOpenPlayer={openPlayerProfile}
+      />
     </div>
   );
 };

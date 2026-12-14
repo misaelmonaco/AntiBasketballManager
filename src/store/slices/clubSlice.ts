@@ -1,0 +1,405 @@
+import {
+  applyCashExpense,
+  FACILITY_DEFINITIONS,
+  getFacilityUpgradeCost,
+  getTeamCash,
+  getTicketPriceBoundsForLeague,
+  normalizeClubFacilities,
+  PRICING_STRATEGIES,
+} from '../../engine/facilitiesEngine';
+import {
+  evaluateBoardExtraBudgetRequest,
+  MAX_LOCAL_SPONSORS,
+} from '../../engine/localSponsorsEngine';
+import { getTeamBoardObjective } from '../../engine/managerEngine';
+import { computeStandings } from '../../engine/seasonEngine';
+import { calculateWageBill, formatEuro } from '../../engine/ratings';
+import { computeCoachTreeBonuses } from '../../engine/managerSkillTree';
+import { clamp } from '../../utils/math';
+import { GameStore, StoreGet, StoreSet } from '../storeTypes';
+
+type ClubSliceKeys =
+  | 'upgradeFacility'
+  | 'updateTicketPricing'
+  | 'renameClubArena'
+  | 'updateClubIdentity'
+  | 'selectSeasonSponsor'
+  | 'signLocalSponsor'
+  | 'requestBoardExtraBudget'
+  | 'adjustBudgetAllocation';
+
+export function createClubSlice(
+  set: StoreSet,
+  get: StoreGet
+): Pick<GameStore, ClubSliceKeys> {
+  return {
+    upgradeFacility: (facility) => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
+
+      const curFacilities = normalizeClubFacilities(
+        userTeam.facilities,
+        userTeam.leagueId,
+        userTeam.prestige
+      );
+      const currentLvl = curFacilities[facility] ?? 1;
+      if (currentLvl >= 5) {
+        return {
+          ok: false,
+          message: 'Struttura già al livello massimo (5/5).',
+        };
+      }
+
+      const rawUpgradeCost = getFacilityUpgradeCost(
+        facility,
+        currentLvl,
+        userTeam.leagueId
+      );
+      const treeBonuses = computeCoachTreeBonuses(career.managerProfile);
+      const upgradeCost = Math.round(
+        rawUpgradeCost * (1 - treeBonuses.facilityDiscountPct / 100)
+      );
+      const curCash = getTeamCash(userTeam);
+      const freeCap = Math.max(0, userTeam.budget - calculateWageBill(userTeam.roster));
+      if (curCash + freeCap < upgradeCost) {
+        const msg = `Fondi insufficienti (${formatEuro(
+          upgradeCost
+        )} richiesti; Cassa: ${formatEuro(curCash)}).`;
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const nextLvl = currentLvl + 1;
+      const teams = career.teams.map((t) => {
+        if (t.id !== userTeam.id) return t;
+        const spent = applyCashExpense(t, upgradeCost);
+        return {
+          ...t,
+          cash: spent.cash,
+          budget: spent.budget,
+          prestige:
+            facility === 'arenaLevel' || facility === 'trainingLevel'
+              ? Math.min(99, t.prestige + 1)
+              : t.prestige,
+          arenaCapacity:
+            facility === 'arenaLevel'
+              ? Math.round(t.arenaCapacity * 1.12)
+              : t.arenaCapacity,
+          facilities: {
+            ...curFacilities,
+            [facility]: nextLvl,
+          },
+        };
+      });
+
+      const def = FACILITY_DEFINITIONS.find((d) => d.key === facility);
+      const msg = `${def?.title ?? 'Struttura'} potenziata al Livello ${nextLvl}/5 (-${formatEuro(upgradeCost)})!`;
+      set({
+        career: { ...career, teams },
+        toast: msg,
+      });
+      return { ok: true, message: msg };
+    },
+
+    updateTicketPricing: (ticketPrice, pricingStrategy) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const bounds = getTicketPriceBoundsForLeague(userTeam.leagueId);
+      const cleanPrice = clamp(Math.round(ticketPrice), bounds.min, bounds.max);
+      const stratLabel =
+        PRICING_STRATEGIES.find((s) => s.id === pricingStrategy)?.label ??
+        pricingStrategy;
+
+      const teams = career.teams.map((t) => {
+        if (t.id !== userTeam.id) return t;
+        const curFac = normalizeClubFacilities(
+          t.facilities,
+          t.leagueId,
+          t.prestige
+        );
+        return {
+          ...t,
+          facilities: {
+            ...curFac,
+            ticketPrice: cleanPrice,
+            pricingStrategy,
+          },
+        };
+      });
+
+      set({
+        career: { ...career, teams },
+        toast: `Listino biglietti aggiornato: €${cleanPrice} • Strategia "${stratLabel}".`,
+      });
+    },
+
+    renameClubArena: (newArenaName) => {
+      const { career } = get();
+      if (!career) return;
+      const trimmed = newArenaName.trim();
+      if (trimmed.length < 3) {
+        set({ toast: 'Inserisci un nome valido (almeno 3 caratteri).' });
+        return;
+      }
+
+      const teams = career.teams.map((t) =>
+        t.id === career.userTeamId
+          ? { ...t, arena: trimmed.slice(0, 44) }
+          : t
+      );
+
+      set({
+        career: { ...career, teams },
+        toast: `Impianto rinominato ufficialmente in "${trimmed.slice(0, 44)}"!`,
+      });
+    },
+
+    updateClubIdentity: (patch) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const nextName =
+        patch.name !== undefined && patch.name.trim().length >= 2
+          ? patch.name.trim().slice(0, 36)
+          : userTeam.name;
+      const nextShort =
+        patch.shortName !== undefined
+          ? patch.shortName
+              .trim()
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, '')
+              .slice(0, 4) || userTeam.shortName
+          : userTeam.shortName;
+      const nextCity =
+        patch.city !== undefined && patch.city.trim().length >= 2
+          ? patch.city.trim().slice(0, 28)
+          : userTeam.city;
+      const nextArena =
+        patch.arena !== undefined && patch.arena.trim().length >= 3
+          ? patch.arena.trim().slice(0, 44)
+          : userTeam.arena;
+      const nextPrimary = patch.primaryColor || userTeam.primaryColor;
+      const nextSecondary = patch.secondaryColor || userTeam.secondaryColor;
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id
+          ? {
+              ...t,
+              name: nextName,
+              shortName: nextShort,
+              city: nextCity,
+              arena: nextArena,
+              primaryColor: nextPrimary,
+              secondaryColor: nextSecondary,
+            }
+          : t
+      );
+
+      set({
+        career: { ...career, teams },
+        toast: `Identità societaria di ${nextName} aggiornata!`,
+      });
+    },
+
+    selectSeasonSponsor: (sponsorName, annualBonus) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+      if (userTeam.facilities?.sponsorName) {
+        set({ toast: 'Sponsor già selezionato per questa stagione.' });
+        return;
+      }
+
+      const teams = career.teams.map((t) => {
+        if (t.id !== userTeam.id) return t;
+        const curFac = normalizeClubFacilities(
+          t.facilities,
+          t.leagueId,
+          t.prestige
+        );
+        return {
+          ...t,
+          cash: getTeamCash(t) + annualBonus,
+          facilities: {
+            ...curFac,
+            sponsorName,
+            sponsorAnnualBonus: annualBonus,
+          },
+        };
+      });
+
+      set({
+        career: { ...career, teams },
+        toast: `Accordo con ${sponsorName} firmato (+${formatEuro(
+          annualBonus
+        )} in Cassa Club)!`,
+      });
+    },
+
+    signLocalSponsor: (deal) => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
+
+      const active = userTeam.localSponsors ?? [];
+      if (active.length >= MAX_LOCAL_SPONSORS) {
+        const msg = `Hai già occupato tutti e ${MAX_LOCAL_SPONSORS} gli slot Partner Locali per questa stagione.`;
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+      if (active.some((s) => s.id === deal.id)) {
+        const msg = `${deal.name} è già nel Consorzio del club.`;
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const signedDeal = { ...deal, signedSeasonYear: career.seasonYear };
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id
+          ? {
+              ...t,
+              cash: getTeamCash(t) + deal.upfrontCash,
+              localSponsors: [...(t.localSponsors ?? []), signedDeal],
+            }
+          : t
+      );
+
+      const newsItem = {
+        id: `news_local_sp_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Lega' as const,
+        title: `Consorzio ${userTeam.shortName}: entra ${deal.name}`,
+        body: `Nuovo partner locale per ${userTeam.name}: accordo annuale da €${deal.upfrontCash.toLocaleString('it-IT')} subito in Cassa${
+          deal.objectiveBonus > 0
+            ? ` + €${deal.objectiveBonus.toLocaleString('it-IT')} di bonus obiettivo`
+            : ''
+        }.`,
+      };
+
+      const msg = `${deal.name} entra nel Consorzio (+${formatEuro(deal.upfrontCash)} in Cassa)!`;
+      set({
+        career: {
+          ...career,
+          teams,
+          news: [newsItem, ...career.news].slice(0, 40),
+        },
+        toast: msg,
+      });
+      return { ok: true, message: msg };
+    },
+
+    requestBoardExtraBudget: () => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
+
+      if (userTeam.lastBudgetRequestSeasonYear === career.seasonYear) {
+        const msg = 'Hai già presentato una richiesta di extra-budget alla proprietà in questa stagione.';
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const lid = userTeam.leagueId ?? 'ITA_LBA';
+      const lTeams = career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === lid);
+      const st = computeStandings(
+        lTeams,
+        career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === lid)
+      );
+      const rankIdx = st.findIndex((s) => s.teamId === userTeam.id);
+      const rank = rankIdx >= 0 ? rankIdx + 1 : Math.ceil(lTeams.length / 2);
+      const currentObjective =
+        career.boardObjective ?? getTeamBoardObjective(userTeam.prestige);
+
+      const evalRes = evaluateBoardExtraBudgetRequest({
+        team: userTeam,
+        boardConfidence: career.boardConfidence ?? 72,
+        currentObjective,
+        rank,
+        totalTeams: Math.max(1, lTeams.length),
+      });
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id
+          ? {
+              ...t,
+              budget: t.budget + evalRes.budgetAdded,
+              cash: getTeamCash(t) + evalRes.cashAdded,
+              lastBudgetRequestSeasonYear: career.seasonYear,
+            }
+          : t
+      );
+
+      const boardMsg = {
+        id: `msg_board_budget_${career.seasonYear}_${Date.now()}`,
+        category: 'dirigenza' as const,
+        senderName: `Proprietà ${userTeam.name}`,
+        senderRole: 'Esito Richiesta Extra-Budget',
+        subject: evalRes.approved
+          ? `Aumento di capitale approvato (+${formatEuro(evalRes.budgetAdded + evalRes.cashAdded)})`
+          : 'Richiesta Extra-Budget respinta dalla Proprietà',
+        body: evalRes.message,
+        date: career.currentDate ?? `${career.seasonYear}-10-01`,
+        round: career.currentRound,
+        read: false,
+        urgent: evalRes.approved,
+        actionTab: 'finances' as const,
+        actionLabel: 'Vai alle Finanze',
+      };
+
+      set({
+        career: {
+          ...career,
+          teams,
+          boardObjective: evalRes.newObjective ?? career.boardObjective,
+          messages: [boardMsg, ...(career.messages ?? [])].slice(0, 60),
+        },
+        toast: evalRes.message,
+      });
+
+      return { ok: evalRes.approved, message: evalRes.message };
+    },
+
+    adjustBudgetAllocation: (deltaToWageBudget) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const curCash = getTeamCash(userTeam);
+      const wageBill = calculateWageBill(userTeam.roster);
+      const maxToCash = Math.max(0, userTeam.budget - wageBill);
+      const clampedDelta = Math.round(
+        clamp(deltaToWageBudget, -maxToCash, curCash) / 1000
+      ) * 1000;
+      if (clampedDelta === 0) return;
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id
+          ? {
+              ...t,
+              budget: t.budget + clampedDelta,
+              cash: curCash - clampedDelta,
+            }
+          : t
+      );
+
+      set({
+        career: { ...career, teams },
+        toast:
+          clampedDelta > 0
+            ? `Spostati ${formatEuro(clampedDelta)} dalla Cassa al Budget Ingaggi.`
+            : `Spostati ${formatEuro(Math.abs(clampedDelta))} dal Budget Ingaggi alla Cassa Club.`,
+      });
+    },
+  };
+}

@@ -26,6 +26,7 @@ interface PlayerSearchFiltersProps {
   shortlistCount: number;
   activeScouting: ScoutingAssignment[];
   hasActiveFilters: boolean;
+  localFilterLabel?: string;
   onSearchQueryChange: (v: string) => void;
   onSourceFilterChange: (v: SearchSourceFilter) => void;
   onPosFilterChange: (v: 'ALL' | Position) => void;
@@ -64,6 +65,7 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
   shortlistCount,
   activeScouting,
   hasActiveFilters,
+  localFilterLabel,
   onSearchQueryChange,
   onSourceFilterChange,
   onPosFilterChange,
@@ -176,7 +178,7 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
             className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
           >
             <option value="ALL">Tutte Nazionalità</option>
-            <option value="ITA">Solo Formazione ITA</option>
+            <option value="ITA">{localFilterLabel ?? 'Solo Formazione ITA'}</option>
             <option value="FOREIGN">Solo Stranieri</option>
           </select>
 

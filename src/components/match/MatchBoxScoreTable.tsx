@@ -21,28 +21,24 @@ export const MatchBoxScoreTable: React.FC<MatchBoxScoreTableProps> = ({
 
   return (
     <div className="h-[44%] min-h-[185px] max-h-[260px] shrink-0 fm-card rounded-2xl flex flex-col overflow-hidden">
-      <div className="px-3 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="px-3.5 py-2 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="fm-tabs">
           <button
             type="button"
             onClick={() => onChangeTab('home')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-              boxTab === 'home' ? 'bg-orange-500 text-slate-950' : 'bg-slate-800 text-slate-300'
-            }`}
+            className={`fm-tab ${boxTab === 'home' ? 'fm-tab-active' : ''}`}
           >
             {home.name} ({home.score})
           </button>
           <button
             type="button"
             onClick={() => onChangeTab('away')}
-            className={`px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
-              boxTab === 'away' ? 'bg-orange-500 text-slate-950' : 'bg-slate-800 text-slate-300'
-            }`}
+            className={`fm-tab ${boxTab === 'away' ? 'fm-tab-active' : ''}`}
           >
             {away.name} ({away.score})
           </button>
         </div>
-        <span className="text-[11px] text-slate-400">
+        <span className="font-mono text-[11px] text-slate-400">
           Parziali: {activeBoxTeam.quarterScores.join(' - ')}
         </span>
       </div>

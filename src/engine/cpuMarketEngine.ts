@@ -15,6 +15,9 @@ import {
   calculateWageBill,
   formatEuro,
   getForeignLimitForLeague,
+  getLocalNationalityCodeForLeague,
+  isPlayerForeignForLeague,
+  isPlayerLocalForLeague,
   validateRoster6Plus6,
 } from './ratings';
 import { getPlayerBuyoutClause } from './scoutingEngine';
@@ -78,12 +81,13 @@ function createEmergencyLeagueItalian(
   budget: number
 ): Player {
   const profile = getLeagueRosterProfile(leagueId, lbaFormat);
+  const localNat = getLocalNationalityCodeForLeague(leagueId);
   const tier = Math.max(45, Math.min(75, profile.leagueCfg.avgOverall - 3));
   const player = createPlayer({
     position,
     tier,
     isItalian: true,
-    nationality: 'ITA',
+    nationality: localNat,
     isItalianFormation: true,
     rosterSlot: 'bench',
     minutePriority: 'Media',
@@ -96,6 +100,7 @@ function createEmergencyLeagueItalian(
   );
   return {
     ...player,
+    formationCountry: localNat,
     salary: affordableSalary,
     buyoutClause: Math.round(affordableSalary * 0.65),
   };
@@ -116,7 +121,7 @@ function findBestItalianReplacement(
 
   for (let i = 0; i < pool.length; i++) {
     const fa = pool[i];
-    if (!fa.isItalianFormation || fa.injuryWeeks > 0) continue;
+    if (!isPlayerLocalForLeague(fa, leagueId) || fa.injuryWeeks > 0) continue;
 
     let score = fa.overall;
     if (fa.primaryPosition === neededPos || fa.secondaryPosition === neededPos) {
@@ -141,10 +146,11 @@ function findBestItalianReplacement(
 
 function releaseWeakestForeigners(
   roster: Player[],
-  allowedForeign: number
+  allowedForeign: number,
+  leagueId: LeagueId
 ): { roster: Player[]; released: Player[] } {
   const foreignPlayers = roster
-    .filter((p) => !p.isItalianFormation)
+    .filter((p) => isPlayerForeignForLeague(p, leagueId))
     .sort((a, b) => b.overall - a.overall);
   if (foreignPlayers.length <= allowedForeign) {
     return { roster, released: [] };
@@ -154,7 +160,7 @@ function releaseWeakestForeigners(
   );
   const released: Player[] = [];
   const nextRoster = roster.filter((p) => {
-    if (!p.isItalianFormation && !keepForeignIds.has(p.id)) {
+    if (isPlayerForeignForLeague(p, leagueId) && !keepForeignIds.has(p.id)) {
       released.push({ ...p, rosterSlot: 'reserve', targetMinutes: 0, benchOrder: undefined });
       return false;
     }
@@ -166,13 +172,14 @@ function releaseWeakestForeigners(
 function findWeakestReplaceablePlayer(
   roster: Player[],
   minIta: number,
-  excludeForeign: boolean
+  excludeForeign: boolean,
+  leagueId: LeagueId
 ): Player | undefined {
-  const curIta = roster.filter((p) => p.isItalianFormation).length;
+  const curIta = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
   const candidates = roster.filter((p) => {
     if (p.loanedFromTeamId) return false;
-    if (p.isItalianFormation && curIta <= minIta) return false;
-    if (!p.isItalianFormation && excludeForeign) return false;
+    if (isPlayerLocalForLeague(p, leagueId) && curIta <= minIta) return false;
+    if (isPlayerForeignForLeague(p, leagueId) && excludeForeign) return false;
     return true;
   });
   return candidates.sort((a, b) => a.overall - b.overall)[0];
@@ -198,7 +205,7 @@ function ensureCpuTeamLeagueCompliance(
     strictForeignCap || leagueId !== 'ITA_LBA'
       ? profile.maxForeign
       : profile.maxForeign + 1;
-  const foreignTrim = releaseWeakestForeigners(roster, allowedClubForeign);
+  const foreignTrim = releaseWeakestForeigners(roster, allowedClubForeign, leagueId);
   if (foreignTrim.released.length > 0) {
     roster = foreignTrim.roster;
     pool.push(...foreignTrim.released);
@@ -211,7 +218,9 @@ function ensureCpuTeamLeagueCompliance(
   while (guard < 10) {
     guard += 1;
     const healthyPlayers = roster.filter((p) => p.injuryWeeks === 0);
-    const healthyIta = healthyPlayers.filter((p) => p.isItalianFormation).length;
+    const healthyIta = healthyPlayers.filter((p) =>
+      isPlayerLocalForLeague(p, leagueId)
+    ).length;
     const missingIta = healthyIta < profile.minIta;
     const missingTotal = healthyPlayers.length < minHealthyTotal;
 
@@ -251,7 +260,7 @@ function ensureCpuTeamLeagueCompliance(
     }
 
     const youthItaIdx = youthRoster.findIndex(
-      (yp) => yp.isItalianFormation && yp.injuryWeeks === 0
+      (yp) => isPlayerLocalForLeague(yp, leagueId) && yp.injuryWeeks === 0
     );
     if (youthItaIdx !== -1) {
       const promotedYouth = youthRoster.splice(youthItaIdx, 1)[0];
@@ -292,8 +301,9 @@ function ensureCpuTeamLeagueCompliance(
 
 /**
  * Mercato estivo della CPU al passaggio di stagione:
- * - rinnova i giocatori chiave e svincola gli stranieri in eccesso per chi retrocede
- * - ricostruisce la rosa nel nuovo budget per promosse e retrocesse rispettando i regolamenti
+ * - rinnova selettivamente il nucleo chiave e svincola gli stranieri in eccesso per chi retrocede
+ * - esegue buyout mirati tra club CPU (club prestigiosi prelevano stelle da club inferiori pagando la clausola)
+ * - ricostruisce la rosa nel nuovo budget per promosse, retrocesse e club con 3-4 slot aperti rispettando i regolamenti
  */
 export function runCpuSummerMarket(params: {
   teams: Team[];
@@ -302,11 +312,13 @@ export function runCpuSummerMarket(params: {
   promotedIds: Set<string>;
   relegatedIds: Set<string>;
   seasonYear: number;
+  releasedByTeam?: Map<string, Set<string>>;
 }): { teams: Team[]; freeAgents: Player[]; news: NewsItem[] } {
-  const { userTeamId, promotedIds, relegatedIds, seasonYear } = params;
+  const { userTeamId, promotedIds, relegatedIds, seasonYear, releasedByTeam } = params;
   const pool = [...params.freeAgents].sort((a, b) => b.overall - a.overall);
   const news: NewsItem[] = [];
   const headlineMoves: string[] = [];
+  const buyoutMoves: string[] = [];
 
   // 1. Adeguamento regolamenti, tagli retrocesse/promosse e rinnovi CPU
   const adjustedTeams = params.teams.map((team) => {
@@ -324,7 +336,7 @@ export function runCpuSummerMarket(params: {
     // 1a. Se retrocessa o categoria con tetto stranieri stretto, libera gli stranieri oltre maxForeign
     const allowedForeignPhase1 =
       isRelegated || leagueId !== 'ITA_LBA' ? profile.maxForeign : profile.maxForeign + 1;
-    const foreignTrim = releaseWeakestForeigners(roster, allowedForeignPhase1);
+    const foreignTrim = releaseWeakestForeigners(roster, allowedForeignPhase1, leagueId);
     if (foreignTrim.released.length > 0) {
       roster = foreignTrim.roster;
       pool.push(...foreignTrim.released);
@@ -343,11 +355,11 @@ export function runCpuSummerMarket(params: {
       let guard = 0;
       while (wageBill > team.budget * 0.96 && roster.length > 6 && guard < 8) {
         guard += 1;
-        const itaCount = roster.filter((p) => p.isItalianFormation).length;
+        const itaCount = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
         const trimCandidates = roster
           .filter((p) => {
             if (p.loanedFromTeamId) return false;
-            if (p.isItalianFormation && itaCount <= profile.minIta) return false;
+            if (isPlayerLocalForLeague(p, leagueId) && itaCount <= profile.minIta) return false;
             return true;
           })
           .sort((a, b) => b.salary - a.salary);
@@ -368,12 +380,12 @@ export function runCpuSummerMarket(params: {
     if (isPromoted && roster.length > 7) {
       let cuts = 0;
       while (cuts < 3 && roster.length > 7) {
-        const curIta = roster.filter((p) => p.isItalianFormation).length;
+        const curIta = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
         const weakest = roster
           .filter((p) => {
             if (p.loanedFromTeamId) return false;
             if (p.overall >= profile.leagueCfg.avgOverall - 6) return false;
-            if (p.isItalianFormation && curIta <= profile.minIta) return false;
+            if (isPlayerLocalForLeague(p, leagueId) && curIta <= profile.minIta) return false;
             return true;
           })
           .sort((a, b) => a.overall - b.overall)[0];
@@ -389,24 +401,179 @@ export function runCpuSummerMarket(params: {
       }
     }
 
-    // 1d. Rinnovi CPU: estende a 2 anni i titolari/giovani importanti se sotto budget
+    // 1d. Rinnovi selettivi CPU: estende a 2 anni solo 1-2 elementi core (locali o giovani/bandiere) per preservare il ricambio
     const wageBill = calculateWageBill(roster);
-    roster = roster.map((p) => {
-      if (
-        p.contractYears === 1 &&
-        p.overall >= profile.leagueCfg.avgOverall - 2 &&
-        wageBill < team.budget * 0.88
-      ) {
-        return { ...p, contractYears: 2 as const };
+    let extensionsDone = 0;
+    if (wageBill < team.budget * 0.88) {
+      const renewalCandidates = roster
+        .filter(
+          (p) =>
+            p.contractYears === 1 &&
+            p.age <= 30 &&
+            p.overall >= profile.leagueCfg.avgOverall - 1 &&
+            (isPlayerLocalForLeague(p, leagueId) ||
+              p.personality === 'Fedele alla maglia' ||
+              p.personality === 'Leader')
+        )
+        .sort((a, b) => b.overall - a.overall)
+        .slice(0, 2);
+      const extendIds = new Set(renewalCandidates.map((p) => p.id));
+      if (extendIds.size > 0) {
+        roster = roster.map((p) => {
+          if (extendIds.has(p.id) && extensionsDone < 2) {
+            extensionsDone += 1;
+            return {
+              ...p,
+              contractYears: 2 as const,
+              buyoutClause: Math.round(p.salary * 2 * 0.65),
+            };
+          }
+          return p;
+        });
       }
-      return p;
-    });
+    }
 
     return { ...team, roster };
   });
 
-  // 2. Acquisti estivi mirati (priorità: Promosse LBA -> Promosse A2 -> Retrocesse -> Altre CPU)
-  const sortedForMarket = [...adjustedTeams].sort((a, b) => {
+  // 1e. Buyout estivi tra club CPU (12-20 operazioni mirate):
+  // club prestigiosi pagano la clausola per prelevare stelle/giovani esplosi da club di fascia inferiore
+  const teamMapForBuyouts = new Map<string, Team>(adjustedTeams.map((t) => [t.id, t]));
+  const sellerPoachedIds = new Set<string>();
+  const targetBuyouts = 12 + Math.floor(Math.random() * 9); // 12..20 buyout estivi in Europa
+  const potentialBuyers = adjustedTeams
+    .filter((t) => t.id !== userTeamId && !relegatedIds.has(t.id) && t.prestige >= 70)
+    .sort((a, b) => b.prestige * 10000 + b.budget - (a.prestige * 10000 + a.budget))
+    .slice(0, 55);
+
+  let buyoutsCompleted = 0;
+  for (const rawBuyer of potentialBuyers) {
+    if (buyoutsCompleted >= targetBuyouts) break;
+    const buyer = teamMapForBuyouts.get(rawBuyer.id);
+    if (!buyer) continue;
+
+    const buyerLeague: LeagueId = buyer.leagueId ?? 'ITA_LBA';
+    const buyerLbaFormat: LbaRosterFormat =
+      buyerLeague === 'ITA_LBA' ? (buyer.lbaRosterFormat ?? '6+6') : '6+6';
+    const buyerProfile = getLeagueRosterProfile(buyerLeague, buyerLbaFormat);
+
+    if (buyer.roster.length >= 13) continue;
+    const buyerFreeCap = buyer.budget - calculateWageBill(buyer.roster);
+    if (buyerFreeCap < buyerProfile.minSalaryFloor * 2) continue;
+
+    const buyerCurForeign = buyer.roster.filter((p) =>
+      isPlayerForeignForLeague(p, buyerLeague)
+    ).length;
+    const buyerCurLocal = buyer.roster.filter((p) =>
+      isPlayerLocalForLeague(p, buyerLeague)
+    ).length;
+    const buyerMustLocal =
+      buyerCurForeign >= buyerProfile.maxForeign ||
+      (buyer.roster.length >= buyerProfile.targetRosterSize - 1 &&
+        buyerCurLocal < buyerProfile.minIta);
+
+    let bestMatch: {
+      seller: Team;
+      player: Player;
+      buyoutFee: number;
+      newSalary: number;
+      score: number;
+    } | null = null;
+
+    for (const candidateSeller of teamMapForBuyouts.values()) {
+      if (candidateSeller.id === userTeamId || candidateSeller.id === buyer.id) continue;
+      if (sellerPoachedIds.has(candidateSeller.id)) continue;
+      if (buyer.prestige < candidateSeller.prestige + 6) continue;
+      if (candidateSeller.roster.length <= 8) continue;
+
+      const sellerLeague: LeagueId = candidateSeller.leagueId ?? 'ITA_LBA';
+      const sellerLbaFormat: LbaRosterFormat =
+        sellerLeague === 'ITA_LBA' ? (candidateSeller.lbaRosterFormat ?? '6+6') : '6+6';
+      const sellerProfile = getLeagueRosterProfile(sellerLeague, sellerLbaFormat);
+      const sellerLocalCount = candidateSeller.roster.filter((p) =>
+        isPlayerLocalForLeague(p, sellerLeague)
+      ).length;
+
+      for (const p of candidateSeller.roster) {
+        if (p.loanedFromTeamId || p.injuryWeeks > 0) continue;
+        if (p.age > 31) continue;
+        if (p.overall < buyerProfile.leagueCfg.avgOverall + 1) continue;
+        if (p.overall > buyerProfile.leagueCfg.avgOverall + 11) continue;
+        if (buyerMustLocal && !isPlayerLocalForLeague(p, buyerLeague)) continue;
+        if (
+          isPlayerLocalForLeague(p, sellerLeague) &&
+          sellerLocalCount <= sellerProfile.minIta
+        ) {
+          continue;
+        }
+
+        const buyoutFee = getPlayerBuyoutClause(p);
+        if (buyoutFee <= 0 || buyoutFee > buyer.budget * 0.24) continue;
+
+        const newSalary = Math.round((p.salary * 1.12) / 500) * 500;
+        const capImpact = newSalary + Math.round(buyoutFee * 0.35);
+        if (capImpact > buyerFreeCap) continue;
+
+        const score =
+          p.overall * 2 +
+          (p.age <= 26 ? 6 : 0) +
+          (p.shortTermGoal === 'salto_categoria' ? 5 : 0) +
+          Math.random() * 6;
+        if (!bestMatch || score > bestMatch.score) {
+          bestMatch = {
+            seller: candidateSeller,
+            player: p,
+            buyoutFee,
+            newSalary,
+            score,
+          };
+        }
+      }
+    }
+
+    if (!bestMatch) continue;
+
+    const { seller, player, buyoutFee, newSalary } = bestMatch;
+    const nextBuyerRoster = [
+      ...buyer.roster,
+      {
+        ...player,
+        salary: newSalary,
+        contractYears: 2 as const,
+        buyoutClause: Math.round(newSalary * 2 * 0.65),
+        rosterSlot: 'bench' as const,
+        promisedRole:
+          player.overall >= buyerProfile.leagueCfg.avgOverall + 2
+            ? ('Titolare fisso' as const)
+            : ('Giocatore di rotazione' as const),
+      },
+    ];
+    const nextSellerRoster = seller.roster.filter((p) => p.id !== player.id);
+
+    teamMapForBuyouts.set(buyer.id, {
+      ...buyer,
+      budget: Math.max(buyer.budget - Math.round(buyoutFee * 0.35), calculateWageBill(nextBuyerRoster)),
+      roster: nextBuyerRoster,
+    });
+    teamMapForBuyouts.set(seller.id, {
+      ...seller,
+      budget: seller.budget + Math.round(buyoutFee * 0.7),
+      roster: nextSellerRoster,
+    });
+    sellerPoachedIds.add(seller.id);
+    buyoutsCompleted += 1;
+
+    if (buyoutMoves.length < 6) {
+      buyoutMoves.push(
+        `${buyer.shortName} paga il buyout (${formatEuro(buyoutFee)}) per ${player.firstName[0]}. ${player.lastName} (OVR ${player.overall}) da ${seller.shortName}`
+      );
+    }
+  }
+
+  const teamsAfterBuyouts = adjustedTeams.map((t) => teamMapForBuyouts.get(t.id) ?? t);
+
+  // 2. Acquisti estivi mirati (priorità: Promosse LBA -> Promosse A2 -> Retrocesse -> Altre CPU per prestigio/budget)
+  const sortedForMarket = [...teamsAfterBuyouts].sort((a, b) => {
     const aTier = promotedIds.has(a.id)
       ? a.leagueId === 'ITA_LBA'
         ? 4
@@ -422,7 +589,7 @@ export function runCpuSummerMarket(params: {
       ? 2
       : 1;
     if (bTier !== aTier) return bTier - aTier;
-    return b.budget - a.budget;
+    return b.prestige * 15000 + b.budget - (a.prestige * 15000 + a.budget);
   });
 
   const signedByTeam = new Map<string, Team>();
@@ -437,16 +604,23 @@ export function runCpuSummerMarket(params: {
     const isRelegated = relegatedIds.has(team.id);
 
     let roster = [...team.roster];
-    const maxSignings =
-      isPromoted && leagueId === 'ITA_LBA'
-        ? 5
-        : isPromoted
-        ? 4
-        : isRelegated
-        ? 5
-        : roster.length < 11
-        ? 3
-        : 2;
+    const openSlotsNeeded = Math.max(0, profile.targetRosterSize - roster.length);
+    const maxSignings = Math.min(
+      6,
+      Math.max(
+        openSlotsNeeded,
+        isPromoted && leagueId === 'ITA_LBA'
+          ? 5
+          : isPromoted
+          ? 4
+          : isRelegated
+          ? 5
+          : team.prestige >= 76
+          ? 4
+          : 3
+      )
+    );
+    const recentlyReleased = releasedByTeam?.get(team.id);
     let signingsDone = 0;
 
     const minFreeCapForVoluntary = leagueId === 'ITA_LBA' ? 15000 : 5000;
@@ -458,17 +632,16 @@ export function runCpuSummerMarket(params: {
       return m;
     };
 
-    while (signingsDone < maxSignings && (roster.length < profile.targetRosterSize || isPromoted)) {
+    while (signingsDone < maxSignings && (roster.length < profile.targetRosterSize || isPromoted || signingsDone < 3)) {
       if (roster.length >= 13 && !isPromoted) break;
       const freeCap = team.budget - calculateWageBill(roster);
-      if (freeCap <= minFreeCapForVoluntary) break;
 
-      const curIta = roster.filter((p) => p.isItalianFormation).length;
-      const curForeign = roster.filter((p) => !p.isItalianFormation).length;
+      const curIta = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
+      const curForeign = roster.filter((p) => isPlayerForeignForLeague(p, leagueId)).length;
       const missingMandatoryIta = Math.max(0, profile.minIta - curIta);
       const openSlotsBeforeFull = Math.max(0, profile.targetRosterSize - roster.length);
 
-      // Promosse con già almeno minIta ITA possono prendere stranieri fino a maxForeign sostituendo eventuali italiani in eccesso
+      // Promosse con già almeno minIta locali possono prendere stranieri fino a maxForeign
       const mustSignItalian =
         curForeign >= profile.maxForeign ||
         curIta < profile.minIta ||
@@ -480,13 +653,15 @@ export function runCpuSummerMarket(params: {
           ? findWeakestReplaceablePlayer(
               roster,
               profile.minIta,
-              curForeign >= profile.maxForeign
+              curForeign >= profile.maxForeign,
+              leagueId
             )
           : undefined;
       if (roster.length >= profile.targetRosterSize && !replaceable) break;
 
       const effectiveCap = replaceable ? freeCap + replaceable.salary : freeCap;
-      const maxRealisticOvr = profile.leagueCfg.avgOverall + (isPromoted ? 8 : 10);
+      if (effectiveCap <= minFreeCapForVoluntary) break;
+      const maxRealisticOvr = profile.leagueCfg.avgOverall + (isPromoted ? 8 : 11);
       const counts = posCounts();
 
       let candidateIdx = -1;
@@ -495,16 +670,23 @@ export function runCpuSummerMarket(params: {
       for (let i = 0; i < pool.length; i++) {
         const fa = pool[i];
         if (fa.injuryWeeks > 0) continue;
-        if (mustSignItalian && !fa.isItalianFormation) continue;
-        if (fa.salary > effectiveCap) continue;
+        if (recentlyReleased?.has(fa.id)) continue;
+        const faIsLocal = isPlayerLocalForLeague(fa, leagueId);
+        if (mustSignItalian && !faIsLocal) continue;
+        // Permette trattativa estiva realistica (fino al 22% di sconto) per completare il roster con svincolati
+        const negotiableSalary =
+          roster.length < profile.targetRosterSize || (team.prestige >= 74 && fa.overall >= 74)
+            ? Math.round(fa.salary * 0.78)
+            : fa.salary;
+        if (negotiableSalary > effectiveCap) continue;
         if (fa.overall > maxRealisticOvr) continue;
-        if (replaceable && fa.overall < replaceable.overall + 3) continue;
+        if (replaceable && fa.overall < replaceable.overall + 1) continue;
 
         let score = fa.overall;
         if ((counts.get(fa.primaryPosition) ?? 0) < 2) score += 4;
         if (
           isPromoted &&
-          !fa.isItalianFormation &&
+          !faIsLocal &&
           curForeign < profile.maxForeign &&
           fa.overall >= profile.leagueCfg.avgOverall - 3
         ) {
@@ -518,7 +700,15 @@ export function runCpuSummerMarket(params: {
 
       if (candidateIdx === -1) break;
 
-      const signed = pool.splice(candidateIdx, 1)[0];
+      const rawSigned = pool.splice(candidateIdx, 1)[0];
+      const signedSalary =
+        rawSigned.salary <= effectiveCap
+          ? rawSigned.salary
+          : Math.max(
+              profile.minSalaryFloor,
+              Math.round(Math.min(rawSigned.salary, effectiveCap * 0.96) / 500) * 500
+            );
+      const signed = { ...rawSigned, salary: signedSalary };
       if (replaceable && roster.length >= profile.targetRosterSize) {
         roster = roster.filter((p) => p.id !== replaceable.id);
         pool.push({
@@ -529,9 +719,19 @@ export function runCpuSummerMarket(params: {
         });
       }
 
+      const signedIsForeign = isPlayerForeignForLeague(signed, leagueId);
+      const contractYears: 1 | 2 = signedIsForeign
+        ? Math.random() < 0.7
+          ? 1
+          : 2
+        : Math.random() < 0.45
+        ? 1
+        : 2;
+
       roster.push({
         ...signed,
-        contractYears: 2,
+        contractYears,
+        buyoutClause: Math.round(signed.salary * contractYears * 0.65),
         rosterSlot: 'bench',
         promisedRole:
           signed.overall >= profile.leagueCfg.avgOverall ? 'Titolare fisso' : 'Giocatore di rotazione',
@@ -555,7 +755,17 @@ export function runCpuSummerMarket(params: {
     signedByTeam.set(team.id, compliant.team);
   }
 
-  const finalTeams = adjustedTeams.map((t) => signedByTeam.get(t.id) ?? t);
+  const finalTeams = teamsAfterBuyouts.map((t) => signedByTeam.get(t.id) ?? t);
+
+  if (buyoutMoves.length > 0) {
+    news.push({
+      id: `news_cpu_buyouts_${seasonYear}_${Date.now()}`,
+      round: 1,
+      category: 'Mercato',
+      title: `Colpi estivi con Buyout (${buyoutsCompleted} operazioni in Europa)`,
+      body: buyoutMoves.join(' • '),
+    });
+  }
 
   if (headlineMoves.length > 0) {
     news.push({
@@ -569,6 +779,133 @@ export function runCpuSummerMarket(params: {
 
   return {
     teams: finalTeams,
+    freeAgents: pool.sort((a, b) => b.overall - a.overall),
+    news,
+  };
+}
+
+/**
+ * Ondata periodica di mercato CPU durante l'Offseason:
+ * - applica uno sconto salariale progressivo ai Free Agent ancora senza squadra (agosto -15%, settembre -28%)
+ * - permette ai club CPU con cap o slot liberi di assorbire i giocatori forti rimasti svincolati.
+ */
+export function runCpuOffseasonWave(params: {
+  teams: Team[];
+  freeAgents: Player[];
+  userTeamId: string;
+  currentDate: string;
+}): { teams: Team[]; freeAgents: Player[]; news: NewsItem[] } {
+  const { userTeamId, currentDate } = params;
+  const month = Number(currentDate.slice(5, 7)) || 7;
+  const discountFactor = month >= 9 ? 0.72 : month === 8 ? 0.85 : 0.94;
+
+  // Sconto progressivo delle pretese per i giocatori ancora svincolati
+  const pool = [...params.freeAgents]
+    .map((fa) => {
+      const floor = fa.overall >= 80 ? 120000 : fa.overall >= 72 ? 45000 : 18000;
+      const discounted = Math.max(
+        floor,
+        Math.round((fa.salary * discountFactor) / 500) * 500
+      );
+      return discounted < fa.salary ? { ...fa, salary: discounted } : fa;
+    })
+    .sort((a, b) => b.overall - a.overall);
+
+  const news: NewsItem[] = [];
+  let signingsTotal = 0;
+
+  const sortedTeams = [...params.teams].sort((a, b) => b.budget - a.budget);
+  const updatedMap = new Map<string, Team>();
+
+  for (const team of sortedTeams) {
+    if (team.id === userTeamId || signingsTotal >= 14) {
+      updatedMap.set(team.id, team);
+      continue;
+    }
+
+    const leagueId: LeagueId = team.leagueId ?? 'ITA_LBA';
+    const lbaFormat: LbaRosterFormat =
+      leagueId === 'ITA_LBA' ? (team.lbaRosterFormat ?? '6+6') : '6+6';
+    const profile = getLeagueRosterProfile(leagueId, lbaFormat);
+    let roster = [...team.roster];
+
+    const freeCap = team.budget - calculateWageBill(roster);
+    if (freeCap < profile.minSalaryFloor) {
+      updatedMap.set(team.id, team);
+      continue;
+    }
+
+    const curIta = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
+    const curForeign = roster.filter((p) => isPlayerForeignForLeague(p, leagueId)).length;
+    const mustSignLocal = curForeign >= profile.maxForeign || curIta < profile.minIta;
+
+    const replaceable =
+      roster.length >= profile.targetRosterSize
+        ? findWeakestReplaceablePlayer(
+            roster,
+            profile.minIta,
+            curForeign >= profile.maxForeign,
+            leagueId
+          )
+        : undefined;
+    if (roster.length >= 13 && !replaceable) {
+      updatedMap.set(team.id, team);
+      continue;
+    }
+
+    const effectiveCap = replaceable ? freeCap + replaceable.salary : freeCap;
+    const idx = pool.findIndex((fa) => {
+      if (fa.injuryWeeks > 0) return false;
+      if (mustSignLocal && !isPlayerLocalForLeague(fa, leagueId)) return false;
+      if (fa.salary > effectiveCap) return false;
+      if (fa.overall > profile.leagueCfg.avgOverall + 12) return false;
+      if (replaceable && fa.overall < replaceable.overall + 2) return false;
+      return fa.overall >= profile.leagueCfg.avgOverall - 3;
+    });
+
+    if (idx === -1) {
+      updatedMap.set(team.id, team);
+      continue;
+    }
+
+    const signed = pool.splice(idx, 1)[0];
+    if (replaceable && roster.length >= profile.targetRosterSize) {
+      roster = roster.filter((p) => p.id !== replaceable.id);
+      pool.push({
+        ...replaceable,
+        rosterSlot: 'reserve',
+        targetMinutes: 0,
+        benchOrder: undefined,
+      });
+    }
+
+    roster.push({
+      ...signed,
+      contractYears: 1,
+      rosterSlot: 'bench',
+      promisedRole:
+        signed.overall >= profile.leagueCfg.avgOverall ? 'Titolare fisso' : 'Giocatore di rotazione',
+    });
+
+    const normalized = autoBalanceRotationMinutes(
+      autoFixRosterLineup(roster, leagueId, lbaFormat)
+    );
+    updatedMap.set(team.id, { ...team, roster: normalized });
+    signingsTotal += 1;
+
+    if (news.length < 4 && signed.overall >= 74) {
+      news.push({
+        id: `news_offwave_${team.id}_${signed.id}_${Date.now()}`,
+        round: 1,
+        category: 'Mercato',
+        title: `MERCATO ESTIVO: ${team.shortName} firma ${signed.firstName[0]}. ${signed.lastName}`,
+        body: `${team.name} ha ingaggiato lo svincolato ${signed.firstName} ${signed.lastName} (${signed.primaryPosition}, OVR ${signed.overall}) a ${formatEuro(signed.salary)}/anno.`,
+      });
+    }
+  }
+
+  return {
+    teams: params.teams.map((t) => updatedMap.get(t.id) ?? t),
     freeAgents: pool.sort((a, b) => b.overall - a.overall),
     news,
   };
@@ -598,7 +935,7 @@ export function runCpuInSeasonMarket(
 
     const healthyCount = team.roster.filter((p) => p.injuryWeeks === 0).length;
     const healthyIta = team.roster.filter(
-      (p) => p.injuryWeeks === 0 && p.isItalianFormation
+      (p) => p.injuryWeeks === 0 && isPlayerLocalForLeague(p, leagueId)
     ).length;
     const freeCap = team.budget - calculateWageBill(team.roster);
     const currentValid = validateRoster6Plus6(team.roster, leagueId, lbaFormat).valid;
@@ -606,23 +943,26 @@ export function runCpuInSeasonMarket(
     const needsDepth = healthyCount < 11;
     const wantsUpgrade =
       team.roster.length < 14 &&
-      round % 4 === 0 &&
-      freeCap > 65000 &&
-      Math.random() < 0.25;
+      round % 2 === 0 &&
+      freeCap > 45000 &&
+      Math.random() < 0.35;
 
-    if (!needsCompliance && ((!needsDepth && !wantsUpgrade) || signingsThisRound >= 2)) {
+    if (!needsCompliance && ((!needsDepth && !wantsUpgrade) || signingsThisRound >= 4)) {
       return team;
     }
 
-    const curIta = team.roster.filter((p) => p.isItalianFormation).length;
-    const curForeign = team.roster.filter((p) => !p.isItalianFormation).length;
+    const curIta = team.roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
+    const curForeign = team.roster.filter((p) => !isPlayerLocalForLeague(p, leagueId)).length;
     const needItaOnly = curIta < minIta || healthyIta < minIta || curForeign >= maxForeign;
 
+    // A stagione in corso i FA accettano fino al 35% di sconto pur di rientrare in campo
     let idx = pool.findIndex(
-      (fa) => (!needItaOnly || fa.isItalianFormation) && fa.salary <= freeCap
+      (fa) =>
+        (!needItaOnly || isPlayerLocalForLeague(fa, leagueId)) &&
+        Math.round(fa.salary * 0.65) <= freeCap
     );
     if (idx === -1 && needsCompliance) {
-      idx = pool.findIndex((fa) => !needItaOnly || fa.isItalianFormation);
+      idx = pool.findIndex((fa) => !needItaOnly || isPlayerLocalForLeague(fa, leagueId));
     }
 
     let signed: Player | undefined;
@@ -695,6 +1035,7 @@ export function generateEndOfSeasonUnhappyOffers(params: {
 
   const unhappyCandidates = userTeam.roster
     .filter((p) => {
+      if (p.loanedFromTeamId) return false;
       if (!multiYearPlayerIds.has(p.id)) return false;
       if (p.morale < 60) return true;
       if (userRelegated && p.morale < 68 && p.overall >= 70) return true;
@@ -727,8 +1068,12 @@ export function generateEndOfSeasonUnhappyOffers(params: {
           buyerLeagueId,
           t.lbaRosterFormat ?? '6+6'
         );
-        const buyerForeignCount = t.roster.filter((rp) => !rp.isItalianFormation).length;
-        if (!player.isItalianFormation && buyerForeignCount >= maxForeign) return false;
+        const buyerForeignCount = t.roster.filter((rp) =>
+          isPlayerForeignForLeague(rp, buyerLeagueId)
+        ).length;
+        if (isPlayerForeignForLeague(player, buyerLeagueId) && buyerForeignCount >= maxForeign) {
+          return false;
+        }
 
         const freeCap = t.budget - calculateWageBill(t.roster);
         return freeCap >= buyout + player.salary * 0.5 && t.budget - buyout >= 500000;

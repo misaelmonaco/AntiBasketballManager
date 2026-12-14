@@ -1,6 +1,7 @@
 import type {
   LbaRosterFormat,
   LeagueId,
+  Nationality,
   Player,
   PlayerAttributes,
   PlayerBoxScore,
@@ -169,6 +170,181 @@ export function adaptAttributesToOverall(
   return current;
 }
 
+const NATURALIZED_NATIONALITIES: Record<string, Nationality> = {
+  'shane larkin': 'TUR',
+  'scottie wilbekin': 'TUR',
+  'tarik biberovic': 'TUR',
+  'kenan sipahi': 'TUR',
+  'adem bona': 'TUR',
+  'thomas walkup': 'GRE',
+  'tyler dorsey': 'GRE',
+  'naz mitrou-long': 'GRE',
+  'lorenzo brown': 'ESP',
+  'nikola mirotic': 'ESP',
+  'serge ibaka': 'ESP',
+  'usman garuba': 'ESP',
+  'darius thompson': 'ITA',
+  'awudu abass': 'ITA',
+  'niccolò mannion': 'ITA',
+  'niccolo mannion': 'ITA',
+  'paul biligha': 'ITA',
+  'terry tarpey': 'FRA',
+  'terry tarpey iii': 'FRA',
+  'sylvain francisco': 'FRA',
+  'joel embiid': 'FRA',
+};
+
+export function getNaturalizedNationalityForPlayer(
+  firstName: string,
+  lastName: string,
+  existing?: Nationality
+): Nationality | undefined {
+  if (existing) return existing;
+  const key = `${firstName.trim().toLowerCase()} ${lastName.trim().toLowerCase()}`;
+  return NATURALIZED_NATIONALITIES[key];
+}
+
+export function getLocalNationalityCodeForLeague(leagueId?: LeagueId): Nationality {
+  switch (leagueId) {
+    case 'GRE_GBL':
+    case 'GRE_A2':
+      return 'GRE';
+    case 'FRA_LNB':
+    case 'FRA_PROB':
+      return 'FRA';
+    case 'TUR_BSL':
+    case 'TUR_TBL':
+      return 'TUR';
+    case 'ESP_ACB':
+    case 'ESP_FEB1':
+      return 'ESP';
+    case 'GER_BBL':
+      return 'GER';
+    default:
+      return 'ITA';
+  }
+}
+
+const EUROPEAN_AND_COTONOU_NATIONALITIES = new Set<Nationality>([
+  // Europa (FIBA Europe / UE)
+  'ITA',
+  'GRE',
+  'ESP',
+  'FRA',
+  'SRB',
+  'TUR',
+  'GER',
+  'LTU',
+  'SLO',
+  'CRO',
+  'LAT',
+  'MNE',
+  'BIH',
+  'BUL',
+  'CYP',
+  'MKD',
+  'POL',
+  'CZE',
+  'FIN',
+  'BEL',
+  'NED',
+  'GBR',
+  'GEO',
+  'ISR',
+  'EST',
+  'HUN',
+  'ROU',
+  'SWE',
+  'DEN',
+  'UKR',
+  'IRL',
+  'ISL',
+  'SVK',
+  'AUT',
+  'NOR',
+  'ARM',
+  'AZE',
+  'SUI',
+  'POR',
+  'BLR',
+  'RUS',
+  // Paesi Cotonou / ACP (esenti da quota extracomunitari in Spagna ACB/FEB1)
+  'SEN',
+  'NGA',
+  'ANG',
+  'CMR',
+  'CIV',
+  'SSD',
+  'DOM',
+  'BAH',
+  'BAR',
+  'BRB',
+  'CGO',
+  'COD',
+  'CPV',
+  'CUB',
+  'GAB',
+  'GHA',
+  'GUI',
+  'HAI',
+  'JAM',
+  'MAD',
+  'MLI',
+  'RSA',
+  'TOG',
+  'BEN',
+  'CAF',
+  'GAM',
+  'GRN',
+  'LCA',
+]);
+
+export function isPlayerLocalForLeague(
+  player: Pick<
+    Player,
+    'nationality' | 'naturalizedNationality' | 'isItalianFormation' | 'formationCountry'
+  >,
+  leagueId?: LeagueId
+): boolean {
+  const localNat = getLocalNationalityCodeForLeague(leagueId);
+  if (player.nationality === localNat || player.naturalizedNationality === localNat) {
+    return true;
+  }
+  return player.isItalianFormation && (player.formationCountry ?? 'ITA') === localNat;
+}
+
+/**
+ * Restituisce true se il giocatore occupa uno slot nella quota stranieri/extracomunitari
+ * del campionato indicato. In Spagna (ESP_ACB) contano solo gli extracomunitari (extra Europa/Cotonou).
+ */
+export function isPlayerForeignForLeague(
+  player: Pick<
+    Player,
+    'nationality' | 'naturalizedNationality' | 'isItalianFormation' | 'formationCountry'
+  >,
+  leagueId?: LeagueId
+): boolean {
+  if (leagueId === 'ESP_ACB' || leagueId === 'ESP_FEB1') {
+    if (isPlayerLocalForLeague(player, leagueId)) return false;
+    if (EUROPEAN_AND_COTONOU_NATIONALITIES.has(player.nationality)) return false;
+    if (
+      player.naturalizedNationality &&
+      EUROPEAN_AND_COTONOU_NATIONALITIES.has(player.naturalizedNationality)
+    ) {
+      return false;
+    }
+    return true;
+  }
+  return !isPlayerLocalForLeague(player, leagueId);
+}
+
+export function getLocalFilterLabelForLeague(leagueId?: LeagueId): string {
+  const localNat = getLocalNationalityCodeForLeague(leagueId);
+  return localNat === 'ITA'
+    ? 'Solo Formazione ITA'
+    : `Solo Formazione Locale (${localNat})`;
+}
+
 export function getForeignLimitForLeague(
   leagueId?: LeagueId,
   lbaFormat: LbaRosterFormat = '6+6'
@@ -179,6 +355,90 @@ export function getForeignLimitForLeague(
   maxActive: number;
   ruleLabel: string;
 } {
+  if (leagueId === 'EUR_REST') {
+    return {
+      maxForeign: 12,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: "Regola Club Europei (Resto d'Europa — rosa libera)",
+    };
+  }
+  if (leagueId === 'GRE_GBL') {
+    return {
+      maxForeign: 6,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola GBL Grecia (max 6 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'GRE_A2') {
+    return {
+      maxForeign: 2,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola Elite League A2 Grecia (max 2 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'FRA_LNB') {
+    return {
+      maxForeign: 6,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola LNB Francia (max 6 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'FRA_PROB') {
+    return {
+      maxForeign: 4,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola Pro B Francia (max 4 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'TUR_BSL') {
+    return {
+      maxForeign: 5,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola BSL Turchia (max 5 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'TUR_TBL') {
+    return {
+      maxForeign: 4,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola TBL Turchia (max 4 stranieri a referto)',
+    };
+  }
+  if (leagueId === 'ESP_ACB' || leagueId === 'ESP_FEB1') {
+    return {
+      maxForeign: 2,
+      minIta: 4,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel:
+        leagueId === 'ESP_ACB'
+          ? 'Regola Liga Endesa ACB (min 4 formati, max 2 extracomunitari)'
+          : 'Regola Primera FEB Spagna (min 4 formati, max 2 extracomunitari)',
+    };
+  }
+  if (leagueId === 'GER_BBL') {
+    return {
+      maxForeign: 6,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola easyCredit BBL Germania (max 6 stranieri a referto)',
+    };
+  }
   if (leagueId === 'ITA_A2') {
     return {
       maxForeign: 2,
@@ -243,16 +503,16 @@ export function validateRoster6Plus6(
   const bench = roster.filter((p) => p.rosterSlot === 'bench');
   const active = [...starters, ...bench];
 
-  const itaCount = active.filter((p) => p.isItalianFormation).length;
-  const foreignCount = active.filter((p) => !p.isItalianFormation).length;
+  const itaCount = active.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
+  const foreignCount = active.filter((p) => isPlayerForeignForLeague(p, leagueId)).length;
 
   const healthyInClub = roster.filter((p) => p.injuryWeeks === 0);
-  const healthyItaInClub = healthyInClub.filter((p) => p.isItalianFormation).length;
+  const healthyItaInClub = healthyInClub.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
   const injuredItaInClub = roster.filter(
-    (p) => p.isItalianFormation && p.injuryWeeks > 0
+    (p) => isPlayerLocalForLeague(p, leagueId) && p.injuryWeeks > 0
   ).length;
   const healthyItaActive = active.filter(
-    (p) => p.isItalianFormation && p.injuryWeeks === 0
+    (p) => isPlayerLocalForLeague(p, leagueId) && p.injuryWeeks === 0
   ).length;
 
   const injuryExemption = healthyItaInClub < minIta && injuredItaInClub > 0;
@@ -279,17 +539,19 @@ export function validateRoster6Plus6(
 
   if (foreignCount > maxForeign) {
     errors.push(
-      `${ruleLabel} violata: massimo ${maxForeign} ${
-        maxForeign === 1 ? 'giocatore straniero' : 'giocatori stranieri'
-      } a referto (attuali: ${foreignCount}).`
+      leagueId === 'ESP_ACB'
+        ? `${ruleLabel} violata: massimo ${maxForeign} extracomunitari a referto (attuali: ${foreignCount}).`
+        : `${ruleLabel} violata: massimo ${maxForeign} ${
+            maxForeign === 1 ? 'giocatore straniero' : 'giocatori stranieri'
+          } a referto (attuali: ${foreignCount}).`
     );
   }
 
   if (injuryExemption) {
-    // Deroga infortuni: il club ha meno italiani sani del minimo richiesto
+    // Deroga infortuni: il club ha meno locali sani del minimo richiesto
     if (healthyItaActive < healthyItaInClub) {
       errors.push(
-        `Con infortuni agli italiani devi convocare tutti i ${healthyItaInClub} giocatori ITA disponibili (attuali: ${healthyItaActive}).`
+        `Con infortuni ai giocatori locali devi convocare tutti i ${healthyItaInClub} disponibili (attuali: ${healthyItaActive}).`
       );
     }
     if (active.length < minRequiredActive || active.length > maxActive) {
@@ -298,7 +560,7 @@ export function validateRoster6Plus6(
       );
     }
     const injuredForeignBench = bench.filter(
-      (p) => !p.isItalianFormation && p.injuryWeeks > 0
+      (p) => isPlayerForeignForLeague(p, leagueId) && p.injuryWeeks > 0
     );
     if (injuredForeignBench.length > 0) {
       errors.push(
@@ -306,7 +568,7 @@ export function validateRoster6Plus6(
       );
     }
     warnings.push(
-      `Deroga Infortuni attiva (${ruleLabel}): ${healthyItaInClub}/${minIta} ITA sani (${injuredItaInClub} infortunato/i). Puoi comunque giocare o convocare un giovane U19 ITA.`
+      `Deroga Infortuni attiva (${ruleLabel}): ${healthyItaInClub}/${minIta} locali sani (${injuredItaInClub} infortunato/i). Puoi comunque giocare o convocare un giovane U19.`
     );
   } else {
     if (active.length < minRequiredActive || active.length > maxActive) {
@@ -322,7 +584,9 @@ export function validateRoster6Plus6(
         : minIta;
     if (itaCount < effectiveMinIta) {
       errors.push(
-        `${ruleLabel} violata: servono almeno ${effectiveMinIta} giocatori di formazione italiana a referto (attuali: ${itaCount}).`
+        leagueId === 'ESP_ACB'
+          ? `${ruleLabel} violata: servono almeno ${effectiveMinIta} giocatori formati (cupos) a referto (attuali: ${itaCount}).`
+          : `${ruleLabel} violata: servono almeno ${effectiveMinIta} giocatori di formazione italiana a referto (attuali: ${itaCount}).`
       );
     }
     const injuredBench = bench.filter((p) => p.injuryWeeks > 0);
@@ -394,53 +658,70 @@ export function autoBalanceRotationMinutes(roster: Player[]): Player[] {
     return roster.map((p) => ({ ...p, targetMinutes: 0 }));
   }
 
+  const lockedActive = active.filter((p) => p.rotationLocked);
+  const unlockedActive = active.filter((p) => !p.rotationLocked);
+
+  const minutesMap = new Map<string, number>();
+  let lockedSum = 0;
+  for (const p of lockedActive) {
+    const kept = Math.max(0, Math.min(40, Math.round(p.targetMinutes ?? 0)));
+    minutesMap.set(p.id, kept);
+    lockedSum += kept;
+  }
+
   const benchOrderMap = new Map<string, number>();
   bench.forEach((p, idx) => benchOrderMap.set(p.id, idx));
 
-  const weights = new Map<string, number>();
-  let totalWeight = 0;
-  for (const p of active) {
-    const isStarter = p.rosterSlot === 'starter';
-    const orderIdx = benchOrderMap.get(p.id) ?? 0;
-    const base = isStarter ? 28 : Math.max(3, 14 - orderIdx * 1.8);
-    const ovrFactor = 0.75 + Math.max(0, p.overall - 55) * 0.012;
-    const condFactor = 0.8 + (p.condition / 100) * 0.25;
-    const w = Math.max(1, base * ovrFactor * condFactor);
-    weights.set(p.id, w);
-    totalWeight += w;
-  }
+  const targetPool = Math.max(0, 200 - lockedSum);
 
-  const minutesMap = new Map<string, number>();
-  let sum = 0;
-  for (const p of active) {
-    const raw = Math.round(((weights.get(p.id) ?? 1) / totalWeight) * 200);
-    const clamped = Math.max(0, Math.min(40, raw));
-    minutesMap.set(p.id, clamped);
-    sum += clamped;
-  }
-
-  // Aggiusta il resto per arrivare esattamente a 200 minuti
-  const orderedForAdjust = [...starters, ...bench].sort(
-    (a, b) => (weights.get(b.id) ?? 0) - (weights.get(a.id) ?? 0)
-  );
-  let guard = 0;
-  while (sum !== 200 && guard < 300) {
-    guard += 1;
-    let changed = false;
-    for (const p of orderedForAdjust) {
-      if (sum === 200) break;
-      const cur = minutesMap.get(p.id) ?? 0;
-      if (sum < 200 && cur < 40) {
-        minutesMap.set(p.id, cur + 1);
-        sum += 1;
-        changed = true;
-      } else if (sum > 200 && cur > 0) {
-        minutesMap.set(p.id, cur - 1);
-        sum -= 1;
-        changed = true;
-      }
+  if (unlockedActive.length > 0) {
+    const weights = new Map<string, number>();
+    let totalWeight = 0;
+    for (const p of unlockedActive) {
+      const isStarter = p.rosterSlot === 'starter';
+      const orderIdx = benchOrderMap.get(p.id) ?? 0;
+      const base = isStarter ? 28 : Math.max(3, 14 - orderIdx * 1.8);
+      const ovrFactor = 0.75 + Math.max(0, p.overall - 55) * 0.012;
+      const condFactor = 0.8 + (p.condition / 100) * 0.25;
+      const w = Math.max(1, base * ovrFactor * condFactor);
+      weights.set(p.id, w);
+      totalWeight += w;
     }
-    if (!changed) break;
+
+    let sum = 0;
+    for (const p of unlockedActive) {
+      const raw =
+        totalWeight > 0
+          ? Math.round(((weights.get(p.id) ?? 1) / totalWeight) * targetPool)
+          : 0;
+      const clamped = Math.max(0, Math.min(40, raw));
+      minutesMap.set(p.id, clamped);
+      sum += clamped;
+    }
+
+    // Aggiusta il resto per arrivare esattamente al monte minuti residuo
+    const orderedForAdjust = [...unlockedActive].sort(
+      (a, b) => (weights.get(b.id) ?? 0) - (weights.get(a.id) ?? 0)
+    );
+    let guard = 0;
+    while (sum !== targetPool && guard < 300) {
+      guard += 1;
+      let changed = false;
+      for (const p of orderedForAdjust) {
+        if (sum === targetPool) break;
+        const cur = minutesMap.get(p.id) ?? 0;
+        if (sum < targetPool && cur < 40) {
+          minutesMap.set(p.id, cur + 1);
+          sum += 1;
+          changed = true;
+        } else if (sum > targetPool && cur > 0) {
+          minutesMap.set(p.id, cur - 1);
+          sum -= 1;
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
   }
 
   return roster.map((p) => {
@@ -455,6 +736,108 @@ export function autoBalanceRotationMinutes(roster: Player[]): Player[] {
   });
 }
 
+const ROTATION_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
+const POSITION_INDEX: Record<Position, number> = {
+  PG: 0,
+  SG: 1,
+  SF: 2,
+  PF: 3,
+  C: 4,
+};
+
+/**
+ * Restituisce i ruoli compatibili per un giocatore:
+ * ruolo primario, eventuale ruolo secondario, e i ruoli immediatamente adiacenti (distanza <= 1).
+ * Impedisce ad esempio che un Playmaker (PG) finisca a giocare da Ala Grande (PF) o Centro (C).
+ */
+export function getEligiblePositionsForPlayer(
+  player: Pick<Player, 'primaryPosition' | 'secondaryPosition'>
+): Position[] {
+  const pIdx = POSITION_INDEX[player.primaryPosition];
+  return ROTATION_POSITIONS.filter(
+    (pos) =>
+      pos === player.primaryPosition ||
+      pos === player.secondaryPosition ||
+      Math.abs(POSITION_INDEX[pos] - pIdx) <= 1
+  );
+}
+
+export function isPlayerEligibleForSlot(
+  player: Pick<Player, 'primaryPosition' | 'secondaryPosition'>,
+  slot: Position
+): boolean {
+  if (player.primaryPosition === slot || player.secondaryPosition === slot) {
+    return true;
+  }
+  return Math.abs(POSITION_INDEX[player.primaryPosition] - POSITION_INDEX[slot]) <= 1;
+}
+
+function getSlotFitScore(
+  player: Pick<Player, 'primaryPosition' | 'secondaryPosition' | 'overall'>,
+  slot: Position
+): number {
+  if (player.primaryPosition === slot) return player.overall + 16;
+  if (player.secondaryPosition === slot) return player.overall + 9;
+  const dist = Math.abs(POSITION_INDEX[player.primaryPosition] - POSITION_INDEX[slot]);
+  if (dist === 1) return player.overall + 2;
+  return player.overall - 40 - dist * 15;
+}
+
+/**
+ * Seleziona il miglior quintetto base posizionale (PG, SG, SF, PF, C) da una rosa attiva,
+ * massimizzando Overall + aderenza al ruolo ed evitando assegnazioni fuori ruolo.
+ */
+export function selectOptimalStartingLineup(activePool: Player[]): Map<string, Position> {
+  if (activePool.length <= 5) {
+    const fallback = new Map<string, Position>();
+    const used = new Set<Position>();
+    for (const p of activePool) {
+      const bestPos =
+        ROTATION_POSITIONS.filter((pos) => !used.has(pos)).sort(
+          (a, b) => getSlotFitScore(p, b) - getSlotFitScore(p, a)
+        )[0] ?? 'PG';
+      used.add(bestPos);
+      fallback.set(p.id, bestPos);
+    }
+    return fallback;
+  }
+
+  // Per ogni slot considera i migliori 6 candidati per punteggio ruolo+OVR
+  const candidatesBySlot: Player[][] = ROTATION_POSITIONS.map((slot) =>
+    [...activePool]
+      .sort((a, b) => getSlotFitScore(b, slot) - getSlotFitScore(a, slot))
+      .slice(0, 6)
+  );
+
+  let bestScore = -Infinity;
+  let bestAssignment: [string, Position][] = [];
+  const usedIds = new Set<string>();
+  const current: [string, Position][] = [];
+
+  const dfs = (slotIdx: number, accScore: number) => {
+    if (slotIdx === 5) {
+      if (accScore > bestScore) {
+        bestScore = accScore;
+        bestAssignment = [...current];
+      }
+      return;
+    }
+    const slot = ROTATION_POSITIONS[slotIdx];
+    const list = candidatesBySlot[slotIdx];
+    for (const p of list) {
+      if (usedIds.has(p.id)) continue;
+      usedIds.add(p.id);
+      current.push([p.id, slot]);
+      dfs(slotIdx + 1, accScore + getSlotFitScore(p, slot));
+      current.pop();
+      usedIds.delete(p.id);
+    }
+  };
+
+  dfs(0, 0);
+  return new Map(bestAssignment);
+}
+
 export function autoFixRosterLineup(
   roster: Player[],
   leagueId?: LeagueId,
@@ -464,7 +847,7 @@ export function autoFixRosterLineup(
   const healthy = roster.filter((p) => p.injuryWeeks === 0);
   const injured = roster.filter((p) => p.injuryWeeks > 0);
   const sorted = [...healthy].sort((a, b) => b.overall - a.overall);
-  const itaHealthy = sorted.filter((p) => p.isItalianFormation);
+  const itaHealthy = sorted.filter((p) => isPlayerLocalForLeague(p, leagueId));
 
   const selectedIds = new Set<string>();
   const activeList: Player[] = [];
@@ -477,7 +860,7 @@ export function autoFixRosterLineup(
   for (const p of sorted) {
     if (activeList.length >= maxActive) break;
     if (selectedIds.has(p.id)) continue;
-    if (!p.isItalianFormation) {
+    if (isPlayerForeignForLeague(p, leagueId)) {
       if (currentForeign >= maxForeign) continue;
       currentForeign += 1;
     }
@@ -485,19 +868,167 @@ export function autoFixRosterLineup(
     selectedIds.add(p.id);
   }
 
-  const starterIds = new Set(activeList.slice(0, 5).map((p) => p.id));
-  const benchIds = new Set(activeList.slice(5, maxActive).map((p) => p.id));
+  const starterSlotMap = selectOptimalStartingLineup(activeList);
+  const benchIds = new Set(
+    activeList.filter((p) => !starterSlotMap.has(p.id)).map((p) => p.id)
+  );
 
-  const mapped = [...healthy, ...injured].map((p) => ({
-    ...p,
-    rosterSlot: starterIds.has(p.id)
-      ? ('starter' as const)
-      : benchIds.has(p.id)
-      ? ('bench' as const)
-      : ('reserve' as const),
-  }));
+  const mapped = [...healthy, ...injured].map((p) => {
+    const sSlot = starterSlotMap.get(p.id);
+    if (sSlot) {
+      return {
+        ...p,
+        rosterSlot: 'starter' as const,
+        starterSlot: sSlot,
+      };
+    }
+    return {
+      ...p,
+      rosterSlot: benchIds.has(p.id) ? ('bench' as const) : ('reserve' as const),
+      starterSlot: undefined,
+    };
+  });
 
   return normalizeTeamRotationSlots(mapped);
+}
+
+/**
+ * Riempie automaticamente eventuali buchi in quintetto e panchina fino a maxActive
+ * rispettando i giocatori bloccati (`rotationLocked`) e i limiti regolamentari,
+ * quindi bilancia i minuti residui fino a 200.
+ */
+export function autoFillAndBalanceUserRotation(
+  roster: Player[],
+  leagueId?: LeagueId,
+  lbaFormat: LbaRosterFormat = '6+6'
+): Player[] {
+  const { minIta, maxForeign, maxActive } = getForeignLimitForLeague(leagueId, lbaFormat);
+
+  // 1. Mantieni i giocatori bloccati esattamente nello slot attuale
+  const lockedActive = roster.filter(
+    (p) => p.rotationLocked && p.rosterSlot !== 'reserve'
+  );
+  const lockedIds = new Set(lockedActive.map((p) => p.id));
+
+  // Slot del quintetto già occupati da starter bloccati
+  const occupiedStarterSlots = new Set<Position>();
+  const lockedStarters: { player: Player; slot: Position }[] = [];
+  for (const p of lockedActive) {
+    if (p.rosterSlot === 'starter') {
+      const slot = p.starterSlot ?? p.primaryPosition;
+      if (!occupiedStarterSlots.has(slot)) {
+        occupiedStarterSlots.add(slot);
+        lockedStarters.push({ player: p, slot });
+      }
+    }
+  }
+
+  // 2. Costruisci il pool attivo fino a maxActive (partendo dai bloccati)
+  const activeList: Player[] = [...lockedActive];
+  const activeIds = new Set<string>(lockedIds);
+  let foreignCount = lockedActive.filter((p) => isPlayerForeignForLeague(p, leagueId)).length;
+  let itaCount = lockedActive.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
+
+  // Candidati sani non bloccati: prima chi è già convocato (starter/bench), poi le riserve
+  const unlockedHealthy = roster
+    .filter((p) => !lockedIds.has(p.id) && p.injuryWeeks === 0)
+    .sort((a, b) => {
+      const aActiveRank = a.rosterSlot !== 'reserve' ? 1 : 0;
+      const bActiveRank = b.rosterSlot !== 'reserve' ? 1 : 0;
+      return bActiveRank - aActiveRank || b.overall - a.overall;
+    });
+
+  // Se mancano ancora giocatori di formazione locale per minIta, priorità a loro
+  const missingIta = Math.max(0, minIta - itaCount);
+  if (missingIta > 0) {
+    const localPool = unlockedHealthy.filter((p) => isPlayerLocalForLeague(p, leagueId));
+    for (const p of localPool) {
+      if (activeList.length >= maxActive || itaCount >= minIta) break;
+      if (activeIds.has(p.id)) continue;
+      activeList.push(p);
+      activeIds.add(p.id);
+      itaCount += 1;
+    }
+  }
+
+  for (const p of unlockedHealthy) {
+    if (activeList.length >= maxActive) break;
+    if (activeIds.has(p.id)) continue;
+    const isForeign = isPlayerForeignForLeague(p, leagueId);
+    const isLocal = isPlayerLocalForLeague(p, leagueId);
+    if (isForeign && foreignCount >= maxForeign) continue;
+    if (isForeign) foreignCount += 1;
+    if (isLocal) itaCount += 1;
+    activeList.push(p);
+    activeIds.add(p.id);
+  }
+
+  // 3. Assegna gli slot mancanti del quintetto scegliendo il miglior fit tra gli attivi non bloccati
+  const unlockedActive = activeList.filter((p) => !lockedIds.has(p.id));
+  const assignedStarterMap = new Map<string, Position>();
+  for (const { player, slot } of lockedStarters) {
+    assignedStarterMap.set(player.id, slot);
+  }
+
+  // Prima conserva eventuali starter non bloccati se il loro slot è ancora libero e sono sani
+  const remainingSlots = ROTATION_POSITIONS.filter((pos) => !occupiedStarterSlots.has(pos));
+  const usedUnlockedStarterIds = new Set<string>();
+  for (const pos of [...remainingSlots]) {
+    const existing = unlockedActive.find(
+      (p) =>
+        p.rosterSlot === 'starter' &&
+        (p.starterSlot ?? p.primaryPosition) === pos &&
+        !usedUnlockedStarterIds.has(p.id)
+    );
+    if (existing) {
+      assignedStarterMap.set(existing.id, pos);
+      usedUnlockedStarterIds.add(existing.id);
+      occupiedStarterSlots.add(pos);
+    }
+  }
+
+  // Riempi eventuali slot vuoti rimasti con i migliori candidati non bloccati
+  const stillMissingSlots = ROTATION_POSITIONS.filter((pos) => !occupiedStarterSlots.has(pos));
+  for (const pos of stillMissingSlots) {
+    const candidates = unlockedActive
+      .filter((p) => !usedUnlockedStarterIds.has(p.id))
+      .sort((a, b) => getSlotFitScore(b, pos) - getSlotFitScore(a, pos));
+    if (candidates[0]) {
+      assignedStarterMap.set(candidates[0].id, pos);
+      usedUnlockedStarterIds.add(candidates[0].id);
+      occupiedStarterSlots.add(pos);
+    }
+  }
+
+  // 4. Ricostruisci roster mantenendo inalterati i bloccati
+  const updated = roster.map((p) => {
+    if (p.rotationLocked) return p;
+    if (!activeIds.has(p.id)) {
+      return {
+        ...p,
+        rosterSlot: 'reserve' as const,
+        starterSlot: undefined,
+        benchOrder: undefined,
+        targetMinutes: 0,
+      };
+    }
+    const starterSlot = assignedStarterMap.get(p.id);
+    if (starterSlot) {
+      return {
+        ...p,
+        rosterSlot: 'starter' as const,
+        starterSlot,
+        benchOrder: undefined,
+      };
+    }
+    return {
+      ...p,
+      rosterSlot: 'bench' as const,
+      starterSlot: undefined,
+    };
+  });
+
+  return autoBalanceRotationMinutes(normalizeTeamRotationSlots(updated));
 }
 
 /**
@@ -549,18 +1080,24 @@ export function autoAdjustRotationsForInjuries(
       });
 
     const activeNow = nextRoster.filter((p) => p.rosterSlot !== 'reserve');
-    const activeForeignNow = activeNow.filter((p) => !p.isItalianFormation).length;
-    const activeItaNow = activeNow.filter((p) => p.isItalianFormation).length;
+    const activeForeignNow = activeNow.filter(
+      (p) => isPlayerForeignForLeague(p, leagueId)
+    ).length;
+    const activeItaNow = activeNow.filter((p) =>
+      isPlayerLocalForLeague(p, leagueId)
+    ).length;
     const reserveCandidates = nextRoster
       .filter(
         (p) =>
           p.rosterSlot === 'reserve' &&
           p.injuryWeeks === 0 &&
-          (p.isItalianFormation || activeForeignNow < maxForeign)
+          (!isPlayerForeignForLeague(p, leagueId) || activeForeignNow < maxForeign)
       )
       .sort((a, b) => {
-        if (activeItaNow < minIta && a.isItalianFormation !== b.isItalianFormation) {
-          return a.isItalianFormation ? -1 : 1;
+        const aLoc = isPlayerLocalForLeague(a, leagueId);
+        const bLoc = isPlayerLocalForLeague(b, leagueId);
+        if (activeItaNow < minIta && aLoc !== bLoc) {
+          return aLoc ? -1 : 1;
         }
         return b.overall - a.overall;
       });
@@ -576,20 +1113,28 @@ export function autoAdjustRotationsForInjuries(
   // 3. Riempi eventuali posti vuoti in panchina (fino a maxActive attivi) rispettando il limite ITA/STR
   let activePlayers = nextRoster.filter((p) => p.rosterSlot !== 'reserve');
   if (activePlayers.length < maxActive) {
-    let foreignCount = activePlayers.filter((x) => !x.isItalianFormation).length;
-    let itaCount = activePlayers.filter((x) => x.isItalianFormation).length;
+    let foreignCount = activePlayers.filter(
+      (x) => isPlayerForeignForLeague(x, leagueId)
+    ).length;
+    let itaCount = activePlayers.filter((x) =>
+      isPlayerLocalForLeague(x, leagueId)
+    ).length;
     const reserveHealthy = nextRoster
       .filter((p) => p.rosterSlot === 'reserve' && p.injuryWeeks === 0)
       .sort((a, b) => {
-        if (itaCount < minIta && a.isItalianFormation !== b.isItalianFormation) {
-          return a.isItalianFormation ? -1 : 1;
+        const aLoc = isPlayerLocalForLeague(a, leagueId);
+        const bLoc = isPlayerLocalForLeague(b, leagueId);
+        if (itaCount < minIta && aLoc !== bLoc) {
+          return aLoc ? -1 : 1;
         }
         return b.overall - a.overall;
       });
     for (const candidate of reserveHealthy) {
       if (activePlayers.length >= maxActive) break;
+      const candLoc = isPlayerLocalForLeague(candidate, leagueId);
+      const candForeign = isPlayerForeignForLeague(candidate, leagueId);
       if (
-        !candidate.isItalianFormation &&
+        candForeign &&
         (foreignCount >= maxForeign || (itaCount < minIta && maxActive - activePlayers.length <= minIta - itaCount))
       ) {
         continue;
@@ -597,21 +1142,24 @@ export function autoAdjustRotationsForInjuries(
       nextRoster = nextRoster.map((p) =>
         p.id === candidate.id ? { ...p, rosterSlot: 'bench' as const } : p
       );
-      if (candidate.isItalianFormation) itaCount += 1;
-      else foreignCount += 1;
+      if (candLoc) itaCount += 1;
+      if (candForeign) foreignCount += 1;
       activePlayers = nextRoster.filter((p) => p.rosterSlot !== 'reserve');
     }
   } else if (activePlayers.length > maxActive) {
     let toRemove = activePlayers.length - maxActive;
     let excessForeign = Math.max(
       0,
-      activePlayers.filter((x) => !x.isItalianFormation).length - maxForeign
+      activePlayers.filter((x) => isPlayerForeignForLeague(x, leagueId)).length -
+        maxForeign
     );
     const demoteOrder = nextRoster
       .filter((p) => p.rosterSlot === 'bench')
       .sort((a, b) => {
-        if (excessForeign > 0 && a.isItalianFormation !== b.isItalianFormation) {
-          return a.isItalianFormation ? 1 : -1;
+        const aFor = isPlayerForeignForLeague(a, leagueId);
+        const bFor = isPlayerForeignForLeague(b, leagueId);
+        if (excessForeign > 0 && aFor !== bFor) {
+          return aFor ? -1 : 1;
         }
         return a.overall - b.overall;
       });
@@ -620,7 +1168,7 @@ export function autoAdjustRotationsForInjuries(
       if (toRemove <= 0) break;
       demoteIds.add(cand.id);
       toRemove -= 1;
-      if (!cand.isItalianFormation && excessForeign > 0) excessForeign -= 1;
+      if (isPlayerForeignForLeague(cand, leagueId) && excessForeign > 0) excessForeign -= 1;
     }
     nextRoster = nextRoster.map((p) =>
       demoteIds.has(p.id)
@@ -634,15 +1182,13 @@ export function autoAdjustRotationsForInjuries(
   return { roster: balanced, changed: true, replacedNames };
 }
 
-const ROTATION_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
-
 export function normalizeTeamRotationSlots(roster: Player[]): Player[] {
   const starters = roster.filter((p) => p.rosterSlot === 'starter');
   const starterSlotById = new Map<string, Position>();
   const usedPos = new Set<Position>();
 
   for (const p of starters) {
-    if (p.starterSlot && !usedPos.has(p.starterSlot)) {
+    if (p.starterSlot && !usedPos.has(p.starterSlot) && isPlayerEligibleForSlot(p, p.starterSlot)) {
       usedPos.add(p.starterSlot);
       starterSlotById.set(p.id, p.starterSlot);
     }
@@ -663,7 +1209,9 @@ export function normalizeTeamRotationSlots(roster: Player[]): Player[] {
   }
   for (const p of starters) {
     if (starterSlotById.has(p.id)) continue;
-    const freePos = ROTATION_POSITIONS.find((pos) => !usedPos.has(pos));
+    const freePos = ROTATION_POSITIONS.filter((pos) => !usedPos.has(pos)).sort(
+      (a, b) => getSlotFitScore(p, b) - getSlotFitScore(p, a)
+    )[0];
     if (freePos) {
       usedPos.add(freePos);
       starterSlotById.set(p.id, freePos);

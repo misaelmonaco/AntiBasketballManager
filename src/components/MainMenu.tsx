@@ -12,6 +12,9 @@ import {
   Trophy,
   Database,
   UserCog,
+  Sparkles,
+  PlusCircle,
+  Eye,
 } from 'lucide-react';
 import {
   importCareerFromFileDialog,
@@ -25,6 +28,7 @@ import { computeStandings } from '../engine/seasonEngine';
 import { LEAGUES } from '../data/teams';
 import { CareerWizard } from './CareerWizard';
 import { DatabaseEditor } from './DatabaseEditor';
+import { RoadToGloryWizard } from './RoadToGloryWizard';
 import { ClubBadge } from './ClubBadge';
 import { ManagerAppearanceModal } from './ManagerAppearanceModal';
 
@@ -47,13 +51,14 @@ export const MainMenu: React.FC = () => {
     saveSlots,
     refreshSaveSlots,
     startNewCareer,
+    startObserverCareer,
     loadCareer,
     loadCareerObject,
     deleteSlot,
     setToast,
   } = useGameStore();
 
-  const [mode, setMode] = useState<'home' | 'new' | 'load' | 'editor'>('home');
+  const [mode, setMode] = useState<'home' | 'new' | 'rtg' | 'load' | 'editor'>('home');
   const [latestCareer, setLatestCareer] = useState<CareerSave | null>(null);
   const [appearanceModalOpen, setAppearanceModalOpen] = useState(false);
 
@@ -85,7 +90,7 @@ export const MainMenu: React.FC = () => {
     if (isTauriRuntime()) {
       await getCurrentWindow().close();
     } else {
-      setToast('In modalità desktop Tauri questo pulsante chiude la finestra.');
+      setToast('In versione browser puoi chiudere direttamente la scheda.');
     }
   };
 
@@ -106,7 +111,7 @@ export const MainMenu: React.FC = () => {
         teamName: 'Basket Manager Italia',
         shortName: 'BMI',
         primaryColor: '#ea580c',
-        secondaryColor: '#ffffff',
+        secondaryColor: '#fbbf24',
         managerName: 'Coach Italia',
         avatar: DEFAULT_AVATAR,
         rankLabel: null as string | null,
@@ -116,7 +121,7 @@ export const MainMenu: React.FC = () => {
 
     const userTeam = latestCareer.teams.find((t) => t.id === latestCareer.userTeamId);
     const primaryColor = userTeam?.primaryColor ?? '#ea580c';
-    const secondaryColor = userTeam?.secondaryColor ?? '#ffffff';
+    const secondaryColor = userTeam?.secondaryColor ?? '#fbbf24';
     const shortName = userTeam?.shortName ?? 'BMI';
     const teamName = userTeam?.name ?? latestSlot.teamName;
     const leagueId = userTeam?.leagueId ?? 'ITA_LBA';
@@ -144,117 +149,186 @@ export const MainMenu: React.FC = () => {
 
   if (mode === 'home') {
     return (
-      <div className="flex-1 relative overflow-hidden bg-slate-950 flex">
+      <div className="flex-1 relative overflow-hidden bg-[#050811] flex">
         {/* Custom Locker Room Background Image */}
         <img
           src="/images/main-menu-bg.jpg"
           alt="Spogliatoio Basket Manager Italia"
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left scale-[1.01]"
+        />
+        {/* Ambient Club Rim Light */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-30 mix-blend-screen"
+          style={{
+            background: `radial-gradient(circle at 26% 35%, ${recentContext.primaryColor}66 0%, transparent 55%)`,
+          }}
         />
         {/* Selected Coach Full-Body Cutout aligned on locker room floor */}
         <img
           src={getCoachPreset(recentContext.avatar.coachPresetId).imagePath}
           alt={recentContext.managerName}
-          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left drop-shadow-[0_14px_18px_rgba(0,0,0,0.65)] transition-all duration-300"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)] transition-all duration-300"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-slate-950/30" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050811]/85 via-[#050811]/15 to-[#050811]/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#050811]/80" />
 
-        {/* Top-Left Subtle Branding Badge */}
-        <div className="relative z-10 p-6 hidden md:flex flex-col justify-between pointer-events-none">
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-950/75 border border-white/10 backdrop-blur-md shadow-xl">
-            <Trophy className="w-4 h-4 text-orange-400" />
-            <span className="text-xs font-black tracking-wider uppercase text-white">
-              AntiBM
-            </span>
-            <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">
-              27
-            </span>
+        {/* Left Broadcast HUD Overlay */}
+        <div className="relative z-10 p-7 hidden md:flex flex-col justify-between pointer-events-none">
+          <div className="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#070b15]/80 border border-white/15 backdrop-blur-xl shadow-2xl w-fit">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-md shadow-orange-500/30">
+              <Trophy className="w-4 h-4 text-slate-950 stroke-[2.5]" />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-display text-sm font-extrabold tracking-wider uppercase text-white">
+                  ANTIBM
+                </span>
+                <span className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">
+                  27
+                </span>
+              </div>
+              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Italian Pro Basketball Sim
+              </div>
+            </div>
           </div>
 
-          <div className="text-[11px] text-slate-400/80 font-mono">
-            v0.1.0 • 5 Leghe • 86 Club • EuroLega &amp; Coppa Italia
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                'Serie A LBA',
+                'Serie A2 & B',
+                'Liga Endesa ACB',
+                'BSL Turchia',
+                'Betclic Élite',
+                'GBL Grecia',
+              ].map((lg) => (
+                <span
+                  key={lg}
+                  className="px-2.5 py-1 rounded-lg bg-[#070b15]/80 border border-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-slate-200"
+                >
+                  {lg}
+                </span>
+              ))}
+            </div>
+            <div className="text-[11px] text-slate-400/90 font-mono">
+              148 Club Reali • 9 Campionati • Regolamenti Nazionali &amp; Lavagna 2D Live
+            </div>
           </div>
         </div>
 
-        {/* Right Diagonal FM20-Style Sidebar */}
-        <div className="ml-auto relative z-20 w-full sm:w-[470px] lg:w-[540px] h-full flex flex-col justify-center">
+        {/* Right Diagonal FM26 Broadcast Panel */}
+        <div className="ml-auto relative z-20 w-full sm:w-[490px] lg:w-[565px] h-full flex flex-col justify-center">
           {/* Translucent Diagonal Club-Colored Backdrop */}
           <div
-            className="hidden sm:block absolute inset-0 shadow-2xl"
+            className="hidden sm:block absolute inset-0 shadow-[-30px_0_60px_rgba(0,0,0,0.85)] backdrop-blur-xl"
             style={{
-              clipPath: 'polygon(18% 0, 100% 0, 100% 100%, 0% 100%)',
-              background: `linear-gradient(155deg, ${recentContext.primaryColor}e0 0%, #111827f2 55%, #060911fa 100%)`,
+              clipPath: 'polygon(16% 0, 100% 0, 100% 100%, 0% 100%)',
+              background: `linear-gradient(155deg, ${recentContext.primaryColor}cc 0%, rgba(12, 18, 34, 0.96) 48%, rgba(5, 8, 17, 0.99) 100%)`,
             }}
           />
+          {/* Crisp Diagonal Specular Sash */}
           <div
-            className="hidden sm:block absolute inset-y-0 left-0 w-full pointer-events-none opacity-35"
+            className="hidden sm:block absolute inset-y-0 left-0 w-full pointer-events-none opacity-55"
             style={{
-              clipPath: 'polygon(18% 0, 19.2% 0, 1.2% 100%, 0% 100%)',
-              backgroundColor: recentContext.secondaryColor,
+              clipPath: 'polygon(16% 0, 16.9% 0, 0.9% 100%, 0% 100%)',
+              background: `linear-gradient(180deg, #ffffff, ${recentContext.secondaryColor}, transparent)`,
             }}
           />
           {/* Mobile solid fallback */}
           <div
-            className="sm:hidden absolute inset-0"
+            className="sm:hidden absolute inset-0 backdrop-blur-xl"
             style={{
-              background: `linear-gradient(165deg, ${recentContext.primaryColor}d9 0%, #090d16f7 60%)`,
+              background: `linear-gradient(165deg, ${recentContext.primaryColor}cc 0%, rgba(7, 11, 21, 0.97) 55%)`,
             }}
           />
 
           {/* Sidebar Inner Content */}
-          <div className="relative z-10 px-7 sm:pl-24 sm:pr-10 py-8 flex flex-col justify-between h-full max-h-[820px]">
-            {/* Top Logo */}
-            <div className="text-right">
-              <div className="inline-block text-right">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-white/75">
+          <div className="relative z-10 px-7 sm:pl-24 sm:pr-10 py-7 flex flex-col justify-between h-full max-h-[840px]">
+            {/* Top Masthead */}
+            <div className="text-right max-w-full">
+              <div className="inline-block max-w-full text-right">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-extrabold uppercase tracking-[0.2em] text-orange-200 mb-1.5">
+                  <Sparkles className="w-3 h-3 text-orange-400" />
                   Edizione Italiana
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white uppercase leading-none mt-0.5">
-                  Basket <span className="text-orange-400">Manager</span>
+                <h1 className="font-broadcast text-[1.85rem] sm:text-[2.1rem] lg:text-[2.55rem] font-black tracking-tight uppercase leading-[0.88] select-none">
+                  <span className="block whitespace-nowrap">
+                    <span className="text-white">ANTI</span>
+                    <span className="text-slate-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.18)]">
+                      BASKETBALL
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center justify-end gap-2 mt-0.5 whitespace-nowrap">
+                    <span className="text-slate-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.18)]">
+                      MANAGER
+                    </span>
+                    <svg
+                      viewBox="0 0 32 32"
+                      className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-orange-500 shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="16" cy="16" r="12" />
+                      <path d="M7.5 7.5c5 4 5 13 0 17" />
+                      <path d="M24.5 7.5c-5 4-5 13 0 17" />
+                      <path d="M4 16h24" />
+                      <path d="M5 27L27 5" strokeWidth="2.7" />
+                    </svg>
+                  </span>
                 </h1>
               </div>
             </div>
 
-            {/* Middle: Floating "Più Recenti" Card + Main Menu Stack */}
-            <div className="space-y-6 my-auto py-4">
+            {/* Middle: Floating Quick-Load Card + Main Menu Stack */}
+            <div className="space-y-4 my-auto py-3">
               {/* Most Recent Career Quick-Load Card */}
               {latestSlot ? (
-                <div className="space-y-2 sm:-ml-10">
+                <div className="space-y-2">
                   <button
                     onClick={() => loadCareer(latestSlot.slotId)}
-                    className="group w-full text-left p-4 rounded-2xl bg-slate-950/85 hover:bg-slate-900/95 border border-white/15 hover:border-orange-400/60 backdrop-blur-md shadow-2xl transition-all cursor-pointer flex items-center gap-3.5"
+                    className="group w-full text-left p-4 rounded-2xl bg-[#070b15]/90 hover:bg-[#0c1324]/95 border border-white/15 hover:border-orange-400/70 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.85)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex items-center gap-3.5"
                   >
                     <ClubBadge
                       shortName={recentContext.shortName}
                       primaryColor={recentContext.primaryColor}
                       secondaryColor={recentContext.secondaryColor}
-                      size="md"
+                      size="lg"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-300">
-                        Più recenti • {formatRelativeTime(latestSlot.savedAt)}
+                      <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span>Continua • {formatRelativeTime(latestSlot.savedAt)}</span>
                       </div>
-                      <div className="text-sm font-black text-white truncate mt-0.5 group-hover:text-orange-200 transition-colors">
-                        Carica &apos;{latestSlot.managerName} - {latestSlot.teamName}&apos;
+                      <div className="font-display text-base font-bold text-white truncate mt-0.5 group-hover:text-orange-200 transition-colors">
+                        {latestSlot.teamName}
                       </div>
-                      <div className="text-[11px] text-slate-300 flex items-center gap-2 mt-0.5">
+                      <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-1.5 mt-0.5">
+                        <span className="text-slate-400">{latestSlot.managerName}</span>
+                        <span className="text-slate-600">•</span>
                         {recentContext.rankLabel && (
-                          <span className="font-black text-white">{recentContext.rankLabel}</span>
+                          <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono font-bold text-[10px]">
+                            {recentContext.rankLabel}
+                          </span>
                         )}
                         <span>{recentContext.leagueName}</span>
-                        <span>•</span>
-                        <span>
+                        <span className="text-slate-600">•</span>
+                        <span className="font-mono text-[10.5px] text-slate-300">
                           {latestSlot.phase === 'offseason'
-                            ? 'Offseason / Mercato'
+                            ? 'Offseason'
                             : latestSlot.phase === 'regular'
-                            ? `Giornata ${latestSlot.currentRound}`
+                            ? `G.${latestSlot.currentRound}`
                             : latestSlot.phase === 'playoffs'
                             ? 'Playoff'
-                            : 'Fine Stagione'}
+                            : 'Fine Stag.'}
                         </span>
                       </div>
                     </div>
-                    <div className="w-8 h-8 rounded-xl bg-orange-500 group-hover:bg-orange-400 text-slate-950 flex items-center justify-center shrink-0 transition-transform group-hover:translate-x-0.5">
+                    <div className="w-10 h-10 rounded-xl fm-btn-primary flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
                       <Play className="w-4 h-4 fill-current" />
                     </div>
                   </button>
@@ -262,126 +336,168 @@ export const MainMenu: React.FC = () => {
                   {latestCareer && (
                     <button
                       onClick={() => setAppearanceModalOpen(true)}
-                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-950/75 hover:bg-slate-900 border border-white/10 hover:border-white/25 text-xs font-bold text-slate-200 hover:text-white backdrop-blur-md transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#070b15]/80 hover:bg-slate-900 border border-white/12 hover:border-white/25 text-xs font-bold text-slate-200 hover:text-white backdrop-blur-md transition-all cursor-pointer"
                     >
                       <UserCog className="w-3.5 h-3.5 text-orange-400" />
-                      Modifica l&apos;aspetto dell&apos;allenatore
+                      Personalizza look allenatore
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="w-full sm:-ml-10 p-4 rounded-2xl bg-slate-950/75 border border-white/10 backdrop-blur-md text-xs text-slate-300">
-                  Nessuna carriera recente trovata. Avvia una nuova panchina qui sotto.
+                <div className="w-full p-4 rounded-2xl bg-[#070b15]/80 border border-white/12 backdrop-blur-md text-xs text-slate-300 flex items-center justify-between gap-3">
+                  <span>Nessuna carriera recente in memoria. Scegli la tua panchina e inizia!</span>
+                  <Sparkles className="w-4 h-4 text-orange-400 shrink-0" />
                 </div>
               )}
 
-              {/* Primary Menu Actions */}
-              <div className="space-y-3.5">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-white/60">
-                  Inizia una nuova partita
+              {/* Primary Menu Cards */}
+              <div className="space-y-2.5 pt-1">
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
+                  Modalità di Gioco
                 </div>
 
                 <button
                   onClick={() => setMode('new')}
-                  className="group w-full text-left py-1.5 cursor-pointer flex items-center justify-between gap-3"
+                  className="group w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-orange-500/15 border border-white/10 hover:border-orange-400/50 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white group-hover:text-orange-300 transition-colors">
-                      Nuova Carriera
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 group-hover:bg-orange-500 group-hover:text-slate-950 transition-colors shrink-0">
+                      <PlusCircle className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-white/70">
-                      Scegli una squadra tra 5 leghe e inizia la tua storia
+                    <div>
+                      <div className="font-display text-lg font-bold tracking-tight text-white group-hover:text-orange-200 transition-colors">
+                        Nuova Carriera
+                      </div>
+                      <div className="text-xs text-slate-400 group-hover:text-slate-300">
+                        Scegli tra 237 club su 14 campionati europei e guida la panchina
+                      </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-orange-300 group-hover:translate-x-1 transition-all shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-orange-300 group-hover:translate-x-1 transition-all shrink-0" />
+                </button>
+
+                <button
+                  onClick={() => setMode('rtg')}
+                  className="group w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/50 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 group-hover:bg-amber-400 group-hover:text-slate-950 transition-colors shrink-0">
+                      <Trophy className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-display text-lg font-bold tracking-tight text-white group-hover:text-amber-200 transition-colors">
+                        Crea Club • Road to Glory
+                      </div>
+                      <div className="text-xs text-slate-400 group-hover:text-slate-300">
+                        Compra il titolo sportivo in Serie B2, personalizza club e rosa e scala le leghe
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-amber-300 group-hover:translate-x-1 transition-all shrink-0" />
+                </button>
+
+                <button
+                  onClick={() => startObserverCareer()}
+                  className="group w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-purple-500/12 border border-white/10 hover:border-purple-400/45 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-300 group-hover:bg-purple-400 group-hover:text-slate-950 transition-colors shrink-0">
+                      <Eye className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-display text-lg font-bold tracking-tight text-white group-hover:text-purple-200 transition-colors">
+                        Modalità Simulazione
+                      </div>
+                      <div className="text-xs text-slate-400 group-hover:text-slate-300">
+                        Osserva tutte le 14 leghe senza allenare — subentra quando vuoi
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-purple-300 group-hover:translate-x-1 transition-all shrink-0" />
                 </button>
 
                 <button
                   onClick={() => setMode('load')}
-                  className="group w-full text-left py-1.5 cursor-pointer flex items-center justify-between gap-3"
+                  className="group w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-sky-500/12 border border-white/10 hover:border-sky-400/45 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white group-hover:text-sky-300 transition-colors">
-                      Carica Partita
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 group-hover:bg-sky-400 group-hover:text-slate-950 transition-colors shrink-0">
+                      <FolderOpen className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-white/70">
-                      {saveSlots.length > 0
-                        ? `${saveSlots.length} salvataggi locali disponibili`
-                        : 'Apri salvataggi locali o importa .json'}
+                    <div>
+                      <div className="font-display text-lg font-bold tracking-tight text-white group-hover:text-sky-200 transition-colors">
+                        Carica Partita
+                      </div>
+                      <div className="text-xs text-slate-400 group-hover:text-slate-300">
+                        {saveSlots.length > 0
+                          ? `${saveSlots.length} salvataggi locali pronti da caricare`
+                          : 'Gestisci gli slot salvati o importa file .json'}
+                      </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-sky-300 group-hover:translate-x-1 transition-all shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-sky-300 group-hover:translate-x-1 transition-all shrink-0" />
                 </button>
 
                 <button
                   onClick={() => setMode('editor')}
-                  className="group w-full text-left py-1.5 cursor-pointer flex items-center justify-between gap-3"
+                  className="group w-full text-left p-3.5 rounded-2xl bg-white/[0.04] hover:bg-emerald-500/12 border border-white/10 hover:border-emerald-400/45 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
                 >
-                  <div>
-                    <div className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white group-hover:text-emerald-300 transition-colors">
-                      Editor Database
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 group-hover:bg-emerald-400 group-hover:text-slate-950 transition-colors shrink-0">
+                      <Database className="w-5 h-5" />
                     </div>
-                    <div className="text-xs text-white/70">
-                      Modifica club, giocatori e importa file CSV / JSON
+                    <div>
+                      <div className="font-display text-lg font-bold tracking-tight text-white group-hover:text-emerald-200 transition-colors">
+                        Editor Database
+                      </div>
+                      <div className="text-xs text-slate-400 group-hover:text-slate-300">
+                        Personalizza roster, attributi e importa pacchetti CSV / JSON
+                      </div>
                     </div>
                   </div>
-                  <ChevronRight className="w-5 h-5 text-white/40 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all shrink-0" />
+                  <ChevronRight className="w-5 h-5 text-slate-500 group-hover:text-emerald-300 group-hover:translate-x-1 transition-all shrink-0" />
                 </button>
               </div>
 
-              {/* Compact Secondary Links (FM20 style 2-column grid) */}
-              <div className="pt-4 border-t border-white/15 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs font-bold text-white/80">
-                <button
-                  onClick={() => setMode('load')}
-                  className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer text-left"
-                >
-                  <FolderOpen className="w-3.5 h-3.5 text-sky-300 shrink-0" />
-                  <span>Gestisci Slot</span>
-                </button>
-
-                <button
-                  onClick={() => setMode('editor')}
-                  className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer text-left"
-                >
-                  <Database className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
-                  <span>Importa CSV/JSON</span>
-                </button>
-
+              {/* Compact Secondary Actions */}
+              <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-x-4 gap-y-2 text-xs font-bold text-slate-300 px-1">
                 {isTauriRuntime() ? (
                   <button
                     onClick={handleImportJson}
                     className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    <FileUp className="w-3.5 h-3.5 text-orange-300 shrink-0" />
-                    <span>Sfoglia Salvataggio</span>
+                    <FileUp className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span>Sfoglia Salvataggio .json</span>
                   </button>
                 ) : (
                   <button
                     onClick={() => setMode('new')}
                     className="flex items-center gap-2 hover:text-white transition-colors cursor-pointer text-left"
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-orange-300 shrink-0" />
-                    <span>Crea Profilo Coach</span>
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span>Crea Tesserino Coach</span>
                   </button>
                 )}
 
-                <button
-                  onClick={handleExit}
-                  className="flex items-center gap-2 hover:text-red-300 transition-colors cursor-pointer text-left"
-                >
-                  <Power className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                  <span>Esci</span>
-                </button>
+                {isTauriRuntime() && (
+                  <button
+                    onClick={handleExit}
+                    className="flex items-center justify-end gap-2 text-slate-400 hover:text-red-300 transition-colors cursor-pointer"
+                  >
+                    <Power className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <span>Chiudi Desktop</span>
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Bottom Info Pill */}
-            <div className="p-3.5 rounded-xl bg-black/35 border border-white/10 backdrop-blur-sm flex items-center justify-between gap-3 text-[11px]">
-              <div className="text-white/80">
-                <strong className="text-orange-300">Regole Federali:</strong> 6+6 LBA • 10+2 A2 • 11+1 Serie B
+            <div className="p-3 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md flex items-center justify-between gap-3 text-[11px]">
+              <div className="text-slate-300">
+                <strong className="text-orange-300">Quote FIP:</strong> 6+6 / 4+4+4 LBA • 8+2 A2 • 9+1 Serie B
               </div>
-              <span className="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-extrabold shrink-0">
-                86 CLUB
+              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/30 text-orange-300 font-mono font-extrabold text-[10px] shrink-0">
+                STAGIONE 26/27
               </span>
             </div>
           </div>
@@ -406,7 +522,14 @@ export const MainMenu: React.FC = () => {
   }
 
   return (
-    <div className="flex-1 tactical-grid-bg flex items-center justify-center p-6 overflow-y-auto relative">
+    <div className="flex-1 bg-[#050811] flex items-center justify-center p-4 sm:p-6 overflow-y-auto relative">
+      <img
+        src="/images/scenes/menu-hero.jpg"
+        alt="Basket Manager Italia Arena"
+        className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-35"
+      />
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#050811]/75 via-[#050811]/55 to-[#050811]/90" />
+      <div className="relative z-10 w-full flex items-center justify-center">
       {mode === 'new' && (
         <CareerWizard
           onCancel={() => setMode('home')}
@@ -416,30 +539,38 @@ export const MainMenu: React.FC = () => {
         />
       )}
 
+      {mode === 'rtg' && (
+        <RoadToGloryWizard onBack={() => setMode('home')} />
+      )}
+
       {mode === 'editor' && (
         <DatabaseEditor onClose={() => setMode('home')} onToast={setToast} />
       )}
 
       {mode === 'load' && (
-        <div className="w-full max-w-2xl fm-panel rounded-3xl p-6 relative z-10">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+        <div className="w-full max-w-2xl fm-modal rounded-3xl p-6 relative z-10">
+          <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMode('home')}
-                className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 cursor-pointer transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <div>
-                <h2 className="text-lg font-extrabold text-white">Carica Salvataggio Locale</h2>
-                <p className="text-xs text-slate-400">File .json salvati nella cartella locale</p>
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
+                  Archivio Carriere
+                </div>
+                <h2 className="font-display text-lg font-bold text-white">
+                  Carica Salvataggio Locale
+                </h2>
               </div>
             </div>
 
             {isTauriRuntime() && (
               <button
                 onClick={handleImportJson}
-                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-orange-400 border border-slate-700 cursor-pointer"
+                className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-orange-400 border border-white/10 cursor-pointer"
               >
                 <FileUp className="w-3.5 h-3.5" />
                 Sfoglia .json
@@ -448,7 +579,7 @@ export const MainMenu: React.FC = () => {
           </div>
 
           {saveSlots.length === 0 ? (
-            <div className="py-12 text-center text-slate-500 text-sm">
+            <div className="py-14 text-center text-slate-400 text-sm bg-black/25 rounded-2xl border border-white/[0.06]">
               Nessun salvataggio trovato. Avvia una Nuova Carriera per creare il primo slot.
             </div>
           ) : (
@@ -456,36 +587,42 @@ export const MainMenu: React.FC = () => {
               {saveSlots.map((slot) => (
                 <div
                   key={slot.slotId}
-                  className="flex items-center justify-between p-4 rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-orange-500/40 transition-colors"
+                  className="fm-card-interactive flex items-center justify-between p-4 rounded-2xl"
                 >
-                  <div>
-                    <div className="font-bold text-white text-sm">{slot.slotName}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
-                      <span className="text-orange-300 font-semibold">{slot.teamName}</span> •{' '}
-                      {slot.managerName} •{' '}
-                      {slot.phase === 'offseason'
-                        ? 'Offseason / Mercato'
-                        : slot.phase === 'regular'
-                        ? `Giornata ${slot.currentRound}`
-                        : slot.phase === 'playoffs'
-                        ? 'Playoff'
-                        : 'Fine Stagione'}
+                  <div className="min-w-0 pr-3">
+                    <div className="font-display font-bold text-white text-sm truncate">
+                      {slot.slotName}
                     </div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-400 mt-0.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-orange-300 font-bold">{slot.teamName}</span>
+                      <span>•</span>
+                      <span>{slot.managerName}</span>
+                      <span>•</span>
+                      <span className="font-mono text-[11px] text-slate-300">
+                        {slot.phase === 'offseason'
+                          ? 'Offseason / Mercato'
+                          : slot.phase === 'regular'
+                          ? `Giornata ${slot.currentRound}`
+                          : slot.phase === 'playoffs'
+                          ? 'Playoff'
+                          : 'Fine Stagione'}
+                      </span>
+                    </div>
+                    <div className="font-mono text-[10.5px] text-slate-500 mt-1">
                       Salvato il {new Date(slot.savedAt).toLocaleString('it-IT')}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => loadCareer(slot.slotId)}
-                      className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+                      className="fm-btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer"
                     >
                       Carica
                     </button>
                     <button
                       onClick={() => deleteSlot(slot.slotId)}
                       title="Elimina salvataggio"
-                      className="p-2 rounded-xl bg-slate-800 hover:bg-red-900/60 text-slate-400 hover:text-red-300 cursor-pointer"
+                      className="p-2 rounded-xl bg-slate-900 hover:bg-red-950/70 border border-white/10 hover:border-red-500/40 text-slate-400 hover:text-red-300 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -496,6 +633,7 @@ export const MainMenu: React.FC = () => {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 };

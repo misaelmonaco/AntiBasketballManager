@@ -210,3 +210,34 @@ export function createSeasonTransitionMessages(params: {
 
   return msgs;
 }
+
+export function createCompetitionScoutingReportMessage(params: {
+  players: Player[];
+  date: string;
+  round: number;
+}): InboxMessage {
+  const { players, date, round } = params;
+  const lines = players
+    .slice(0, 5)
+    .map(
+      (p) =>
+        `• ${p.firstName} ${p.lastName} (${p.primaryPosition}, ${p.age}a) — OVR ${p.overall} | ${formatEuro(p.salary)}${p.isItalianFormation ? ' | ITA' : ''}`
+    )
+    .join('\n');
+
+  return {
+    id: `msg_comp_scout_${round}_${Date.now()}`,
+    category: 'staff',
+    senderName: 'Rete Osservatori',
+    senderRole: 'Area Scouting Competizioni',
+    subject: `Nuovi profili scoperti dalla rete scouting (${players.length})`,
+    body: `Il ciclo di osservazione sulle competizioni assegnate ha sbloccato il report completo per ${players.length} ${players.length === 1 ? 'profilo' : 'profili'}:\n\n${lines}\n\nConsulta la sezione Mercato → Scouting o Ricerca Giocatori per analizzare punteggio scout e icone caratteristiche.`,
+    date,
+    round,
+    read: false,
+    actionTab: 'market',
+    actionLabel: 'Apri Rete Scouting',
+    playerId: players[0]?.id,
+  };
+}
+

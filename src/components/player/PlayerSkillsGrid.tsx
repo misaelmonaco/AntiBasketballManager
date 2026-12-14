@@ -3,11 +3,11 @@ import { Brain, Dumbbell, Flame, Shield, Star } from 'lucide-react';
 import { getAttributeEstimate } from '../../engine/scoutingEngine';
 import { Player } from '../../types';
 
-function attrTextColor(val: number): string {
-  if (val >= 85) return 'text-orange-400';
-  if (val >= 75) return 'text-emerald-400';
-  if (val >= 65) return 'text-sky-300';
-  return 'text-slate-400';
+function attrBadgeStyle(val: number): string {
+  if (val >= 85) return 'bg-orange-500/20 text-orange-300 border-orange-500/40';
+  if (val >= 75) return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+  if (val >= 65) return 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+  return 'bg-slate-900/90 text-slate-400 border-white/10';
 }
 
 export const StarRating: React.FC<{ value: number; max?: number }> = ({
@@ -59,20 +59,33 @@ const SkillRow: React.FC<SkillRowProps> = ({
     ? getAttributeEstimate(value, playerId, attrKey, scoutRating)
     : null;
   const displayVal = isScouted ? `${value}` : `${est!.min}-${est!.max}`;
-  const starVal = isScouted ? value : Math.round((est!.min + est!.max) / 2);
+  const barVal = isScouted ? value : Math.round((est!.min + est!.max) / 2);
 
   return (
-    <div className="flex items-center justify-between gap-2 py-1 border-b border-slate-800/60 last:border-b-0">
-      <span className="text-[11px] text-slate-300 truncate">{label}</span>
-      <div className="flex items-center gap-2 shrink-0">
+    <div className="py-1.5 border-b border-white/[0.05] last:border-b-0 space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11.5px] text-slate-300 truncate">{label}</span>
         <span
-          className={`text-xs font-extrabold tabular-nums w-9 text-right ${
-            isScouted ? attrTextColor(value) : 'text-slate-400'
+          className={`px-1.5 py-0.5 rounded-md border font-mono text-[11px] font-extrabold leading-none ${
+            isScouted ? attrBadgeStyle(value) : 'bg-slate-900 text-slate-400 border-white/10'
           }`}
         >
           {displayVal}
         </span>
-        <StarRating value={starVal} />
+      </div>
+      <div className="w-full h-1 rounded-full bg-slate-950 overflow-hidden">
+        <div
+          className={`h-full rounded-full ${
+            barVal >= 85
+              ? 'bg-orange-400'
+              : barVal >= 75
+              ? 'bg-emerald-400'
+              : barVal >= 65
+              ? 'bg-sky-400'
+              : 'bg-slate-600'
+          }`}
+          style={{ width: `${Math.min(100, barVal)}%` }}
+        />
       </div>
     </div>
   );
@@ -100,15 +113,15 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
   const attr = player.attributes;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
       {/* Offensive Skills */}
-      <div className="xl:col-span-3 bg-slate-900/90 border border-red-900/50 rounded-xl p-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-orange-400 mb-2">
+      <div className="xl:col-span-3 fm-card rounded-2xl p-4">
+        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-400 mb-3">
           <Flame className="w-4 h-4" />
-          Offensive Skills
+          Fondamentali Offensivi
         </div>
         <SkillRow
-          label="Passing"
+          label="Passaggio & Visione"
           value={attr.passing}
           playerId={player.id}
           attrKey="passing"
@@ -124,7 +137,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Inside 2pt (Finishing)"
+          label="Finalizzazione al Ferro"
           value={attr.finishing}
           playerId={player.id}
           attrKey="finishing"
@@ -132,7 +145,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Outside 2pt (Mid)"
+          label="Tiro dalla Media (2PT)"
           value={attr.twoPoint}
           playerId={player.id}
           attrKey="twoPoint"
@@ -140,7 +153,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="3pt FG"
+          label="Tiro da Tre Punti (3PT)"
           value={attr.threePoint}
           playerId={player.id}
           attrKey="threePoint"
@@ -148,7 +161,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Free Throws"
+          label="Tiri Liberi (FT)"
           value={attr.freeThrow}
           playerId={player.id}
           attrKey="freeThrow"
@@ -158,13 +171,13 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
       </div>
 
       {/* Defensive Skills */}
-      <div className="xl:col-span-3 bg-slate-900/90 border border-red-900/50 rounded-xl p-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-sky-400 mb-2">
+      <div className="xl:col-span-3 fm-card rounded-2xl p-4">
+        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sky-400 mb-3">
           <Shield className="w-4 h-4" />
-          Defensive Skills
+          Impatto Difensivo
         </div>
         <SkillRow
-          label="Perimeter Defence"
+          label="Difesa Perimetrale"
           value={attr.perimeterDef}
           playerId={player.id}
           attrKey="perimeterDef"
@@ -172,7 +185,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Interior / Post Def"
+          label="Difesa Interna / Post"
           value={attr.postDef}
           playerId={player.id}
           attrKey="postDef"
@@ -180,7 +193,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Steals"
+          label="Palle Rubate"
           value={attr.steals}
           playerId={player.id}
           attrKey="steals"
@@ -188,7 +201,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Rebounding"
+          label="Rimbalzi"
           value={attr.rebounding}
           playerId={player.id}
           attrKey="rebounding"
@@ -196,7 +209,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Blocks"
+          label="Stoppate"
           value={attr.blocks}
           playerId={player.id}
           attrKey="blocks"
@@ -206,13 +219,13 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
       </div>
 
       {/* Physical Skills */}
-      <div className="xl:col-span-2 bg-slate-900/90 border border-red-900/50 rounded-xl p-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-400 mb-2">
+      <div className="xl:col-span-2 fm-card rounded-2xl p-4">
+        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-3">
           <Dumbbell className="w-4 h-4" />
-          Physical Skills
+          Atletismo
         </div>
         <SkillRow
-          label="Athleticism"
+          label="Esplosività"
           value={attr.athleticism}
           playerId={player.id}
           attrKey="athleticism"
@@ -220,7 +233,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Stamina"
+          label="Resistenza"
           value={attr.stamina}
           playerId={player.id}
           attrKey="stamina"
@@ -228,7 +241,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Condition"
+          label="Condizione"
           value={player.condition}
           playerId={player.id}
           attrKey="condition"
@@ -236,7 +249,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Potential"
+          label="Potenziale"
           value={estimatedPotential}
           playerId={player.id}
           attrKey="potential"
@@ -246,13 +259,13 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
       </div>
 
       {/* Mental Skills */}
-      <div className="xl:col-span-2 bg-slate-900/90 border border-red-900/50 rounded-xl p-3.5">
-        <div className="flex items-center gap-1.5 text-xs font-extrabold text-purple-400 mb-2">
+      <div className="xl:col-span-2 fm-card rounded-2xl p-4">
+        <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-400 mb-3">
           <Brain className="w-4 h-4" />
-          Mental Skills
+          Mentalità
         </div>
         <SkillRow
-          label="Basketball IQ"
+          label="QI Cestistico"
           value={attr.basketballIQ}
           playerId={player.id}
           attrKey="basketballIQ"
@@ -276,7 +289,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
           scoutRating={scoutRating}
         />
         <SkillRow
-          label="Consistency"
+          label="Costanza"
           value={consistency}
           playerId={player.id}
           attrKey="consistency"
@@ -286,22 +299,22 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
       </div>
 
       {/* Skills Index Gauge */}
-      <div className="xl:col-span-2 bg-slate-900/90 border border-red-900/50 rounded-xl p-3.5 flex flex-col items-center justify-center text-center">
-        <div className="w-full bg-slate-950 border border-slate-700 rounded-md h-6 p-0.5 overflow-hidden mb-3">
+      <div className="xl:col-span-2 fm-panel rounded-2xl p-4 flex flex-col items-center justify-center text-center">
+        <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+          Indice Tecnico
+        </div>
+        <div className="font-broadcast text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-400 to-amber-500 my-2 leading-none">
+          {isScouted ? skillsIndex : '?'}
+        </div>
+        <div className="w-full bg-slate-950 border border-white/10 rounded-full h-2.5 p-0.5 overflow-hidden mb-2">
           <div
-            className="h-full bg-gradient-to-r from-orange-600 via-orange-400 to-amber-300 rounded-sm transition-all"
+            className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 rounded-full transition-all"
             style={{ width: `${isScouted ? skillsIndex : 50}%` }}
           />
         </div>
-        <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
-          Skills Index
+        <div className="text-[10.5px] text-slate-400">
+          {isScouted ? 'Media attributi chiave' : 'Invia osservatore'}
         </div>
-        <div className="text-4xl font-black text-red-500 mt-1 tabular-nums">
-          {isScouted ? skillsIndex : '?'}
-        </div>
-        {!isScouted && (
-          <div className="text-[10px] text-slate-400 mt-1">Osserva per valori esatti</div>
-        )}
       </div>
     </div>
   );

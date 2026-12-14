@@ -1,16 +1,22 @@
 import React from 'react';
 import { ArrowLeftRight, Binoculars, Eye, Star } from 'lucide-react';
 import { LEAGUES } from '../../data/teams';
+import {
+  getEffectivePotential,
+  getPotentialEstimate,
+} from '../../engine/playerProgressionEngine';
 import { formatEuro } from '../../engine/ratings';
 import { getPlayerBuyoutClause } from '../../engine/scoutingEngine';
 import { LeagueId, Player, Team } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
+import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
 
 interface MarketRivalsTabProps {
   allRivalTeams: Team[];
   rivalTeams: Team[];
   activeRival: Team;
   selectedRivalLeague: 'ALL' | LeagueId;
+  scoutRating?: number;
   scoutedSet: Set<string>;
   activeScoutSet: Set<string>;
   shortlistIds: string[];
@@ -37,6 +43,7 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
   rivalTeams,
   activeRival,
   selectedRivalLeague,
+  scoutRating = 65,
   scoutedSet,
   activeScoutSet,
   shortlistIds,
@@ -118,6 +125,7 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
               <th className="py-3 px-2">Naz</th>
               <th className="py-3 px-2">Ruolo</th>
               <th className="py-3 px-2 text-center">OVR</th>
+              <th className="py-3 px-2 text-center">Val. Scout</th>
               <th className="py-3 px-3">Stipendio</th>
               <th className="py-3 px-3">Clausola Buyout</th>
               <th className="py-3 px-4 text-right">Azioni</th>
@@ -131,24 +139,65 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
               return (
                 <tr key={p.id} className="hover:bg-slate-800/40">
                   <td className="py-3 px-4 font-bold text-slate-100">
-                    <button
-                      onClick={() => onOpenProfile(p.id)}
-                      className="hover:text-orange-400 hover:underline text-left cursor-pointer"
-                    >
-                      {p.firstName} {p.lastName}
-                    </button>
+                    <div>
+                      <button
+                        onClick={() => onOpenProfile(p.id)}
+                        className="hover:text-orange-400 hover:underline text-left cursor-pointer"
+                      >
+                        {p.firstName} {p.lastName}
+                      </button>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 font-normal">
+                      <span className="text-[10px] text-slate-500">{p.personality}</span>
+                      <PlayerTraitBadges
+                        player={p}
+                        isScouted={isScouted}
+                        scoutRating={scoutRating}
+                        compact
+                      />
+                    </div>
                   </td>
                   <td className="py-3 px-2">
                     <div className="flex items-center gap-1.5">
                       <CountryFlag nationality={p.nationality} size="sm" />
-                      <FormationBadge isItalianFormation={p.isItalianFormation} />
+                      <FormationBadge
+                        isItalianFormation={p.isItalianFormation}
+                        formationCountry={p.formationCountry}
+                        nationality={p.nationality}
+                        naturalizedNationality={p.naturalizedNationality}
+                      />
                     </div>
                   </td>
                   <td className="py-3 px-2 font-semibold text-slate-200">
                     {p.primaryPosition}
                   </td>
-                  <td className="py-3 px-2 text-center font-extrabold text-orange-400">
-                    {formatEst(p.overall, p.id, 'ovr', isScouted)}
+                  <td className="py-3 px-2 text-center">
+                    <div className="font-extrabold text-orange-400">
+                      {formatEst(p.overall, p.id, 'ovr', isScouted)}
+                    </div>
+                    {(() => {
+                      const truePot = getEffectivePotential(p);
+                      if (isScouted) {
+                        return truePot > p.overall ? (
+                          <div className="font-mono text-[9.5px] font-bold text-sky-300">
+                            POT {truePot}
+                          </div>
+                        ) : null;
+                      }
+                      const est = getPotentialEstimate(p, scoutRating ?? 65);
+                      return est.max > p.overall ? (
+                        <div className="font-mono text-[9.5px] text-sky-300/80">
+                          POT {est.min}-{est.max}
+                        </div>
+                      ) : null;
+                    })()}
+                  </td>
+                  <td className="py-3 px-2 text-center">
+                    <ScoutScorePill
+                      player={p}
+                      isScouted={isScouted}
+                      scoutRating={scoutRating}
+                    />
                   </td>
                   <td className="py-3 px-3 text-slate-300">
                     {formatSalaryCell(p, isScouted)}

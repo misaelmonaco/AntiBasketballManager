@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { X } from 'lucide-react';
 import { Player } from '../../types';
 import { formatEuro } from '../../engine/ratings';
+import { getPlayerBuyoutClause } from '../../engine/scoutingEngine';
 
 interface MarketLoanModalProps {
   player: Player;
@@ -9,7 +10,7 @@ interface MarketLoanModalProps {
   loanSharePct: 50 | 75 | 100;
   feedback: string | null;
   onChangeSharePct: (pct: 50 | 75 | 100) => void;
-  onSubmit: () => void;
+  onSubmit: (buyoutOption?: number) => void;
   onClose: () => void;
 }
 
@@ -22,6 +23,11 @@ export const MarketLoanModal: React.FC<MarketLoanModalProps> = ({
   onSubmit,
   onClose,
 }) => {
+  const [includeBuyoutOption, setIncludeBuyoutOption] = useState<boolean>(true);
+  const optionAmount = Math.max(
+    25000,
+    Math.round((getPlayerBuyoutClause(player) * 1.15) / 5000) * 5000
+  );
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="fm-modal rounded-2xl max-w-md w-full p-6 space-y-4">
@@ -72,6 +78,21 @@ export const MarketLoanModal: React.FC<MarketLoanModalProps> = ({
           </div>
         </div>
 
+        <div className="rounded-xl bg-[#0f1218] border border-[rgba(238,240,245,0.08)] p-3 flex items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeBuyoutOption}
+              onChange={(e) => setIncludeBuyoutOption(e.target.checked)}
+              className="accent-sky-500 rounded"
+            />
+            <span>Includi diritto di riscatto</span>
+          </label>
+          <span className="text-xs font-mono font-bold text-amber-300 tabular-nums">
+            {includeBuyoutOption ? formatEuro(optionAmount) : 'Nessuno'}
+          </span>
+        </div>
+
         {feedback && (
           <div className="p-3 rounded-xl bg-red-950/40 border border-red-700/50 text-xs text-red-200">
             {feedback}
@@ -86,7 +107,7 @@ export const MarketLoanModal: React.FC<MarketLoanModalProps> = ({
             Annulla
           </button>
           <button
-            onClick={onSubmit}
+            onClick={() => onSubmit(includeBuyoutOption ? optionAmount : undefined)}
             className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black cursor-pointer"
           >
             Invia Richiesta Prestito

@@ -1,24 +1,11 @@
 import React from 'react';
 import { Sliders } from 'lucide-react';
 import { CustomPlayerTemplate } from '../../services/editorDbService';
-import { Nationality, Position } from '../../types';
+import { ALL_NATIONALITIES, Nationality, Position } from '../../types';
 import { COUNTRY_NAMES, CountryFlag } from '../CountryFlag';
 
 const POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
-const NATIONALITIES: Nationality[] = [
-  'ITA',
-  'USA',
-  'SRB',
-  'ESP',
-  'LTU',
-  'FRA',
-  'GER',
-  'ARG',
-  'GRE',
-  'SLO',
-  'CRO',
-  'LAT',
-];
+const NATIONALITIES: readonly Nationality[] = ALL_NATIONALITIES;
 
 interface DatabasePlayersTableProps {
   roster: CustomPlayerTemplate[];
@@ -49,9 +36,11 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
         </span>
         <div className="flex items-center gap-3 font-bold">
           <span className="text-slate-400">{leagueLimit.ruleLabel}:</span>
-          <span className={itaCount >= leagueLimit.minIta ? 'text-emerald-400' : 'text-red-400'}>
-            ITA: {itaCount}/{leagueLimit.minIta} min.
-          </span>
+          {leagueLimit.minIta > 0 && (
+            <span className={itaCount >= leagueLimit.minIta ? 'text-emerald-400' : 'text-red-400'}>
+              ITA: {itaCount}/{leagueLimit.minIta} min.
+            </span>
+          )}
           <span
             className={foreignCount <= leagueLimit.maxForeign ? 'text-sky-400' : 'text-red-400'}
           >
@@ -65,20 +54,20 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
           <table className="w-full text-xs text-left">
             <thead className="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
               <tr>
-                <th className="py-2.5 px-2.5">#</th>
-                <th className="py-2.5 px-2">Nome</th>
-                <th className="py-2.5 px-2">Cognome</th>
-                <th className="py-2.5 px-2">Ruolo</th>
-                <th className="py-2.5 px-2">Nazionalità</th>
-                <th className="py-2.5 px-2 text-center">Quota</th>
-                <th className="py-2.5 px-2 text-center">OVR</th>
-                <th className="py-2.5 px-2 text-center">Dettagli</th>
+                <th className="py-2.5 px-1.5">#</th>
+                <th className="py-2.5 px-1.5">Nome</th>
+                <th className="py-2.5 px-1.5">Cognome</th>
+                <th className="py-2.5 px-1.5">Ruolo</th>
+                <th className="py-2.5 px-1.5">Nazionalità</th>
+                <th className="py-2.5 px-1.5 text-center">Quota</th>
+                <th className="py-2.5 px-1.5 text-center">OVR</th>
+                <th className="py-2.5 px-1.5 text-center">Dettagli</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {roster.map((p, idx) => (
                 <tr key={idx} className="hover:bg-slate-900/50">
-                  <td className="py-1.5 px-2">
+                  <td className="py-1.5 px-1">
                     <input
                       type="number"
                       min={0}
@@ -91,30 +80,30 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
                           Math.max(0, Math.min(99, Number(e.target.value) || 0))
                         )
                       }
-                      className="w-12 px-1.5 py-1 rounded bg-slate-900 border border-slate-800 text-center font-mono text-white"
+                      className="w-10 px-1 py-1 rounded bg-slate-900 border border-slate-800 text-center font-mono text-white"
                     />
                   </td>
-                  <td className="py-1.5 px-1.5">
+                  <td className="py-1.5 px-1">
                     <input
                       value={p.firstName}
                       onChange={(e) => onUpdatePlayerField(idx, 'firstName', e.target.value)}
-                      className="w-28 px-2 py-1 rounded bg-slate-900 border border-slate-800 text-white"
+                      className="w-24 px-1.5 py-1 rounded bg-slate-900 border border-slate-800 text-white"
                     />
                   </td>
-                  <td className="py-1.5 px-1.5">
+                  <td className="py-1.5 px-1">
                     <input
                       value={p.lastName}
                       onChange={(e) => onUpdatePlayerField(idx, 'lastName', e.target.value)}
-                      className="w-32 px-2 py-1 rounded bg-slate-900 border border-slate-800 text-white font-semibold"
+                      className="w-28 px-1.5 py-1 rounded bg-slate-900 border border-slate-800 text-white font-semibold"
                     />
                   </td>
-                  <td className="py-1.5 px-1.5">
+                  <td className="py-1.5 px-1">
                     <select
                       value={p.primaryPosition}
                       onChange={(e) =>
                         onUpdatePlayerField(idx, 'primaryPosition', e.target.value as Position)
                       }
-                      className="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-white font-bold"
+                      className="px-1.5 py-1 rounded bg-slate-900 border border-slate-800 text-white font-bold"
                     >
                       {POSITIONS.map((pos) => (
                         <option key={pos} value={pos}>
@@ -123,8 +112,8 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
                       ))}
                     </select>
                   </td>
-                  <td className="py-1.5 px-1.5">
-                    <div className="flex items-center gap-1.5">
+                  <td className="py-1.5 px-1">
+                    <div className="flex items-center gap-1">
                       <CountryFlag nationality={p.nationality} size="sm" />
                       <select
                         value={p.nationality}
@@ -135,7 +124,7 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
                             onUpdatePlayerField(idx, 'isItalianFormation', true);
                           }
                         }}
-                        className="px-1.5 py-1 rounded bg-slate-900 border border-slate-800 text-white"
+                        className="max-w-[110px] px-1 py-1 rounded bg-slate-900 border border-slate-800 text-white truncate"
                       >
                         {NATIONALITIES.map((nat) => (
                           <option key={nat} value={nat}>

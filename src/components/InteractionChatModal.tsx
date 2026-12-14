@@ -184,20 +184,33 @@ export const InteractionChatModal: React.FC = () => {
     }, delayMs);
   };
 
+  const sceneBackdrop =
+    channel === 'player'
+      ? { src: '/images/scenes/locker-room.jpg', label: 'Spogliatoio' }
+      : channel === 'board'
+      ? { src: '/images/scenes/office-hero.jpg', label: 'Ufficio Dirigenza' }
+      : { src: '/images/scenes/press-room.jpg', label: 'Sala Stampa' };
+
   return (
     <div className="fixed inset-0 z-[55] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="fm-modal rounded-2xl max-w-4xl w-full h-[86vh] max-h-[760px] flex flex-col overflow-hidden border border-slate-700/80 shadow-2xl">
-        {/* Top Bar */}
-        <div className="px-5 py-3.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/35 flex items-center justify-center text-orange-400">
+        {/* Top Bar with dynamic photorealistic scene backdrop */}
+        <div className="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0 relative overflow-hidden">
+          <img
+            src={sceneBackdrop.src}
+            alt={sceneBackdrop.label}
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-35 transition-opacity duration-300"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050811]/92 via-[#050811]/70 to-[#050811]/88" />
+          <div className="flex items-center gap-2.5 relative z-10">
+            <div className="w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/40 flex items-center justify-center text-orange-400 backdrop-blur-sm">
               <MessageSquare className="w-4 h-4" />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-black text-white">
-                Centro Colloqui &amp; Comunicazioni — {userTeam.shortName}
+                {sceneBackdrop.label} &amp; Comunicazioni — {userTeam.shortName}
               </h2>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-300">
                 {formatItalianDate(currentDate)} • Parla con spogliatoio, proprietà o stampa
               </p>
             </div>
@@ -206,7 +219,7 @@ export const InteractionChatModal: React.FC = () => {
           <button
             type="button"
             onClick={closeChatModal}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+            className="relative z-10 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

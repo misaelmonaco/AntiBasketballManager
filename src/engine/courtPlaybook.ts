@@ -865,101 +865,415 @@ export function computePlayKeyframes(match: MatchState): PlayKeyframes {
   };
 }
 
+export interface HomeCourtBranding {
+  teamId?: string;
+  shortName?: string;
+  arenaName?: string;
+  secondaryColor?: string;
+}
+
+interface WoodPalette {
+  c0: string;
+  c1: string;
+  c2: string;
+  arcTint: string;
+  seamColor: string;
+}
+
+const WOOD_PALETTES: WoodPalette[] = [
+  // 0: Acero Chiaro Olimpico
+  {
+    c0: '#cfa36e',
+    c1: '#e2bc8b',
+    c2: '#c3945d',
+    arcTint: 'rgba(120, 68, 22, 0.08)',
+    seamColor: 'rgba(55, 28, 8, 0.10)',
+  },
+  // 1: Rovere Caldo Classico
+  {
+    c0: '#be8148',
+    c1: '#d49a5e',
+    c2: '#b57840',
+    arcTint: 'rgba(255, 244, 214, 0.06)',
+    seamColor: 'rgba(45, 21, 5, 0.12)',
+  },
+  // 2: Noce Scuro Arena Europea
+  {
+    c0: '#845737',
+    c1: '#9c6a45',
+    c2: '#764c2f',
+    arcTint: 'rgba(255, 236, 199, 0.07)',
+    seamColor: 'rgba(24, 10, 3, 0.16)',
+  },
+  // 3: Betulla Ambrata
+  {
+    c0: '#c78e44',
+    c1: '#dda75c',
+    c2: '#b97f37',
+    arcTint: 'rgba(72, 34, 8, 0.08)',
+    seamColor: 'rgba(50, 24, 6, 0.11)',
+  },
+];
+
+function hashClubSeed(seed: string): number {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = (h * 31 + seed.charCodeAt(i)) | 0;
+  }
+  return Math.abs(h);
+}
+
+function drawCenterCourtCrest(
+  ctx: CanvasRenderingContext2D,
+  midX: number,
+  midY: number,
+  radius: number,
+  primaryColor: string,
+  secondaryColor: string,
+  shortName: string,
+  isParquet: boolean
+): void {
+  ctx.save();
+  ctx.globalAlpha = isParquet ? 0.86 : 0.48;
+
+  // Outer dual-tone ring
+  ctx.beginPath();
+  ctx.arc(midX, midY, radius, 0, Math.PI * 2);
+  ctx.fillStyle = primaryColor;
+  ctx.fill();
+  ctx.lineWidth = 2.6;
+  ctx.strokeStyle = secondaryColor;
+  ctx.stroke();
+
+  // Inner heraldic shield
+  const sw = radius * 1.12;
+  const sh = radius * 1.28;
+  const sx = midX - sw / 2;
+  const sy = midY - sh / 2;
+
+  ctx.beginPath();
+  ctx.moveTo(midX, sy);
+  ctx.lineTo(sx + sw, sy + sh * 0.18);
+  ctx.lineTo(sx + sw * 0.92, sy + sh * 0.68);
+  ctx.quadraticCurveTo(midX, sy + sh * 1.04, midX, sy + sh);
+  ctx.quadraticCurveTo(midX, sy + sh * 1.04, sx + sw * 0.08, sy + sh * 0.68);
+  ctx.lineTo(sx, sy + sh * 0.18);
+  ctx.closePath();
+
+  const shieldGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+  shieldGrad.addColorStop(0, primaryColor);
+  shieldGrad.addColorStop(1, '#090f1d');
+  ctx.fillStyle = shieldGrad;
+  ctx.fill();
+
+  // Diagonal secondary sash clipped inside shield
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = secondaryColor;
+  ctx.globalAlpha = isParquet ? 0.36 : 0.22;
+  ctx.beginPath();
+  ctx.moveTo(sx - 4, sy + sh * 0.72);
+  ctx.lineTo(sx + sw + 4, sy + sh * 0.18);
+  ctx.lineTo(sx + sw + 4, sy + sh * 0.42);
+  ctx.lineTo(sx - 4, sy + sh * 0.96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.stroke();
+
+  // Club shortName monogram at center court
+  const label = (shortName || 'CLUB').slice(0, 4).toUpperCase();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `900 ${Math.max(10, Math.round(radius * 0.48))}px "Barlow Condensed", "Space Grotesk", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  ctx.shadowBlur = 4;
+  ctx.fillText(label, midX, midY + 1);
+
+  ctx.restore();
+}
+
 export function drawFibaCourtFloor(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   pad: number,
-  theme: 'parquet' | 'tactical'
+  theme: 'parquet' | 'tactical',
+  homeColor = '#ea580c',
+  awayColor = '#38bdf8',
+  homeBranding?: HomeCourtBranding
 ): { leftHoopX: number; rightHoopX: number; midY: number } {
   const cw = w - pad * 2;
   const ch = h - pad * 2;
   const midX = pad + cw / 2;
   const midY = pad + ch / 2;
+  const homeSecondary = homeBranding?.secondaryColor ?? '#fbbf24';
+  const clubSeed = hashClubSeed(
+    homeBranding?.teamId ?? homeBranding?.shortName ?? homeColor
+  );
+  const wood = WOOD_PALETTES[clubSeed % WOOD_PALETTES.length];
 
-  ctx.fillStyle = '#020617';
+  // Arena Apron Backdrop (tinted with home club primary border)
+  ctx.fillStyle = '#050811';
   ctx.fillRect(0, 0, w, h);
 
+  ctx.save();
+  ctx.globalAlpha = theme === 'parquet' ? 0.52 : 0.28;
+  ctx.fillStyle = homeColor;
+  ctx.fillRect(0, 0, w, pad);
+  ctx.fillRect(0, pad + ch, w, pad);
+  ctx.fillRect(0, pad, pad, ch);
+  ctx.fillStyle = theme === 'parquet' ? homeSecondary : awayColor;
+  ctx.globalAlpha = theme === 'parquet' ? 0.38 : 0.28;
+  ctx.fillRect(pad + cw, pad, pad, ch);
+  ctx.restore();
+
   if (theme === 'parquet') {
-    const floorGrad = ctx.createLinearGradient(pad, pad, pad, pad + ch);
-    floorGrad.addColorStop(0, '#b57b45');
-    floorGrad.addColorStop(0.5, '#c98e55');
-    floorGrad.addColorStop(1, '#a66d38');
+    const floorGrad = ctx.createLinearGradient(pad, pad, pad + cw, pad + ch);
+    floorGrad.addColorStop(0, wood.c0);
+    floorGrad.addColorStop(0.5, wood.c1);
+    floorGrad.addColorStop(1, wood.c2);
     ctx.fillStyle = floorGrad;
     ctx.fillRect(pad, pad, cw, ch);
 
-    ctx.strokeStyle = 'rgba(0,0,0,0.065)';
-    ctx.lineWidth = 1;
-    for (let y = pad + 12; y < pad + ch; y += 12) {
+    // Alternating hardwood planks & staggered vertical joints
+    const plankH = 10;
+    let rowIdx = 0;
+    for (let y = pad; y < pad + ch; y += plankH) {
+      const stripH = Math.min(plankH, pad + ch - y);
+      ctx.fillStyle =
+        rowIdx % 3 === 0
+          ? 'rgba(255, 243, 224, 0.05)'
+          : rowIdx % 3 === 1
+          ? 'rgba(67, 30, 8, 0.05)'
+          : 'transparent';
+      if (ctx.fillStyle !== 'transparent') {
+        ctx.fillRect(pad, y, cw, stripH);
+      }
+      ctx.strokeStyle = wood.seamColor;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(pad + cw, y);
+      ctx.stroke();
+
+      const offset = ((rowIdx * 53 + (clubSeed % 37)) % 90) + 22;
+      for (let x = pad + offset; x < pad + cw - 12; x += 95) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + stripH);
+        ctx.stroke();
+      }
+      rowIdx++;
+    }
+
+    // Two-tone staining inside 3PT arcs for extra arena character (exact FIBA 6.75m scaled to court axes)
+    const pxPerMeterXPreview = cw / 28;
+    const pxPerMeterYPreview = ch / 15;
+    const leftHoopPreview = pad + 1.575 * pxPerMeterXPreview;
+    const rightHoopPreview = pad + cw - 1.575 * pxPerMeterXPreview;
+    const arcRxPreview = 6.75 * pxPerMeterXPreview;
+    const arcRyPreview = 6.75 * pxPerMeterYPreview;
+    const cornerDyPreview = 6.6 * pxPerMeterYPreview;
+    const stainAngle = Math.asin(6.6 / 6.75);
+    const stainDx = arcRxPreview * Math.cos(stainAngle);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad, pad, cw, ch);
+    ctx.clip();
+    ctx.fillStyle = wood.arcTint;
+    ctx.beginPath();
+    ctx.moveTo(pad, midY - cornerDyPreview);
+    ctx.lineTo(leftHoopPreview + stainDx, midY - cornerDyPreview);
+    ctx.ellipse(leftHoopPreview, midY, arcRxPreview, arcRyPreview, 0, -stainAngle, stainAngle, false);
+    ctx.lineTo(pad, midY + cornerDyPreview);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(pad + cw, midY + cornerDyPreview);
+    ctx.lineTo(rightHoopPreview - stainDx, midY + cornerDyPreview);
+    ctx.ellipse(
+      rightHoopPreview,
+      midY,
+      arcRxPreview,
+      arcRyPreview,
+      0,
+      Math.PI - stainAngle,
+      Math.PI + stainAngle,
+      false
+    );
+    ctx.lineTo(pad + cw, midY - cornerDyPreview);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Overhead Arena Spotlight Sheen
+    const spot = ctx.createRadialGradient(midX, midY, ch * 0.05, midX, midY, cw * 0.58);
+    spot.addColorStop(0, 'rgba(255, 251, 235, 0.17)');
+    spot.addColorStop(0.6, 'rgba(255, 255, 255, 0.03)');
+    spot.addColorStop(1, 'rgba(2, 6, 23, 0.24)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(pad, pad, cw, ch);
+  } else {
+    const tacGrad = ctx.createLinearGradient(pad, pad, pad, pad + ch);
+    tacGrad.addColorStop(0, '#0b1324');
+    tacGrad.addColorStop(1, '#070c18');
+    ctx.fillStyle = tacGrad;
+    ctx.fillRect(pad, pad, cw, ch);
+
+    // Tactical subtle grid
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.055)';
+    ctx.lineWidth = 0.8;
+    for (let x = pad + 24; x < pad + cw; x += 24) {
+      ctx.beginPath();
+      ctx.moveTo(x, pad);
+      ctx.lineTo(x, pad + ch);
+      ctx.stroke();
+    }
+    for (let y = pad + 24; y < pad + ch; y += 24) {
       ctx.beginPath();
       ctx.moveTo(pad, y);
       ctx.lineTo(pad + cw, y);
       ctx.stroke();
     }
-  } else {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(pad, pad, cw, ch);
   }
 
-  const lineColor = theme === 'parquet' ? '#f8fafc' : 'rgba(226, 232, 240, 0.75)';
-  const paintColor =
-    theme === 'parquet' ? 'rgba(234, 88, 12, 0.28)' : 'rgba(249, 115, 22, 0.12)';
+  const lineColor = theme === 'parquet' ? 'rgba(255, 255, 255, 0.94)' : 'rgba(226, 232, 240, 0.78)';
+
+  // Painted Keys (Home club primary & secondary border on parquet)
+  const keyW = cw * (5.8 / 28);
+  const keyH = ch * (4.9 / 15);
+  const keyY = midY - keyH / 2;
+
+  ctx.save();
+  if (theme === 'parquet') {
+    ctx.fillStyle = homeColor;
+    ctx.globalAlpha = 0.56;
+    ctx.fillRect(pad, keyY, keyW, keyH);
+    ctx.fillRect(pad + cw - keyW, keyY, keyW, keyH);
+    ctx.strokeStyle = homeSecondary;
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(pad + 1.5, keyY + 1.5, keyW - 3, keyH - 3);
+    ctx.strokeRect(pad + cw - keyW + 1.5, keyY + 1.5, keyW - 3, keyH - 3);
+  } else {
+    ctx.fillStyle = 'rgba(249, 115, 22, 0.11)';
+    ctx.fillRect(pad, keyY, keyW, keyH);
+    ctx.fillRect(pad + cw - keyW, keyY, keyW, keyH);
+  }
+  ctx.restore();
 
   ctx.strokeStyle = lineColor;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1.9;
   ctx.strokeRect(pad, pad, cw, ch);
 
+  // Half-court line (drawn BEFORE center crest so the club logo sits cleanly at center court!)
   ctx.beginPath();
   ctx.moveTo(midX, pad);
   ctx.lineTo(midX, pad + ch);
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.arc(midX, midY, ch * 0.13, 0, Math.PI * 2);
-  ctx.stroke();
+  // Center-Court Club Crest / Logo Medallion + Apron Arena Name
+  drawCenterCourtCrest(
+    ctx,
+    midX,
+    midY,
+    ch * 0.135,
+    homeColor,
+    homeSecondary,
+    homeBranding?.shortName ?? '',
+    theme === 'parquet'
+  );
 
-  const keyW = cw * (5.8 / 28);
-  const keyH = ch * (4.9 / 15);
-  const keyY = midY - keyH / 2;
+  if (homeBranding?.arenaName) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    ctx.font = '800 8.5px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(homeBranding.arenaName.toUpperCase(), midX, pad / 2);
+    ctx.restore();
+  }
 
-  ctx.fillStyle = paintColor;
-  ctx.fillRect(pad, keyY, keyW, keyH);
+  // Key borders & Free-throw circles (exact FIBA 1.80m radius — solid outer + dashed inner)
+  const pxPerMeterX = cw / 28;
+  const pxPerMeterY = ch / 15;
+  const ftRx = 1.8 * pxPerMeterX;
+  const ftRy = 1.8 * pxPerMeterY;
+
   ctx.strokeRect(pad, keyY, keyW, keyH);
-
-  ctx.fillRect(pad + cw - keyW, keyY, keyW, keyH);
   ctx.strokeRect(pad + cw - keyW, keyY, keyW, keyH);
 
   ctx.beginPath();
-  ctx.arc(pad + keyW, midY, keyH / 2, -Math.PI / 2, Math.PI / 2);
+  ctx.ellipse(pad + keyW, midY, ftRx, ftRy, 0, -Math.PI / 2, Math.PI / 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(pad + cw - keyW, midY, keyH / 2, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.ellipse(pad + cw - keyW, midY, ftRx, ftRy, 0, Math.PI / 2, (Math.PI * 3) / 2);
   ctx.stroke();
 
-  const leftHoopX = pad + cw * (1.575 / 28);
-  const rightHoopX = pad + cw * (1 - 1.575 / 28);
-  const threeR = ch * (6.75 / 15);
-  const threeDy = ch * (6.6 / 15);
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.ellipse(pad + keyW, midY, ftRx, ftRy, 0, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(pad + cw - keyW, midY, ftRx, ftRy, 0, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  ctx.restore();
+
+  const leftHoopX = pad + 1.575 * pxPerMeterX;
+  const rightHoopX = pad + cw - 1.575 * pxPerMeterX;
+
+  // Restricted No-Charge Semicircles (1.25m FIBA)
+  const raRx = 1.25 * pxPerMeterX;
+  const raRy = 1.25 * pxPerMeterY;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(leftHoopX, midY, raRx, raRy, 0, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(rightHoopX, midY, raRx, raRy, 0, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.stroke();
+
+  // 3-Point Arcs (exact FIBA 6.75m arc + 6.60m corner straight lines, clean 0.725m gap from FT circle)
+  ctx.lineWidth = 1.9;
+  const threeRx = 6.75 * pxPerMeterX;
+  const threeRy = 6.75 * pxPerMeterY;
+  const threeDy = 6.6 * pxPerMeterY;
   const cornerYTop = midY - threeDy;
   const cornerYBot = midY + threeDy;
-  const threeAngle = Math.asin(threeDy / threeR);
-  const threeDx = Math.sqrt(threeR * threeR - threeDy * threeDy);
+  const threeAngle = Math.asin(6.6 / 6.75);
+  const threeDx = threeRx * Math.cos(threeAngle);
 
   ctx.beginPath();
   ctx.moveTo(pad, cornerYTop);
   ctx.lineTo(leftHoopX + threeDx, cornerYTop);
-  ctx.arc(leftHoopX, midY, threeR, -threeAngle, threeAngle, false);
+  ctx.ellipse(leftHoopX, midY, threeRx, threeRy, 0, -threeAngle, threeAngle, false);
   ctx.lineTo(pad, cornerYBot);
   ctx.stroke();
 
   ctx.beginPath();
   ctx.moveTo(pad + cw, cornerYBot);
   ctx.lineTo(rightHoopX - threeDx, cornerYBot);
-  ctx.arc(rightHoopX, midY, threeR, Math.PI - threeAngle, Math.PI + threeAngle, false);
+  ctx.ellipse(
+    rightHoopX,
+    midY,
+    threeRx,
+    threeRy,
+    0,
+    Math.PI - threeAngle,
+    Math.PI + threeAngle,
+    false
+  );
   ctx.lineTo(pad + cw, cornerYTop);
   ctx.stroke();
 
-  ctx.strokeStyle = '#cbd5e1';
+  // Backboards
+  ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(pad + cw * 0.042, midY - 14);
@@ -970,14 +1284,20 @@ export function drawFibaCourtFloor(
   ctx.lineTo(pad + cw * 0.958, midY + 14);
   ctx.stroke();
 
-  ctx.strokeStyle = '#f97316';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.arc(leftHoopX, midY, 5.5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(rightHoopX, midY, 5.5, 0, Math.PI * 2);
-  ctx.stroke();
+  // Rims & subtle net rings
+  for (const hx of [leftHoopX, rightHoopX]) {
+    ctx.beginPath();
+    ctx.arc(hx, midY, 4.2, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(hx, midY, 5.6, 0, Math.PI * 2);
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+  }
 
   return { leftHoopX, rightHoopX, midY };
 }

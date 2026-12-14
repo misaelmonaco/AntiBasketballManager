@@ -9,6 +9,9 @@ import {
   Flag,
   CalendarClock,
   MessageSquare,
+  Wallet,
+  Eye,
+  ArrowRight,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import {
@@ -19,6 +22,7 @@ import {
   getRoundDate,
 } from '../engine/calendarUtils';
 import { getLeagueConfig } from '../data/teams';
+import { calculateWageBill, formatEuro } from '../engine/ratings';
 
 export const DashboardTopBar: React.FC = () => {
   const {
@@ -27,6 +31,7 @@ export const DashboardTopBar: React.FC = () => {
     openChatModal,
     advanceOneDay,
     requestFastSim,
+    requestStartNextSeason,
     setIgnoreFastSimAlerts,
     setActiveTab,
     setToast,
@@ -68,6 +73,8 @@ export const DashboardTopBar: React.FC = () => {
       : Math.max(0, daysBetween(currentDate, nextRoundDate));
   const vacationOn = Boolean(career.ignoreFastSimAlerts);
 
+  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
+
   const handleAdvanceOne = () => {
     const res = advanceOneDay(false);
     if (!res.advanced && res.alert) {
@@ -104,196 +111,254 @@ export const DashboardTopBar: React.FC = () => {
   };
 
   const clubPrimary = userTeam?.primaryColor ?? '#ea580c';
+  const clubSecondary = userTeam?.secondaryColor ?? '#fbbf24';
 
   return (
     <>
-      <div className="h-14 bg-slate-950/90 backdrop-blur-md border-b border-white/10 px-5 flex items-center justify-between gap-4 shrink-0 relative z-30">
+      <div className="h-14 bg-[#070b15]/95 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-5 flex items-center justify-between gap-4 shrink-0 relative z-30 shadow-[0_6px_20px_-8px_rgba(0,0,0,0.65)]">
+        {/* Club Broadcast Diagonal Ribbon */}
         <div
-          className="pointer-events-none absolute left-0 top-0 bottom-0 w-40 opacity-20"
+          className="pointer-events-none absolute left-0 top-0 bottom-0 w-56 opacity-25"
           style={{
-            clipPath: 'polygon(0 0, 100% 0, 72% 100%, 0% 100%)',
-            backgroundColor: clubPrimary,
+            clipPath: 'polygon(0 0, 100% 0, 74% 100%, 0% 100%)',
+            background: `linear-gradient(90deg, ${clubPrimary} 0%, transparent 100%)`,
           }}
         />
-        {/* Left: Current Date & Match Countdown */}
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-white shadow-inner">
-            <Calendar className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-            <span className="tabular-nums">{formatItalianDate(currentDate)}</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-[11px] font-semibold text-slate-400">
-              Stagione {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)}
-            </span>
-          </div>
+        <div
+          className="pointer-events-none absolute left-0 bottom-0 h-[2px] w-64 opacity-70"
+          style={{
+            background: `linear-gradient(90deg, ${clubPrimary}, ${clubSecondary}, transparent)`,
+          }}
+        />
 
-          <div className="hidden md:flex items-center gap-2 text-xs text-slate-400 truncate">
+        {/* Left: Current Date, Match Countdown & Cap Pill */}
+        <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('calendar')}
+            title="Apri Calendario"
+            className="flex items-center gap-2 px-3 h-8 rounded-lg bg-[#151922] hover:bg-[#1d222e] border border-[rgba(238,240,245,0.08)] text-xs font-medium text-[#eef0f5] transition-colors cursor-pointer"
+          >
+            <Calendar strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8] shrink-0" />
+            <span className="font-mono text-xs tabular-nums">
+              {formatItalianDate(currentDate)}
+            </span>
+            <span className="text-[#7a8296]">|</span>
+            <span className="text-xs text-[#a3a9b8] tabular-nums">
+              {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)}
+            </span>
+          </button>
+
+          <div className="hidden md:flex items-center gap-2 text-xs text-[#a3a9b8] truncate">
             {career.phase === 'finished' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold uppercase tracking-wider text-[11px]">
-                Stagione Conclusa
+              <span className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-medium text-xs">
+                Stagione conclusa
               </span>
             ) : career.phase === 'offseason' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold uppercase tracking-wider text-[11px]">
-                Offseason • Mercato Estivo
+              <span className="px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-[#a3a9b8] font-medium text-xs">
+                Offseason • Mercato estivo
               </span>
             ) : daysToNextMatch === 0 ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/40 text-orange-300 font-bold text-[11px] uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-pulse" />
-                Giorno di Partita •{' '}
-                {career.phase === 'regular' ? `Giornata ${career.currentRound}` : 'Playoff'}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300 font-medium text-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
+                Matchday • {career.phase === 'regular' ? `Giornata ${career.currentRound}` : 'Playoff'}
               </span>
             ) : (
-              <span className="px-2.5 py-1 rounded-lg bg-slate-900/80 border border-slate-800/80 text-xs text-slate-300">
-                Prossima partita tra{' '}
-                <strong className="text-white tabular-nums">{daysToNextMatch}</strong>{' '}
+              <span className="px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-xs text-[#a3a9b8]">
+                Prossima gara tra{' '}
+                <span className="font-mono font-medium text-[#eef0f5] tabular-nums">{daysToNextMatch}</span>{' '}
                 {daysToNextMatch === 1 ? 'giorno' : 'giorni'}
               </span>
             )}
           </div>
 
-          {vacationOn && (
-            <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-              <Palmtree className="w-3 h-3" />
-              Modalità Vacanza
+          {userTeam && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('finances')}
+              title="Spazio Salariale residuo"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#151922] hover:bg-[#1d222e] border border-[rgba(238,240,245,0.08)] text-xs transition-colors cursor-pointer"
+            >
+              <Wallet strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
+              <span className="text-[#7a8296]">Cap:</span>
+              <span
+                className={`font-mono font-medium tabular-nums ${
+                  freeCap >= 0 ? 'text-[#4cc38a]' : 'text-[#e5484d]'
+                }`}
+              >
+                {formatEuro(freeCap)}
+              </span>
+            </button>
+          )}
+
+          {career.observerMode ? (
+            <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-500/15 border border-purple-500/35 text-purple-300 text-xs font-medium">
+              <Eye strokeWidth={1.5} className="w-3.5 h-3.5" />
+              Osservatore
             </span>
+          ) : (
+            vacationOn && (
+              <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-[#4cc38a] text-xs font-medium">
+                <Palmtree strokeWidth={1.5} className="w-3.5 h-3.5" />
+                Vacanza
+              </span>
+            )
           )}
         </div>
 
-        {/* Right: Chat + Continue + Fast Sim + Settings */}
+        {/* Right: Chat + Continue CTA + Fast Sim + Settings */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => openChatModal({ channel: 'player' })}
-            title="Apri Centro Colloqui & Chat"
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-              activeChatModal !== null
-                ? 'bg-orange-500/20 border-orange-500/60 text-orange-200'
-                : 'bg-slate-900 hover:bg-slate-800 border-sky-500/40 text-sky-300'
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Chat</span>
-          </button>
-
-          {/* Primary Continue / Advance 1 Day */}
-          <button
-            onClick={handleAdvanceOne}
-            disabled={career.phase === 'finished'}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-orange-500 via-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-40 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-orange-500/25 transition-all cursor-pointer"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{daysToNextMatch === 0 ? 'Gioca / Avanza' : 'Continua (+1g)'}</span>
-          </button>
-
-          {/* Fast Sim Dropdown */}
-          <div className="relative" ref={menuRef}>
+          {career.observerMode && career.phase === 'finished' && (
             <button
-              onClick={() => setMenuOpen((v) => !v)}
-              disabled={career.phase === 'finished'}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 border border-slate-700/80 text-slate-100 text-xs font-bold transition-colors cursor-pointer"
+              type="button"
+              onClick={() => void requestStartNextSeason()}
+              className="flex items-center gap-1.5 px-3 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-colors cursor-pointer"
             >
-              <FastForward className="w-3.5 h-3.5 text-orange-400" />
-              <span className="hidden sm:inline">Simula</span>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+              <span>Nuova Stagione</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {!career.observerMode && (
+            <button
+              type="button"
+              onClick={() => openChatModal({ channel: 'player' })}
+              title="Apri Centro Colloqui & Chat"
+              className={`flex items-center gap-1.5 px-3 h-8 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
+                activeChatModal !== null
+                  ? 'bg-[#1d222e] border-[rgba(238,240,245,0.16)] text-[#eef0f5]'
+                  : 'bg-[#151922] hover:bg-[#1d222e] border-[rgba(238,240,245,0.08)] text-[#a3a9b8] hover:text-[#eef0f5]'
+              }`}
+            >
+              <MessageSquare strokeWidth={1.5} className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Colloqui</span>
+            </button>
+          )}
+
+          {/* Primary Continue CTA + Split Fast Sim */}
+          <div className="flex items-center rounded-lg">
+            <button
+              onClick={handleAdvanceOne}
+              disabled={career.phase === 'finished'}
+              className="fm-btn-primary flex items-center gap-1.5 pl-3.5 pr-3 h-8 rounded-l-lg disabled:opacity-40 text-xs cursor-pointer"
+            >
+              <Play strokeWidth={1.5} className="w-3.5 h-3.5 fill-current" />
+              <span>
+                {daysToNextMatch === 0 ? 'Gioca / Avanza' : 'Continua'}
+              </span>
             </button>
 
-            {menuOpen && (
-              <div className="absolute right-0 mt-2 w-72 fm-modal rounded-2xl shadow-2xl z-40 overflow-hidden py-1.5">
-                <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  Opzioni Avanzamento Rapido
-                </div>
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={() => setMenuOpen((v) => !v)}
+                disabled={career.phase === 'finished'}
+                title="Opzioni Simulazione Rapida"
+                className="h-8 flex items-center gap-1 px-2.5 rounded-r-lg bg-[#151922] hover:bg-[#1d222e] disabled:opacity-40 border-y border-r border-[rgba(238,240,245,0.12)] text-[#eef0f5] text-xs font-medium transition-colors cursor-pointer"
+              >
+                <FastForward strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8]" />
+                <ChevronDown strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
+              </button>
 
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    handleAdvanceOne();
-                  }}
-                  className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between cursor-pointer"
-                >
-                  <span>Avanza 1 Giorno</span>
-                  <span className="text-[11px] text-slate-400">+1g</span>
-                </button>
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-72 fm-modal rounded-2xl shadow-2xl z-40 overflow-hidden py-1.5">
+                  <div className="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    Simulazione Rapida Calendario
+                  </div>
 
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    requestFastSim({
-                      type: 'days',
-                      days: 7,
-                      label: 'Simula 1 Settimana (7 giorni)',
-                    });
-                  }}
-                  className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between cursor-pointer"
-                >
-                  <span>Simula 1 Settimana</span>
-                  <span className="text-[11px] text-slate-400">+7g</span>
-                </button>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      handleAdvanceOne();
+                    }}
+                    className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-white/[0.06] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Avanza 1 Giorno</span>
+                    <span className="font-mono text-[11px] text-slate-400">+1g</span>
+                  </button>
 
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    requestFastSim({
-                      type: 'days',
-                      days: 30,
-                      label: 'Simula 1 Mese (30 giorni)',
-                    });
-                  }}
-                  className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center justify-between cursor-pointer"
-                >
-                  <span>Simula 1 Mese</span>
-                  <span className="text-[11px] text-slate-400">+30g</span>
-                </button>
-
-                {career.phase === 'regular' && (
                   <button
                     onClick={() => {
                       setMenuOpen(false);
                       requestFastSim({
-                        type: 'end_regular',
-                        label: 'Simula fino a Fine Regular Season',
+                        type: 'days',
+                        days: 7,
+                        label: 'Simula 1 Settimana (7 giorni)',
                       });
                     }}
-                    className="w-full text-left px-3.5 py-2 text-xs text-orange-300 hover:bg-slate-800 flex items-center gap-2 font-semibold cursor-pointer"
+                    className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-white/[0.06] flex items-center justify-between cursor-pointer"
                   >
-                    <Flag className="w-3.5 h-3.5 text-orange-400" />
-                    <span>Simula fino a Fine Regular Season</span>
+                    <span>Simula 1 Settimana</span>
+                    <span className="font-mono text-[11px] text-slate-400">+7g</span>
                   </button>
-                )}
 
-                <button
-                  onClick={handleOpenDatePicker}
-                  className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 cursor-pointer"
-                >
-                  <CalendarClock className="w-3.5 h-3.5 text-sky-400" />
-                  <span>Simula fino a Data Specifica...</span>
-                </button>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      requestFastSim({
+                        type: 'days',
+                        days: 30,
+                        label: 'Simula 1 Mese (30 giorni)',
+                      });
+                    }}
+                    className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-white/[0.06] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Simula 1 Mese</span>
+                    <span className="font-mono text-[11px] text-slate-400">+30g</span>
+                  </button>
 
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setActiveTab('calendar');
-                    setToast('Clicca su una data nel Calendario Mensile per simulare fino a quel giorno.');
-                  }}
-                  className="w-full text-left px-3.5 py-1.5 text-[11px] text-sky-400 hover:bg-slate-800/60 cursor-pointer"
-                >
-                  Scegli data dal Calendario Mensile →
-                </button>
+                  {career.phase === 'regular' && (
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false);
+                        requestFastSim({
+                          type: 'end_regular',
+                          label: 'Simula fino a Fine Regular Season',
+                        });
+                      }}
+                      className="w-full text-left px-3.5 py-2 text-xs text-orange-300 hover:bg-white/[0.06] flex items-center gap-2 font-semibold cursor-pointer"
+                    >
+                      <Flag className="w-3.5 h-3.5 text-orange-400" />
+                      <span>Fino a Fine Regular Season</span>
+                    </button>
+                  )}
 
-                <div className="my-1.5 border-t border-slate-800" />
+                  <button
+                    onClick={handleOpenDatePicker}
+                    className="w-full text-left px-3.5 py-2 text-xs text-slate-200 hover:bg-white/[0.06] flex items-center gap-2 cursor-pointer"
+                  >
+                    <CalendarClock className="w-3.5 h-3.5 text-sky-400" />
+                    <span>Simula fino a Data Specifica...</span>
+                  </button>
 
-                <label className="px-3.5 py-2 flex items-start gap-2.5 text-xs text-slate-300 hover:bg-slate-800/50 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={vacationOn}
-                    onChange={(e) => setIgnoreFastSimAlerts(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 bg-slate-950 text-orange-500 focus:ring-orange-500"
-                  />
-                  <span>
-                    Ignora avvisi durante la simulazione rapida{' '}
-                    <span className="text-emerald-400 font-semibold">(Modalità Vacanza)</span>
-                  </span>
-                </label>
-              </div>
-            )}
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setActiveTab('calendar');
+                      setToast(
+                        'Clicca su una data nel Calendario Mensile per simulare fino a quel giorno.'
+                      );
+                    }}
+                    className="w-full text-left px-3.5 py-1.5 text-[11px] text-sky-400 hover:bg-white/[0.05] cursor-pointer"
+                  >
+                    Scegli data dal Calendario Mensile →
+                  </button>
+
+                  <div className="my-1.5 border-t border-white/10" />
+
+                  <label className="px-3.5 py-2 flex items-start gap-2.5 text-xs text-slate-300 hover:bg-white/[0.04] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={vacationOn}
+                      onChange={(e) => setIgnoreFastSimAlerts(e.target.checked)}
+                      className="mt-0.5 rounded border-slate-700 bg-slate-950 text-orange-500 focus:ring-orange-500"
+                    />
+                    <span>
+                      Ignora avvisi in simulazione{' '}
+                      <span className="text-emerald-400 font-semibold">(Vacanza)</span>
+                    </span>
+                  </label>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Simulation Settings Popover */}
@@ -301,10 +366,10 @@ export const DashboardTopBar: React.FC = () => {
             <button
               onClick={() => setSettingsOpen((v) => !v)}
               title="Impostazioni Simulazione"
-              className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
+              className={`p-2 rounded-xl border transition-colors cursor-pointer ${
                 vacationOn
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
+                  : 'bg-slate-900/90 hover:bg-slate-800 border-white/10 text-slate-300'
               }`}
             >
               <Settings className="w-4 h-4" />
@@ -323,13 +388,12 @@ export const DashboardTopBar: React.FC = () => {
                     onChange={(e) => setIgnoreFastSimAlerts(e.target.checked)}
                     className="mt-0.5 rounded border-slate-700 bg-slate-950 text-orange-500 focus:ring-orange-500"
                   />
-                  <span>
-                    Ignora avvisi durante la simulazione rapida (Modalità Vacanza)
-                  </span>
+                  <span>Ignora avvisi durante la simulazione rapida (Modalità Vacanza)</span>
                 </label>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   Quando attiva, il Vice Allenatore gestirà automaticamente eventuali infortuni,
-                  sostituzioni per la regola 6+6 e offerte di mercato senza interrompere la simulazione.
+                  sostituzioni per le quote federali e offerte di mercato senza interrompere la
+                  simulazione.
                 </p>
               </div>
             )}
@@ -341,19 +405,20 @@ export const DashboardTopBar: React.FC = () => {
       {dateModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-sm fm-modal rounded-2xl p-5 space-y-4 shadow-2xl">
-            <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+            <h3 className="font-display text-sm font-bold text-white flex items-center gap-2">
               <CalendarClock className="w-4 h-4 text-sky-400" />
               Simula fino a Data Specifica
             </h3>
             <p className="text-xs text-slate-400">
-              Data attuale: <strong className="text-slate-200">{formatItalianDate(currentDate)}</strong>
+              Data attuale:{' '}
+              <strong className="font-mono text-slate-200">{formatItalianDate(currentDate)}</strong>
             </p>
             <input
               type="date"
               value={pickedDate}
               min={addDays(currentDate, 1)}
               onChange={(e) => setPickedDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-orange-500"
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-mono text-white focus:outline-none focus:border-orange-500"
             />
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -364,7 +429,7 @@ export const DashboardTopBar: React.FC = () => {
               </button>
               <button
                 onClick={handleConfirmDateSim}
-                className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-xs font-extrabold text-slate-950 cursor-pointer"
+                className="fm-btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer"
               >
                 Avvia Simulazione
               </button>

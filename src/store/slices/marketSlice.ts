@@ -1,34 +1,49 @@
 import { MinutePriority, Player, RosterSlot } from '../../types';
-import { getRoundDate } from '../../engine/calendarUtils';
+import { daysBetween, getRoundDate } from '../../engine/calendarUtils';
 import { createIncomingOfferMessage } from '../../engine/messagesEngine';
 import {
   evaluateBuyoutCounterOffer,
   evaluateContractOffer,
   evaluateLoanRequest,
   evaluatePlayerTrade,
+  generateOffersForLoanList,
   generateOffersForTransferList,
   getPlayerBuyoutClause,
-  getScoutingDurationDays,
-} from '../../engine/scoutingEngine';
+} from '../../engine/transferEvaluationEngine';
+import { computeStandings } from '../../engine/seasonEngine';
+import { applyCashExpense, getTeamCash } from '../../engine/facilitiesEngine';
+import {
+  computeFreeAgentOfferInterest,
+  computePendingCapHold,
+  createPendingFreeAgentOffer,
+} from '../../engine/freeAgencyEngine';
 import { applyRosterChangeChemistry } from '../../engine/clubEngine';
+import {
+  awardManagerExperience,
+  createDefaultManagerProfile,
+} from '../../engine/managerEngine';
+import {
+  COACH_XP_SOURCES,
+  computeCoachTreeBonuses,
+} from '../../engine/managerSkillTree';
 import { calculateBuyout, calculateWageBill } from '../../engine/ratings';
+import { archiveCurrentSeasonStint } from '../../engine/careerStatsUtils';
 import { GameStore, StoreGet, StoreSet } from '../storeTypes';
 
 type MarketSliceKeys =
   | 'cutPlayer'
   | 'negotiateFreeAgent'
+  | 'withdrawFreeAgentOffer'
   | 'renewPlayerContract'
   | 'buyoutRivalPlayer'
+  | 'exerciseSixMonthExitClause'
   | 'requestPlayerLoan'
-  | 'startScoutingPlayer'
-  | 'advanceScoutingDays'
+  | 'exerciseLoanBuyout'
   | 'respondToIncomingOffer'
   | 'counterIncomingOffer'
   | 'togglePlayerTransferList'
-  | 'toggleShortlistPlayer'
-  | 'proposePlayerTrade'
-  | 'upgradeFacility'
-  | 'selectSeasonSponsor';
+  | 'togglePlayerLoanList'
+  | 'proposePlayerTrade';
 
 export function createMarketSlice(
   set: StoreSet,
@@ -50,13 +65,20 @@ export function createMarketSlice(
 
       const buyout = calculateBuyout(target);
       const updatedRoster = team.roster.filter((p) => p.id !== playerId);
-      const freedPlayer = { ...target, rosterSlot: 'bench' as const };
+      const archivedTarget = archiveCurrentSeasonStint(target, {
+        id: team.id,
+        name: team.name,
+        league: team.leagueId ?? 'ITA_LBA',
+      });
+      const freedPlayer = { ...archivedTarget, rosterSlot: 'bench' as const };
 
       const teams = career.teams.map((t) => {
         if (t.id !== team.id) return t;
+        const spent = applyCashExpense(t, buyout);
         const updated = {
           ...t,
-          budget: Math.max(500000, t.budget - buyout),
+          cash: spent.cash,
+          budget: Math.max(500000, spent.budget),
           roster: updatedRoster,
         };
         return applyRosterChangeChemistry(updated, 'cut', target);
@@ -83,7 +105,14 @@ export function createMarketSlice(
       return { ok: true, message: 'Giocatore tagliato con successo.' };
     },
 
-    negotiateFreeAgent: (playerId, offeredSalary, contractYears, promisedRole) => {
+    negotiateFreeAgent: (
+      playerId,
+      offeredSalary,
+      contractYears,
+      promisedRole,
+      signingBonus = 0,
+      sixMonthExitClause = false
+    ) => {
       const { career } = get();
       if (!career) return { accepted: false, message: 'Nessuna carriera attiva.' };
       const team = career.teams.find((t) => t.id === career.userTeamId);
@@ -93,20 +122,140 @@ export function createMarketSlice(
       }
 
       const currentWage = calculateWageBill(team.roster);
-      if (currentWage + offeredSalary > team.budget) {
+      const pendingOffers = career.pendingFreeAgentOffers ?? [];
+      const existingPending = pendingOffers.find((o) => o.playerId === playerId);
+      const { heldSalary } = computePendingCapHold(pendingOffers, playerId);
+
+      if (currentWage + heldSalary + offeredSalary > team.budget) {
         return {
           accepted: false,
-          message: 'Budget insufficiente! Taglia un giocatore o riduci l’offerta.',
+          message:
+            heldSalary > 0
+              ? `Budget ingaggi insufficiente (hai già €${heldSalary.toLocaleString('it-IT')} impegnati in altre trattative pendenti)!`
+              : 'Budget salariale insufficiente per coprire questo ingaggio!',
         };
       }
 
+      const lid = team.leagueId ?? 'ITA_LBA';
+      const lTeams = career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === lid);
+      const st = computeStandings(
+        lTeams,
+        career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === lid)
+      );
+      const rank = Math.max(1, st.findIndex((s) => s.teamId === team.id) + 1);
+      const bonuses = computeCoachTreeBonuses(career.managerProfile);
+
+      // OFFSEASON: Free Agency multi-giorno stile NBA 2K (valutazione 2-4 giorni + offerte rivali)
+      if (career.phase === 'offseason') {
+        if (!existingPending && pendingOffers.length >= 5) {
+          return {
+            accepted: false,
+            message:
+              'Puoi avere al massimo 5 trattative Free Agency aperte contemporaneamente. Ritira o attendi l’esito di un’offerta.',
+          };
+        }
+
+        const currentDate =
+          career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound);
+        const interest = computeFreeAgentOfferInterest({
+          player,
+          team,
+          offeredSalary,
+          contractYears,
+          promisedRole,
+          signingBonus,
+          sixMonthExitClause,
+          clubRank: rank,
+          totalTeams: lTeams.length,
+          coachReputation: career.managerProfile?.reputation ?? 60,
+          coachYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
+          salaryDiscountPct: bonuses.salaryDiscountPct,
+          faPersuasionPct: bonuses.faPersuasionPct,
+        });
+
+        if (existingPending) {
+          const updatedOffer = {
+            ...existingPending,
+            offeredSalary,
+            contractYears,
+            promisedRole,
+            signingBonus,
+            sixMonthExitClause,
+            userInterestScore: interest.score,
+            minRequiredScore: interest.minRequiredScore,
+            lastUpdateNote: `Offerta aggiornata a €${offeredSalary.toLocaleString('it-IT')}/anno (interesse ${interest.score}%).`,
+          };
+          const nextPending = pendingOffers.map((o) =>
+            o.playerId === playerId ? updatedOffer : o
+          );
+          set({
+            career: {
+              ...career,
+              pendingFreeAgentOffers: nextPending,
+            },
+            toast: `Rilancio inviato per ${player.lastName} (interesse ${interest.score}% • ${existingPending.daysRemaining}g alla decisione).`,
+          });
+          return {
+            accepted: true,
+            pending: true,
+            message: `Offerta aggiornata per ${player.firstName} ${player.lastName} (interesse ${interest.score}%). Deciderà tra ${existingPending.daysRemaining} ${
+              existingPending.daysRemaining === 1 ? 'giorno' : 'giorni'
+            }.`,
+          };
+        }
+
+        const newPending = createPendingFreeAgentOffer({
+          player,
+          userTeam: team,
+          allTeams: career.teams,
+          currentDate,
+          offeredSalary,
+          contractYears,
+          promisedRole,
+          signingBonus,
+          sixMonthExitClause,
+          interest,
+        });
+
+        set({
+          career: {
+            ...career,
+            pendingFreeAgentOffers: [newPending, ...pendingOffers],
+          },
+          toast: `Offerta inviata a ${player.lastName}: valuterà per ${newPending.daysRemaining} giorni.`,
+        });
+        return {
+          accepted: true,
+          pending: true,
+          message: `Offerta ufficiale presentata a ${player.firstName} ${player.lastName} (interesse ${interest.score}%). Valuterà tutte le proposte per ${newPending.daysRemaining} giorni.`,
+        };
+      }
+
+      // STAGIONE IN CORSO: firma immediata per rapidità operativa
+      if (currentWage + offeredSalary + signingBonus > team.budget) {
+        return {
+          accepted: false,
+          message: 'Budget insufficiente per coprire stipendio e bonus alla firma!',
+        };
+      }
+
+      const effectiveOffered = Math.round(
+        offeredSalary *
+          (1 + (bonuses.salaryDiscountPct + bonuses.faPersuasionPct * 0.4) / 100)
+      );
       const evaluation = evaluateContractOffer({
         player,
         team,
-        offeredSalary,
+        offeredSalary: effectiveOffered,
         contractYears,
         promisedRole,
+        signingBonus,
         isRenewal: false,
+        clubRank: rank,
+        totalTeams: lTeams.length,
+        coachReputation: career.managerProfile?.reputation ?? 60,
+        coachYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
+        sixMonthExitClause,
       });
       if (!evaluation.accepted) {
         return evaluation;
@@ -117,6 +266,9 @@ export function createMarketSlice(
         ...player,
         salary: offeredSalary,
         contractYears,
+        sixMonthExitClause: sixMonthExitClause || undefined,
+        contractSignedDate:
+          career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound),
         promisedRole,
         buyoutClause: Math.round(offeredSalary * contractYears * 0.65),
         rosterSlot: (activeCount < 12 ? 'bench' : 'reserve') as RosterSlot,
@@ -130,8 +282,14 @@ export function createMarketSlice(
 
       const teams = career.teams.map((t) => {
         if (t.id !== team.id) return t;
+        const spent = applyCashExpense(t, signingBonus);
         return applyRosterChangeChemistry(
-          { ...t, roster: [...t.roster, signedPlayer] },
+          {
+            ...t,
+            cash: spent.cash,
+            budget: Math.max(200000, spent.budget),
+            roster: [...t.roster, signedPlayer],
+          },
           'sign',
           signedPlayer
         );
@@ -144,8 +302,10 @@ export function createMarketSlice(
         category: 'Mercato' as const,
         title: `UFFICIALE: ${team.shortName} firma ${player.firstName} ${player.lastName}`,
         body: `Colpo di mercato per ${team.name}: accordo ${
-          contractYears === 1 ? 'annuale' : 'biennale'
-        } da €${offeredSalary.toLocaleString('it-IT')} (${promisedRole}).`,
+          contractYears === 1 ? 'annuale' : contractYears === 2 ? 'biennale' : 'triennale'
+        } da €${offeredSalary.toLocaleString('it-IT')} (${promisedRole})${
+          sixMonthExitClause ? ' con clausola di uscita a 6 mesi' : ''
+        }.`,
       };
 
       set({
@@ -162,7 +322,32 @@ export function createMarketSlice(
       return evaluation;
     },
 
-    renewPlayerContract: (playerId, offeredSalary, contractYears, promisedRole) => {
+    withdrawFreeAgentOffer: (playerId) => {
+      const { career } = get();
+      if (!career) return;
+      const existing = (career.pendingFreeAgentOffers ?? []).find(
+        (o) => o.playerId === playerId
+      );
+      if (!existing) return;
+      set({
+        career: {
+          ...career,
+          pendingFreeAgentOffers: (career.pendingFreeAgentOffers ?? []).filter(
+            (o) => o.playerId !== playerId
+          ),
+        },
+        toast: `Offerta per ${existing.playerName} ritirata. Spazio salariale liberato.`,
+      });
+    },
+
+    renewPlayerContract: (
+      playerId,
+      offeredSalary,
+      contractYears,
+      promisedRole,
+      signingBonus = 0,
+      sixMonthExitClause = false
+    ) => {
       const { career } = get();
       if (!career) return { accepted: false, message: 'Nessuna carriera attiva.' };
       const team = career.teams.find((t) => t.id === career.userTeamId);
@@ -170,12 +355,20 @@ export function createMarketSlice(
       if (!team || !player) return { accepted: false, message: 'Giocatore non trovato.' };
 
       const otherWages = calculateWageBill(team.roster) - player.salary;
-      if (otherWages + offeredSalary > team.budget) {
+      if (otherWages + offeredSalary + signingBonus > team.budget) {
         return {
           accepted: false,
           message: 'Budget salariale insufficiente per questo rinnovo.',
         };
       }
+
+      const lid = team.leagueId ?? 'ITA_LBA';
+      const lTeams = career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === lid);
+      const st = computeStandings(
+        lTeams,
+        career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === lid)
+      );
+      const rank = Math.max(1, st.findIndex((s) => s.teamId === team.id) + 1);
 
       const evaluation = evaluateContractOffer({
         player,
@@ -183,7 +376,13 @@ export function createMarketSlice(
         offeredSalary,
         contractYears,
         promisedRole,
+        signingBonus,
         isRenewal: true,
+        clubRank: rank,
+        totalTeams: lTeams.length,
+        coachReputation: career.managerProfile?.reputation ?? 60,
+        coachYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
+        sixMonthExitClause,
       });
       if (!evaluation.accepted) {
         return evaluation;
@@ -191,14 +390,20 @@ export function createMarketSlice(
 
       const teams = career.teams.map((t) => {
         if (t.id !== team.id) return t;
+        const spent = applyCashExpense(t, signingBonus);
         return {
           ...t,
+          cash: spent.cash,
+          budget: Math.max(200000, spent.budget),
           roster: t.roster.map((p) =>
             p.id === player.id
               ? {
                   ...p,
                   salary: offeredSalary,
                   contractYears,
+                  sixMonthExitClause: sixMonthExitClause || undefined,
+                  contractSignedDate:
+                    career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound),
                   promisedRole,
                   buyoutClause: Math.round(offeredSalary * contractYears * 0.65),
                   morale: Math.min(100, (p.morale ?? 78) + 6),
@@ -221,33 +426,52 @@ export function createMarketSlice(
       playerId,
       offeredSalary,
       contractYears,
-      promisedRole
+      promisedRole,
+      signingBonus = 0,
+      sixMonthExitClause = false
     ) => {
       const { career } = get();
       if (!career) return { accepted: false, message: 'Nessuna carriera attiva.' };
       const userTeam = career.teams.find((t) => t.id === career.userTeamId);
       const rivalTeam = career.teams.find((t) => t.id === fromTeamId);
-      const player = rivalTeam?.roster.find((p) => p.id === playerId);
+      const fromFirstTeam = rivalTeam?.roster.find((p) => p.id === playerId);
+      const fromYouthTeam = !fromFirstTeam
+        ? (rivalTeam?.youthRoster ?? []).find((p) => p.id === playerId)
+        : undefined;
+      const player = fromFirstTeam ?? fromYouthTeam;
       if (!userTeam || !rivalTeam || !player) {
         return { accepted: false, message: 'Giocatore o squadra non trovati.' };
       }
-      if (rivalTeam.roster.length <= 10) {
+      if (!fromYouthTeam && rivalTeam.roster.length <= 10) {
         return {
           accepted: false,
           message: `${rivalTeam.shortName} non ha abbastanza giocatori per liberare ${player.lastName}.`,
         };
       }
 
-      const buyout = getPlayerBuyoutClause(player);
+      const bonuses = computeCoachTreeBonuses(career.managerProfile);
+      const buyout = Math.round(
+        getPlayerBuyoutClause(player) * (1 - bonuses.buyoutDiscountPct / 100)
+      );
       const currentWage = calculateWageBill(userTeam.roster);
-      if (userTeam.budget - buyout < currentWage + offeredSalary) {
+      const remainingWageCap = userTeam.budget - (currentWage + offeredSalary);
+      const totalFundsForOneOff = getTeamCash(userTeam) + Math.max(0, remainingWageCap);
+      if (remainingWageCap < 0 || totalFundsForOneOff < buyout + signingBonus) {
         return {
           accepted: false,
-          message: `Budget insufficiente per coprire sia il buyout (€${buyout.toLocaleString(
+          message: `Fondi insufficienti per coprire sia il buyout (€${buyout.toLocaleString(
             'it-IT'
-          )}) che lo stipendio.`,
+          )}) che stipendio/bonus.`,
         };
       }
+
+      const lid = userTeam.leagueId ?? 'ITA_LBA';
+      const lTeams = career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === lid);
+      const st = computeStandings(
+        lTeams,
+        career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === lid)
+      );
+      const rank = Math.max(1, st.findIndex((s) => s.teamId === userTeam.id) + 1);
 
       const evaluation = evaluateContractOffer({
         player,
@@ -255,17 +479,31 @@ export function createMarketSlice(
         offeredSalary,
         contractYears,
         promisedRole,
+        signingBonus,
         isRenewal: false,
+        clubRank: rank,
+        totalTeams: lTeams.length,
+        coachReputation: career.managerProfile?.reputation ?? 60,
+        coachYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
+        sixMonthExitClause,
       });
       if (!evaluation.accepted) {
         return evaluation;
       }
 
       const activeCount = userTeam.roster.filter((p) => p.rosterSlot !== 'reserve').length;
+      const archivedRivalPlayer = archiveCurrentSeasonStint(player, {
+        id: rivalTeam.id,
+        name: rivalTeam.name,
+        league: rivalTeam.leagueId ?? 'ITA_LBA',
+      });
       const transferredPlayer = {
-        ...player,
+        ...archivedRivalPlayer,
         salary: offeredSalary,
         contractYears,
+        sixMonthExitClause: sixMonthExitClause || undefined,
+        contractSignedDate:
+          career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound),
         promisedRole,
         buyoutClause: Math.round(offeredSalary * contractYears * 0.65),
         rosterSlot: (activeCount < 12 ? 'bench' : 'reserve') as RosterSlot,
@@ -273,10 +511,12 @@ export function createMarketSlice(
 
       const teams = career.teams.map((t) => {
         if (t.id === userTeam.id) {
+          const spent = applyCashExpense(t, buyout + signingBonus);
           return applyRosterChangeChemistry(
             {
               ...t,
-              budget: t.budget - buyout,
+              cash: spent.cash,
+              budget: spent.budget,
               roster: [...t.roster, transferredPlayer],
             },
             'sign',
@@ -286,8 +526,13 @@ export function createMarketSlice(
         if (t.id === rivalTeam.id) {
           return {
             ...t,
-            budget: t.budget + buyout,
-            roster: t.roster.filter((p) => p.id !== playerId),
+            cash: getTeamCash(t) + buyout,
+            roster: fromYouthTeam
+              ? t.roster
+              : t.roster.filter((p) => p.id !== playerId),
+            youthRoster: fromYouthTeam
+              ? (t.youthRoster ?? []).filter((p) => p.id !== playerId)
+              : t.youthRoster,
           };
         }
         return t;
@@ -316,7 +561,72 @@ export function createMarketSlice(
       return evaluation;
     },
 
-    requestPlayerLoan: (fromTeamId, playerId, salarySharePct) => {
+    exerciseSixMonthExitClause: (playerId) => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const team = career.teams.find((t) => t.id === career.userTeamId);
+      const player = team?.roster.find((p) => p.id === playerId);
+      if (!team || !player) return { ok: false, message: 'Giocatore non trovato.' };
+      if (!player.sixMonthExitClause) {
+        return { ok: false, message: 'Questo contratto non prevede la clausola di uscita a 6 mesi.' };
+      }
+      if (team.roster.length <= 7) {
+        return { ok: false, message: 'Roster minimo di 7 giocatori: impossibile esercitare l’uscita ora.' };
+      }
+
+      const currentDate =
+        career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound);
+      const elapsedDays = player.contractSignedDate
+        ? daysBetween(player.contractSignedDate, currentDate)
+        : career.currentRound >= 15
+        ? 180
+        : 0;
+      if (elapsedDays < 180) {
+        const remaining = 180 - elapsedDays;
+        return {
+          ok: false,
+          message: `Clausola di uscita esercitabile tra ${remaining} giorni (al compimento dei 6 mesi).`,
+        };
+      }
+
+      const archivedExitPlayer = archiveCurrentSeasonStint(player, {
+        id: team.id,
+        name: team.name,
+        league: team.leagueId ?? 'ITA_LBA',
+      });
+      const released: Player = {
+        ...archivedExitPlayer,
+        sixMonthExitClause: undefined,
+        contractSignedDate: undefined,
+        rosterSlot: 'reserve',
+        targetMinutes: 0,
+        benchOrder: undefined,
+      };
+      const teams = career.teams.map((t) =>
+        t.id === team.id
+          ? { ...t, roster: t.roster.filter((p) => p.id !== playerId) }
+          : t
+      );
+      const newsItem = {
+        id: `news_exit6m_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Mercato' as const,
+        title: `USCITA 6 MESI: ${player.firstName} ${player.lastName} lascia ${team.shortName}`,
+        body: `Esercitata la clausola di uscita semestrale gratuita per ${player.firstName} ${player.lastName}, ora Free Agent.`,
+      };
+      set({
+        career: {
+          ...career,
+          teams,
+          freeAgents: [released, ...career.freeAgents],
+          news: [newsItem, ...career.news].slice(0, 40),
+        },
+        toast: `Clausola uscita 6 mesi esercitata: ${player.lastName} liberato a costo zero.`,
+      });
+      return { ok: true, message: `${player.lastName} liberato tramite clausola di uscita a 6 mesi.` };
+    },
+
+    requestPlayerLoan: (fromTeamId, playerId, salarySharePct, buyoutOption) => {
       const { career } = get();
       if (!career) return { accepted: false, message: 'Nessuna carriera attiva.' };
       const userTeam = career.teams.find((t) => t.id === career.userTeamId);
@@ -337,11 +647,17 @@ export function createMarketSlice(
       }
 
       const activeCount = userTeam.roster.filter((p) => p.rosterSlot !== 'reserve').length;
+      const archivedLoanPlayer = archiveCurrentSeasonStint(player, {
+        id: rivalTeam.id,
+        name: rivalTeam.name,
+        league: rivalTeam.leagueId ?? 'ITA_LBA',
+      });
       const loanedPlayer: Player = {
-        ...player,
+        ...archivedLoanPlayer,
         loanedFromTeamId: rivalTeam.id,
         loanedFromTeamName: rivalTeam.name,
         loanOriginalSalary: player.salary,
+        loanBuyoutOption: buyoutOption && buyoutOption > 0 ? buyoutOption : undefined,
         salary: evaluation.loanSalary,
         contractYears: 1,
         morale: Math.max(75, player.morale + 10),
@@ -390,70 +706,77 @@ export function createMarketSlice(
       return evaluation;
     },
 
-    startScoutingPlayer: (playerId, playerName, originLabel) => {
+    exerciseLoanBuyout: (playerId) => {
       const { career } = get();
-      if (!career) return;
-      if (career.scoutedPlayerIds.includes(playerId)) return;
-      if (career.activeScouting.some((s) => s.playerId === playerId)) {
-        set({ toast: `${playerName} è già sotto osservazione.` });
-        return;
-      }
-      if (career.activeScouting.length >= 5) {
-        set({ toast: 'Puoi osservare massimo 5 giocatori contemporaneamente.' });
-        return;
-      }
-
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
       const userTeam = career.teams.find((t) => t.id === career.userTeamId);
-      const scoutRating = userTeam?.staff?.scout_director?.rating ?? 60;
-      const managerScouting = career.managerProfile?.attributes.scoutingMarket ?? 10;
-      const totalDays = getScoutingDurationDays(scoutRating, managerScouting);
-
-      set({
-        career: {
-          ...career,
-          activeScouting: [
-            ...career.activeScouting,
-            {
-              playerId,
-              playerName,
-              originLabel,
-              daysRemaining: totalDays,
-              totalDays,
-            },
-          ],
-        },
-        toast: `Scouting avviato per ${playerName} (${totalDays} giorni).`,
-      });
-    },
-
-    advanceScoutingDays: (days) => {
-      const { career } = get();
-      if (!career || career.activeScouting.length === 0) return;
-      const remaining: typeof career.activeScouting = [];
-      const unlocked: string[] = [];
-
-      for (const item of career.activeScouting) {
-        const nextDays = item.daysRemaining - days;
-        if (nextDays <= 0) {
-          unlocked.push(item.playerId);
-        } else {
-          remaining.push({ ...item, daysRemaining: nextDays });
-        }
+      const target = userTeam?.roster.find((p) => p.id === playerId);
+      if (!userTeam || !target || !target.loanedFromTeamId || !target.loanBuyoutOption) {
+        return { ok: false, message: 'Diritto di riscatto non disponibile per questo giocatore.' };
       }
 
+      const bonuses = computeCoachTreeBonuses(career.managerProfile);
+      const optionCost = Math.round(
+        target.loanBuyoutOption * (1 - bonuses.buyoutDiscountPct / 100)
+      );
+      const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
+      if (freeCap < optionCost) {
+        const msg = `Budget insufficiente per riscattare ${target.lastName} (€${optionCost.toLocaleString(
+          'it-IT'
+        )}).`;
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const parentId = target.loanedFromTeamId;
+      const parentName = target.loanedFromTeamName ?? 'club proprietario';
+      const teams = career.teams.map((t) => {
+        if (t.id === userTeam.id) {
+          const spent = applyCashExpense(t, optionCost);
+          return {
+            ...t,
+            cash: spent.cash,
+            budget: Math.max(0, spent.budget),
+            roster: t.roster.map((p) =>
+              p.id === playerId
+                ? {
+                    ...p,
+                    loanedFromTeamId: undefined,
+                    loanedFromTeamName: undefined,
+                    loanOriginalSalary: undefined,
+                    loanBuyoutOption: undefined,
+                    contractYears: 2 as const,
+                    morale: Math.min(100, p.morale + 10),
+                  }
+                : p
+            ),
+          };
+        }
+        if (t.id === parentId) {
+          return { ...t, cash: getTeamCash(t) + optionCost };
+        }
+        return t;
+      });
+
+      const newsItem = {
+        id: `news_riscatto_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Mercato' as const,
+        title: `RISCATTO: ${target.firstName} ${target.lastName} resta a ${userTeam.shortName}`,
+        body: `${userTeam.name} esercita il diritto di riscatto (€${optionCost.toLocaleString(
+          'it-IT'
+        )}) verso ${parentName}.`,
+      };
+
       set({
         career: {
           ...career,
-          activeScouting: remaining,
-          scoutedPlayerIds: Array.from(new Set([...career.scoutedPlayerIds, ...unlocked])),
+          teams,
+          news: [newsItem, ...career.news].slice(0, 40),
         },
-        toast:
-          unlocked.length > 0
-            ? `Report completato per ${unlocked.length} ${
-                unlocked.length === 1 ? 'giocatore' : 'giocatori'
-              }!`
-            : `Scouting avanzato di ${days} giorni.`,
+        toast: `${target.lastName} riscattato a titolo definitivo!`,
       });
+      return { ok: true, message: `${target.lastName} riscattato a titolo definitivo!` };
     },
 
     respondToIncomingOffer: (offerId, accept) => {
@@ -496,17 +819,91 @@ export function createMarketSlice(
       if (!userTeam || !targetPlayer || userTeam.roster.length <= 7) {
         set({
           career: { ...career, incomingOffers: remainingOffers },
-          toast: 'Impossibile completare la cessione (roster minimo 7 giocatori).',
+          toast: 'Impossibile completare l’operazione (roster minimo 7 giocatori).',
         });
         return;
       }
+
+      if (targetPlayer.loanedFromTeamId) {
+        set({
+          career: { ...career, incomingOffers: remainingOffers },
+          toast: `${offer.playerName} è già in prestito da ${
+            targetPlayer.loanedFromTeamName ?? 'un altro club'
+          } e non può essere ceduto.`,
+        });
+        return;
+      }
+
+      const archivedOutgoingPlayer = archiveCurrentSeasonStint(targetPlayer, {
+        id: userTeam.id,
+        name: userTeam.name,
+        league: userTeam.leagueId ?? 'ITA_LBA',
+      });
+
+      if (offer.offerType === 'loan') {
+        const sharePct = offer.loanSalarySharePct ?? 75;
+        const loanedSalary = Math.round(targetPlayer.salary * (sharePct / 100));
+        const teams = career.teams.map((t) => {
+          if (t.id === userTeam.id) {
+            return {
+              ...t,
+              roster: t.roster.filter((p) => p.id !== targetPlayer.id),
+            };
+          }
+          if (t.id === offer.fromTeamId) {
+            return {
+              ...t,
+              roster: [
+                ...t.roster,
+                {
+                  ...archivedOutgoingPlayer,
+                  onTransferList: false,
+                  onLoanList: false,
+                  loanedFromTeamId: userTeam.id,
+                  loanedFromTeamName: userTeam.name,
+                  loanOriginalSalary: targetPlayer.salary,
+                  loanBuyoutOption: offer.loanBuyoutOption,
+                  salary: loanedSalary,
+                  morale: Math.max(75, targetPlayer.morale + 14),
+                  rosterSlot: 'bench' as RosterSlot,
+                },
+              ],
+            };
+          }
+          return t;
+        });
+
+        const newsItem = {
+          id: `news_loan_out_${Date.now()}`,
+          round: career.currentRound,
+          category: 'Mercato' as const,
+          title: `PRESTITO IN USCITA: ${offer.playerName} a ${offer.fromTeamName}`,
+          body: `${userTeam.name} cede in prestito stagionale ${offer.playerName} a ${offer.fromTeamName} (copertura ingaggio ${sharePct}%).`,
+        };
+
+        set({
+          career: {
+            ...career,
+            teams,
+            incomingOffers: remainingOffers.filter((o) => o.playerId !== targetPlayer.id),
+            news: [newsItem, ...career.news].slice(0, 40),
+          },
+          toast: `${offer.playerName} ceduto in prestito a ${offer.fromTeamName}!`,
+        });
+        return;
+      }
+
+      const bonuses = computeCoachTreeBonuses(career.managerProfile);
+      const finalBuyout = Math.round(
+        offer.buyoutAmount * (1 + bonuses.sellPriceBonusPct / 100)
+      );
 
       const teams = career.teams.map((t) => {
         if (t.id === userTeam.id) {
           return applyRosterChangeChemistry(
             {
               ...t,
-              budget: t.budget + offer.buyoutAmount,
+              cash: getTeamCash(t) + finalBuyout,
               roster: t.roster.filter((p) => p.id !== targetPlayer.id),
             },
             'cut',
@@ -514,13 +911,15 @@ export function createMarketSlice(
           );
         }
         if (t.id === offer.fromTeamId) {
+          const spent = applyCashExpense(t, offer.buyoutAmount);
           return {
             ...t,
-            budget: Math.max(500000, t.budget - offer.buyoutAmount),
+            cash: spent.cash,
+            budget: Math.max(500000, spent.budget),
             roster: [
               ...t.roster,
               {
-                ...targetPlayer,
+                ...archivedOutgoingPlayer,
                 onTransferList: false,
                 morale: Math.max(72, targetPlayer.morale + 18),
                 rosterSlot: 'bench' as RosterSlot,
@@ -536,21 +935,28 @@ export function createMarketSlice(
         round: career.currentRound,
         category: 'Mercato' as const,
         title: `CESSIONE: ${offer.playerName} passa a ${offer.fromTeamName}`,
-        body: `${userTeam.name} incassa €${offer.buyoutAmount.toLocaleString(
+        body: `${userTeam.name} incassa €${finalBuyout.toLocaleString(
           'it-IT'
         )} dal buyout pagato da ${offer.fromTeamName}.`,
       };
 
+      const xpRes = awardManagerExperience({
+        profile:
+          career.managerProfile ?? createDefaultManagerProfile(career.managerName),
+        xpGain: COACH_XP_SOURCES.marketCapitalGain,
+      });
+
       set({
         career: {
           ...career,
+          managerProfile: xpRes.profile,
           teams,
           incomingOffers: remainingOffers.filter((o) => o.playerId !== targetPlayer.id),
           news: [newsItem, ...career.news].slice(0, 40),
         },
-        toast: `${offer.playerName} ceduto! Incassati €${offer.buyoutAmount.toLocaleString(
+        toast: `${offer.playerName} ceduto! Incassati €${finalBuyout.toLocaleString(
           'it-IT'
-        )}.`,
+        )} (+${COACH_XP_SOURCES.marketCapitalGain} XP Coach).`,
       });
     },
 
@@ -571,6 +977,13 @@ export function createMarketSlice(
 
       if (!offer || !userTeam || !buyerTeam || !targetPlayer) {
         return { status: 'error', message: 'Offerta o giocatore non più disponibile.' };
+      }
+
+      if (offer.offerType === 'loan') {
+        return {
+          status: 'error',
+          message: 'Le proposte di prestito non prevedono contrattazione di buyout.',
+        };
       }
 
       if (offer.isFinalOffer) {
@@ -663,6 +1076,13 @@ export function createMarketSlice(
       const target = userTeam?.roster.find((p) => p.id === playerId);
       if (!userTeam || !target) return;
 
+      if (target.loanedFromTeamId) {
+        set({
+          toast: 'Non puoi mettere sul mercato un giocatore attualmente in prestito.',
+        });
+        return;
+      }
+
       const nextListed = !target.onTransferList;
       const updatedTeams = career.teams.map((t) =>
         t.id !== career.userTeamId
@@ -731,19 +1151,85 @@ export function createMarketSlice(
       });
     },
 
-    toggleShortlistPlayer: (playerId) => {
+    togglePlayerLoanList: (playerId) => {
       const { career } = get();
       if (!career) return;
-      const current = career.shortlistPlayerIds ?? [];
-      const exists = current.includes(playerId);
-      const next = exists
-        ? current.filter((id) => id !== playerId)
-        : [playerId, ...current];
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      const target = userTeam?.roster.find((p) => p.id === playerId);
+      if (!userTeam || !target) return;
+
+      if (target.loanedFromTeamId) {
+        set({
+          toast: 'Giocatore già in prestito da un altro club.',
+        });
+        return;
+      }
+
+      const nextLoanListed = !target.onLoanList;
+      const updatedTeams = career.teams.map((t) =>
+        t.id !== career.userTeamId
+          ? t
+          : {
+              ...t,
+              roster: t.roster.map((p) =>
+                p.id === playerId ? { ...p, onLoanList: nextLoanListed } : p
+              ),
+            }
+      );
+
+      let nextOffers = career.incomingOffers;
+      let nextNews = career.news;
+      let nextMessages = career.messages ?? [];
+
+      if (nextLoanListed) {
+        const updatedUserTeam = updatedTeams.find((t) => t.id === career.userTeamId)!;
+        const newOffers = generateOffersForLoanList(
+          updatedTeams,
+          updatedUserTeam,
+          career.currentRound,
+          career.incomingOffers,
+          2
+        );
+        if (newOffers.length > 0) {
+          nextOffers = [...newOffers, ...career.incomingOffers].slice(0, 10);
+          const dateStr =
+            career.currentDate ?? getRoundDate(career.seasonYear, career.currentRound);
+          const offerNews = newOffers.map((off) => ({
+            id: `news_ll_${off.id}`,
+            round: career.currentRound,
+            category: 'Mercato' as const,
+            title: `RICHIESTA PRESTITO: ${off.fromTeamName} su ${off.playerName}`,
+            body: `${off.fromTeamName} ha chiesto ${off.playerName} in prestito (copertura ingaggio ${
+              off.loanSalarySharePct ?? 75
+            }%).`,
+          }));
+          const offerMsgs = newOffers.map((off) =>
+            createIncomingOfferMessage({
+              offer: off,
+              date: dateStr,
+              round: career.currentRound,
+            })
+          );
+          nextNews = [...offerNews, ...nextNews].slice(0, 40);
+          nextMessages = [...offerMsgs, ...nextMessages].slice(0, 60);
+        }
+      }
+
       set({
-        career: { ...career, shortlistPlayerIds: next },
-        toast: exists
-          ? 'Giocatore rimosso dalla Lista di Monitoraggio.'
-          : 'Giocatore aggiunto alla Lista di Monitoraggio!',
+        career: {
+          ...career,
+          teams: updatedTeams,
+          incomingOffers: nextOffers,
+          news: nextNews,
+          messages: nextMessages,
+        },
+        toast: nextLoanListed
+          ? `${target.lastName} inserito in Lista Prestiti${
+              nextOffers.length > career.incomingOffers.length
+                ? ` (${nextOffers.length - career.incomingOffers.length} nuove proposte di prestito!)`
+                : '.'
+            }`
+          : `${target.lastName} rimosso dalla Lista Prestiti.`,
       });
     },
 
@@ -774,19 +1260,32 @@ export function createMarketSlice(
         return evaluation;
       }
 
+      const archivedOffered = archiveCurrentSeasonStint(offered, {
+        id: userTeam.id,
+        name: userTeam.name,
+        league: userTeam.leagueId ?? 'ITA_LBA',
+      });
+      const archivedRequested = archiveCurrentSeasonStint(requested, {
+        id: rivalTeam.id,
+        name: rivalTeam.name,
+        league: rivalTeam.leagueId ?? 'ITA_LBA',
+      });
+
       const teams = career.teams.map((t) => {
         if (t.id === userTeam.id) {
           const nextRoster = [
             ...t.roster.filter((p) => p.id !== offered.id),
             {
-              ...requested,
+              ...archivedRequested,
               onTransferList: false,
               rosterSlot: offered.rosterSlot,
             },
           ];
+          const spent = cashAdjustment > 0 ? applyCashExpense(t, cashAdjustment) : null;
           return {
             ...t,
-            budget: Math.max(500000, t.budget - cashAdjustment),
+            cash: spent ? spent.cash : getTeamCash(t) + Math.abs(cashAdjustment),
+            budget: spent ? Math.max(500000, spent.budget) : t.budget,
             roster: nextRoster,
           };
         }
@@ -794,14 +1293,16 @@ export function createMarketSlice(
           const nextRoster = [
             ...t.roster.filter((p) => p.id !== requested.id),
             {
-              ...offered,
+              ...archivedOffered,
               onTransferList: false,
               rosterSlot: requested.rosterSlot,
             },
           ];
+          const spent = cashAdjustment < 0 ? applyCashExpense(t, Math.abs(cashAdjustment)) : null;
           return {
             ...t,
-            budget: Math.max(500000, t.budget + cashAdjustment),
+            cash: spent ? spent.cash : getTeamCash(t) + Math.max(0, cashAdjustment),
+            budget: spent ? Math.max(500000, spent.budget) : t.budget,
             roster: nextRoster,
           };
         }
@@ -835,99 +1336,6 @@ export function createMarketSlice(
       });
 
       return evaluation;
-    },
-
-    upgradeFacility: (facility) => {
-      const { career } = get();
-      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
-      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
-      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
-
-      const curFacilities = userTeam.facilities ?? {
-        arenaLevel: 1,
-        youthLevel: 1,
-        medicalLevel: 1,
-      };
-      const currentLvl = curFacilities[facility];
-      if (currentLvl >= 5) {
-        return { ok: false, message: 'Struttura già al livello massimo (5/5).' };
-      }
-
-      const upgradeCost = currentLvl * 180000;
-      const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
-      if (freeCap < upgradeCost) {
-        const msg = `Budget libero insufficiente (€${upgradeCost.toLocaleString(
-          'it-IT'
-        )} richiesti).`;
-        set({ toast: msg });
-        return { ok: false, message: msg };
-      }
-
-      const nextLvl = currentLvl + 1;
-      const teams = career.teams.map((t) => {
-        if (t.id !== userTeam.id) return t;
-        return {
-          ...t,
-          budget: t.budget - upgradeCost,
-          arenaCapacity:
-            facility === 'arenaLevel'
-              ? Math.round(t.arenaCapacity * 1.12)
-              : t.arenaCapacity,
-          facilities: {
-            ...curFacilities,
-            [facility]: nextLvl,
-          },
-        };
-      });
-
-      const label =
-        facility === 'arenaLevel'
-          ? 'Palazzetto'
-          : facility === 'youthLevel'
-          ? 'Settore Giovanile'
-          : 'Centro Medico';
-      const msg = `${label} potenziato al livello ${nextLvl}/5!`;
-      set({
-        career: { ...career, teams },
-        toast: msg,
-      });
-      return { ok: true, message: msg };
-    },
-
-    selectSeasonSponsor: (sponsorName, annualBonus) => {
-      const { career } = get();
-      if (!career) return;
-      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
-      if (!userTeam) return;
-      if (userTeam.facilities?.sponsorName) {
-        set({ toast: 'Sponsor già selezionato per questa stagione.' });
-        return;
-      }
-
-      const teams = career.teams.map((t) => {
-        if (t.id !== userTeam.id) return t;
-        const curFac = t.facilities ?? {
-          arenaLevel: 1,
-          youthLevel: 1,
-          medicalLevel: 1,
-        };
-        return {
-          ...t,
-          budget: t.budget + annualBonus,
-          facilities: {
-            ...curFac,
-            sponsorName,
-            sponsorAnnualBonus: annualBonus,
-          },
-        };
-      });
-
-      set({
-        career: { ...career, teams },
-        toast: `Accordo con ${sponsorName} firmato (+€${annualBonus.toLocaleString(
-          'it-IT'
-        )} al budget)!`,
-      });
     },
   };
 }

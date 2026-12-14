@@ -6,10 +6,13 @@ import {
   ListOrdered,
   ArrowLeftRight,
   BarChart3,
+  Repeat2,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import {
   calculateWageBill,
+  getLocalNationalityCodeForLeague,
+  isPlayerLocalForLeague,
   validateRoster6Plus6,
 } from '../engine/ratings';
 import { Player, Position } from '../types';
@@ -19,8 +22,14 @@ import { PlayerCompareModal } from './PlayerCompareModal';
 import { nextSortState, SortDir } from './SortableHeader';
 import { RosterSortKey, RosterYouthTable } from './roster/RosterYouthTable';
 import { RosterStatsTable } from './roster/RosterStatsTable';
+import { OutgoingLoanEntry, RosterLoansPanel } from './roster/RosterLoansPanel';
 import { RosterConfirmCutModal, RosterPlayerQuickModal } from './roster/RosterModals';
 import { RosterFirstTeamTable } from './roster/RosterFirstTeamTable';
+import {
+  ROSTER_POS_LABELS,
+  ROSTER_POSITIONS,
+  RosterRoleFilterBar,
+} from './roster/RosterRoleFilterBar';
 
 const POS_ORDER: Record<Position, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 const SLOT_ORDER = { starter: 0, bench: 1, reserve: 2 };
@@ -43,13 +52,16 @@ export const RosterView: React.FC = () => {
     promoteYouthPlayer,
     demoteToYouthRoster,
     togglePlayerTransferList,
+    exerciseLoanBuyout,
     setUserLbaRosterFormat,
     setActiveTab,
     setToast,
   } = useGameStore();
 
-  const [squadView, setSquadView] = useState<'first' | 'youth' | 'stats'>('first');
+  const [squadView, setSquadView] = useState<'first' | 'youth' | 'loans' | 'stats'>('first');
   const [filter, setFilter] = useState<'all' | 'active' | 'ita' | 'foreign'>('all');
+  const [roleFilter, setRoleFilter] = useState<'ALL' | Position>('ALL');
+  const [groupByRole, setGroupByRole] = useState<boolean>(false);
   const [sortKey, setSortKey] = useState<RosterSortKey>('slot');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [youthSortKey, setYouthSortKey] = useState<RosterSortKey>('overall');
@@ -74,6 +86,17 @@ export const RosterView: React.FC = () => {
   if (!career) return null;
   const userTeam = career.teams.find((t) => t.id === career.userTeamId)!;
   const youthRoster = userTeam.youthRoster ?? [];
+  const incomingLoans = userTeam.roster.filter((p) => Boolean(p.loanedFromTeamId));
+  const outgoingLoans: OutgoingLoanEntry[] = [];
+  for (const t of career.teams) {
+    if (t.id === userTeam.id) continue;
+    for (const p of t.roster) {
+      if (p.loanedFromTeamId === userTeam.id) {
+        outgoingLoans.push({ player: p, hostTeam: t });
+      }
+    }
+  }
+  const totalLoansCount = incomingLoans.length + outgoingLoans.length;
   const lbaFormat = userTeam.lbaRosterFormat ?? '6+6';
   const validation = validateRoster6Plus6(userTeam.roster, userTeam.leagueId, lbaFormat);
 
@@ -96,7 +119,8 @@ export const RosterView: React.FC = () => {
         break;
       case 'nationality':
         cmp =
-          Number(b.isItalianFormation) - Number(a.isItalianFormation) ||
+          Number(isPlayerLocalForLeague(b, userTeam.leagueId)) -
+            Number(isPlayerLocalForLeague(a, userTeam.leagueId)) ||
           a.nationality.localeCompare(b.nationality);
         break;
       case 'position':
@@ -125,18 +149,29 @@ export const RosterView: React.FC = () => {
     return b.overall - a.overall;
   };
 
-  const filtered = userTeam.roster
+  const baseFirstTeam = userTeam.roster
     .filter((p) => {
       if (filter === 'active') return p.rosterSlot !== 'reserve';
-      if (filter === 'ita') return p.isItalianFormation;
-      if (filter === 'foreign') return !p.isItalianFormation;
+      if (filter === 'ita') return isPlayerLocalForLeague(p, userTeam.leagueId);
+      if (filter === 'foreign') return !isPlayerLocalForLeague(p, userTeam.leagueId);
       return true;
     })
     .sort((a, b) => comparePlayers(a, b, sortKey, sortDir));
 
+  const filtered =
+    roleFilter === 'ALL'
+      ? baseFirstTeam
+      : baseFirstTeam.filter((p) => p.primaryPosition === roleFilter);
+
   const sortedYouth = [...youthRoster].sort((a, b) =>
     comparePlayers(a, b, youthSortKey, youthSortDir)
   );
+  const filteredYouth =
+    roleFilter === 'ALL'
+      ? sortedYouth
+      : sortedYouth.filter((p) => p.primaryPosition === roleFilter);
+
+  const roleCountsSource = squadView === 'youth' ? sortedYouth : baseFirstTeam;
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
@@ -190,6 +225,17 @@ export const RosterView: React.FC = () => {
                 Giovanili U19 ({youthRoster.length})
               </button>
               <button
+                onClick={() => setSquadView('loans')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  squadView === 'loans'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Repeat2 className="w-3.5 h-3.5" />
+                Prestiti ({totalLoansCount})
+              </button>
+              <button
                 onClick={() => setSquadView('stats')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   squadView === 'stats'
@@ -208,7 +254,13 @@ export const RosterView: React.FC = () => {
                   [
                     ['all', `Tutti (${userTeam.roster.length})`],
                     ['active', `A Referto (${validation.activeCount})`],
-                    ['ita', 'Formazione ITA'],
+                    [
+                      'ita',
+                      (() => {
+                        const nat = getLocalNationalityCodeForLeague(userTeam.leagueId);
+                        return nat === 'ITA' ? 'Formazione ITA' : `Locali (${nat})`;
+                      })(),
+                    ],
                     ['foreign', 'Stranieri'],
                   ] as const
                 ).map(([key, label]) => (
@@ -286,15 +338,17 @@ export const RosterView: React.FC = () => {
           >
             Convocati: {validation.activeCount}/12
           </span>
-          <span
-            className={`px-3 py-1.5 rounded-lg border ${
-              validation.itaCount >= validation.minIta
-                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                : 'bg-red-500/15 border-red-500/30 text-red-300'
-            }`}
-          >
-            Formazione ITA: {validation.itaCount}/{validation.minIta} min.
-          </span>
+          {validation.minIta > 0 && (
+            <span
+              className={`px-3 py-1.5 rounded-lg border ${
+                validation.itaCount >= validation.minIta
+                  ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                  : 'bg-red-500/15 border-red-500/30 text-red-300'
+              }`}
+            >
+              Formazione ITA: {validation.itaCount}/{validation.minIta} min.
+            </span>
+          )}
           <span
             className={`px-3 py-1.5 rounded-lg border ${
               validation.foreignCount <= validation.maxForeign
@@ -314,18 +368,97 @@ export const RosterView: React.FC = () => {
         </div>
       </div>
 
+      {(squadView === 'first' || squadView === 'youth') && (
+        <RosterRoleFilterBar
+          players={roleCountsSource}
+          roleFilter={roleFilter}
+          groupByRole={groupByRole}
+          onChangeRoleFilter={setRoleFilter}
+          onToggleGroupByRole={() => {
+            setGroupByRole((v) => !v);
+            if (roleFilter !== 'ALL') setRoleFilter('ALL');
+          }}
+        />
+      )}
+
       {squadView === 'youth' ? (
-        <RosterYouthTable
-          sortedYouth={sortedYouth}
-          youthSortKey={youthSortKey}
-          youthSortDir={youthSortDir}
-          onSort={handleYouthSort}
-          onCallUpYouth={callUpYouthItalianPlayer}
-          onPromoteYouth={promoteYouthPlayer}
+        groupByRole && roleFilter === 'ALL' ? (
+          <div className="space-y-4">
+            {ROSTER_POSITIONS.map((pos) => {
+              const groupPlayers = filteredYouth.filter((p) => p.primaryPosition === pos);
+              if (groupPlayers.length === 0) return null;
+              return (
+                <div key={pos} className="space-y-2">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-xs font-semibold text-emerald-400">
+                      {ROSTER_POS_LABELS[pos]} • {groupPlayers.length}
+                    </span>
+                  </div>
+                  <RosterYouthTable
+                    sortedYouth={groupPlayers}
+                    youthSortKey={youthSortKey}
+                    youthSortDir={youthSortDir}
+                    onSort={handleYouthSort}
+                    onCallUpYouth={callUpYouthItalianPlayer}
+                    onPromoteYouth={promoteYouthPlayer}
+                    onOpenProfile={openPlayerProfile}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <RosterYouthTable
+            sortedYouth={filteredYouth}
+            youthSortKey={youthSortKey}
+            youthSortDir={youthSortDir}
+            onSort={handleYouthSort}
+            onCallUpYouth={callUpYouthItalianPlayer}
+            onPromoteYouth={promoteYouthPlayer}
+            onOpenProfile={openPlayerProfile}
+          />
+        )
+      ) : squadView === 'loans' ? (
+        <RosterLoansPanel
+          incomingLoans={incomingLoans}
+          outgoingLoans={outgoingLoans}
           onOpenProfile={openPlayerProfile}
+          onExerciseLoanBuyout={exerciseLoanBuyout}
         />
       ) : squadView === 'stats' ? (
         <RosterStatsTable roster={userTeam.roster} onOpenProfile={openPlayerProfile} />
+      ) : groupByRole && roleFilter === 'ALL' ? (
+        <div className="space-y-4">
+          {ROSTER_POSITIONS.map((pos) => {
+            const groupPlayers = filtered.filter((p) => p.primaryPosition === pos);
+            if (groupPlayers.length === 0) return null;
+            return (
+              <div key={pos} className="space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-xs font-semibold text-orange-400">
+                    {ROSTER_POS_LABELS[pos]} • {groupPlayers.length}
+                  </span>
+                </div>
+                <RosterFirstTeamTable
+                  players={groupPlayers}
+                  seasonYear={career.seasonYear}
+                  sortKey={sortKey}
+                  sortDir={sortDir}
+                  onSort={handleSort}
+                  onToggleMatchdaySquad={(playerId) => {
+                    const res = togglePlayerMatchdaySquad(playerId);
+                    if (!res.ok && res.message) setToast(res.message);
+                  }}
+                  onOpenProfile={openPlayerProfile}
+                  onDemoteToYouth={demoteToYouthRoster}
+                  onToggleTransferList={togglePlayerTransferList}
+                  onRenewPlayer={setRenewTarget}
+                  onConfirmCut={setConfirmCut}
+                />
+              </div>
+            );
+          })}
+        </div>
       ) : (
         <RosterFirstTeamTable
           players={filtered}
@@ -373,8 +506,15 @@ export const RosterView: React.FC = () => {
           }
           isScouted={true}
           onClose={() => setRenewTarget(null)}
-          onSubmit={(salary, years, role) =>
-            renewPlayerContract(renewTarget.id, salary, years, role)
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+            renewPlayerContract(
+              renewTarget.id,
+              salary,
+              years,
+              role,
+              signingBonus,
+              sixMonthExitClause
+            )
           }
         />
       )}

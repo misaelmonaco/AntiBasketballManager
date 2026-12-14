@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, FastForward, Pause, Play, Timer, Users } from 'lucide-react';
+import { BookOpen, CheckCircle2, FastForward, Pause, Play, SkipForward, Timer, Users, X } from 'lucide-react';
 import { Nationality } from '../types';
 import { useGameStore } from '../store/gameStore';
 import { formatClock } from '../engine/ratings';
@@ -21,9 +21,11 @@ export const MatchLiveView: React.FC = () => {
     autoSubUser,
     setAutoSubUser,
     stepLiveMatch,
+    simulateNextQuarter,
     simulateLiveMatchToEnd,
     userCallTimeout,
     userApplyTimeoutTactics,
+    callLiveSidelinePlay,
     userSubstitute,
     setDelegateTacticsToAssistant,
     setToast,
@@ -32,11 +34,29 @@ export const MatchLiveView: React.FC = () => {
 
   const [playing, setPlaying] = useState<boolean>(true);
   const [speed, setSpeed] = useState<1 | 2 | 5>(1);
+  const [pauseOnQuarterEnd, setPauseOnQuarterEnd] = useState<boolean>(false);
   const [boxTab, setBoxTab] = useState<'home' | 'away'>('home');
   const [showSubModal, setShowSubModal] = useState<boolean>(false);
   const [showTimeoutModal, setShowTimeoutModal] = useState<boolean>(false);
   const [subOutId, setSubOutId] = useState<string>('');
   const lastAutoTimeoutPossRef = useRef<number>(-99);
+  const prevQuarterRef = useRef<number>(liveMatch?.quarter ?? 1);
+
+  useEffect(() => {
+    if (!liveMatch) return;
+    if (liveMatch.quarter > prevQuarterRef.current) {
+      const endedQuarter = prevQuarterRef.current;
+      prevQuarterRef.current = liveMatch.quarter;
+      if (pauseOnQuarterEnd && playing && !liveMatch.finished) {
+        setPlaying(false);
+        const endedLabel =
+          endedQuarter <= 4 ? `${endedQuarter}° Quarto` : `${endedQuarter - 4}° OT`;
+        setToast(`Fine ${endedLabel} — partita in pausa per cambi e tattica.`);
+      }
+    } else if (liveMatch.quarter < prevQuarterRef.current) {
+      prevQuarterRef.current = liveMatch.quarter;
+    }
+  }, [liveMatch?.quarter, liveMatch?.finished, pauseOnQuarterEnd, playing, setToast]);
 
   const nationalityByPlayerId = useMemo(() => {
     const map = new Map<string, Nationality>();
@@ -110,38 +130,53 @@ export const MatchLiveView: React.FC = () => {
   const clockFormatted = formatClock(liveMatch.clockRemaining);
   const managerProfile = career.managerProfile ?? createDefaultManagerProfile(career.managerName);
 
+  const homeClub = career.teams.find((t) => t.id === liveMatch.home.teamId);
+  const awayClub = career.teams.find((t) => t.id === liveMatch.away.teamId);
+  const homeCoachLabel = userIsHome
+    ? `Coach ${career.managerName}`
+    : homeClub?.headCoach
+    ? `Coach ${homeClub.headCoach.lastName} (${homeClub.headCoach.styleLabel})`
+    : undefined;
+  const awayCoachLabel = !userIsHome
+    ? `Coach ${career.managerName}`
+    : awayClub?.headCoach
+    ? `Coach ${awayClub.headCoach.lastName} (${awayClub.headCoach.styleLabel})`
+    : undefined;
+
   return (
-    <div className="flex-1 bg-slate-950 flex flex-col overflow-hidden">
+    <div className="flex-1 tactical-grid-bg flex flex-col overflow-hidden">
       <MatchScoreboardHeader
         home={liveMatch.home}
         away={liveMatch.away}
         finished={liveMatch.finished}
         quarterLabel={quarterLabel}
         clockFormatted={clockFormatted}
+        homeCoachLabel={homeCoachLabel}
+        awayCoachLabel={awayCoachLabel}
       />
 
-      {/* Controls Bar */}
-      <div className="bg-slate-900/60 border-b border-slate-800/80 px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      {/* Broadcast Controls Bar */}
+      <div className="bg-[#080d1a]/90 backdrop-blur-md border-b border-white/[0.08] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2">
           {!liveMatch.finished ? (
             <>
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-xs cursor-pointer"
+                className="fm-btn-primary flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs cursor-pointer"
               >
                 {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                 {playing ? 'Pausa' : 'Riprendi'}
               </button>
 
-              <div className="flex items-center bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+              <div className="flex items-center bg-slate-950/90 border border-white/10 rounded-xl p-0.5">
                 {([1, 2, 5] as const).map((s) => (
                   <button
                     key={s}
                     type="button"
                     onClick={() => setSpeed(s)}
-                    className={`px-2.5 py-1 rounded text-xs font-bold cursor-pointer ${
-                      speed === s ? 'bg-slate-700 text-orange-400' : 'text-slate-400'
+                    className={`px-2.5 py-1 rounded-lg font-mono text-xs font-bold transition-colors cursor-pointer ${
+                      speed === s ? 'bg-orange-500/20 text-orange-300 border border-orange-500/40' : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     {s}x
@@ -153,22 +188,37 @@ export const MatchLiveView: React.FC = () => {
                 type="button"
                 onClick={() => {
                   setPlaying(false);
+                  simulateNextQuarter();
+                }}
+                title="Simula fino alla sirena del quarto corrente e metti in pausa"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-extrabold transition-colors cursor-pointer"
+              >
+                <SkipForward className="w-3.5 h-3.5 text-sky-400" />
+                {liveMatch.quarter <= 4
+                  ? `Simula ${liveMatch.quarter}° Q`
+                  : `Simula ${liveMatch.quarter - 4}° OT`}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
                   simulateLiveMatchToEnd();
                 }}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
               >
                 <FastForward className="w-3.5 h-3.5 text-amber-400" />
-                Simula fino alla fine
+                Simula al 40&apos;
               </button>
             </>
           ) : (
             <button
               type="button"
               onClick={completeLiveMatchAndAdvance}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/25 cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" />
-              Continua e Salva Risultati Giornata
+              Conferma Referto e Avanza Giornata
             </button>
           )}
         </div>
@@ -184,6 +234,16 @@ export const MatchLiveView: React.FC = () => {
               {managerProfile.firstName} {managerProfile.lastName}
             </span>
           </div>
+
+          <label className="flex items-center gap-1.5 text-xs text-slate-400 mr-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={pauseOnQuarterEnd}
+              onChange={(e) => setPauseOnQuarterEnd(e.target.checked)}
+              className="accent-sky-500"
+            />
+            Pausa fine quarto
+          </label>
 
           <label className="flex items-center gap-1.5 text-xs text-slate-400 mr-2 cursor-pointer">
             <input
@@ -249,6 +309,55 @@ export const MatchLiveView: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Live Sideline Play-Call Bar (Chiama Schema dalla Panchina senza Timeout) */}
+      {!liveMatch.finished && (userTeamState.tactics.customPlays ?? []).length > 0 && (
+        <div className="bg-[#060913]/95 border-b border-white/[0.07] px-5 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-400 mr-1">
+              <BookOpen className="w-3.5 h-3.5" />
+              Chiama Schema Live:
+            </span>
+            {(userTeamState.tactics.customPlays ?? []).map((cp) => {
+              const isQueued = userTeamState.nextAtoPlayId === cp.id;
+              const liveStat = userTeamState.customPlayUsage?.[cp.id];
+              return (
+                <button
+                  key={cp.id}
+                  type="button"
+                  onClick={() => callLiveSidelinePlay(isQueued ? null : cp.id)}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer ${
+                    isQueued
+                      ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.4)]'
+                      : 'bg-slate-900/90 hover:bg-slate-800 border-white/10 text-slate-200 hover:border-amber-400/50'
+                  }`}
+                >
+                  <span>★ {cp.name}</span>
+                  <span
+                    className={`font-mono text-[9.5px] px-1 rounded ${
+                      isQueued ? 'bg-black/20 text-slate-950' : 'bg-white/5 text-slate-400'
+                    }`}
+                  >
+                    {cp.shooterRole}
+                    {liveStat ? ` • ${liveStat.points}pt/${liveStat.possessions}` : ''}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {userTeamState.nextAtoPlayId && (
+            <button
+              type="button"
+              onClick={() => callLiveSidelinePlay(null)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[10.5px] font-extrabold text-amber-300 hover:text-white cursor-pointer"
+            >
+              <span>Prenotato per il prossimo attacco</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Main Content: Left (Canvas + Statistiche al Tiro), Right (Tabellino Compatto + Play-by-Play) */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 p-3 overflow-y-auto lg:overflow-hidden">

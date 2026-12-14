@@ -57,7 +57,7 @@ export const OpponentsView: React.FC = () => {
 
   // Sincronizza quando si apre un club da Classifiche o da altro link esterno
   useEffect(() => {
-    if (!career || !userTeam || !inspectedTeamId || inspectedTeamId === userTeam.id) return;
+    if (!career || !inspectedTeamId || (userTeam && inspectedTeamId === userTeam.id)) return;
     const found = career.teams.find((t) => t.id === inspectedTeamId);
     if (!found) return;
     setSelectedLeagueId(found.leagueId ?? 'ITA_LBA');
@@ -118,10 +118,11 @@ export const OpponentsView: React.FC = () => {
   }, [leagueRivals, selectedTeamId]);
 
   const metrics = useMemo(() => {
-    if (!career || !userTeam || !selectedTeam) return null;
+    if (!career || !selectedTeam) return null;
+    const refTeam = userTeam ?? selectedTeam;
     return computeTeamSeasonOverview(
       selectedTeam,
-      userTeam,
+      refTeam,
       leagueTeams,
       leagueSchedule,
       career.teams,
@@ -137,11 +138,16 @@ export const OpponentsView: React.FC = () => {
     userLeagueSchedule,
   ]);
 
-  if (!career || !userTeam) return null;
+  if (!career) return null;
 
   const selectedLeagueCfg = getLeagueConfig(selectedLeagueId);
-  const scoutRating = userTeam.staff?.scout_director?.rating ?? 60;
-  const scoutedSet = new Set(career.scoutedPlayerIds);
+  const isObserver = Boolean(career.observerMode);
+  const scoutRating = isObserver
+    ? 99
+    : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
+  const scoutedSet = isObserver
+    ? new Set((selectedTeam?.roster ?? []).map((p) => p.id))
+    : new Set(career.scoutedPlayerIds);
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
   const shortlistSet = new Set(career.shortlistPlayerIds ?? []);
 
@@ -218,7 +224,7 @@ export const OpponentsView: React.FC = () => {
               {activeSubTab === 'overview' && (
                 <OpponentOverviewTab
                   team={selectedTeam}
-                  userTeam={userTeam}
+                  userTeam={userTeam ?? selectedTeam}
                   metrics={metrics}
                   scoutRating={scoutRating}
                   scoutedSet={scoutedSet}
@@ -258,11 +264,11 @@ export const OpponentsView: React.FC = () => {
               {activeSubTab === 'schedule' && (
                 <OpponentScheduleTab
                   team={selectedTeam}
-                  userTeam={userTeam}
+                  userTeam={userTeam ?? selectedTeam}
                   metrics={metrics}
                   onSelectTeam={(id) => {
                     const target = career.teams.find((t) => t.id === id);
-                    if (!target || target.id === userTeam.id) return;
+                    if (!target || (userTeam && target.id === userTeam.id)) return;
                     setSelectedLeagueId(target.leagueId ?? 'ITA_LBA');
                     setSelectedTeamId(target.id);
                     setSelectedBoxGameId(null);

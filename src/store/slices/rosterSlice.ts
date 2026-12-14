@@ -1,8 +1,12 @@
 import { Player, RosterSlot } from '../../types';
+import { getYouthFacilityBonusOvr } from '../../engine/facilitiesEngine';
 import {
   autoAdjustRotationsForInjuries,
   autoBalanceRotationMinutes,
+  autoFillAndBalanceUserRotation,
   autoFixRosterLineup,
+  getEligiblePositionsForPlayer,
+  isPlayerEligibleForSlot,
   normalizeTeamRotationSlots,
 } from '../../engine/ratings';
 import { GameStore, StoreGet, StoreSet } from '../storeTypes';
@@ -17,9 +21,13 @@ type RosterSliceKeys =
   | 'assignPlayerToStarterSlot'
   | 'moveBenchPlayerOrder'
   | 'updatePlayerTargetMinutes'
+  | 'togglePlayerRotationLock'
   | 'autoBalanceMinutes'
   | 'autoAdjustForInjuries'
   | 'zeroAllMinutes'
+  | 'saveRotationPreset'
+  | 'loadRotationPreset'
+  | 'deleteRotationPreset'
   | 'callUpYouthItalianPlayer'
   | 'promoteYouthPlayer'
   | 'demoteToYouthRoster'
@@ -141,12 +149,21 @@ export function createRosterSlice(
       if (playerIdA === playerIdB) return;
       const { career } = get();
       if (!career) return;
+      let blockedReason: string | null = null;
       const teams = career.teams.map((t) => {
         if (t.id !== career.userTeamId) return t;
         const normalized = normalizeTeamRotationSlots(t.roster);
         const pA = normalized.find((p) => p.id === playerIdA);
         const pB = normalized.find((p) => p.id === playerIdB);
         if (!pA || !pB) return t;
+        if (pA.rosterSlot === 'starter' && pA.starterSlot && !isPlayerEligibleForSlot(pB, pA.starterSlot)) {
+          blockedReason = `${pB.lastName} (${pB.primaryPosition}) non può giocare in ${pA.starterSlot}: ruoli compatibili ${getEligiblePositionsForPlayer(pB).join(', ')}.`;
+          return t;
+        }
+        if (pB.rosterSlot === 'starter' && pB.starterSlot && !isPlayerEligibleForSlot(pA, pB.starterSlot)) {
+          blockedReason = `${pA.lastName} (${pA.primaryPosition}) non può giocare in ${pB.starterSlot}: ruoli compatibili ${getEligiblePositionsForPlayer(pA).join(', ')}.`;
+          return t;
+        }
         const involvesReserve = pA.rosterSlot === 'reserve' || pB.rosterSlot === 'reserve';
         const updated = normalized.map((p) => {
           if (p.id === playerIdA) {
@@ -182,21 +199,39 @@ export function createRosterSlice(
           roster: normalizeTeamRotationSlots(updated),
         };
       });
+      if (blockedReason) {
+        set({ toast: blockedReason });
+        return;
+      }
       set({ career: { ...career, teams } });
     },
 
     assignPlayerToStarterSlot: (playerId, pos) => {
       const { career } = get();
       if (!career) return;
+      let blockedReason: string | null = null;
       const teams = career.teams.map((t) => {
         if (t.id !== career.userTeamId) return t;
         const normalized = normalizeTeamRotationSlots(t.roster);
         const target = normalized.find((p) => p.id === playerId);
         if (!target) return t;
+        if (!isPlayerEligibleForSlot(target, pos)) {
+          blockedReason = `${target.lastName} (${target.primaryPosition}) non può giocare in ${pos}: ruoli compatibili ${getEligiblePositionsForPlayer(target).join(', ')}.`;
+          return t;
+        }
         const occupant = normalized.find(
           (p) => p.rosterSlot === 'starter' && p.starterSlot === pos
         );
         if (occupant && occupant.id === target.id) return t;
+        if (
+          occupant &&
+          target.rosterSlot === 'starter' &&
+          target.starterSlot &&
+          !isPlayerEligibleForSlot(occupant, target.starterSlot)
+        ) {
+          blockedReason = `${occupant.lastName} (${occupant.primaryPosition}) non può spostarsi in ${target.starterSlot}: ruoli compatibili ${getEligiblePositionsForPlayer(occupant).join(', ')}.`;
+          return t;
+        }
 
         let updated: Player[];
         if (occupant) {
@@ -248,6 +283,10 @@ export function createRosterSlice(
           roster: normalizeTeamRotationSlots(updated),
         };
       });
+      if (blockedReason) {
+        set({ toast: blockedReason });
+        return;
+      }
       set({ career: { ...career, teams } });
     },
 
@@ -297,17 +336,47 @@ export function createRosterSlice(
       set({ career: { ...career, teams } });
     },
 
+    togglePlayerRotationLock: (playerId) => {
+      const { career } = get();
+      if (!career) return;
+      let nextLocked = false;
+      const teams = career.teams.map((t) => {
+        if (t.id !== career.userTeamId) return t;
+        return {
+          ...t,
+          roster: t.roster.map((p) => {
+            if (p.id !== playerId) return p;
+            nextLocked = !p.rotationLocked;
+            return { ...p, rotationLocked: nextLocked };
+          }),
+        };
+      });
+      set({
+        career: { ...career, teams },
+        toast: nextLocked
+          ? 'Rotazione giocatore bloccata.'
+          : 'Rotazione giocatore sbloccata.',
+      });
+    },
+
     autoBalanceMinutes: () => {
       const { career } = get();
       if (!career) return;
       const teams = career.teams.map((t) =>
         t.id === career.userTeamId
-          ? { ...t, roster: autoBalanceRotationMinutes(t.roster) }
+          ? {
+              ...t,
+              roster: autoFillAndBalanceUserRotation(
+                t.roster,
+                t.leagueId,
+                t.lbaRosterFormat ?? '6+6'
+              ),
+            }
           : t
       );
       set({
         career: { ...career, teams },
-        toast: 'Minuti bilanciati automaticamente (200/200).',
+        toast: 'Formazione completata e minuti bilanciati automaticamente (200/200).',
       });
     },
 
@@ -346,6 +415,115 @@ export function createRosterSlice(
       set({ career: { ...career, teams }, toast: 'Minutaggi azzerati.' });
     },
 
+    saveRotationPreset: (slotIndex, customName) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const existingPresets: (import('../../types').RotationPreset | null)[] = [
+        userTeam.rotationPresets?.[0] ?? null,
+        userTeam.rotationPresets?.[1] ?? null,
+        userTeam.rotationPresets?.[2] ?? null,
+      ];
+      const presetName =
+        customName?.trim() ||
+        existingPresets[slotIndex]?.name ||
+        `Rotazione ${slotIndex + 1}`;
+
+      existingPresets[slotIndex] = {
+        slotIndex,
+        name: presetName,
+        savedAt: new Date().toISOString(),
+        entries: userTeam.roster.map((p) => ({
+          playerId: p.id,
+          rosterSlot: p.rosterSlot,
+          starterSlot: p.starterSlot,
+          benchOrder: p.benchOrder,
+          targetMinutes: p.targetMinutes ?? 0,
+          rotationLocked: p.rotationLocked,
+        })),
+      };
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id ? { ...t, rotationPresets: existingPresets } : t
+      );
+      set({
+        career: { ...career, teams },
+        toast: `Slot ${slotIndex + 1} ("${presetName}") salvato.`,
+      });
+    },
+
+    loadRotationPreset: (slotIndex) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      const preset = userTeam?.rotationPresets?.[slotIndex];
+      if (!userTeam || !preset) return;
+
+      const entryById = new Map(preset.entries.map((e) => [e.playerId, e]));
+      const appliedIds = new Set<string>();
+      const updatedRoster = userTeam.roster.map((p) => {
+        const entry = entryById.get(p.id);
+        if (!entry) {
+          return {
+            ...p,
+            rosterSlot: 'reserve' as const,
+            starterSlot: undefined,
+            benchOrder: undefined,
+            targetMinutes: 0,
+          };
+        }
+        appliedIds.add(p.id);
+        return {
+          ...p,
+          rosterSlot: entry.rosterSlot,
+          starterSlot: entry.starterSlot,
+          benchOrder: entry.benchOrder,
+          targetMinutes: entry.targetMinutes,
+          rotationLocked: entry.rotationLocked,
+        };
+      });
+
+      const missingCount = preset.entries.filter(
+        (e) => e.rosterSlot !== 'reserve' && !appliedIds.has(e.playerId)
+      ).length;
+
+      const normalized = normalizeTeamRotationSlots(updatedRoster);
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id ? { ...t, roster: normalized } : t
+      );
+      set({
+        career: { ...career, teams },
+        toast:
+          missingCount > 0
+            ? `Rotazione "${preset.name}" caricata (${missingCount} giocatori non più in rosa).`
+            : `Rotazione "${preset.name}" caricata.`,
+      });
+    },
+
+    deleteRotationPreset: (slotIndex) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const nextPresets: (import('../../types').RotationPreset | null)[] = [
+        userTeam.rotationPresets?.[0] ?? null,
+        userTeam.rotationPresets?.[1] ?? null,
+        userTeam.rotationPresets?.[2] ?? null,
+      ];
+      nextPresets[slotIndex] = null;
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id ? { ...t, rotationPresets: nextPresets } : t
+      );
+      set({
+        career: { ...career, teams },
+        toast: `Slot rotazione ${slotIndex + 1} svuotato.`,
+      });
+    },
+
     callUpYouthItalianPlayer: () => {
       const { career } = get();
       if (!career) return;
@@ -375,6 +553,7 @@ export function createRosterSlice(
       const positions = ['PG', 'SG', 'SF', 'PF', 'C'] as const;
       const pos = positions[Math.floor(Math.random() * positions.length)];
       const activeCount = userTeam.roster.filter((p) => p.rosterSlot !== 'reserve').length;
+      const yBonus = getYouthFacilityBonusOvr(userTeam);
 
       const youthPlayer: Player = {
         id: `u19_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
@@ -417,22 +596,22 @@ export function createRosterSlice(
         buyoutClause: 15000,
         injuryWeeks: 0,
         attributes: {
-          twoPoint: 58,
-          threePoint: 56,
-          freeThrow: 68,
-          passing: 56,
-          ballHandling: 58,
-          finishing: 57,
-          perimeterDef: 59,
-          postDef: 55,
-          steals: 56,
-          blocks: 52,
-          athleticism: 66,
-          rebounding: 56,
+          twoPoint: 58 + yBonus,
+          threePoint: 56 + yBonus,
+          freeThrow: 68 + Math.round(yBonus * 0.5),
+          passing: 56 + yBonus,
+          ballHandling: 58 + yBonus,
+          finishing: 57 + yBonus,
+          perimeterDef: 59 + yBonus,
+          postDef: 55 + yBonus,
+          steals: 56 + yBonus,
+          blocks: 52 + yBonus,
+          athleticism: 66 + Math.round(yBonus * 0.7),
+          rebounding: 56 + yBonus,
           stamina: 74,
-          basketballIQ: 58,
+          basketballIQ: 58 + yBonus,
         },
-        overall: 57,
+        overall: 57 + yBonus,
         rosterSlot: activeCount < 12 ? 'bench' : 'reserve',
         minutePriority: 'Bassa',
         targetMinutes: 0,

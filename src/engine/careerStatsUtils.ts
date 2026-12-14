@@ -1,8 +1,139 @@
 import {
   CareerHistoryEntry,
+  Player,
   PlayerGameLogEntry,
   PlayerSeasonStats,
+  PlayerSeasonStint,
 } from '../types';
+
+export function createEmptySeasonStats(): PlayerSeasonStats {
+  return {
+    gamesPlayed: 0,
+    gamesStarted: 0,
+    minutes: 0,
+    points: 0,
+    rebounds: 0,
+    oreb: 0,
+    dreb: 0,
+    assists: 0,
+    steals: 0,
+    blocks: 0,
+    turnovers: 0,
+    fgm: 0,
+    fga: 0,
+    tpm: 0,
+    tpa: 0,
+    ftm: 0,
+    fta: 0,
+    pir: 0,
+  };
+}
+
+export function aggregateSeasonStatsList(statsList: PlayerSeasonStats[]): PlayerSeasonStats {
+  const acc = createEmptySeasonStats();
+  let shotChart: PlayerSeasonStats['shotChart'];
+  for (const s of statsList) {
+    acc.gamesPlayed += s.gamesPlayed;
+    acc.gamesStarted += s.gamesStarted ?? 0;
+    acc.minutes += s.minutes;
+    acc.points += s.points;
+    acc.rebounds += s.rebounds;
+    acc.oreb += s.oreb ?? 0;
+    acc.dreb += s.dreb ?? 0;
+    acc.assists += s.assists;
+    acc.steals += s.steals;
+    acc.blocks += s.blocks;
+    acc.turnovers += s.turnovers;
+    acc.fgm += s.fgm;
+    acc.fga += s.fga;
+    acc.tpm += s.tpm;
+    acc.tpa += s.tpa;
+    acc.ftm += s.ftm;
+    acc.fta += s.fta;
+    acc.pir += s.pir;
+    if (s.shotChart && s.shotChart.length > 0) {
+      shotChart = shotChart ? [...shotChart, ...s.shotChart] : [...s.shotChart];
+    }
+  }
+  if (shotChart) {
+    acc.shotChart = shotChart;
+  }
+  return acc;
+}
+
+export function getCombinedSeasonStats(
+  player: Pick<Player, 'seasonStats' | 'seasonStints'>
+): PlayerSeasonStats {
+  if (!player.seasonStints || player.seasonStints.length === 0) {
+    return player.seasonStats;
+  }
+  return aggregateSeasonStatsList([
+    ...player.seasonStints.map((stint) => stint.stats),
+    player.seasonStats,
+  ]);
+}
+
+export function archiveCurrentSeasonStint(
+  player: Player,
+  fromTeam: { id: string; name: string; league?: string } | null | undefined
+): Player {
+  if (!fromTeam) {
+    return player;
+  }
+  const nextLastLeague =
+    fromTeam.league && fromTeam.league !== '-' ? fromTeam.league : player.lastLeague;
+  if (player.seasonStats.gamesPlayed <= 0) {
+    return nextLastLeague && nextLastLeague !== player.lastLeague
+      ? { ...player, lastLeague: nextLastLeague }
+      : player;
+  }
+  const archivedStint: PlayerSeasonStint = {
+    teamId: fromTeam.id,
+    teamName: fromTeam.name,
+    league: fromTeam.league ?? '-',
+    stats: {
+      ...player.seasonStats,
+      shotChart: undefined,
+    },
+  };
+  return {
+    ...player,
+    lastLeague: nextLastLeague,
+    seasonStints: [...(player.seasonStints ?? []), archivedStint],
+    seasonStats: createEmptySeasonStats(),
+  };
+}
+
+const VALID_LEAGUE_FILTER = (league?: string): league is string =>
+  Boolean(league && league !== '-' && league !== 'Campionato');
+
+export function getPlayerPreviousLeagues(
+  player: Pick<Player, 'seasonStints' | 'careerHistory' | 'lastLeague'>
+): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  const push = (league?: string) => {
+    if (VALID_LEAGUE_FILTER(league) && !seen.has(league)) {
+      seen.add(league);
+      result.push(league);
+    }
+  };
+  const stints = player.seasonStints ?? [];
+  for (let i = stints.length - 1; i >= 0; i--) {
+    push(stints[i].league);
+  }
+  for (const h of filterRealCareerHistory(player.careerHistory)) {
+    push(h.league);
+  }
+  push(player.lastLeague);
+  return result;
+}
+
+export function getPlayerLastLeague(
+  player: Pick<Player, 'seasonStints' | 'careerHistory' | 'lastLeague'>
+): string | null {
+  return getPlayerPreviousLeagues(player)[0] ?? null;
+}
 
 const FAKE_TEAM_NAME_RE = /^Squadra (Milano|Bologna|Valencia|Berlino|Lubiana)$/;
 
@@ -147,39 +278,45 @@ export interface PlayerCareerSummary {
 
 export function computePlayerCareerSummary(
   seasonStats: PlayerSeasonStats,
-  rawHistory?: CareerHistoryEntry[]
+  rawHistory?: CareerHistoryEntry[],
+  seasonStints?: PlayerSeasonStint[]
 ): PlayerCareerSummary {
   const history = filterRealCareerHistory(rawHistory);
-  const currentGp = seasonStats.gamesPlayed;
-  const seasonsPlayed = history.length + (currentGp > 0 ? 1 : 0);
+  const combinedCurrent =
+    seasonStints && seasonStints.length > 0
+      ? aggregateSeasonStatsList([...seasonStints.map((stint) => stint.stats), seasonStats])
+      : seasonStats;
+  const currentGp = combinedCurrent.gamesPlayed;
+  const distinctArchivedSeasons = new Set(history.map((h) => h.seasonLabel)).size;
+  const seasonsPlayed = distinctArchivedSeasons + (currentGp > 0 ? 1 : 0);
 
   let totalGp = currentGp;
-  let totalPts = seasonStats.points;
-  let totalReb = seasonStats.rebounds;
-  let totalAst = seasonStats.assists;
-  let totalPir = seasonStats.pir;
+  let totalPts = combinedCurrent.points;
+  let totalReb = combinedCurrent.rebounds;
+  let totalAst = combinedCurrent.assists;
+  let totalPir = combinedCurrent.pir;
 
-  let gsSum = currentGp > 0 ? seasonStats.gamesStarted ?? 0 : 0;
+  let gsSum = currentGp > 0 ? combinedCurrent.gamesStarted ?? 0 : 0;
   let hasAllGs = true;
 
   let gpMinutes = currentGp;
-  let totalMinutes = seasonStats.minutes;
+  let totalMinutes = combinedCurrent.minutes;
 
   let gpRebSplit = currentGp;
-  let totalDreb = seasonStats.dreb ?? 0;
-  let totalOreb = seasonStats.oreb ?? 0;
+  let totalDreb = combinedCurrent.dreb ?? 0;
+  let totalOreb = combinedCurrent.oreb ?? 0;
 
   let gpDefense = currentGp;
-  let totalSteals = seasonStats.steals;
-  let totalTurnovers = seasonStats.turnovers;
-  let totalBlocks = seasonStats.blocks;
+  let totalSteals = combinedCurrent.steals;
+  let totalTurnovers = combinedCurrent.turnovers;
+  let totalBlocks = combinedCurrent.blocks;
 
-  let totalFgm = seasonStats.fgm;
-  let totalFga = seasonStats.fga;
-  let totalTpm = seasonStats.tpm;
-  let totalTpa = seasonStats.tpa;
-  let totalFtm = seasonStats.ftm;
-  let totalFta = seasonStats.fta;
+  let totalFgm = combinedCurrent.fgm;
+  let totalFga = combinedCurrent.fga;
+  let totalTpm = combinedCurrent.tpm;
+  let totalTpa = combinedCurrent.tpa;
+  let totalFtm = combinedCurrent.ftm;
+  let totalFta = combinedCurrent.fta;
 
   for (const h of history) {
     if (h.gamesPlayed <= 0) continue;

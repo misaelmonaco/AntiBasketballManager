@@ -1,0 +1,253 @@
+import {
+  createPlayer,
+  generateYouthIntakePlayers,
+} from '../data/generator';
+import {
+  Player,
+  Position,
+  Tactics,
+  Team,
+} from '../types';
+import {
+  computeInitialClubCash,
+  normalizeClubFacilities,
+} from './facilitiesEngine';
+import {
+  autoBalanceRotationMinutes,
+  autoFixRosterLineup,
+  calculateWageBill,
+} from './ratings';
+
+export type RoadToGloryProfileId = 'startup' | 'balanced' | 'consortium';
+
+export interface RoadToGloryProfileDef {
+  id: RoadToGloryProfileId;
+  label: string;
+  subtitle: string;
+  budget: number;
+  cash: number;
+  arenaCapacity: number;
+  prestige: number;
+  avgOverall: number;
+  foreignSlots: 0 | 1;
+}
+
+export const ROAD_TO_GLORY_PROFILES: RoadToGloryProfileDef[] = [
+  {
+    id: 'startup',
+    label: 'Start-up di Quartiere (Hardcore)',
+    subtitle: 'Budget ridotto, palazzetto piccolo e rosa 100% italiana giovane da crescere.',
+    budget: 260_000,
+    cash: 45_000,
+    arenaCapacity: 1200,
+    prestige: 40,
+    avgOverall: 50,
+    foreignSlots: 0,
+  },
+  {
+    id: 'balanced',
+    label: 'Progetto Solido (Consigliato)',
+    subtitle: 'Budget equilibrato da Serie B2, 1 straniero consentito e buona cassa iniziale.',
+    budget: 340_000,
+    cash: 75_000,
+    arenaCapacity: 1700,
+    prestige: 45,
+    avgOverall: 52,
+    foreignSlots: 1,
+  },
+  {
+    id: 'consortium',
+    label: 'Consorzio Ambizioso',
+    subtitle: 'Investimento iniziale importante e palazzetto capiente per puntare subito alla Serie B.',
+    budget: 420_000,
+    cash: 110_000,
+    arenaCapacity: 2300,
+    prestige: 50,
+    avgOverall: 55,
+    foreignSlots: 1,
+  },
+];
+
+export interface RoadToGloryClubConfig {
+  name: string;
+  shortName: string;
+  city: string;
+  arena: string;
+  primaryColor: string;
+  secondaryColor: string;
+  profileId: RoadToGloryProfileId;
+  replaceTeamId?: string;
+  roster: Player[];
+  youthRoster: Player[];
+}
+
+const STARTER_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
+const BENCH_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C', 'SG', 'PF'];
+
+/**
+ * Genera una rosa completa (12 giocatori conformi alle regole Serie B2 + 4 giovani U19)
+ * pronta per essere personalizzata dal giocatore nel wizard Road to Glory.
+ */
+export function generateRoadToGloryStarterRoster(
+  profileId: RoadToGloryProfileId,
+  seasonYear = 2026
+): { roster: Player[]; youthRoster: Player[] } {
+  const profile =
+    ROAD_TO_GLORY_PROFILES.find((p) => p.id === profileId) ??
+    ROAD_TO_GLORY_PROFILES[1];
+
+  const usedNumbers = new Set<number>();
+  const pickJersey = (fallback: number) => {
+    let n = fallback;
+    while (usedNumbers.has(n) || n > 99) {
+      n = (n % 99) + 1;
+    }
+    usedNumbers.add(n);
+    return n;
+  };
+
+  const roster: Player[] = [];
+  const salaryScale = 0.095; // Stipendi realistici da Serie B2 (~10k-28k €)
+
+  STARTER_POSITIONS.forEach((pos, idx) => {
+    const isForeign = profile.foreignSlots === 1 && idx === 1;
+    const p = createPlayer({
+      position: pos,
+      tier: profile.avgOverall + (isForeign ? 4 : 2),
+      isItalian: !isForeign,
+      nationality: isForeign ? 'USA' : 'ITA',
+      rosterSlot: 'starter',
+      minutePriority: idx < 2 ? 'Alta' : 'Media',
+      salaryScale,
+    });
+    roster.push({
+      ...p,
+      jerseyNumber: pickJersey([4, 7, 11, 14, 21][idx]),
+      contractYears: idx < 3 ? 2 : 1,
+      isItalianFormation: !isForeign,
+      formationCountry: !isForeign ? 'ITA' : undefined,
+    });
+  });
+
+  BENCH_POSITIONS.forEach((pos, idx) => {
+    const p = createPlayer({
+      position: pos,
+      tier: Math.max(44, profile.avgOverall - 2 - Math.floor(idx / 3)),
+      isItalian: true,
+      nationality: 'ITA',
+      rosterSlot: 'bench',
+      minutePriority: idx < 3 ? 'Media' : 'Bassa',
+      salaryScale: salaryScale * 0.8,
+    });
+    roster.push({
+      ...p,
+      jerseyNumber: pickJersey([0, 5, 8, 12, 15, 23, 33][idx]),
+      contractYears: idx % 2 === 0 ? 2 : 1,
+      isItalianFormation: true,
+      formationCountry: 'ITA',
+    });
+  });
+
+  // Assicura che il monte ingaggi iniziale stia comodo dentro l'82% del budget
+  const curWage = calculateWageBill(roster);
+  const maxInitialWage = Math.round(profile.budget * 0.82);
+  const normalizedRoster =
+    curWage > maxInitialWage && curWage > 0
+      ? roster.map((p) => {
+          const scaled = Math.max(
+            4_000,
+            Math.round(((p.salary * maxInitialWage) / curWage) / 500) * 500
+          );
+          return {
+            ...p,
+            salary: scaled,
+            buyoutClause: Math.round(scaled * p.contractYears * 0.65),
+          };
+        })
+      : roster;
+
+  const youthRoster = generateYouthIntakePlayers(
+    profile.prestige,
+    4,
+    seasonYear,
+    1,
+    'ITA_B_INT'
+  ).map((yp, idx) => ({
+    ...yp,
+    jerseyNumber: 40 + idx,
+    contractYears: 2 as const,
+  }));
+
+  return {
+    roster: autoBalanceRotationMinutes(
+      autoFixRosterLineup(normalizedRoster, 'ITA_B_INT')
+    ),
+    youthRoster,
+  };
+}
+
+/**
+ * Costruisce il club personalizzato Road to Glory pronto per sostituire
+ * una squadra di Serie B2 nel campionato italiano.
+ */
+export function buildCustomRoadToGloryTeam(params: {
+  config: RoadToGloryClubConfig;
+  templateB2Team: Team;
+  tactics?: Tactics;
+}): Team {
+  const { config, templateB2Team, tactics } = params;
+  const profile =
+    ROAD_TO_GLORY_PROFILES.find((p) => p.id === config.profileId) ??
+    ROAD_TO_GLORY_PROFILES[1];
+
+  const cleanName = config.name.trim() || 'Nuova Pallacanestro';
+  const cleanShort =
+    config.shortName
+      .trim()
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '')
+      .slice(0, 4) || 'RTG';
+  const cleanCity = config.city.trim() || 'Italia';
+  const cleanArena = config.arena.trim() || `Pala${cleanCity}`;
+
+  const fixedRoster = autoBalanceRotationMinutes(
+    autoFixRosterLineup(config.roster, 'ITA_B_INT')
+  );
+  const wageBill = calculateWageBill(fixedRoster);
+  const finalBudget = Math.max(
+    profile.budget,
+    Math.round((wageBill * 1.15) / 5_000) * 5_000
+  );
+  const finalCash = Math.max(
+    profile.cash,
+    computeInitialClubCash(finalBudget, profile.prestige)
+  );
+
+  return {
+    ...templateB2Team,
+    id: `rtg_club_${Date.now()}`,
+    name: cleanName,
+    shortName: cleanShort,
+    city: cleanCity,
+    arena: cleanArena,
+    arenaCapacity: profile.arenaCapacity,
+    primaryColor: config.primaryColor || '#f97316',
+    secondaryColor: config.secondaryColor || '#f8fafc',
+    leagueId: 'ITA_B_INT',
+    lbaRosterFormat: undefined,
+    euroCup: undefined,
+    budget: finalBudget,
+    cash: finalCash,
+    prestige: profile.prestige,
+    facilities: normalizeClubFacilities(
+      { arenaLevel: 1, trainingLevel: 1, medicalLevel: 1, youthLevel: 1, hospitalityLevel: 1 },
+      'ITA_B_INT',
+      profile.prestige
+    ),
+    localSponsors: [],
+    tactics: tactics ? { ...tactics } : { ...templateB2Team.tactics },
+    roster: fixedRoster,
+    youthRoster: config.youthRoster,
+    chemistry: 72,
+  };
+}

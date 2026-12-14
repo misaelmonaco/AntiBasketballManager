@@ -213,7 +213,12 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
                         >
                           {fullName}
                         </button>
-                        <FormationBadge isItalianFormation={p.isItalianFormation} />
+                        <FormationBadge
+                          isItalianFormation={p.isItalianFormation}
+                          formationCountry={p.formationCountry}
+                          nationality={p.nationality}
+                          naturalizedNationality={p.naturalizedNationality}
+                        />
                         {p.injuryWeeks > 0 && (
                           <span className="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-[9px] font-bold text-rose-300">
                             INF ({p.injuryWeeks}s)

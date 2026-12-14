@@ -4,7 +4,7 @@ import {
   getSeasonAgeReferenceDate,
   parseBirthDateToItalian,
 } from '../engine/calendarUtils';
-import { LeagueId, Nationality, Position } from '../types';
+import { ALL_NATIONALITIES, LeagueId, Nationality, Position } from '../types';
 import {
   createEmptyEditorDatabase,
   CustomEditorDatabase,
@@ -60,20 +60,7 @@ export interface ExternalImportResult {
 }
 
 const VALID_POSITIONS: Set<Position> = new Set(['PG', 'SG', 'SF', 'PF', 'C']);
-const VALID_NATIONALITIES: Set<Nationality> = new Set([
-  'ITA',
-  'USA',
-  'SRB',
-  'ESP',
-  'LTU',
-  'FRA',
-  'GER',
-  'ARG',
-  'GRE',
-  'SLO',
-  'CRO',
-  'LAT',
-]);
+const VALID_NATIONALITIES: Set<Nationality> = new Set<Nationality>(ALL_NATIONALITIES);
 
 function normalizeText(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');

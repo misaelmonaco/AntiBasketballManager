@@ -113,6 +113,12 @@ export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({
             Chimica {team.chemistry}%
           </span>
 
+          {team.headCoach && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/35 text-orange-200 font-bold">
+              Coach {team.headCoach.firstName[0]}. {team.headCoach.lastName} • {team.headCoach.styleLabel}
+            </span>
+          )}
+
           {metrics.h2hGames.length > 0 && (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/35 text-sky-200 font-bold tabular-nums">
               Precedenti H2H vs Te: {metrics.h2hLosses}V-{metrics.h2hWins}P

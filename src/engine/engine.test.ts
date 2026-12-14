@@ -92,16 +92,18 @@ import {
 } from '../components/opponents/opponentAnalytics';
 
 describe('Database & Regola 6+6', () => {
-  it('genera 86 squadre su 5 campionati con 12 giocatori ciascuna (1032 totali), 60 free agent e calendari completi', () => {
+  it('genera 255 squadre su 15 leghe/pool (5 ITA + 9 esteri + Resto d-Europa), 60 free agent e calendari completi', () => {
     const teams = generateLeagueTeams();
     const fas = generateFreeAgents(60);
     const schedule = generateSchedule(teams);
 
-    expect(teams).toHaveLength(86);
-    expect(teams.reduce((s, t) => s + t.roster.length, 0)).toBe(221 + 230 + 501 + 14 * 12);
+    expect(teams).toHaveLength(255);
+    expect(teams.reduce((s, t) => s + t.roster.length, 0)).toBe(
+      221 + 230 + 501 + 14 * 12 + 177 + 244 + 251 + 281 + 251 + 275 + 222 + 224 + 261 + 289
+    );
     expect(fas).toHaveLength(60);
-    // 240 (LBA) + 380 (A2) + 306 (B) + 306 (B2) + 182 (B_INT) = 1414
-    expect(schedule).toHaveLength(1414);
+    // 2332 (9 leghe prec.) + 240 (GRE_A2) + 380 (FRA_PROB) + 272 (TUR_TBL) + 306 (ESP_FEB1) + 306 (GER_BBL) = 3836
+    expect(schedule).toHaveLength(3836);
 
     for (const lg of LEAGUES) {
       const lgTeams = teams.filter((t) => t.leagueId === lg.id);
@@ -109,8 +111,8 @@ describe('Database & Regola 6+6', () => {
     }
 
     const euros = createInitialEuroCompetitions(teams);
-    expect(euros.EL.standings.filter((s) => s.isItalian)).toHaveLength(2);
-    expect(euros.EC.standings.filter((s) => s.isItalian)).toHaveLength(3);
+    expect(euros.EL.standings).toHaveLength(20);
+    expect(euros.EC.standings).toHaveLength(32);
 
     for (const t of teams) {
       const check = validateRoster6Plus6(t.roster, t.leagueId);
@@ -121,12 +123,39 @@ describe('Database & Regola 6+6', () => {
           expect(check.valid).toBe(true);
           expect(check.itaCount).toBeGreaterThanOrEqual(6);
         }
+      } else if (t.leagueId === 'ESP_ACB' || t.leagueId === 'ESP_FEB1') {
+        expect(check.foreignCount).toBeLessThanOrEqual(2);
+        expect(check.minIta).toBe(4);
+        expect(check.itaCount).toBeGreaterThanOrEqual(4);
+        expect(check.valid).toBe(true);
+      } else if (
+        t.leagueId === 'GRE_GBL' ||
+        t.leagueId === 'GRE_A2' ||
+        t.leagueId === 'FRA_LNB' ||
+        t.leagueId === 'FRA_PROB' ||
+        t.leagueId === 'TUR_BSL' ||
+        t.leagueId === 'TUR_TBL' ||
+        t.leagueId === 'GER_BBL'
+      ) {
+        const expectedMax =
+          t.leagueId === 'TUR_BSL'
+            ? 5
+            : t.leagueId === 'FRA_PROB' || t.leagueId === 'TUR_TBL'
+            ? 4
+            : t.leagueId === 'GRE_A2'
+            ? 2
+            : 6;
+        expect(check.foreignCount).toBeLessThanOrEqual(expectedMax);
+        expect(check.minIta).toBe(0);
+        expect(check.valid).toBe(true);
       } else if (t.leagueId === 'ITA_A2') {
         expect(check.foreignCount).toBeLessThanOrEqual(2);
         if (clubItaCount >= 10) {
           expect(check.valid).toBe(true);
           expect(check.itaCount).toBeGreaterThanOrEqual(5);
         }
+      } else if (t.leagueId === 'EUR_REST') {
+        expect(check.valid).toBe(true);
       } else {
         expect(check.valid).toBe(true);
         expect(check.itaCount).toBeGreaterThanOrEqual(6);
@@ -150,7 +179,15 @@ describe('Database & Regola 6+6', () => {
       (p) => p.isItalianFormation && p.rosterSlot !== 'reserve'
     );
     const roster = lbaSixItaTeam.roster.map((p, idx) =>
-      idx === activeItaIdx ? { ...p, isItalianFormation: false } : p
+      idx === activeItaIdx
+        ? {
+            ...p,
+            nationality: 'USA' as const,
+            naturalizedNationality: undefined,
+            isItalianFormation: false,
+            formationCountry: undefined,
+          }
+        : p
     );
     const check = validateRoster6Plus6(roster);
     expect(check.valid).toBe(false);
@@ -437,7 +474,10 @@ describe('Editor Database Pre-Carriera', () => {
     const a2SevenRoster = a2Team.roster.map((p, idx) => ({
       ...p,
       rosterSlot: idx < 5 ? ('starter' as const) : idx < 7 ? ('bench' as const) : ('reserve' as const),
+      nationality: idx >= 2 ? ('ITA' as const) : ('USA' as const),
+      naturalizedNationality: undefined,
       isItalianFormation: idx >= 2,
+      formationCountry: idx >= 2 ? ('ITA' as const) : undefined,
     }));
     const a2Check = validateRoster6Plus6(a2SevenRoster, 'ITA_A2');
     expect(a2Check.valid).toBe(true);
@@ -447,7 +487,10 @@ describe('Editor Database Pre-Carriera', () => {
     const bSevenRoster = bTeam.roster.map((p, idx) => ({
       ...p,
       rosterSlot: idx < 5 ? ('starter' as const) : idx < 7 ? ('bench' as const) : ('reserve' as const),
+      nationality: idx >= 1 ? ('ITA' as const) : ('USA' as const),
+      naturalizedNationality: undefined,
       isItalianFormation: idx >= 1,
+      formationCountry: idx >= 1 ? ('ITA' as const) : undefined,
     }));
     const bCheck = validateRoster6Plus6(bSevenRoster, 'ITA_B');
     expect(bCheck.valid).toBe(true);
@@ -457,7 +500,10 @@ describe('Editor Database Pre-Carriera', () => {
     const lba55Roster = lbaTeam.roster.map((p, idx) => ({
       ...p,
       rosterSlot: idx < 5 ? ('starter' as const) : idx < 10 ? ('bench' as const) : ('reserve' as const),
+      nationality: idx >= 5 ? ('ITA' as const) : ('USA' as const),
+      naturalizedNationality: undefined,
       isItalianFormation: idx >= 5,
+      formationCountry: idx >= 5 ? ('ITA' as const) : undefined,
     }));
     const lba55Check = validateRoster6Plus6(lba55Roster, 'ITA_LBA', '5+5');
     expect(lba55Check.valid).toBe(true);
@@ -564,14 +610,16 @@ describe('Editor Database Pre-Carriera', () => {
     }
   });
 
-  it('Serie A2: 1ª promossa diretta, playoff dal 2° al 9° posto e 2 retrocessioni in LBA', () => {
+  it('Serie A2: 1ª promossa diretta, playoff dal 2° al 9° posto e LBA con 1 retrocessione diretta + playout a 2 squadre', () => {
     const lba = LEAGUES.find((l) => l.id === 'ITA_LBA')!;
     const a2 = LEAGUES.find((l) => l.id === 'ITA_A2')!;
-    expect(lba.relegationSpots).toBe(2);
+    expect(lba.relegationSpots).toBe(1);
+    expect(lba.playoutTeams).toBe(2);
     expect(a2.directPromotionSpots).toBe(1);
     expect(a2.playoffStartRank).toBe(2);
     expect(a2.playoffTeams).toBe(8);
     expect(a2.promotionSpots).toBe(2);
+    expect(a2.relegationSpots).toBe(2);
 
     const mockStandings = Array.from({ length: 12 }, (_, idx) => ({
       teamId: `t_${idx + 1}`,
@@ -806,9 +854,11 @@ describe('Editor Database Pre-Carriera', () => {
       incomingOffers: [offerKeep, offerDrop],
     });
 
-    const initialBudget = useGameStore
+    const initialTeamState = useGameStore
       .getState()
-      .career!.teams.find((t) => t.id === userTeam.id)!.budget;
+      .career!.teams.find((t) => t.id === userTeam.id)!;
+    const initialCash = initialTeamState.cash ?? 0;
+    const initialBudget = initialTeamState.budget;
 
     const counterRes = useGameStore.getState().counterIncomingOffer('offer_counter_keep', 170000);
     expect(['accepted', 'countered', 'final_offer']).toContain(counterRes.status);
@@ -831,7 +881,8 @@ describe('Editor Database Pre-Carriera', () => {
     const updatedUserTeam = useGameStore
       .getState()
       .career!.teams.find((t) => t.id === userTeam.id)!;
-    expect(updatedUserTeam.budget).toBe(initialBudget + counterRes.newOfferAmount!);
+    expect(updatedUserTeam.cash).toBe(initialCash + counterRes.newOfferAmount!);
+    expect(updatedUserTeam.budget).toBe(initialBudget);
     expect(updatedUserTeam.roster.some((p) => p.id === targetPlayer.id)).toBe(false);
   });
 
@@ -847,7 +898,10 @@ describe('Editor Database Pre-Carriera', () => {
             ...t,
             roster: t.roster.map((p, idx) => ({
               ...p,
+              nationality: idx >= 3 ? ('ITA' as const) : ('USA' as const),
+              naturalizedNationality: undefined,
               isItalianFormation: idx >= 3,
+              formationCountry: idx >= 3 ? ('ITA' as const) : undefined,
               rosterSlot: idx < 5 ? ('starter' as const) : idx < 12 ? ('bench' as const) : ('reserve' as const),
             })),
           }
@@ -1070,12 +1124,12 @@ describe('Editor Database Pre-Carriera', () => {
     useGameStore.getState().toggleShortlistPlayer(fa.id);
     expect(useGameStore.getState().career?.shortlistPlayerIds).toContain(fa.id);
 
-    // 2. Sponsor & Strutture
-    const startBudget = userTeam.budget;
+    // 2. Sponsor & Strutture (Cassa Club separata dal Budget Ingaggi)
+    const startCash = userTeam.cash ?? 0;
     useGameStore.getState().selectSeasonSponsor('Banco Nazionale Sport', 200000);
     const afterSponsor = useGameStore.getState().getUserTeam()!;
     expect(afterSponsor.facilities?.sponsorName).toBe('Banco Nazionale Sport');
-    expect(afterSponsor.budget).toBe(startBudget + 200000);
+    expect(afterSponsor.cash).toBe(startCash + 200000);
 
     const upg = useGameStore.getState().upgradeFacility('youthLevel');
     expect(upg.ok).toBe(true);
@@ -1731,7 +1785,10 @@ describe('Editor Database Pre-Carriera', () => {
       budget: 1_100_000,
       roster: lbaClub.roster.slice(0, 12).map((p, idx) => ({
         ...p,
+        nationality: idx >= 6 ? ('ITA' as const) : ('USA' as const),
+        naturalizedNationality: undefined,
         isItalianFormation: idx >= 6,
+        formationCountry: idx >= 6 ? ('ITA' as const) : undefined,
         contractYears: 2 as const,
       })),
     };
@@ -1743,7 +1800,10 @@ describe('Editor Database Pre-Carriera', () => {
       budget: 480_000,
       roster: a2Club.roster.slice(0, 12).map((p, idx) => ({
         ...p,
+        nationality: idx >= 2 ? ('ITA' as const) : ('USA' as const),
+        naturalizedNationality: undefined,
         isItalianFormation: idx >= 2,
+        formationCountry: idx >= 2 ? ('ITA' as const) : undefined,
         contractYears: 2 as const,
       })),
     };
@@ -1756,7 +1816,10 @@ describe('Editor Database Pre-Carriera', () => {
       budget: 2_600_000,
       roster: a2Club.roster.slice(0, 12).map((p, idx) => ({
         ...p,
+        nationality: idx >= 2 ? ('ITA' as const) : ('USA' as const),
+        naturalizedNationality: undefined,
         isItalianFormation: idx >= 2,
+        formationCountry: idx >= 2 ? ('ITA' as const) : undefined,
         overall: 62,
         salary: 45_000,
         contractYears: 2 as const,
@@ -1776,7 +1839,9 @@ describe('Editor Database Pre-Carriera', () => {
     const outRelA2 = res.teams.find((t) => t.id === 'rel_lba_a2')!;
     const limitsA2 = getForeignLimitForLeague('ITA_A2');
     expect(outRelA2.roster.filter((p) => !p.isItalianFormation).length).toBeLessThanOrEqual(limitsA2.maxForeign);
-    expect(validateRoster6Plus6(outRelA2.roster, 'ITA_A2').valid).toBe(true);
+    const valRelA2 = validateRoster6Plus6(outRelA2.roster, 'ITA_A2');
+    expect(valRelA2.errors).toEqual([]);
+    expect(valRelA2.valid).toBe(true);
 
     const outRelB = res.teams.find((t) => t.id === 'rel_a2_b')!;
     const limitsB = getForeignLimitForLeague('ITA_B');

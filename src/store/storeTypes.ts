@@ -3,23 +3,31 @@ import {
   CareerSave,
   ChatChannel,
   ChatTone,
+  CompetitionScoutFocus,
+  CompetitionScoutTarget,
   ContractRole,
+  FacilityUpgradeKey,
   FastSimAlert,
   FastSimMatchSummary,
   FiringOfferContext,
+  FreeAgentDecisionOutcome,
   IndividualTrainingDuration,
   IndividualTrainingFocus,
   LbaRosterFormat,
+  LeagueId,
+  LocalSponsorDeal,
   ManagerProfile,
   MatchState,
   MinutePriority,
   Position,
   RosterSlot,
   SaveSlotMeta,
+  ScoutAttributeCriterion,
   SeasonPhase,
   StaffRole,
   Tactics,
   Team,
+  TicketPricingStrategy,
   TrainingPlan,
 } from '../types';
 import { TimeoutTacticalPlan } from '../engine/matchSimulator';
@@ -40,8 +48,12 @@ export type DashboardTab =
   | 'opponents'
   | 'calendar'
   | 'standings'
+  | 'stats_center'
+  | 'playoffs_hub'
+  | 'euro_cups'
   | 'awards'
-  | 'finances';
+  | 'finances'
+  | 'facilities';
 
 export type FastSimTarget =
   | { type: 'days'; days: number; label: string }
@@ -56,6 +68,21 @@ export interface StepDayResult {
   phaseChangedTo?: SeasonPhase;
 }
 
+export interface SeasonRecapModalData {
+  seasonLabel: string;
+  nextSeasonLabel: string;
+  leagueName: string;
+  userLeagueId: LeagueId;
+  championTeamName: string;
+  mvpName: string;
+  bestYoungName: string;
+  sixthManName: string;
+  coachOfTheYearName: string;
+  releasedUserPlayers: string[];
+  promoted: boolean;
+  relegated: boolean;
+}
+
 export interface GameStore {
   screen: ScreenMode;
   activeTab: DashboardTab;
@@ -67,9 +94,14 @@ export interface GameStore {
   inspectedPlayerId: string | null;
   inspectedTeamId: string | null;
   fastSimTarget: FastSimTarget | null;
+  seasonRecapModalData: SeasonRecapModalData | null;
+  endOfSeasonContractsModalOpen: boolean;
   rosterComplianceModalOpen: boolean;
+  preMatchModalOpen: boolean;
+  coachCardModalOpen: boolean;
   firingContext: FiringOfferContext | null;
   activeChatModal: ActiveChatModalState | null;
+  freeAgencyOutcomeModal: FreeAgentDecisionOutcome[] | null;
 
   clearToast: () => void;
   setToast: (msg: string) => void;
@@ -80,6 +112,17 @@ export interface GameStore {
   openTeamProfile: (teamId: string) => void;
   openRosterComplianceModal: () => void;
   closeRosterComplianceModal: () => void;
+  proceedFromSeasonRecapToRosterModal: () => void;
+  openPreMatchModal: () => void;
+  closePreMatchModal: () => void;
+  openCoachCardModal: () => void;
+  closeCoachCardModal: () => void;
+  closeFreeAgencyOutcomeModal: () => void;
+  closeEndOfSeasonContractsModal: () => void;
+  requestStartNextSeason: () => Promise<void>;
+  updateManagerProfile: (updated: ManagerProfile, applyPhilosophyTactics?: boolean) => void;
+  importCoachPersonalPlaybookToTeam: () => void;
+  callLiveSidelinePlay: (playId: string | null) => void;
   autoFixUserRoster: () => void;
   acceptCoachingJobAfterFiring: (newTeamId: string) => void;
   startRegularSeasonFromOffseason: () => { ok: boolean; error?: string };
@@ -87,6 +130,13 @@ export interface GameStore {
   requestFastSim: (target: FastSimTarget) => void;
   clearFastSimTarget: () => void;
   advanceOneDay: (isFastSim?: boolean) => StepDayResult;
+  scheduleFriendlyMatch: (
+    opponentTeamId: string,
+    date: string,
+    isHome: boolean
+  ) => { ok: boolean; message: string };
+  cancelFriendlyMatch: (friendlyId: string) => void;
+  startFriendlyMatch: (friendlyId: string) => { ok: boolean; error?: string };
 
   refreshSaveSlots: () => Promise<void>;
   startNewCareer: (
@@ -94,6 +144,13 @@ export interface GameStore {
     managerInput: string | ManagerProfile,
     slotName: string
   ) => Promise<void>;
+  startRoadToGloryCareer: (
+    config: import('../engine/customClubEngine').RoadToGloryClubConfig,
+    managerInput: string | ManagerProfile,
+    slotName: string
+  ) => Promise<void>;
+  startObserverCareer: (slotName?: string) => Promise<void>;
+  takeOverTeamFromObserver: (teamId: string) => void;
   loadCareer: (slotId: string) => Promise<void>;
   loadCareerObject: (career: CareerSave) => void;
   saveCurrentCareer: () => Promise<void>;
@@ -108,9 +165,13 @@ export interface GameStore {
   assignPlayerToStarterSlot: (playerId: string, pos: Position) => void;
   moveBenchPlayerOrder: (playerId: string, direction: 'up' | 'down') => void;
   updatePlayerTargetMinutes: (playerId: string, minutes: number) => void;
+  togglePlayerRotationLock: (playerId: string) => void;
   autoBalanceMinutes: () => void;
   autoAdjustForInjuries: () => void;
   zeroAllMinutes: () => void;
+  saveRotationPreset: (slotIndex: 0 | 1 | 2, customName?: string) => void;
+  loadRotationPreset: (slotIndex: 0 | 1 | 2) => void;
+  deleteRotationPreset: (slotIndex: 0 | 1 | 2) => void;
   callUpYouthItalianPlayer: () => void;
   promoteYouthPlayer: (playerId: string) => void;
   demoteToYouthRoster: (playerId: string) => void;
@@ -141,29 +202,45 @@ export interface GameStore {
   negotiateFreeAgent: (
     playerId: string,
     offeredSalary: number,
-    contractYears: 1 | 2,
-    promisedRole: ContractRole
-  ) => { accepted: boolean; message: string };
+    contractYears: 1 | 2 | 3,
+    promisedRole: ContractRole,
+    signingBonus?: number,
+    sixMonthExitClause?: boolean
+  ) => { accepted: boolean; pending?: boolean; message: string };
+  withdrawFreeAgentOffer: (playerId: string) => void;
   renewPlayerContract: (
     playerId: string,
     offeredSalary: number,
-    contractYears: 1 | 2,
-    promisedRole: ContractRole
+    contractYears: 1 | 2 | 3,
+    promisedRole: ContractRole,
+    signingBonus?: number,
+    sixMonthExitClause?: boolean
   ) => { accepted: boolean; message: string };
   buyoutRivalPlayer: (
     fromTeamId: string,
     playerId: string,
     offeredSalary: number,
-    contractYears: 1 | 2,
-    promisedRole: ContractRole
+    contractYears: 1 | 2 | 3,
+    promisedRole: ContractRole,
+    signingBonus?: number,
+    sixMonthExitClause?: boolean
   ) => { accepted: boolean; message: string };
+  exerciseSixMonthExitClause: (playerId: string) => { ok: boolean; message: string };
   requestPlayerLoan: (
     fromTeamId: string,
     playerId: string,
-    salarySharePct: number
+    salarySharePct: number,
+    buyoutOption?: number
   ) => { accepted: boolean; message: string };
+  exerciseLoanBuyout: (playerId: string) => { ok: boolean; message: string };
   startScoutingPlayer: (playerId: string, playerName: string, originLabel: string) => void;
+  assignCompetitionScout: (
+    target: CompetitionScoutTarget,
+    focus: CompetitionScoutFocus
+  ) => void;
+  removeCompetitionScout: (assignmentId: string) => void;
   advanceScoutingDays: (days: number) => void;
+  togglePlayerLoanList: (playerId: string) => void;
   respondToIncomingOffer: (offerId: string, accept: boolean) => void;
   counterIncomingOffer: (
     offerId: string,
@@ -177,30 +254,60 @@ export interface GameStore {
 
   startUserMatch: () => { ok: boolean; error?: string };
   stepLiveMatch: () => void;
+  simulateNextQuarter: () => void;
   simulateLiveMatchToEnd: () => void;
   userCallTimeout: () => void;
   userApplyTimeoutTactics: (plan: TimeoutTacticalPlan) => void;
   userSubstitute: (outPlayerId: string, inPlayerId: string) => void;
   setUserLbaRosterFormat: (format: LbaRosterFormat) => void;
   completeLiveMatchAndAdvance: () => void;
-  startNextSeason: () => Promise<void>;
+  startNextSeason: (options?: {
+    retainFirstTeamIds?: string[];
+    retainYouthIds?: string[];
+  }) => Promise<void>;
   dismissRegulationAlert: () => void;
   markMessageRead: (messageId: string) => void;
   markAllMessagesRead: () => void;
   deleteMessage: (messageId: string) => void;
   resolveMessageChoice: (messageId: string, choiceId: string) => void;
   toggleShortlistPlayer: (playerId: string) => void;
+  startAttributeScoutSearch: (params: {
+    position: Position | 'ALL';
+    pool: 'ALL' | 'FREE_AGENTS' | 'LOCAL_ONLY';
+    maxAge: number | null;
+    maxSalary: number | null;
+    criteria: ScoutAttributeCriterion[];
+  }) => { ok: boolean; message: string };
+  removeAttributeScoutSearch: (searchId: string) => void;
   proposePlayerTrade: (
     rivalTeamId: string,
     offeredPlayerId: string,
     requestedPlayerId: string,
     cashAdjustment: number
   ) => { accepted: boolean; message: string };
-  upgradeFacility: (facility: 'arenaLevel' | 'youthLevel' | 'medicalLevel') => {
+  upgradeFacility: (facility: FacilityUpgradeKey) => {
     ok: boolean;
     message: string;
   };
+  updateTicketPricing: (
+    ticketPrice: number,
+    pricingStrategy: TicketPricingStrategy
+  ) => void;
+  renameClubArena: (newArenaName: string) => void;
+  updateClubIdentity: (patch: {
+    name?: string;
+    shortName?: string;
+    city?: string;
+    arena?: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+  }) => void;
   selectSeasonSponsor: (sponsorName: string, annualBonus: number) => void;
+  signLocalSponsor: (deal: LocalSponsorDeal) => { ok: boolean; message: string };
+  requestBoardExtraBudget: () => { ok: boolean; message: string };
+  adjustBudgetAllocation: (deltaToWageBudget: number) => void;
+  unlockCoachSkillNode: (nodeId: string) => { ok: boolean; message: string };
+  respecCoachSkillTree: () => { ok: boolean; message: string };
 }
 
 export type StoreSet = (

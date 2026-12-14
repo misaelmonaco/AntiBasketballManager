@@ -1,9 +1,19 @@
-import { ALL_TEAM_TEMPLATES, TeamTemplate } from '../data/teams';
+import { ALL_TEAM_TEMPLATES, getLeagueConfig, TeamTemplate } from '../data/teams';
 import { LBA_REAL_ROSTERS } from '../data/lbaRealRosters';
 import { A2_REAL_ROSTERS } from '../data/a2RealRosters';
 import { SERIE_B_REAL_ROSTERS } from '../data/serieBRealRosters';
+import { GRE_REAL_ROSTERS } from '../data/greRealRosters';
+import { FRA_REAL_ROSTERS } from '../data/fraRealRosters';
+import { TUR_REAL_ROSTERS } from '../data/turRealRosters';
+import { ESP_REAL_ROSTERS } from '../data/espRealRosters';
+import { GER_BBL_REAL_ROSTERS } from '../data/gerBblRealRosters';
+import { EURO_REST_REAL_ROSTERS } from '../data/euroRestRealRosters';
+import { FRA_PROB_REAL_ROSTERS } from '../data/fraProBRealRosters';
+import { ESP_FEB1_REAL_ROSTERS } from '../data/espFeb1RealRosters';
+import { GRE_A2_REAL_ROSTERS } from '../data/greA2RealRosters';
+import { TUR_TBL_REAL_ROSTERS } from '../data/turTblRealRosters';
 import { getForeignLimitForLeague } from '../engine/ratings';
-import { Nationality, PlayerAttributes, PlayerPersonality, Position } from '../types';
+import { LeagueId, Nationality, PlayerAttributes, PlayerPersonality, Position } from '../types';
 
 export interface CustomTeamOverride {
   name?: string;
@@ -27,8 +37,9 @@ export interface CustomPlayerTemplate {
   nationality: Nationality;
   isItalianFormation: boolean;
   overall: number;
+  potential?: number;
   salary?: number;
-  contractYears?: 1 | 2;
+  contractYears?: 1 | 2 | 3;
   personality?: PlayerPersonality;
   attributes?: Partial<PlayerAttributes>;
 }
@@ -39,6 +50,7 @@ export interface CustomEditorDatabase {
   teams: Record<string, CustomTeamOverride>;
   rosters: Record<string, CustomPlayerTemplate[]>;
   freeAgents?: CustomPlayerTemplate[];
+  customTeams?: TeamTemplate[];
 }
 
 const STORAGE_KEY = 'bmi_custom_editor_db_v1';
@@ -50,6 +62,7 @@ export function createEmptyEditorDatabase(): CustomEditorDatabase {
     teams: {},
     rosters: {},
     freeAgents: [],
+    customTeams: [],
   };
 }
 
@@ -64,6 +77,7 @@ export function loadEditorDatabase(): CustomEditorDatabase {
       teams: parsed.teams ?? {},
       rosters: parsed.rosters ?? {},
       freeAgents: parsed.freeAgents ?? [],
+      customTeams: Array.isArray(parsed.customTeams) ? parsed.customTeams : [],
     };
   } catch {
     return createEmptyEditorDatabase();
@@ -87,9 +101,13 @@ export function resetEditorDatabase(): CustomEditorDatabase {
 export function getEffectiveTeamTemplates(
   db: CustomEditorDatabase = loadEditorDatabase()
 ): TeamTemplate[] {
-  return ALL_TEAM_TEMPLATES.map((tpl) => {
+  const combined: TeamTemplate[] = [
+    ...ALL_TEAM_TEMPLATES,
+    ...(db.customTeams ?? []),
+  ];
+  return combined.map((tpl) => {
     const ov = db.teams[tpl.id];
-    const roster = db.rosters[tpl.id] ?? getDefaultRosterTemplatesForTeam(tpl.id);
+    const roster = db.rosters[tpl.id] ?? getDefaultRosterTemplatesForTeam(tpl.id, tpl);
     const top10 = [...roster].sort((a, b) => b.overall - a.overall).slice(0, 10);
     const computedAvgOverall =
       top10.length > 0
@@ -115,6 +133,60 @@ export function getEffectiveTeamTemplates(
   });
 }
 
+export function createDefaultCustomTeamTemplate(leagueId: LeagueId): TeamTemplate {
+  const cfg = getLeagueConfig(leagueId);
+  const defaultBudget =
+    leagueId === 'ITA_LBA'
+      ? 2800000
+      : leagueId === 'ITA_A2'
+      ? 1100000
+      : leagueId === 'ITA_B_INT'
+      ? 350000
+      : 600000;
+  const defaultPrestige =
+    leagueId === 'ITA_LBA'
+      ? 72
+      : leagueId === 'ITA_A2'
+      ? 60
+      : leagueId === 'ITA_B_INT'
+      ? 46
+      : 52;
+  const defaultCapacity =
+    leagueId === 'ITA_LBA'
+      ? 5500
+      : leagueId === 'ITA_A2'
+      ? 3200
+      : 1800;
+
+  return {
+    id: `custom_team_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: 'Nuova Pallacanestro',
+    shortName: 'NPC',
+    city: 'Roma',
+    arena: 'PalaSport Comunale',
+    arenaCapacity: defaultCapacity,
+    primaryColor: '#ea580c',
+    secondaryColor: '#f8fafc',
+    leagueId,
+    avgOverall: cfg.avgOverall,
+    budget: defaultBudget,
+    prestige: defaultPrestige,
+    defaultTactics: {
+      pace: 'Bilanciato',
+      offensiveFocus: 'Pick & Roll',
+      defense: 'Uomo',
+      offensiveAggression: 'Normale',
+      reboundPolicy: 'Equilibrato',
+      pnrCoverage: 'Hedge & Recover',
+      defensiveIntensity: 'Standard',
+      opponentFocus: 'Equilibrata',
+      goToPlayerId: null,
+      secondaryOptionPlayerId: null,
+      playbook: ['pick_and_roll_centrale', 'horns', 'floppy'],
+    },
+  };
+}
+
 // Pool deterministici per generare roster di base coerenti per l'Editor
 const ITA_FIRST = [
   'Marco', 'Niccolò', 'Alessandro', 'Matteo', 'Simone', 'Lorenzo', 'Giordano', 'Davide',
@@ -127,7 +199,7 @@ const ITA_LAST = [
   'Severini', 'Cappelletti', 'Zanelli', 'Casarin', 'Spagnolo', 'Procida', 'Maresca',
   'Ferraro', 'Conti', 'Moretti', 'Baldasso', 'Visconti', 'Alviti', 'Caruso', 'Ruzzier',
 ];
-const FOR_POOLS: Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }> = {
+const FOR_POOLS: Partial<Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }>> = {
   USA: {
     first: ['Marcus', 'Shabazz', 'Devon', 'Keenan', 'Jordan', 'Jalen', 'Darius', 'Isaiah', 'Bryce', 'Kaleb', 'Tyler', 'Grant'],
     last: ['Shields', 'Napier', 'Hall', 'Evans', 'Loyd', 'Howard', 'Thompson', 'Taylor', 'Brooks', 'Tucker', 'Williams', 'Jones'],
@@ -187,14 +259,32 @@ function hashString(str: string): number {
   return h >>> 0;
 }
 
-export function getDefaultRosterTemplatesForTeam(teamId: string): CustomPlayerTemplate[] {
+export function getDefaultRosterTemplatesForTeam(
+  teamId: string,
+  fallbackTeamTemplate?: TeamTemplate
+): CustomPlayerTemplate[] {
   const realRoster =
-    LBA_REAL_ROSTERS[teamId] ?? A2_REAL_ROSTERS[teamId] ?? SERIE_B_REAL_ROSTERS[teamId];
+    LBA_REAL_ROSTERS[teamId] ??
+    A2_REAL_ROSTERS[teamId] ??
+    SERIE_B_REAL_ROSTERS[teamId] ??
+    GRE_REAL_ROSTERS[teamId] ??
+    FRA_REAL_ROSTERS[teamId] ??
+    TUR_REAL_ROSTERS[teamId] ??
+    ESP_REAL_ROSTERS[teamId] ??
+    GER_BBL_REAL_ROSTERS[teamId] ??
+    EURO_REST_REAL_ROSTERS[teamId] ??
+    FRA_PROB_REAL_ROSTERS[teamId] ??
+    ESP_FEB1_REAL_ROSTERS[teamId] ??
+    GRE_A2_REAL_ROSTERS[teamId] ??
+    TUR_TBL_REAL_ROSTERS[teamId];
   if (realRoster && realRoster.length > 0) {
     return realRoster.map((p) => ({ ...p }));
   }
 
-  const tpl = ALL_TEAM_TEMPLATES.find((t) => t.id === teamId) ?? ALL_TEAM_TEMPLATES[0];
+  const tpl =
+    fallbackTeamTemplate ??
+    ALL_TEAM_TEMPLATES.find((t) => t.id === teamId) ??
+    ALL_TEAM_TEMPLATES[0];
   const baseSeed = hashString(tpl.id);
   const baseOvr = tpl.avgOverall + (tpl.euroCup === 'EL' ? 4 : tpl.euroCup === 'EC' ? 2 : 0);
   const { maxForeign } = getForeignLimitForLeague(tpl.leagueId);
@@ -231,7 +321,7 @@ export function getDefaultRosterTemplatesForTeam(teamId: string): CustomPlayerTe
       };
     }
     const nat = tpl.leagueId === 'ITA_A2' ? 'USA' : FOR_NATS[(h + idx) % FOR_NATS.length];
-    const pool = FOR_POOLS[nat];
+    const pool = FOR_POOLS[nat] ?? FOR_POOLS.USA!;
     return {
       firstName: pool.first[(h + idx * 2) % pool.first.length],
       lastName: pool.last[((h >>> 3) + idx * 7) % pool.last.length],
@@ -248,7 +338,8 @@ export function getEffectiveRosterTemplatesForTeam(
   teamId: string,
   db: CustomEditorDatabase = loadEditorDatabase()
 ): CustomPlayerTemplate[] {
-  return db.rosters[teamId] ?? getDefaultRosterTemplatesForTeam(teamId);
+  const customTpl = db.customTeams?.find((t) => t.id === teamId);
+  return db.rosters[teamId] ?? getDefaultRosterTemplatesForTeam(teamId, customTpl);
 }
 
 const ALL_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -257,6 +348,9 @@ const ALL_PERSONALITIES: PlayerPersonality[] = [
   'Professionista',
   'Egocentrico',
   'Giovane ambizioso',
+  'Mercenario',
+  'Fedele alla maglia',
+  'Uomo spogliatoio',
 ];
 const HEIGHT_RANGES: Record<Position, [number, number]> = {
   PG: [181, 194],
@@ -281,18 +375,15 @@ export function createRandomCustomPlayerTemplate(): CustomPlayerTemplate {
   const isItalianFormation =
     nationality === 'ITA' ? true : Math.random() < 0.12;
 
+  const natPool = nationality === 'ITA' ? null : (FOR_POOLS[nationality] ?? FOR_POOLS.USA!);
   const firstName =
     nationality === 'ITA'
       ? ITA_FIRST[Math.floor(Math.random() * ITA_FIRST.length)]
-      : FOR_POOLS[nationality].first[
-          Math.floor(Math.random() * FOR_POOLS[nationality].first.length)
-        ];
+      : natPool!.first[Math.floor(Math.random() * natPool!.first.length)];
   const lastName =
     nationality === 'ITA'
       ? ITA_LAST[Math.floor(Math.random() * ITA_LAST.length)]
-      : FOR_POOLS[nationality].last[
-          Math.floor(Math.random() * FOR_POOLS[nationality].last.length)
-        ];
+      : natPool!.last[Math.floor(Math.random() * natPool!.last.length)];
 
   const posIdx = Math.floor(Math.random() * ALL_POSITIONS.length);
   const primaryPosition = ALL_POSITIONS[posIdx];

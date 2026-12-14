@@ -1,6 +1,7 @@
 import { Team } from '../../types';
 import { getRoundDate } from '../../engine/calendarUtils';
 import { computeAssistantTactics } from '../../engine/assistantCoachTactics';
+import { computeCoachTreeBonuses } from '../../engine/managerSkillTree';
 import { createIndividualTrainingProgram } from '../../engine/trainingProgramEngine';
 import {
   appendChatBubbles,
@@ -13,6 +14,7 @@ import { GameStore, StoreGet, StoreSet } from '../storeTypes';
 
 type TacticsAndTrainingSliceKeys =
   | 'updateTactics'
+  | 'importCoachPersonalPlaybookToTeam'
   | 'applyAssistantTacticsNow'
   | 'setDelegateTacticsToAssistant'
   | 'updateTrainingPlan'
@@ -37,7 +39,47 @@ export function createTacticsAndTrainingSlice(
         if (t.id !== career.userTeamId) return t;
         return { ...t, tactics: { ...t.tactics, ...patch } };
       });
-      set({ career: { ...career, teams } });
+      const nextManagerProfile =
+        patch.customPlays !== undefined && career.managerProfile
+          ? {
+              ...career.managerProfile,
+              personalPlaybook: patch.customPlays.map((cp) => ({ ...cp })),
+            }
+          : career.managerProfile;
+      set({
+        career: {
+          ...career,
+          teams,
+          managerProfile: nextManagerProfile,
+        },
+      });
+    },
+
+    importCoachPersonalPlaybookToTeam: () => {
+      const { career } = get();
+      if (!career) return;
+      const personal = career.managerProfile?.personalPlaybook ?? [];
+      if (personal.length === 0) {
+        set({ toast: 'Il tuo Quaderno Schemi personale è attualmente vuoto.' });
+        return;
+      }
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+      const existingIds = new Set((userTeam.tactics.customPlays ?? []).map((p) => p.id));
+      const toAdd = personal.filter((p) => !existingIds.has(p.id));
+      const merged =
+        toAdd.length > 0
+          ? [...(userTeam.tactics.customPlays ?? []), ...toAdd]
+          : personal.map((p) => ({ ...p }));
+      const teams = career.teams.map((t) =>
+        t.id === career.userTeamId
+          ? { ...t, tactics: { ...t.tactics, customPlays: merged } }
+          : t
+      );
+      set({
+        career: { ...career, teams },
+        toast: `Sincronizzati ${merged.length} schemi dal tuo Quaderno Allenatore nel Playbook di ${userTeam.shortName}!`,
+      });
     },
 
     applyAssistantTacticsNow: () => {
@@ -166,7 +208,9 @@ export function createTacticsAndTrainingSlice(
         return { ok: false, message: 'Nessuna carriera attiva.' };
       }
       const userTeam = career.teams.find((t) => t.id === career.userTeamId);
-      const player = userTeam?.roster.find((p) => p.id === playerId);
+      const player =
+        userTeam?.roster.find((p) => p.id === playerId) ??
+        (userTeam?.youthRoster ?? []).find((p) => p.id === playerId);
       if (!userTeam || !player) {
         return { ok: false, message: 'Giocatore non trovato.' };
       }
@@ -179,25 +223,30 @@ export function createTacticsAndTrainingSlice(
         duration,
         startDate,
         targetPosition,
+        roleLearnDiscountPct: computeCoachTreeBonuses(career.managerProfile).roleLearnDiscountPct,
       });
       if (!created.ok || !created.program) {
         set({ toast: created.message });
         return { ok: false, message: created.message };
       }
 
+      const applyProg = (list: typeof userTeam.roster) =>
+        list.map((p) =>
+          p.id === playerId
+            ? {
+                ...p,
+                individualFocus: focus,
+                trainingProgram: created.program,
+              }
+            : p
+        );
+
       const teams = career.teams.map((t) => {
         if (t.id !== career.userTeamId) return t;
         return {
           ...t,
-          roster: t.roster.map((p) =>
-            p.id === playerId
-              ? {
-                  ...p,
-                  individualFocus: focus,
-                  trainingProgram: created.program,
-                }
-              : p
-          ),
+          roster: applyProg(t.roster),
+          youthRoster: applyProg(t.youthRoster ?? []),
         };
       });
 
@@ -211,19 +260,22 @@ export function createTacticsAndTrainingSlice(
     cancelPlayerTrainingProgram: (playerId) => {
       const { career } = get();
       if (!career) return;
+      const clearProg = (list: NonNullable<typeof career.teams[number]['youthRoster']>) =>
+        list.map((p) =>
+          p.id === playerId
+            ? {
+                ...p,
+                individualFocus: 'Nessuno' as const,
+                trainingProgram: null,
+              }
+            : p
+        );
       const teams = career.teams.map((t) => {
         if (t.id !== career.userTeamId) return t;
         return {
           ...t,
-          roster: t.roster.map((p) =>
-            p.id === playerId
-              ? {
-                  ...p,
-                  individualFocus: 'Nessuno' as const,
-                  trainingProgram: null,
-                }
-              : p
-          ),
+          roster: clearProg(t.roster),
+          youthRoster: clearProg(t.youthRoster ?? []),
         };
       });
       set({

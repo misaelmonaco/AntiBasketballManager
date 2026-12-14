@@ -1,13 +1,15 @@
 import { MatchState, NewsItem, Player, Team } from '../types';
+import { clamp } from '../utils/math';
+import {
+  getMedicalFacilityModifiers,
+  getTrainingFacilityMultiplier,
+} from './facilitiesEngine';
+import { getEffectivePotential } from './playerProgressionEngine';
 import { autoAdjustRotationsForInjuries, calculateOverall } from './ratings';
 
-function clamp(v: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, v));
-}
-
 /**
- * Applica gli effetti dell'allenamento settimanale, il recupero stamina del Preparatore Atletico,
- * la crescita dei giovani (Responsabile Scouting/Sviluppo) e il rischio di piccoli infortuni.
+ * Applica gli effetti dell'allenamento settimanale, il recupero stamina del Preparatore Atletico + Centro Medico,
+ * la crescita tecnica potenziata dal Campo di Allenamento e il rischio di piccoli infortuni.
  */
 export function applyWeeklyTrainingAndRecovery(
   teams: Team[],
@@ -33,9 +35,12 @@ export function applyWeeklyTrainingAndRecovery(
         : 0;
 
     const baseConditionRecovery =
-      intensityConditionDelta + focusConditionDelta + fitnessBonus;
+      intensityConditionDelta +
+      focusConditionDelta +
+      fitnessBonus +
+      getMedicalFacilityModifiers(team).weeklyConditionBonus;
 
-    // Rischio infortunio muscolare settimanale
+    // Rischio infortunio muscolare settimanale (ridotto da Preparatore Atletico e Centro Medico)
     let injuryProb =
       training.intensity === 'Intensa'
         ? 0.032
@@ -43,9 +48,10 @@ export function applyWeeklyTrainingAndRecovery(
         ? 0.011
         : 0.003;
     if (training.focus === 'Scarico / Riposo') injuryProb = 0.001;
-    // Il Preparatore Atletico riduce il rischio infortuni fino al 55%
     const preventionFactor = clamp(1 - (fitnessRating - 50) * 0.012, 0.45, 1.1);
-    injuryProb *= preventionFactor;
+    injuryProb *=
+      preventionFactor * getMedicalFacilityModifiers(team).injuryRiskMultiplier;
+    const trainingCourtMult = getTrainingFacilityMultiplier(team);
 
     const updatedRoster = team.roster.map((player) => {
       // 1. Recupero infortuni esistenti
@@ -85,25 +91,39 @@ export function applyWeeklyTrainingAndRecovery(
         }
       }
 
-      // 4. Crescita leggera in base al focus e al Responsabile Scouting/Sviluppo + Sviluppo Giovani manager
+      // 4. Crescita guidata da Potenziale/Età o usura fisica per i veterani (33+)
       const attr = { ...player.attributes };
+      const playerPot = getEffectivePotential(player);
+      const potGap = Math.max(0, playerPot - player.overall);
       const isYoung = player.age <= 24;
+      const isVeteranDeclining = player.age >= 33;
       const youthManagerMult =
-        team.id === userTeamId && player.age <= 22 ? 1 + (managerYouthDev - 10) * 0.04 : 1;
-      const devChance =
-        (isYoung ? 0.24 : 0.07) *
-        (0.75 + (scoutRating - 50) * 0.014) *
-        youthManagerMult *
-        (training.intensity === 'Intensa' ? 1.35 : training.intensity === 'Moderata' ? 1.0 : 0.55);
+        team.id === userTeamId && player.age <= 22 ? 1 + (managerYouthDev - 10) * 0.025 : 1;
+      const potDriveMult =
+        potGap >= 8 ? 1.3 : potGap >= 4 ? 1.12 : potGap >= 1 ? 0.9 : 0.3;
+      const devChance = isVeteranDeclining
+        ? 0.015
+        : (isYoung ? 0.18 : 0.05) *
+          potDriveMult *
+          (0.75 + (scoutRating - 50) * 0.011) *
+          youthManagerMult *
+          trainingCourtMult *
+          (training.intensity === 'Intensa' ? 1.28 : training.intensity === 'Moderata' ? 1.0 : 0.55);
+
+      // Usura fisica per veterani 33+ in caso di infortunio muscolare
+      if (isVeteranDeclining && injuryWeeks > 0) {
+        attr.athleticism = Math.max(35, attr.athleticism - 1);
+        attr.stamina = Math.max(35, attr.stamina - 1);
+      }
 
       if (Math.random() < devChance) {
         if (training.focus === 'Tiro e Spaziature') {
           attr.threePoint = Math.min(98, attr.threePoint + 1);
           attr.twoPoint = Math.min(98, attr.twoPoint + 1);
-        } else if (training.focus === 'Difesa di Squadra') {
+        } else if (training.focus === 'Difesa di Squadra' && !isVeteranDeclining) {
           attr.perimeterDef = Math.min(98, attr.perimeterDef + 1);
           attr.postDef = Math.min(98, attr.postDef + 1);
-        } else if (training.focus === 'Condizione Fisica') {
+        } else if (training.focus === 'Condizione Fisica' && !isVeteranDeclining) {
           attr.stamina = Math.min(98, attr.stamina + 1);
           attr.athleticism = Math.min(98, attr.athleticism + 1);
         } else if (training.focus === 'Tattica Pre-Partita') {
@@ -169,9 +189,64 @@ export function applyWeeklyTrainingAndRecovery(
       });
     }
 
+    // Crescita autonoma settimanale per il Settore Giovanile U19
+    const youthFacilityLvl = team.facilities?.youthLevel ?? 1;
+    const youthFacilityMult = 1 + (youthFacilityLvl - 1) * 0.16;
+    const youthManagerBoost =
+      team.id === userTeamId ? 1 + (managerYouthDev - 10) * 0.04 : 1;
+    const updatedYouth = (team.youthRoster ?? []).map((yp) => {
+      if (yp.injuryWeeks > 0) {
+        const nw = yp.injuryWeeks - 1;
+        return {
+          ...yp,
+          injuryWeeks: nw,
+          injuryDescription: nw === 0 ? undefined : yp.injuryDescription,
+          condition: Math.min(96, yp.condition + 10),
+        };
+      }
+      const nextCond = clamp(yp.condition + 4, 65, 100);
+      const yAttr = { ...yp.attributes };
+      const yPot = getEffectivePotential(yp);
+      const yGap = Math.max(0, yPot - yp.overall);
+      const passiveChance =
+        (yGap >= 8 ? 0.36 : yGap >= 4 ? 0.26 : yGap >= 1 ? 0.16 : 0.04) *
+        youthFacilityMult *
+        youthManagerBoost *
+        (0.8 + (scoutRating - 50) * 0.01);
+
+      if (Math.random() < passiveChance) {
+        const youthSkills: (keyof Player['attributes'])[] = [
+          'threePoint',
+          'twoPoint',
+          'finishing',
+          'ballHandling',
+          'passing',
+          'perimeterDef',
+          'postDef',
+          'rebounding',
+          'athleticism',
+          'stamina',
+          'basketballIQ',
+          'freeThrow',
+        ];
+        const k1 = youthSkills[Math.floor(Math.random() * youthSkills.length)];
+        const k2 = youthSkills[Math.floor(Math.random() * youthSkills.length)];
+        yAttr[k1] = Math.min(96, yAttr[k1] + 1);
+        yAttr[k2] = Math.min(96, yAttr[k2] + 1);
+      }
+      const nextYOverall = calculateOverall(yAttr, yp.primaryPosition);
+      return {
+        ...yp,
+        condition: nextCond,
+        attributes: yAttr,
+        overall: nextYOverall,
+      };
+    });
+
     return {
       ...team,
       roster: adjusted.roster,
+      youthRoster: updatedYouth,
     };
   });
 
@@ -186,7 +261,9 @@ export function updateMoraleAndChemistryAfterMatch(
   match: MatchState,
   userTeamId?: string,
   managerLockerRoom = 10,
-  managerReputation = 60
+  managerReputation = 60,
+  moraleLossReductionPct = 0,
+  chemistryStabilityPct = 0
 ): Team[] {
   const homeWon = match.home.score > match.away.score;
   const boxMap = new Map<string, MatchState['home']['players'][number]>();
@@ -238,6 +315,10 @@ export function updateMoraleAndChemistryAfterMatch(
         delta -= 4;
       }
 
+      if (team.id === userTeamId && delta < 0 && moraleLossReductionPct > 0) {
+        delta = Math.round(delta * Math.max(0.35, 1 - moraleLossReductionPct / 100));
+      }
+
       return {
         ...player,
         morale: clamp((player.morale ?? 78) + delta, 10, 100),
@@ -245,7 +326,11 @@ export function updateMoraleAndChemistryAfterMatch(
     });
 
     // Giocare insieme aumenta progressivamente la chimica di squadra
-    const chemGain = won ? 2.5 : 1.2;
+    const baseChemGain = won ? 2.5 : 1.2;
+    const chemGain =
+      team.id === userTeamId && chemistryStabilityPct > 0
+        ? baseChemGain * (1 + chemistryStabilityPct / 100)
+        : baseChemGain;
     const nextChemistry = clamp(Math.round((team.chemistry ?? 68) + chemGain), 15, 100);
 
     return {

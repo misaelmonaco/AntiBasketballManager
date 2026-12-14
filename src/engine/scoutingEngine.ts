@@ -1,6 +1,19 @@
-import { getLeagueConfig } from '../data/teams';
-import { ContractRole, Player, Team, TransferOffer } from '../types';
-import { calculateWageBill, getForeignLimitForLeague } from './ratings';
+import { LEAGUES } from '../data/teams';
+import {
+  CompetitionScoutingAssignment,
+  CompetitionScoutTarget,
+  LeagueId,
+  Player,
+  ScoutAttributeMatch,
+  ScoutAttributeSearchAssignment,
+  ScoutAttrKey,
+  Tactics,
+  Team,
+} from '../types';
+import { getEffectivePotential } from './playerProgressionEngine';
+import { isPlayerLocalForLeague } from './ratings';
+
+export * from './transferEvaluationEngine';
 
 function hashStr(str: string): number {
   let h = 2166136261;
@@ -11,12 +24,19 @@ function hashStr(str: string): number {
   return Math.abs(h);
 }
 
-export function getScoutingDurationDays(scoutRating: number, managerScouting = 10): number {
+export function getScoutingDurationDays(
+  scoutRating: number,
+  managerScouting = 10,
+  scoutingReductionPct = 0
+): number {
   let days = 7;
   if (scoutRating >= 82) days = 4;
   else if (scoutRating >= 72) days = 5;
   else if (scoutRating >= 62) days = 6;
   if (managerScouting >= 14) days = Math.max(3, days - 1);
+  if (scoutingReductionPct > 0) {
+    days = Math.max(2, Math.round(days * (1 - scoutingReductionPct / 100)));
+  }
   return days;
 }
 
@@ -46,9 +66,11 @@ export function getSalaryEstimate(
   scoutRating: number
 ): { min: number; max: number } {
   const pctSpread = Math.max(0.08, 0.28 - (scoutRating - 50) * 0.004);
-  const min = Math.max(40000, Math.round((trueSalary * (1 - pctSpread)) / 5000) * 5000);
+  const min = Math.max(
+    40000,
+    Math.round((trueSalary * (1 - pctSpread)) / 5000) * 5000
+  );
   const max = Math.round((trueSalary * (1 + pctSpread)) / 5000) * 5000;
-  // Usa hash per evitare che la media sia sempre esatta
   const h = (hashStr(playerId) % 3) - 1;
   return {
     min: Math.max(40000, min + h * 5000),
@@ -56,491 +78,497 @@ export function getSalaryEstimate(
   };
 }
 
-export function getPlayerBuyoutClause(player: Player): number {
-  return (
-    player.buyoutClause ??
-    Math.round(player.salary * player.contractYears * 0.65)
-  );
+export interface InstantScoutEvaluation {
+  score: number; // 0..99
+  grade: 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C';
+  isExact: boolean;
+  fitBonus: number;
 }
 
-export function evaluateContractOffer(params: {
+export function computeInstantScoutScore(params: {
   player: Player;
-  team: Team;
-  offeredSalary: number;
-  contractYears: 1 | 2;
-  promisedRole: ContractRole;
-  isRenewal?: boolean;
-}): { accepted: boolean; message: string } {
-  const { player, team, offeredSalary, contractYears, promisedRole, isRenewal } = params;
+  isScouted: boolean;
+  scoutRating: number;
+  userTactics?: Tactics;
+}): InstantScoutEvaluation {
+  const { player, isScouted, scoutRating, userTactics } = params;
+  const a = player.attributes;
 
-  // 1. Verifica congruità ruolo garantito
-  if (player.overall >= 78 && promisedRole === 'Giocatore di rotazione') {
-    return {
-      accepted: false,
-      message: `L'agente di ${player.lastName} rifiuta categoricamente: "Un giocatore di questo calibro pretende almeno un ruolo da Sesto uomo o Titolare."`,
-    };
+  const ageBonus =
+    player.age <= 21 ? 3 : player.age <= 24 ? 1 : player.age >= 33 ? -2 : 0;
+  const potGap = Math.max(0, getEffectivePotential(player) - player.overall);
+  const potentialBonus = Math.min(4, Math.round(potGap * 0.28));
+
+  let fitBonus = 0;
+  if (userTactics) {
+    if (userTactics.offensiveFocus === 'Tiro da 3' && a.threePoint >= 76) {
+      fitBonus += 3;
+    }
+    if (
+      userTactics.offensiveFocus === 'Pick & Roll' &&
+      (a.passing >= 75 || a.finishing >= 77)
+    ) {
+      fitBonus += 2;
+    }
+    if (userTactics.offensiveFocus === 'Motion' && a.basketballIQ >= 76) {
+      fitBonus += 2;
+    }
+    if (userTactics.pace === 'Run & Gun' && a.athleticism >= 77) {
+      fitBonus += 2;
+    }
+    if (
+      (userTactics.defense === 'Pressing' ||
+        userTactics.defense === 'Cambio Sistematico') &&
+      a.perimeterDef >= 75
+    ) {
+      fitBonus += 2;
+    }
   }
-  if (
-    player.overall >= 74 &&
-    player.personality === 'Egocentrico' &&
-    (promisedRole === 'Sesto uomo' || promisedRole === 'Giocatore di rotazione')
-  ) {
-    return {
-      accepted: false,
-      message: `${player.lastName} non accetta un ruolo dalla panchina: vuole garanzie da Titolare fisso o Stella della squadra.`,
-    };
+
+  let rawScore = player.overall + ageBonus + potentialBonus + Math.min(4, fitBonus);
+
+  if (!isScouted) {
+    const maxErr = Math.max(2, Math.round(9 - (scoutRating - 45) * 0.13));
+    const h = (hashStr(`instant_${player.id}`) % (maxErr * 2 + 1)) - maxErr;
+    rawScore += h;
   }
 
-  // 2. Calcolo richiesta salariale minima
-  let roleMultiplier = 1.0;
-  if (promisedRole === 'Stella della squadra') roleMultiplier = 0.91;
-  else if (promisedRole === 'Titolare fisso') roleMultiplier = 0.95;
-  else if (promisedRole === 'Giocatore di rotazione') roleMultiplier = 1.14;
-
-  const prestigeDiscount = (team.prestige - 72) * 0.004;
-  const durationDiscount = contractYears === 2 && player.age >= 29 ? 0.04 : 0;
-  const renewalLoyalty = isRenewal && player.morale >= 75 ? 0.05 : 0;
-
-  const baseTarget = isRenewal ? player.salary * 1.04 : player.salary * 0.95;
-  const minAcceptable = Math.max(
-    45000,
-    Math.round(
-      (baseTarget *
-        roleMultiplier *
-        (1 - prestigeDiscount - durationDiscount - renewalLoyalty)) /
-        5000
-    ) * 5000
-  );
-
-  if (offeredSalary < minAcceptable) {
-    return {
-      accepted: false,
-      message: `L'agente di ${player.lastName} chiede di più: "Con il ruolo di ${promisedRole}, la nostra richiesta minima è €${minAcceptable.toLocaleString('it-IT')}."`,
-    };
-  }
+  const score = Math.max(40, Math.min(99, Math.round(rawScore)));
+  const grade: InstantScoutEvaluation['grade'] =
+    score >= 86
+      ? 'S'
+      : score >= 80
+      ? 'A+'
+      : score >= 74
+      ? 'A'
+      : score >= 68
+      ? 'B+'
+      : score >= 61
+      ? 'B'
+      : 'C';
 
   return {
-    accepted: true,
-    message: `${player.firstName} ${player.lastName} accetta il contratto (${promisedRole}, ${
-      contractYears === 1 ? '1 anno' : '2 anni'
-    } a €${offeredSalary.toLocaleString('it-IT')})!`,
+    score,
+    grade,
+    isExact: isScouted,
+    fitBonus,
   };
 }
 
-export function generateIncomingTransferOffer(
-  teams: Team[],
-  userTeam: Team,
-  round: number,
-  existingOffers: TransferOffer[] = [],
-  forceListed = false
-): TransferOffer | null {
-  const listedPlayers = userTeam.roster.filter((p) => p.onTransferList);
-  const hasListed = listedPlayers.length > 0;
-  const minRosterKeep = hasListed ? 7 : 10;
-  const triggerChance = forceListed && hasListed ? 1 : hasListed ? 0.8 : 0.34;
-  if (Math.random() > triggerChance || userTeam.roster.length <= minRosterKeep) return null;
+export type PlayerTraitId =
+  | 'shooter_3pt'
+  | 'playmaker'
+  | 'slasher'
+  | 'lockdown'
+  | 'rim_protector'
+  | 'rebounder'
+  | 'athlete'
+  | 'motor';
 
-  const existingPairs = new Set(existingOffers.map((o) => `${o.fromTeamId}_${o.playerId}`));
+export interface PlayerTraitBadgeInfo {
+  id: PlayerTraitId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  tone: 'orange' | 'sky' | 'emerald' | 'amber' | 'purple' | 'rose';
+}
 
-  const eligibleBuyers = teams.filter((t) => {
-    if (t.id === userTeam.id) return false;
-    const freeCap = t.budget - calculateWageBill(t.roster);
-    return freeCap >= 45000;
-  });
-  if (eligibleBuyers.length === 0) return null;
+export function getPlayerTraitBadges(
+  player: Player,
+  isScouted = true,
+  scoutRating = 65
+): PlayerTraitBadgeInfo[] {
+  const val = (key: keyof Player['attributes']) => {
+    if (isScouted) return player.attributes[key];
+    const est = getAttributeEstimate(
+      player.attributes[key],
+      player.id,
+      key,
+      scoutRating
+    );
+    return est.min + 2;
+  };
 
-  // Se ci sono giocatori in lista trasferimenti, cerca direttamente un club interessato a loro
-  const targetPool =
-    hasListed && (forceListed || Math.random() < 0.85) ? listedPlayers : userTeam.roster;
+  const out: PlayerTraitBadgeInfo[] = [];
 
-  const shuffledTargets = [...targetPool].sort(() => Math.random() - 0.5);
-  for (const target of shuffledTargets) {
-    const baseBuyout = getPlayerBuyoutClause(target);
-    const matchingBuyers = eligibleBuyers.filter((buyer) => {
-      if (existingPairs.has(`${buyer.id}_${target.id}`)) return false;
-      const buyerLeagueId = buyer.leagueId ?? 'ITA_LBA';
-      const buyerCfg = getLeagueConfig(buyerLeagueId);
-      if (target.overall < buyerCfg.avgOverall - (target.onTransferList ? 3 : 1)) {
-        return false;
-      }
-      const { maxForeign } = getForeignLimitForLeague(
-        buyerLeagueId,
-        buyer.lbaRosterFormat ?? '6+6'
-      );
-      const buyerForeignCount = buyer.roster.filter((p) => !p.isItalianFormation).length;
-      if (!target.isItalianFormation && buyerForeignCount >= maxForeign) return false;
-
-      const buyerFreeCap = buyer.budget - calculateWageBill(buyer.roster);
-      if (target.salary > buyerFreeCap * 1.25 || baseBuyout > buyerFreeCap * 1.15) {
-        return false;
-      }
-      return true;
+  if (val('threePoint') >= 77) {
+    out.push({
+      id: 'shooter_3pt',
+      label: 'Cecchino da 3 Punti',
+      shortLabel: '3PT',
+      description: 'Specialista affidabile dall’arco dei 6,75m, apre il campo.',
+      tone: 'orange',
     });
-
-    if (matchingBuyers.length === 0) continue;
-
-    const buyer = matchingBuyers[Math.floor(Math.random() * matchingBuyers.length)];
-    const buyoutAmount = target.onTransferList
-      ? Math.max(
-          15000,
-          Math.round((baseBuyout * (0.9 + Math.random() * 0.25)) / 5000) * 5000
-        )
-      : baseBuyout;
-
-    const reason = target.onTransferList
-      ? 'Giocatore sul mercato (Lista Trasferimenti)'
-      : target.contractYears >= 2 && target.morale < 60
-      ? `Contratto pluriennale • Giocatore scontento (Morale ${target.morale})`
-      : undefined;
-
-    return {
-      id: `offer_${round}_${target.id}_${buyer.id}_${Date.now()}`,
-      fromTeamId: buyer.id,
-      fromTeamName: buyer.name,
-      playerId: target.id,
-      playerName: `${target.firstName} ${target.lastName}`,
-      buyoutAmount,
-      round,
-      reason,
-    };
+  }
+  if (val('passing') >= 75 && val('basketballIQ') >= 74) {
+    out.push({
+      id: 'playmaker',
+      label: 'Regista & Visione',
+      shortLabel: 'REGIA',
+      description:
+        'Lettura superiore di Pick & Roll, passaggi smarcanti e poche perse.',
+      tone: 'sky',
+    });
+  }
+  if (val('finishing') >= 77 && val('ballHandling') >= 70) {
+    out.push({
+      id: 'slasher',
+      label: 'Penetratore al Ferro',
+      shortLabel: 'FERRO',
+      description:
+        'Batte l’uomo dal palleggio, chiude nel traffico e lucra tiri liberi.',
+      tone: 'amber',
+    });
+  }
+  if (val('perimeterDef') >= 76 && val('steals') >= 71) {
+    out.push({
+      id: 'lockdown',
+      label: 'Lucchetto Perimetrale',
+      shortLabel: 'LOCK',
+      description:
+        'Difensore asfissiante sulla palla e sulle linee di passaggio.',
+      tone: 'emerald',
+    });
+  }
+  if (val('blocks') >= 74 && val('postDef') >= 74) {
+    out.push({
+      id: 'rim_protector',
+      label: 'Protettore del Ferro',
+      shortLabel: 'STOP',
+      description:
+        'Ancora difensiva nel pitturato che intimidisce le penetrazioni.',
+      tone: 'rose',
+    });
+  }
+  if (val('rebounding') >= 77) {
+    out.push({
+      id: 'rebounder',
+      label: 'Dominatore a Rimbalzo',
+      shortLabel: 'REB',
+      description:
+        'Controlla i tabelloni difensivi e garantisce secondi possessi.',
+      tone: 'purple',
+    });
+  }
+  if (val('athleticism') >= 79) {
+    out.push({
+      id: 'athlete',
+      label: 'Atleta Esplosivo',
+      shortLabel: 'ATL',
+      description: 'Verticalità e velocità d’élite in transizione.',
+      tone: 'amber',
+    });
+  }
+  if (val('stamina') >= 83 && out.length < 4) {
+    out.push({
+      id: 'motor',
+      label: 'Motore Infinito',
+      shortLabel: 'STAM',
+      description:
+        'Tenuta atletica elevatissima anche con minutaggi pesanti.',
+      tone: 'emerald',
+    });
   }
 
-  return null;
+  return out.slice(0, 4);
 }
 
-/**
- * Genera fino a `maxOffers` offerte concorrenti per i giocatori messi in lista trasferimenti.
- */
-export function generateOffersForTransferList(
-  teams: Team[],
-  userTeam: Team,
-  round: number,
-  existingOffers: TransferOffer[] = [],
-  maxOffers = 2
-): TransferOffer[] {
-  const listed = userTeam.roster.filter((p) => p.onTransferList);
-  if (listed.length === 0 || userTeam.roster.length <= 7) return [];
-
-  const created: TransferOffer[] = [];
-  let runningOffers = [...existingOffers];
-
-  for (let i = 0; i < maxOffers; i++) {
-    const offer = generateIncomingTransferOffer(teams, userTeam, round, runningOffers, true);
-    if (offer) {
-      created.push(offer);
-      runningOffers = [offer, ...runningOffers];
-    }
-  }
-  return created;
+export function getCompetitionTargetLabel(target: CompetitionScoutTarget): string {
+  if (target === 'FREE_AGENTS') return 'Mercato Svincolati (Free Agents)';
+  return LEAGUES.find((l) => l.id === target)?.name ?? target;
 }
 
-export function evaluateLoanRequest(params: {
-  player: Player;
-  fromTeam: Team;
-  toTeam: Team;
-  salarySharePct: number;
-}): { accepted: boolean; loanSalary: number; message: string } {
-  const { player, fromTeam, toTeam, salarySharePct } = params;
-  const share = Math.max(50, Math.min(100, salarySharePct));
-  const loanSalary = Math.max(15000, Math.round((player.salary * (share / 100)) / 5000) * 5000);
-
-  if (player.loanedFromTeamId) {
-    return {
-      accepted: false,
-      loanSalary,
-      message: `${player.lastName} è già in prestito da ${player.loanedFromTeamName ?? 'un altro club'} e non può essere girato.`,
-    };
-  }
-
-  if (fromTeam.roster.length <= 10) {
-    return {
-      accepted: false,
-      loanSalary,
-      message: `${fromTeam.shortName} ha una rosa troppo corta (${fromTeam.roster.length} giocatori) per cedere ${player.lastName} in prestito.`,
-    };
-  }
-
-  const toFreeCap = toTeam.budget - calculateWageBill(toTeam.roster);
-  if (toFreeCap < loanSalary) {
-    return {
-      accepted: false,
-      loanSalary,
-      message: `Spazio salariale insufficiente per coprire la quota prestito (€${loanSalary.toLocaleString('it-IT')}).`,
-    };
-  }
-
-  const fromCfg = getLeagueConfig(fromTeam.leagueId ?? 'ITA_LBA');
-  const toCfg = getLeagueConfig(toTeam.leagueId ?? 'ITA_LBA');
-  const sameTier = fromCfg.id === toCfg.id;
-
-  // I titolari chiave della stessa categoria non vengono ceduti in prestito facilmente
-  if (sameTier && player.rosterSlot === 'starter' && player.overall >= fromCfg.avgOverall + 2) {
-    return {
-      accepted: false,
-      loanSalary,
-      message: `${fromTeam.shortName} rifiuta: "${player.lastName} è un titolare fondamentale per la nostra stagione."`,
-    };
-  }
-
-  let score = 0;
-  if (fromCfg.avgOverall > toCfg.avgOverall) score += 35; // Categoria superiore presta più volentieri
-  if (player.age <= 23) score += 28; // Giovane in cerca di minuti
-  if (player.rosterSlot === 'reserve') score += 30;
-  else if (player.rosterSlot === 'bench') score += 14;
-  if (player.morale < 62) score += 18;
-  if (share >= 100) score += 25;
-  else if (share >= 75) score += 14;
-  if (sameTier) score -= 12;
-
-  if (score < 32) {
-    return {
-      accepted: false,
-      loanSalary,
-      message: `${fromTeam.shortName} rifiuta il prestito di ${player.lastName}: prova ad aumentare la quota ingaggio coperta.`,
-    };
-  }
-
-  return {
-    accepted: true,
-    loanSalary,
-    message: `${fromTeam.shortName} accetta il prestito di ${player.firstName} ${player.lastName} (quota ingaggio €${loanSalary.toLocaleString('it-IT')})!`,
-  };
-}
-
-export function evaluatePlayerTrade(params: {
-  userTeam: Team;
-  rivalTeam: Team;
-  offeredPlayer: Player;
-  requestedPlayer: Player;
-  cashAdjustment: number; // positivo = user paga a rival, negativo = rival paga a user
-}): { accepted: boolean; message: string } {
-  const { userTeam, rivalTeam, offeredPlayer, requestedPlayer, cashAdjustment } = params;
-
-  if (offeredPlayer.loanedFromTeamId || requestedPlayer.loanedFromTeamId) {
-    return {
-      accepted: false,
-      message: 'Non è possibile includere giocatori attualmente in prestito in uno scambio.',
-    };
-  }
-
-  const userFreeCap = userTeam.budget - calculateWageBill(userTeam.roster);
-  const rivalFreeCap = rivalTeam.budget - calculateWageBill(rivalTeam.roster);
-
-  // Controllo budget/cap post-scambio
-  const userCapAfter =
-    userFreeCap + offeredPlayer.salary - requestedPlayer.salary - Math.max(0, cashAdjustment);
-  if (userCapAfter < 0) {
-    return {
-      accepted: false,
-      message: 'Spazio salariale o budget insufficiente per completare questo scambio.',
-    };
-  }
-  if (cashAdjustment < 0 && rivalFreeCap < Math.abs(cashAdjustment)) {
-    return {
-      accepted: false,
-      message: `${rivalTeam.shortName} non ha abbastanza liquidità per aggiungere il conguaglio richiesto.`,
-    };
-  }
-
-  // Controllo limite stranieri per entrambi i club
-  const userLimits = getForeignLimitForLeague(
-    userTeam.leagueId ?? 'ITA_LBA',
-    userTeam.lbaRosterFormat ?? '6+6'
-  );
-  const rivalLimits = getForeignLimitForLeague(
-    rivalTeam.leagueId ?? 'ITA_LBA',
-    rivalTeam.lbaRosterFormat ?? '6+6'
-  );
-
-  const rivalForeignBefore = rivalTeam.roster.filter((p) => !p.isItalianFormation).length;
-  const rivalForeignAfter =
-    rivalForeignBefore -
-    (requestedPlayer.isItalianFormation ? 0 : 1) +
-    (offeredPlayer.isItalianFormation ? 0 : 1);
-  if (rivalForeignAfter > rivalForeignBefore && rivalForeignAfter > rivalLimits.maxForeign + 1) {
-    return {
-      accepted: false,
-      message: `${rivalTeam.shortName} rifiuta: troppi giocatori stranieri rispetto ai limiti della lega.`,
-    };
-  }
-
-  const userForeignBefore = userTeam.roster.filter((p) => !p.isItalianFormation).length;
-  const userForeignAfter =
-    userForeignBefore -
-    (offeredPlayer.isItalianFormation ? 0 : 1) +
-    (requestedPlayer.isItalianFormation ? 0 : 1);
-  if (userForeignAfter > userForeignBefore && userForeignAfter > userLimits.maxForeign + 2) {
-    return {
-      accepted: false,
-      message: 'Attenzione: con questo scambio supereresti troppo il limite stranieri del campionato.',
-    };
-  }
-
-  // Valutazione valore tecnico (OVR + età + conguaglio)
-  const playerValue = (p: Player) =>
-    p.overall * 10 + Math.max(0, 29 - p.age) * 4 - (p.injuryWeeks > 0 ? 18 : 0);
-
-  const offeredVal = playerValue(offeredPlayer) + cashAdjustment / 12000;
-  const requestedVal = playerValue(requestedPlayer);
-
-  if (offeredVal + 8 < requestedVal) {
-    return {
-      accepted: false,
-      message: `${rivalTeam.shortName} rifiuta: valuta ${requestedPlayer.lastName} superiore a ${offeredPlayer.lastName}. Aggiungi un conguaglio o proponi un giocatore più forte.`,
-    };
-  }
-
-  return {
-    accepted: true,
-    message: `${rivalTeam.shortName} accetta lo scambio: ${requestedPlayer.lastName} passa a ${userTeam.shortName} per ${offeredPlayer.lastName}!`,
-  };
-}
-
-export interface BuyoutCounterOfferResult {
-  status: 'accepted' | 'countered' | 'final_offer' | 'withdrawn';
-  newOfferAmount?: number;
-  message: string;
-  maxWillingAmount: number;
-  nextRounds: number;
-  isFinalOffer: boolean;
-}
-
-function stableHashVariance(seed: string): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  }
-  const normalized = ((Math.abs(hash) % 1000) / 999) * 2 - 1; // -1..+1
-  return normalized * 0.03;
-}
-
-function computeMaxWillingBuyout(
-  offer: TransferOffer,
-  buyerTeam: Team,
-  player: Player
+export function getCompetitionCycleDays(
+  scoutRating: number,
+  managerScouting = 10,
+  scoutingReductionPct = 0
 ): number {
-  const currentOffer = offer.buyoutAmount;
-  if (typeof offer.maxWillingAmount === 'number') {
-    return Math.max(currentOffer, offer.maxWillingAmount);
+  let d = 6;
+  if (scoutRating >= 80) d = 4;
+  else if (scoutRating >= 68) d = 5;
+  if (managerScouting >= 15) d = Math.max(3, d - 1);
+  if (scoutingReductionPct > 0) {
+    d = Math.max(2, Math.round(d * (1 - scoutingReductionPct / 100)));
   }
-
-  const baseBuyout = getPlayerBuyoutClause(player);
-  const initialOffer = offer.initialBuyoutAmount ?? currentOffer;
-  const buyerFreeCap = Math.max(0, buyerTeam.budget - calculateWageBill(buyerTeam.roster));
-  const affordableCeiling = Math.max(
-    currentOffer,
-    Math.floor(
-      Math.min(Math.max(0, buyerTeam.budget - 500000), buyerFreeCap * 1.45) / 5000
-    ) * 5000
-  );
-
-  let multiplier = 1.16;
-  if (player.overall >= 78) multiplier += 0.12;
-  else if (player.overall >= 72) multiplier += 0.07;
-
-  if (player.age <= 23) multiplier += 0.08;
-  if (buyerTeam.budget >= 4000000) multiplier += 0.06;
-  if (player.onTransferList) multiplier -= 0.07;
-  if (player.morale < 60 || offer.reason?.toLowerCase().includes('scontento')) {
-    multiplier -= 0.05;
-  }
-
-  multiplier += stableHashVariance(offer.id);
-
-  const rawMax =
-    Math.round((Math.max(initialOffer, baseBuyout) * multiplier) / 5000) * 5000;
-  return Math.max(currentOffer, Math.min(Math.max(currentOffer, affordableCeiling), rawMax));
+  return d;
 }
 
-/**
- * Valuta una controproposta al rialzo dell'utente su un'offerta di buyout ricevuta.
- * Fissa il massimale del club acquirente al primo round per prevenire reroll e gestisce fino a 3 round.
- */
-export function evaluateBuyoutCounterOffer(params: {
-  offer: TransferOffer;
-  requestedAmount: number;
-  buyerTeam: Team;
-  player: Player;
-}): BuyoutCounterOfferResult {
-  const { offer, requestedAmount, buyerTeam, player } = params;
-  const currentOffer = offer.buyoutAmount;
-  const req = Math.round(requestedAmount / 5000) * 5000;
-  const nextRounds = (offer.negotiationRounds ?? 0) + 1;
-  const maxWillingAmount = computeMaxWillingBuyout(offer, buyerTeam, player);
+export function advanceCompetitionScoutingAssignments(params: {
+  assignments: CompetitionScoutingAssignment[];
+  days: number;
+  teams: Team[];
+  freeAgents: Player[];
+  userTeamId: string;
+  scoutedIds: string[];
+  scoutRating: number;
+}): {
+  assignments: CompetitionScoutingAssignment[];
+  newlyScoutedIds: string[];
+  discoveredSummary: string[];
+} {
+  const {
+    assignments,
+    days,
+    teams,
+    freeAgents,
+    userTeamId,
+    scoutedIds,
+    scoutRating,
+  } = params;
 
-  if (
-    req > Math.round(maxWillingAmount * 1.38) ||
-    (nextRounds >= 3 && req > Math.round(maxWillingAmount * 1.15))
-  ) {
-    return {
-      status: 'withdrawn',
-      message: `${buyerTeam.shortName} ritiene eccessiva la richiesta di €${req.toLocaleString('it-IT')} e si ritira dalla trattativa per ${offer.playerName}.`,
-      maxWillingAmount,
-      nextRounds,
-      isFinalOffer: true,
-    };
+  if (!assignments || assignments.length === 0) {
+    return { assignments: [], newlyScoutedIds: [], discoveredSummary: [] };
   }
 
-  const instantAcceptThreshold =
-    Math.round(((currentOffer + maxWillingAmount) / 2) / 5000) * 5000;
-  if (
-    req <= maxWillingAmount &&
-    (req <= currentOffer + 10000 || req <= instantAcceptThreshold || nextRounds >= 3)
-  ) {
-    return {
-      status: 'accepted',
-      newOfferAmount: req,
-      message: `${buyerTeam.shortName} accetta la tua controproposta di €${req.toLocaleString('it-IT')} per ${offer.playerName}! Clicca "Accetta e Incassa" per chiudere.`,
-      maxWillingAmount,
-      nextRounds,
-      isFinalOffer: true,
-    };
-  }
+  const knownSet = new Set(scoutedIds);
+  const newlyScoutedIds: string[] = [];
+  const discoveredSummary: string[] = [];
+  const batchSize = scoutRating >= 78 ? 3 : 2;
 
-  const target = Math.min(req, maxWillingAmount);
-  const stepFraction = nextRounds === 1 ? 0.55 : nextRounds === 2 ? 0.78 : 1.0;
-  const gap = Math.max(0, target - currentOffer);
-  const step =
-    gap > 0 ? Math.max(5000, Math.round((gap * stepFraction) / 5000) * 5000) : 0;
-  const newOffer = Math.min(maxWillingAmount, currentOffer + step);
-
-  if (newOffer <= currentOffer) {
-    if (req > Math.round(maxWillingAmount * 1.2)) {
-      return {
-        status: 'withdrawn',
-        message: `${buyerTeam.shortName} non ha margine per rilanciare oltre €${currentOffer.toLocaleString('it-IT')} e abbandona la trattativa per ${offer.playerName}.`,
-        maxWillingAmount,
-        nextRounds,
-        isFinalOffer: true,
-      };
+  const nextAssignments = assignments.map((asg) => {
+    const rem = asg.daysRemaining - days;
+    if (rem > 0) {
+      return { ...asg, daysRemaining: rem };
     }
-    return {
-      status: 'final_offer',
-      newOfferAmount: currentOffer,
-      message: `${buyerTeam.shortName} non può spingersi oltre €${currentOffer.toLocaleString('it-IT')}: è la nostra offerta definitiva per ${offer.playerName}.`,
-      maxWillingAmount,
-      nextRounds,
-      isFinalOffer: true,
-    };
-  }
 
-  if (nextRounds >= 3 || newOffer >= maxWillingAmount) {
+    const pool: Player[] =
+      asg.target === 'FREE_AGENTS'
+        ? freeAgents
+        : teams
+            .filter(
+              (t) =>
+                t.id !== userTeamId && (t.leagueId ?? 'ITA_LBA') === asg.target
+            )
+            .flatMap((t) => t.roster);
+
+    const matching = pool
+      .filter((p) => {
+        if (knownSet.has(p.id)) return false;
+        if (asg.focus === 'u23' && p.age > 23) return false;
+        if (asg.focus === 'ita' && !p.isItalianFormation) return false;
+        if (
+          asg.focus === 'bargain' &&
+          p.contractYears > 1 &&
+          asg.target !== 'FREE_AGENTS'
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.overall - a.overall);
+
+    const fallback =
+      matching.length > 0 ? matching : pool.filter((p) => !knownSet.has(p.id));
+
+    const picked = fallback.slice(0, batchSize);
+    const names: string[] = [];
+    for (const p of picked) {
+      knownSet.add(p.id);
+      newlyScoutedIds.push(p.id);
+      names.push(
+        `${p.firstName[0]}. ${p.lastName} (${p.primaryPosition}, OVR ${p.overall})`
+      );
+    }
+
+    if (names.length > 0) {
+      discoveredSummary.push(`${asg.targetLabel}: ${names.join(', ')}`);
+    }
+
     return {
-      status: 'final_offer',
-      newOfferAmount: newOffer,
-      message: `${buyerTeam.shortName} rilancia al massimo fino a €${newOffer.toLocaleString('it-IT')} per ${offer.playerName}: prendere o lasciare.`,
-      maxWillingAmount,
-      nextRounds,
-      isFinalOffer: true,
+      ...asg,
+      daysRemaining: asg.cycleDays,
+      discoveredCount: asg.discoveredCount + picked.length,
+      lastDiscoveredNames: names.length > 0 ? names : asg.lastDiscoveredNames,
     };
-  }
+  });
 
   return {
-    status: 'countered',
-    newOfferAmount: newOffer,
-    message: `${buyerTeam.shortName} risponde alzando l'offerta a €${newOffer.toLocaleString('it-IT')} per ${offer.playerName}.`,
-    maxWillingAmount,
-    nextRounds,
-    isFinalOffer: false,
+    assignments: nextAssignments,
+    newlyScoutedIds,
+    discoveredSummary,
   };
+}
+
+export const SCOUT_ATTR_LABELS: Record<ScoutAttrKey, string> = {
+  threePoint: 'Tiro da 3',
+  twoPoint: 'Tiro da 2',
+  finishing: 'Finalizzazione',
+  passing: 'Passaggi',
+  ballHandling: 'Ball Handling',
+  perimeterDef: 'Difesa Perimetrale',
+  postDef: 'Difesa Interna',
+  blocks: 'Stoppate',
+  steals: 'Palle Rubate',
+  rebounding: 'Rimbalzi',
+  athleticism: 'Atletismo',
+  basketballIQ: 'QI Cestistico',
+};
+
+export function getAttributeSearchDays(
+  scoutRating: number,
+  managerScouting = 10,
+  scoutingReductionPct = 0
+): number {
+  let days = 5;
+  if (scoutRating >= 82) days = 2;
+  else if (scoutRating >= 70) days = 3;
+  else if (scoutRating >= 60) days = 4;
+  if (managerScouting >= 15) days = Math.max(2, days - 1);
+  if (scoutingReductionPct > 0) {
+    days = Math.max(1, Math.round(days * (1 - scoutingReductionPct / 100)));
+  }
+  return days;
+}
+
+export function runScoutAttributeSearch(params: {
+  assignment: ScoutAttributeSearchAssignment;
+  teams: Team[];
+  freeAgents: Player[];
+  userTeamId: string;
+  userLeagueId?: LeagueId;
+  scoutRating: number;
+}): ScoutAttributeMatch[] {
+  const { assignment, teams, freeAgents, userTeamId, userLeagueId, scoutRating } = params;
+
+  type Candidate = {
+    player: Player;
+    teamId: string | null;
+    teamName: string;
+    leagueId: LeagueId | 'FREE_AGENTS';
+  };
+
+  const pool: Candidate[] = [];
+  if (assignment.pool !== 'FREE_AGENTS') {
+    for (const t of teams) {
+      if (t.id === userTeamId) continue;
+      for (const p of t.roster) {
+        pool.push({
+          player: p,
+          teamId: t.id,
+          teamName: t.name,
+          leagueId: t.leagueId ?? 'ITA_LBA',
+        });
+      }
+    }
+  }
+  if (assignment.pool === 'ALL' || assignment.pool === 'FREE_AGENTS' || assignment.pool === 'LOCAL_ONLY') {
+    for (const fa of freeAgents) {
+      pool.push({
+        player: fa,
+        teamId: null,
+        teamName: 'Svincolato (Free Agent)',
+        leagueId: 'FREE_AGENTS',
+      });
+    }
+  }
+
+  const maxResults = scoutRating >= 78 ? 6 : 4;
+  const scored: (ScoutAttributeMatch & { rawSort: number })[] = [];
+
+  for (const item of pool) {
+    const p = item.player;
+    if (
+      assignment.position !== 'ALL' &&
+      p.primaryPosition !== assignment.position &&
+      p.secondaryPosition !== assignment.position
+    ) {
+      continue;
+    }
+    if (assignment.pool === 'LOCAL_ONLY' && !isPlayerLocalForLeague(p, userLeagueId)) {
+      continue;
+    }
+    if (assignment.maxAge !== null && p.age > assignment.maxAge) continue;
+    if (assignment.maxSalary !== null && p.salary > assignment.maxSalary) continue;
+
+    // Valuta aderenza ai criteri sugli attributi
+    const criteria = assignment.criteria;
+    let totalRatio = 0;
+    let allMet = true;
+    const summaryParts: string[] = [];
+
+    for (const c of criteria) {
+      const val = p.attributes[c.attribute];
+      if (val < c.minValue) allMet = false;
+      const ratio = Math.min(1.25, val / Math.max(40, c.minValue));
+      totalRatio += ratio;
+      summaryParts.push(`${SCOUT_ATTR_LABELS[c.attribute]} ${val}`);
+    }
+
+    // Tolleranza leggera se nessuno rispetta tutte le soglie al 100%, ma penalità se sotto soglia
+    const avgRatio = criteria.length > 0 ? totalRatio / criteria.length : 1;
+    if (!allMet && avgRatio < 0.88) continue;
+
+    const matchScore = Math.max(
+      45,
+      Math.min(99, Math.round((allMet ? 78 : 60) + (avgRatio - 0.85) * 65))
+    );
+    const est = getAttributeEstimate(p.overall, p.id, 'overall', scoutRating);
+
+    scored.push({
+      playerId: p.id,
+      playerName: `${p.firstName} ${p.lastName}`,
+      teamId: item.teamId,
+      teamName: item.teamName,
+      leagueId: item.leagueId,
+      position: p.primaryPosition,
+      age: p.age,
+      nationality: p.nationality,
+      isItalianFormation: p.isItalianFormation,
+      estimatedOvr: `${est.min}–${est.max}`,
+      salary: p.salary,
+      matchScore,
+      matchedSummary: summaryParts.join(' • '),
+      rawSort: matchScore * 100 + p.overall + (scoutRating >= 75 ? 5 : 0),
+    });
+  }
+
+  return scored
+    .sort((a, b) => b.rawSort - a.rawSort)
+    .slice(0, maxResults)
+    .map(({ rawSort: _r, ...rest }) => rest);
+}
+
+export function advanceScoutAttributeSearches(params: {
+  searches: ScoutAttributeSearchAssignment[];
+  days: number;
+  teams: Team[];
+  freeAgents: Player[];
+  userTeamId: string;
+  userLeagueId?: LeagueId;
+  scoutRating: number;
+}): {
+  searches: ScoutAttributeSearchAssignment[];
+  completedReports: ScoutAttributeSearchAssignment[];
+} {
+  const { searches, days, teams, freeAgents, userTeamId, userLeagueId, scoutRating } = params;
+  if (!searches || searches.length === 0) {
+    return { searches: [], completedReports: [] };
+  }
+
+  const completedReports: ScoutAttributeSearchAssignment[] = [];
+  const nextSearches = searches.map((s) => {
+    if (s.status === 'completed') return s;
+    const rem = s.daysRemaining - days;
+    if (rem > 0) {
+      return { ...s, daysRemaining: rem };
+    }
+    const results = runScoutAttributeSearch({
+      assignment: s,
+      teams,
+      freeAgents,
+      userTeamId,
+      userLeagueId,
+      scoutRating,
+    });
+    const completed: ScoutAttributeSearchAssignment = {
+      ...s,
+      daysRemaining: 0,
+      status: 'completed',
+      results,
+    };
+    completedReports.push(completed);
+    return completed;
+  });
+
+  return { searches: nextSearches, completedReports };
 }

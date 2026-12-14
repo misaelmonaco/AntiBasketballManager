@@ -4,28 +4,48 @@ import {
   CompactPlayerBoxScore,
   CompactScoringPlay,
   FiringOfferContext,
+  FriendlyMatch,
   GameSummaryBox,
   InboxMessage,
   LeagueId,
+  ManagerProfile,
   MatchState,
   NewsItem,
   PlayerBoxScore,
   ScheduledGame,
   Team,
 } from '../types';
-import { getTeamBoardObjective, updateBoardConfidence } from '../engine/managerEngine';
+import {
+  getMaxClubPrestigeForCoach,
+  getTeamBoardObjective,
+  updateBoardConfidence,
+} from '../engine/managerEngine';
 import { calculateWageBill } from '../engine/ratings';
 import { computeStandings } from '../engine/seasonEngine';
 
-export function buildRecommendedTeamsAfterFiring(teams: Team[], firedClub: Team): string[] {
+const EURO_CROSS_LEAGUES: LeagueId[] = [
+  'ITA_LBA',
+  'ESP_ACB',
+  'TUR_BSL',
+  'FRA_LNB',
+  'GRE_GBL',
+  'GER_BBL',
+];
+
+export function buildRecommendedTeamsAfterFiring(
+  teams: Team[],
+  firedClub: Team,
+  managerProfile?: ManagerProfile
+): string[] {
   const others = teams.filter((t) => t.id !== firedClub.id);
   const leagueId = firedClub.leagueId ?? 'ITA_LBA';
+  const maxPrestige = getMaxClubPrestigeForCoach(managerProfile);
 
   const sameLeaguePool = others
     .filter(
       (t) =>
         (t.leagueId ?? 'ITA_LBA') === leagueId &&
-        t.prestige <= firedClub.prestige + 4
+        t.prestige <= Math.min(firedClub.prestige + 4, maxPrestige + 5)
     )
     .sort(
       (a, b) =>
@@ -44,13 +64,30 @@ export function buildRecommendedTeamsAfterFiring(teams: Team[], firedClub: Team)
     .filter(
       (t) =>
         lowerLeagues.includes(t.leagueId ?? 'ITA_LBA') &&
-        (t.leagueId ?? 'ITA_LBA') !== leagueId
+        (t.leagueId ?? 'ITA_LBA') !== leagueId &&
+        t.prestige <= maxPrestige + 5
     )
     .sort((a, b) => b.prestige - a.prestige);
 
+  const crossLeaguePool =
+    maxPrestige >= 68
+      ? others
+          .filter(
+            (t) =>
+              EURO_CROSS_LEAGUES.includes(t.leagueId ?? 'ITA_LBA') &&
+              (t.leagueId ?? 'ITA_LBA') !== leagueId &&
+              t.prestige <= maxPrestige + 2
+          )
+          .sort((a, b) => b.prestige - a.prestige)
+      : [];
+
   const pickedIds: string[] = [];
   const seen = new Set<string>();
-  for (const cand of [...sameLeaguePool.slice(0, 3), ...adjacentPool.slice(0, 3)]) {
+  for (const cand of [
+    ...sameLeaguePool.slice(0, 2),
+    ...adjacentPool.slice(0, 2),
+    ...crossLeaguePool.slice(0, 2),
+  ]) {
     if (!seen.has(cand.id)) {
       seen.add(cand.id);
       pickedIds.push(cand.id);
@@ -112,7 +149,11 @@ export function evaluateUserConfidenceAndFiring(params: {
   });
 
   if (allowFiring && computedConfidence <= 18) {
-    const recommendedTeamIds = buildRecommendedTeamsAfterFiring(teams, userTeam);
+    const recommendedTeamIds = buildRecommendedTeamsAfterFiring(
+      teams,
+      userTeam,
+      career.managerProfile
+    );
     const firingContext: FiringOfferContext = {
       oldClubId: userTeam.id,
       oldClubName: userTeam.name,
@@ -210,5 +251,60 @@ export function buildGameSummaryBox(res: MatchState): GameSummaryBox {
     homePlayers: res.home.players.map(toCompactBoxScore),
     awayPlayers: res.away.players.map(toCompactBoxScore),
     scoringPlays,
+    shotLog: res.shotLog ? [...res.shotLog] : [],
   };
+}
+
+/**
+ * Registra il risultato di un'amichevole pre-stagionale senza alterare statistiche ufficiali o classifiche,
+ * assegnando un leggero beneficio di chimica e condizione di rodaggio.
+ */
+export function applyFriendlyResultToCareer(
+  career: CareerSave,
+  friendlyId: string,
+  matchRes: MatchState,
+  teamsSource: Team[] = career.teams
+): {
+  friendlies: FriendlyMatch[];
+  teams: Team[];
+  newsItem: NewsItem;
+} {
+  const userWon =
+    (matchRes.home.teamId === career.userTeamId &&
+      matchRes.home.score > matchRes.away.score) ||
+    (matchRes.away.teamId === career.userTeamId &&
+      matchRes.away.score > matchRes.home.score);
+
+  const summary = buildGameSummaryBox(matchRes);
+  const friendlies = (career.friendlies ?? []).map((f) =>
+    f.id === friendlyId
+      ? {
+          ...f,
+          played: true,
+          homeScore: matchRes.home.score,
+          awayScore: matchRes.away.score,
+          summary,
+        }
+      : f
+  );
+
+  const teams = teamsSource.map((t) => {
+    if (t.id !== career.userTeamId) return t;
+    return {
+      ...t,
+      chemistry: Math.min(100, (t.chemistry ?? 70) + (userWon ? 2 : 1)),
+    };
+  });
+
+  const newsItem: NewsItem = {
+    id: `news_friendly_${friendlyId}_${Date.now()}`,
+    round: career.currentRound,
+    category: 'Risultati',
+    title: `Amichevole: ${matchRes.home.name} ${matchRes.home.score} - ${matchRes.away.score} ${matchRes.away.name}`,
+    body: userWon
+      ? 'Buon test pre-stagionale con vittoria: cresce l’intesa del gruppo verso l’inizio del campionato.'
+      : 'Test pre-stagionale utile per rodare i meccanismi e distribuire il minutaggio.',
+  };
+
+  return { friendlies, teams, newsItem };
 }

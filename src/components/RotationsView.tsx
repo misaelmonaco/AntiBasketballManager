@@ -15,6 +15,7 @@ import { PageHeader } from './PageHeader';
 import { RotationsStarterGrid } from './rotations/RotationsStarterGrid';
 import { RotationsBenchList } from './rotations/RotationsBenchList';
 import { RotationsReservesGrid } from './rotations/RotationsReservesGrid';
+import { RotationPresetsBar } from './rotations/RotationPresetsBar';
 
 const POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
 
@@ -61,9 +62,13 @@ export const RotationsView: React.FC = () => {
     assignPlayerToStarterSlot,
     moveBenchPlayerOrder,
     updatePlayerTargetMinutes,
+    togglePlayerRotationLock,
     autoBalanceMinutes,
     autoAdjustForInjuries,
     zeroAllMinutes,
+    saveRotationPreset,
+    loadRotationPreset,
+    deleteRotationPreset,
     openPlayerProfile,
     setActiveTab,
   } = useGameStore();
@@ -189,6 +194,14 @@ export const RotationsView: React.FC = () => {
         }
       />
 
+      <RotationPresetsBar
+        presets={userTeam.rotationPresets}
+        roster={userTeam.roster}
+        onSaveSlot={saveRotationPreset}
+        onLoadSlot={loadRotationPreset}
+        onDeleteSlot={deleteRotationPreset}
+      />
+
       {active.length !== 12 && (
         <div className="p-4 rounded-2xl bg-red-950/30 border border-red-800/60 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-xs text-red-200">
@@ -306,6 +319,7 @@ export const RotationsView: React.FC = () => {
         onToggleSelectMove={toggleSelectMove}
         onOpenProfile={openPlayerProfile}
         onUpdateMinutes={updatePlayerTargetMinutes}
+        onToggleRotationLock={togglePlayerRotationLock}
         onAssignToStarterSlot={assignPlayerToStarterSlot}
         onSwapPlayers={swapRotationPlayers}
       />
@@ -326,6 +340,7 @@ export const RotationsView: React.FC = () => {
         onMoveBenchOrder={moveBenchPlayerOrder}
         onOpenProfile={openPlayerProfile}
         onUpdateMinutes={updatePlayerTargetMinutes}
+        onToggleRotationLock={togglePlayerRotationLock}
         onAssignToStarterSlot={assignPlayerToStarterSlot}
         onSwapPlayers={swapRotationPlayers}
       />

@@ -2,8 +2,10 @@ import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
+  Plus,
   RotateCcw,
   Save,
+  Trash2,
   Users,
   UserPlus,
   Building2,
@@ -17,7 +19,7 @@ import {
   ExternalImportResult,
   importExternalDatabaseContent,
 } from '../services/externalDbImport';
-import { ALL_TEAM_TEMPLATES } from '../data/teams';
+import { ALL_TEAM_TEMPLATES, TeamTemplate } from '../data/teams';
 import { getForeignLimitForLeague } from '../engine/ratings';
 import {
   createRandomCustomPlayerTemplate,
@@ -32,6 +34,7 @@ import {
 import { LeagueId } from '../types';
 import { ClubBadge } from './ClubBadge';
 import { PlayerEditorModal } from './editor/PlayerEditorModal';
+import { CreateTeamModal } from './editor/CreateTeamModal';
 import { DatabaseClubPanel } from './editor/DatabaseClubPanel';
 import { DatabasePlayersTable } from './editor/DatabasePlayersTable';
 import { ExternalDbModal } from './editor/ExternalDbModal';
@@ -61,12 +64,68 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
   const [creatingPlayer, setCreatingPlayer] = useState<CustomPlayerTemplate | null>(
     null
   );
+  const [creatingTeamOpen, setCreatingTeamOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const customTeams = db.customTeams ?? [];
+  const customTeamIds = useMemo(
+    () => new Set(customTeams.map((t) => t.id)),
+    [customTeams]
+  );
+  const allTeams = useMemo<TeamTemplate[]>(
+    () => [...ALL_TEAM_TEMPLATES, ...customTeams],
+    [customTeams]
+  );
   const customFreeAgents = db.freeAgents ?? [];
 
   const handleOpenCreatePlayer = () => {
     setCreatingPlayer(createRandomCustomPlayerTemplate());
+  };
+
+  const handleCreateTeamSave = (
+    createdTeam: TeamTemplate,
+    autoGenerateRoster: boolean
+  ) => {
+    const initialRoster = autoGenerateRoster
+      ? getDefaultRosterTemplatesForTeam(createdTeam.id, createdTeam)
+      : [];
+    setDb((prev) => ({
+      ...prev,
+      customTeams: [...(prev.customTeams ?? []), createdTeam],
+      rosters: {
+        ...prev.rosters,
+        [createdTeam.id]: initialRoster,
+      },
+    }));
+    setDirty(true);
+    setCreatingTeamOpen(false);
+    setActiveLeague(createdTeam.leagueId);
+    setSelectedTeamId(createdTeam.id);
+    setEditorTab('club');
+    onToast(
+      `Creata squadra "${createdTeam.name}" (${initialRoster.length} giocatori). Ricorda di salvare il DB!`
+    );
+  };
+
+  const handleDeleteCustomTeam = (teamId: string) => {
+    if (!customTeamIds.has(teamId)) return;
+    const victim = customTeams.find((t) => t.id === teamId);
+    setDb((prev) => {
+      const nextTeams = { ...prev.teams };
+      const nextRosters = { ...prev.rosters };
+      delete nextTeams[teamId];
+      delete nextRosters[teamId];
+      return {
+        ...prev,
+        customTeams: (prev.customTeams ?? []).filter((t) => t.id !== teamId),
+        teams: nextTeams,
+        rosters: nextRosters,
+      };
+    });
+    setDirty(true);
+    const fallback = ALL_TEAM_TEMPLATES.find((t) => t.leagueId === activeLeague) ?? ALL_TEAM_TEMPLATES[0];
+    setSelectedTeamId(fallback.id);
+    onToast(`Squadra personalizzata "${victim?.name ?? teamId}" eliminata.`);
   };
 
   const handleCreatePlayerSave = (
@@ -88,8 +147,9 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
       return;
     }
 
+    const targetTpl = allTeams.find((t) => t.id === target);
     const existingRoster =
-      db.rosters[target] ?? getDefaultRosterTemplatesForTeam(target);
+      db.rosters[target] ?? getDefaultRosterTemplatesForTeam(target, targetTpl);
     setDb((prev) => ({
       ...prev,
       rosters: {
@@ -100,7 +160,7 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
     setDirty(true);
     setCreatingPlayer(null);
     const targetTeamName =
-      ALL_TEAM_TEMPLATES.find((t) => t.id === target)?.name ?? target;
+      db.teams[target]?.name ?? targetTpl?.name ?? target;
     onToast(
       `Creato ${created.firstName} ${created.lastName} in ${targetTeamName} (ricorda di salvare il DB).`
     );
@@ -108,7 +168,7 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
 
   const filteredTeams = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ALL_TEAM_TEMPLATES.filter((t) => {
+    return allTeams.filter((t) => {
       if (t.leagueId !== activeLeague) return false;
       if (!q) return true;
       const ov = db.teams[t.id];
@@ -116,10 +176,11 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
       const effCity = (ov?.city ?? t.city).toLowerCase();
       return effName.includes(q) || effCity.includes(q);
     });
-  }, [activeLeague, search, db.teams]);
+  }, [activeLeague, search, db.teams, allTeams]);
 
   const baseTpl =
-    ALL_TEAM_TEMPLATES.find((t) => t.id === selectedTeamId) ?? ALL_TEAM_TEMPLATES[0];
+    allTeams.find((t) => t.id === selectedTeamId) ?? allTeams[0];
+  const isSelectedCustomTeam = customTeamIds.has(baseTpl.id);
   const teamOv = db.teams[baseTpl.id] ?? {};
   const effTeam = {
     name: teamOv.name ?? baseTpl.name,
@@ -131,8 +192,8 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
   };
 
   const currentRoster: CustomPlayerTemplate[] = useMemo(
-    () => db.rosters[baseTpl.id] ?? getDefaultRosterTemplatesForTeam(baseTpl.id),
-    [db.rosters, baseTpl.id]
+    () => db.rosters[baseTpl.id] ?? getDefaultRosterTemplatesForTeam(baseTpl.id, baseTpl),
+    [db.rosters, baseTpl]
   );
 
   const itaCount = currentRoster.filter((p) => p.isItalianFormation).length;
@@ -318,7 +379,7 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
               Editor Database Pre-Carriera
             </h2>
             <p className="text-[11px] text-slate-400">
-              {modifiedTeamsCount} club modificati • {modifiedRostersCount} roster personalizzati
+              {modifiedTeamsCount} club modificati • {customTeams.length} creati • {modifiedRostersCount} roster personalizzati
             </p>
           </div>
         </div>
@@ -366,14 +427,16 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
           search={search}
           selectedTeamId={selectedTeamId}
           filteredTeams={filteredTeams}
+          customTeamIds={customTeamIds}
           db={db}
           onSelectLeague={(lgId) => {
             setActiveLeague(lgId);
-            const first = ALL_TEAM_TEMPLATES.find((t) => t.leagueId === lgId);
+            const first = allTeams.find((t) => t.leagueId === lgId);
             if (first) setSelectedTeamId(first.id);
           }}
           onChangeSearch={setSearch}
           onSelectTeam={setSelectedTeamId}
+          onCreateTeam={() => setCreatingTeamOpen(true)}
         />
 
         <div className="lg:col-span-8 flex flex-col overflow-hidden">
@@ -431,6 +494,14 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
               </div>
 
               <button
+                onClick={() => setCreatingTeamOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/40 text-orange-300 text-xs font-bold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Crea Squadra
+              </button>
+
+              <button
                 onClick={handleOpenCreatePlayer}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold cursor-pointer"
               >
@@ -438,12 +509,22 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
                 Crea Giocatore
               </button>
 
-              <button
-                onClick={handleResetTeam}
-                className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 cursor-pointer"
-              >
-                Ripristina Club
-              </button>
+              {isSelectedCustomTeam ? (
+                <button
+                  onClick={() => handleDeleteCustomTeam(baseTpl.id)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900 border border-red-800/60 text-[11px] font-bold text-red-200 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Elimina Club
+                </button>
+              ) : (
+                <button
+                  onClick={handleResetTeam}
+                  className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-300 cursor-pointer"
+                >
+                  Ripristina Club
+                </button>
+              )}
             </div>
           </div>
 
@@ -538,7 +619,7 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
           teamName={editorTab === 'free_agents' ? 'Free Agency' : effTeam.name}
           isNew
           destinationOptions={{
-            teams: ALL_TEAM_TEMPLATES.map((t) => ({
+            teams: allTeams.map((t) => ({
               id: t.id,
               name: db.teams[t.id]?.name ?? t.name,
             })),
@@ -547,6 +628,14 @@ export const DatabaseEditor: React.FC<DatabaseEditorProps> = ({ onClose, onToast
           }}
           onSave={handleCreatePlayerSave}
           onClose={() => setCreatingPlayer(null)}
+        />
+      )}
+
+      {creatingTeamOpen && (
+        <CreateTeamModal
+          initialLeagueId={activeLeague}
+          onSave={handleCreateTeamSave}
+          onClose={() => setCreatingTeamOpen(false)}
         />
       )}
     </div>

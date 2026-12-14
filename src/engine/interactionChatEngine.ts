@@ -81,6 +81,26 @@ export function getChatTopicsForChannel(channel: ChatChannel): ChatTopicOption[]
         label: 'Chiedi più intensità in allenamento',
         description: 'Stimola l’impegno in palestra per crescere nelle prossime settimane.',
       },
+      {
+        id: 'ask_leadership',
+        label: 'Chiedi leadership nello spogliatoio',
+        description: 'Coinvolgi il giocatore come punto di riferimento per alzare la chimica del gruppo.',
+      },
+      {
+        id: 'discuss_future_renewal',
+        label: 'Parla di futuro e rinnovo',
+        description: 'Sonda le intenzioni sul contratto e rafforza il legame col progetto club.',
+      },
+      {
+        id: 'mentor_youngsters',
+        label: 'Percorso giovani & crescita (POT)',
+        description: 'Chiedi a un veterano di fare da chioccia o valorizza il potenziale di un Under 23.',
+      },
+      {
+        id: 'warn_discipline',
+        label: 'Richiamo su difesa e disciplina',
+        description: 'Chiedi maggiore applicazione difensiva e rispetto delle scelte tecniche.',
+      },
     ];
   }
 
@@ -96,6 +116,21 @@ export function getChatTopicsForChannel(channel: ChatChannel): ChatTopicOption[]
         label: 'Richiedi extra-budget mercato',
         description:
           'Con fiducia alta (≥72%) puoi ottenere un’integrazione salariale sacrificando un po’ di margine politico.',
+      },
+      {
+        id: 'request_facilities_investment',
+        label: 'Richiedi fondi per Strutture & Palazzetto',
+        description: 'Proponi un contributo societario mirato per potenziare gli impianti del club.',
+      },
+      {
+        id: 'propose_youth_project',
+        label: 'Proponi progetto giovani & Vivaio',
+        description: 'Allinea la dirigenza sulla valorizzazione dei talenti U23 e del settore giovanile.',
+      },
+      {
+        id: 'defend_roster_strategy',
+        label: 'Difendi le scelte di mercato e il roster',
+        description: 'Fai quadrato con la proprietà sul valore della squadra attuale.',
       },
       {
         id: 'review_objectives',
@@ -115,6 +150,26 @@ export function getChatTopicsForChannel(channel: ChatChannel): ChatTopicOption[]
       id: 'shield_team',
       label: 'Proteggi il gruppo e togli pressione',
       description: 'Assumi la responsabilità mediatica per sollevare morale ai giocatori.',
+    },
+    {
+      id: 'rally_fans',
+      label: 'Appello ai tifosi per il palazzetto',
+      description: 'Scalda la piazza e chiama il tutto esaurito per le prossime sfide casalinghe.',
+    },
+    {
+      id: 'praise_youth_media',
+      label: 'Esalta i giovani e il vivaio',
+      description: 'Metti in vetrina i talenti emergenti del club: ottimo effetto su dirigenza e stampa.',
+    },
+    {
+      id: 'mind_games_rivals',
+      label: 'Mind games verso le rivali',
+      description: 'Frecciata mediatica ai coach avversari: alto impatto su reputazione, rischio se sei indietro.',
+    },
+    {
+      id: 'comment_referees',
+      label: 'Commenta il metro arbitrale',
+      description: 'Difendi la squadra sul piano fisico: carica lo spogliatoio ma può costare una multa.',
     },
     {
       id: 'bold_statement',
@@ -283,6 +338,155 @@ export function resolveChatInteraction(params: {
       };
     }
 
+    if (topicId === 'ask_leadership') {
+      const coachLine =
+        tone === 'encouraging'
+          ? `Lo spogliatoio guarda a te nei momenti caldi, ${player.firstName}: aiutami a tenere alta l'energia di tutti.`
+          : tone === 'diplomatic'
+          ? `Con la tua esperienza puoi essere un ponte prezioso tra staff e compagni durante la stagione.`
+          : `Voglio vederti prendere per mano la squadra quando il pallone scotta: è il momento di fare il leader.`;
+
+      if (isEgocentric && tone === 'demanding') {
+        return {
+          coachLine,
+          npcLine: `Io faccio il mio in campo, Coach. Non chiedermi di fare anche da babysitter agli altri.`,
+          npcName,
+          effects: ['-3 Morale', '-1 Chimica'],
+          playerMoraleDelta: -3,
+          teamMoraleDelta: 0,
+          chemistryDelta: -1,
+          confidenceDelta: 0,
+          budgetDelta: 0,
+          reputationDelta: 0,
+        };
+      }
+
+      const isNaturalLeader = isLeader || player.age >= 28 || player.personality === 'Fedele alla maglia';
+      const chemGain = isNaturalLeader ? 3 : 2;
+      const teamGain = isNaturalLeader ? 2 : 1;
+      const moraleGain = (isNaturalLeader ? 6 : 4) + lockerBonus;
+      return {
+        coachLine,
+        npcLine: isNaturalLeader
+          ? `Contaci Coach. Parlerò coi ragazzi prima della prossima gara, non molliamo di un centimetro.`
+          : `Grazie della responsabilità Coach, farò del mio meglio per dare l'esempio in palestra e in partita.`,
+        npcName,
+        effects: [`+${moraleGain} Morale`, `+${chemGain} Chimica`, `+${teamGain} Morale Squadra`],
+        playerMoraleDelta: moraleGain,
+        teamMoraleDelta: teamGain,
+        chemistryDelta: chemGain,
+        confidenceDelta: 0,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
+
+    if (topicId === 'discuss_future_renewal') {
+      const coachLine =
+        tone === 'encouraging'
+          ? `Ti considero un pilastro per il futuro di ${userTeam.shortName}: vogliamo costruire insieme anche oltre questa stagione.`
+          : tone === 'diplomatic'
+          ? `Volevo capire come ti trovi qui a ${userTeam.city} in vista dei prossimi mesi e del rinnovo.`
+          : `Se vuoi restare al centro del nostro progetto, dimostrami sul campo che sei pronto a legarti a questi colori.`;
+
+      const isMercenary = player.personality === 'Mercenario';
+      const isLoyal = player.personality === 'Fedele alla maglia';
+      if (isMercenary && tone === 'demanding') {
+        return {
+          coachLine,
+          npcLine: `Coach, parliamoci chiaro: per il rinnovo conteranno soprattutto le cifre e l'ambizione del progetto.`,
+          npcName,
+          effects: ['-2 Morale'],
+          playerMoraleDelta: -2,
+          teamMoraleDelta: 0,
+          chemistryDelta: 0,
+          confidenceDelta: 0,
+          budgetDelta: 0,
+          reputationDelta: 0,
+        };
+      }
+
+      const moraleGain = (isLoyal ? 8 : 5) + lockerBonus;
+      return {
+        coachLine,
+        npcLine: isLoyal
+          ? `A ${userTeam.city} mi sento a casa, Coach. Quando la società vorrà sedersi al tavolo sarò felice di rinnovare.`
+          : `Fa piacere saperlo Coach: mi sto trovando bene nel sistema, ne riparleremo con grande apertura.`,
+        npcName,
+        effects: [`+${moraleGain} Morale`, '+1 Chimica'],
+        playerMoraleDelta: moraleGain,
+        teamMoraleDelta: 0,
+        chemistryDelta: 1,
+        confidenceDelta: 0,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
+
+    if (topicId === 'mentor_youngsters') {
+      const isYoung = player.age <= 23;
+      const coachLine = isYoung
+        ? `Crediamo moltissimo nel tuo potenziale (${player.potential ?? player.overall}): continua a lavorare sui dettagli e diventerai un fattore.`
+        : `I nostri giovani guardano ogni tua lettura in campo: aiutaci a farli crescere velocemente in allenamento.`;
+
+      const moraleGain = (isYoung ? 7 : 5) + lockerBonus;
+      const chemGain = isYoung ? 1 : 2;
+      const teamGain = isYoung ? 0 : 1;
+      return {
+        coachLine,
+        npcLine: isYoung
+          ? `Grazie Coach! Sapere che lo staff punta davvero sulla mia crescita mi dà una carica enorme.`
+          : `Con piacere Coach, ci sono ragazzi davvero interessanti in palestra: li prenderò sotto la mia ala.`,
+        npcName,
+        effects: [
+          `+${moraleGain} Morale`,
+          `+${chemGain} Chimica`,
+          ...(teamGain > 0 ? [`+${teamGain} Morale Squadra`] : []),
+        ],
+        playerMoraleDelta: moraleGain,
+        teamMoraleDelta: teamGain,
+        chemistryDelta: chemGain,
+        confidenceDelta: 0,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
+
+    if (topicId === 'warn_discipline') {
+      const coachLine =
+        tone === 'demanding'
+          ? `Non accetto cali di concentrazione in difesa né falli gratuiti: dalla prossima partita voglio disciplina totale.`
+          : `Dobbiamo pulire qualche lettura difensiva e limitare le palle perse: con più attenzione farai un salto enorme.`;
+
+      if (isEgocentric || (tone === 'demanding' && player.morale < 55)) {
+        return {
+          coachLine,
+          npcLine: `Mi sembra un richiamo esagerato Coach, ma vedrò di fare come chiedi.`,
+          npcName,
+          effects: ['-4 Morale', '+1 Chimica Squadra'],
+          playerMoraleDelta: -4,
+          teamMoraleDelta: 0,
+          chemistryDelta: 1,
+          confidenceDelta: 0,
+          budgetDelta: 0,
+          reputationDelta: 0,
+        };
+      }
+
+      return {
+        coachLine,
+        npcLine: `Hai ragione Coach, devo essere più solido nella nostra metà campo. Alzerò subito il livello.`,
+        npcName,
+        effects: [`+${3 + lockerBonus} Morale`, '+2 Chimica'],
+        playerMoraleDelta: 3 + lockerBonus,
+        teamMoraleDelta: 0,
+        chemistryDelta: 2,
+        confidenceDelta: 0,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
+
     // push_training
     const coachLine =
       tone === 'encouraging'
@@ -330,6 +534,96 @@ export function resolveChatInteraction(params: {
     const conf = career.boardConfidence ?? 75;
     const targetRank = targetMaxRankForObjective(career, userTeam);
     const onTarget = userRank <= targetRank;
+
+    if (topicId === 'request_facilities_investment') {
+      const coachLine =
+        tone === 'diplomatic'
+          ? `Un investimento mirato su palazzetto e centro di allenamento ci ripagherebbe sia negli incassi sia nella crescita dei giovani.`
+          : `Per competere stabilmente ai massimi livelli dobbiamo fare un salto di qualità nelle strutture societarie.`;
+
+      if (conf >= 72 || onTarget) {
+        const grant =
+          userTeam.leagueId === 'ITA_LBA' ||
+          userTeam.leagueId === 'GRE_GBL' ||
+          userTeam.leagueId === 'FRA_LNB' ||
+          userTeam.leagueId === 'TUR_BSL' ||
+          userTeam.leagueId === 'ESP_ACB' ||
+          userTeam.leagueId === 'GER_BBL'
+            ? 180000
+            : userTeam.leagueId === 'ITA_A2' ||
+              userTeam.leagueId === 'FRA_PROB' ||
+              userTeam.leagueId === 'ESP_FEB1' ||
+              userTeam.leagueId === 'GRE_A2' ||
+              userTeam.leagueId === 'TUR_TBL'
+            ? 95000
+            : 55000;
+        return {
+          coachLine,
+          npcLine: `Proposta lungimirante, Coach. Stanziati +€${Math.round(grant / 1000)}k nel budget club da investire nelle strutture.`,
+          npcName,
+          effects: [`+€${Math.round(grant / 1000)}k Budget`, '-2 Fiducia', '+1 Reputazione'],
+          playerMoraleDelta: 0,
+          teamMoraleDelta: 0,
+          chemistryDelta: 0,
+          confidenceDelta: -2,
+          budgetDelta: grant,
+          reputationDelta: 1,
+        };
+      }
+      return {
+        coachLine,
+        npcLine: `L'idea è buona, ma prima vogliamo vedere più continuità in classifica per sbloccare investimenti straordinari.`,
+        npcName,
+        effects: ['-1 Fiducia'],
+        playerMoraleDelta: 0,
+        teamMoraleDelta: 0,
+        chemistryDelta: 0,
+        confidenceDelta: -1,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
+
+    if (topicId === 'propose_youth_project') {
+      const youngCount = userTeam.roster.filter((p) => p.age <= 23).length;
+      const coachLine = `Vogliamo dare spazio ai nostri Under 23 e valorizzare il vivaio per creare patrimonio tecnico ed economico.`;
+      const confGain = youngCount >= 3 ? 5 : 3;
+      return {
+        coachLine,
+        npcLine:
+          youngCount >= 3
+            ? `Linea pienamente condivisa, Coach! Avere ${youngCount} Under 23 pronti a crescere è un grande valore per il club.`
+            : `Apprezziamo la visione sul settore giovanile: continua a inserire qualche talento U19 nelle rotazioni.`,
+        npcName,
+        effects: [`+${confGain} Fiducia`, '+2 Morale Squadra', '+1 Reputazione'],
+        playerMoraleDelta: 0,
+        teamMoraleDelta: 2,
+        chemistryDelta: 1,
+        confidenceDelta: confGain,
+        budgetDelta: 0,
+        reputationDelta: 1,
+      };
+    }
+
+    if (topicId === 'defend_roster_strategy') {
+      const coachLine =
+        tone === 'demanding'
+          ? `Questo roster ha tutto ciò che serve per fare bene: serve solo compattezza societaria intorno alla squadra.`
+          : `Le scelte fatte sul mercato stanno costruendo un'identità precisa: sono convinto che pagheranno sul lungo periodo.`;
+      const confGain = onTarget ? 4 : 2;
+      return {
+        coachLine,
+        npcLine: `Condividiamo la tua fiducia nel gruppo, Coach. La società è compatta al tuo fianco.`,
+        npcName,
+        effects: [`+${confGain} Fiducia`, '+2 Morale Squadra'],
+        playerMoraleDelta: 0,
+        teamMoraleDelta: 2,
+        chemistryDelta: 1,
+        confidenceDelta: confGain,
+        budgetDelta: 0,
+        reputationDelta: 0,
+      };
+    }
 
     if (topicId === 'request_budget') {
       const coachLine =
@@ -480,6 +774,107 @@ export function resolveChatInteraction(params: {
       confidenceDelta: 0,
       budgetDelta: 0,
       reputationDelta: 0,
+    };
+  }
+
+  if (topicId === 'rally_fans') {
+    const coachLine = `Chiedo a tutta ${userTeam.city} di riempire il ${userTeam.arena}: col nostro pubblico diventiamo una squadra ancora più difficile da battere.`;
+    return {
+      coachLine,
+      npcLine: `L'appello diventa subito virale tra i tifosi: attesa una grande cornice di pubblico e spogliatoio carichissimo!`,
+      npcName,
+      effects: ['+3 Morale Squadra', '+2 Chimica', '+1 Reputazione'],
+      playerMoraleDelta: 0,
+      teamMoraleDelta: 3,
+      chemistryDelta: 2,
+      confidenceDelta: 1,
+      budgetDelta: 0,
+      reputationDelta: 1,
+      newsItem: {
+        id: `news_media_fans_${currentDate}_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Lega',
+        title: `${userTeam.shortName}, appello al pubblico: "Riempiamo il ${userTeam.arena}!"`,
+        body: `Coach ${career.managerName} chiama a raccolta i tifosi di ${userTeam.city} in vista dei prossimi impegni casalinghi.`,
+      },
+    };
+  }
+
+  if (topicId === 'praise_youth_media') {
+    const coachLine = `Sono orgoglioso di come stanno lavorando i nostri giovani: il futuro di ${userTeam.name} passa dal loro coraggio in campo.`;
+    return {
+      coachLine,
+      npcLine: `Ottima risonanza sui giornali sportivi: dirigenza soddisfatta e giovani dello spogliatoio galvanizzati!`,
+      npcName,
+      effects: ['+2 Morale Squadra', '+2 Chimica', '+2 Fiducia', '+2 Reputazione'],
+      playerMoraleDelta: 0,
+      teamMoraleDelta: 2,
+      chemistryDelta: 2,
+      confidenceDelta: 2,
+      budgetDelta: 0,
+      reputationDelta: 2,
+      newsItem: {
+        id: `news_media_youth_${currentDate}_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Lega',
+        title: `Linea verde ${userTeam.shortName}: Coach ${career.managerName} esalta i giovani`,
+        body: `In sala stampa il tecnico ha speso parole importanti per i talenti emergenti del roster e del settore giovanile.`,
+      },
+    };
+  }
+
+  if (topicId === 'mind_games_rivals') {
+    const coachLine =
+      tone === 'demanding'
+        ? `Qualcuno parla molto fuori dal campo, ma noi preferiamo rispondere sul parquet con 40 minuti di intensità.`
+        : `Rispettiamo tutte le avversarie, ma sappiamo benissimo quali sono i loro punti deboli e come colpirli.`;
+    const works = userRank <= 6 || reputation >= 64;
+    return {
+      coachLine,
+      npcLine: works
+        ? `La stoccata fa il giro della lega: ambiente elettrico e grande attenzione mediatica sulla prossima sfida!`
+        : `La frecciata divide gli opinionisti: spogliatoio acceso, ma la dirigenza invita alla prudenza.`,
+      npcName,
+      effects: works
+        ? ['+3 Reputazione', '+2 Morale Squadra']
+        : ['+1 Reputazione', '+1 Morale Squadra', '-2 Fiducia'],
+      playerMoraleDelta: 0,
+      teamMoraleDelta: works ? 2 : 1,
+      chemistryDelta: 0,
+      confidenceDelta: works ? 0 : -2,
+      budgetDelta: 0,
+      reputationDelta: works ? 3 : 1,
+      newsItem: {
+        id: `news_media_mind_${currentDate}_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Lega',
+        title: `SCINTILLE IN ${leagueCfg.shortName}: frecciata di Coach ${career.managerName}`,
+        body: `Conferenza stampa ad alta tensione per il tecnico di ${userTeam.name}, che accende la vigilia verso le rivali dirette.`,
+      },
+    };
+  }
+
+  if (topicId === 'comment_referees') {
+    const coachLine =
+      tone === 'demanding'
+        ? `Chiediamo solo uniformità di metro arbitrale: i nostri giocatori subiscono contatti continui senza essere tutelati.`
+        : `La lega è molto fisica e ci adatteremo, ma spero che certi contatti sul perimetro vengano letti con equilibrio.`;
+    const fined = tone === 'demanding';
+    return {
+      coachLine,
+      npcLine: fined
+        ? `Lo spogliatoio apprezza moltissimo la tua difesa a spada tratta, ma la lega infligge una multa simbolica di €15k.`
+        : `Dichiarazione misurata ma chiara: il gruppo si sente protetto e non scattano sanzioni.`,
+      npcName,
+      effects: fined
+        ? ['+4 Morale Squadra', '+2 Chimica', '-€15k Multa Lega']
+        : ['+3 Morale Squadra', '+1 Chimica'],
+      playerMoraleDelta: 0,
+      teamMoraleDelta: fined ? 4 : 3,
+      chemistryDelta: fined ? 2 : 1,
+      confidenceDelta: fined ? -1 : 0,
+      budgetDelta: fined ? -15000 : 0,
+      reputationDelta: 1,
     };
   }
 

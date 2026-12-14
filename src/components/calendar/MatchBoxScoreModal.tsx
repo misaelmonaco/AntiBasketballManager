@@ -3,6 +3,7 @@ import { BarChart3, X } from 'lucide-react';
 import { CompactPlayerBoxScore, ScheduledGame, Team } from '../../types';
 import { formatItalianDate } from '../../engine/calendarUtils';
 import { ScoringPlayTimeline } from '../match/ScoringPlayTimeline';
+import { ShotChartCourt } from '../ShotChartCourt';
 
 interface MatchBoxScoreModalProps {
   game: ScheduledGame;
@@ -61,11 +62,12 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
   onOpenPlayerProfile,
 }) => {
   const [activeSide, setActiveSide] = useState<'home' | 'away'>('home');
-  const [modalTab, setModalTab] = useState<'boxscore' | 'pbp'>('boxscore');
+  const [modalTab, setModalTab] = useState<'boxscore' | 'pbp' | 'shotchart'>('boxscore');
   const summary = game.summary;
   const homePlayers = summary?.homePlayers ?? [];
   const awayPlayers = summary?.awayPlayers ?? [];
   const scoringPlays = summary?.scoringPlays ?? [];
+  const shotLog = summary?.shotLog ?? [];
   const hasFullBox = homePlayers.length > 0 || awayPlayers.length > 0;
 
   const activeTeam = activeSide === 'home' ? homeTeam : awayTeam;
@@ -212,9 +214,39 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
             >
               Play-by-Play Marcatori ({scoringPlays.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setModalTab('shotchart')}
+              className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                modalTab === 'shotchart'
+                  ? 'bg-orange-500 text-slate-950 border-orange-400'
+                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
+              }`}
+            >
+              Shot Chart Mappa Tiri ({shotLog.length})
+            </button>
           </div>
 
-          {modalTab === 'pbp' ? (
+          {modalTab === 'shotchart' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <ShotChartCourt
+                shots={shotLog.filter((s) => s.side === 'home')}
+                title={`Shot Chart — ${homeTeam.shortName}`}
+                subtitle={homeTeam.name}
+                primaryColor={homeTeam.primaryColor}
+                secondaryColor={homeTeam.secondaryColor}
+                compact
+              />
+              <ShotChartCourt
+                shots={shotLog.filter((s) => s.side === 'away')}
+                title={`Shot Chart — ${awayTeam.shortName}`}
+                subtitle={awayTeam.name}
+                primaryColor={awayTeam.primaryColor}
+                secondaryColor={awayTeam.secondaryColor}
+                compact
+              />
+            </div>
+          ) : modalTab === 'pbp' ? (
             scoringPlays.length === 0 ? (
               <div className="bg-slate-950/60 border border-slate-800 rounded-xl p-6 text-center space-y-1.5">
                 <div className="text-sm font-bold text-white">

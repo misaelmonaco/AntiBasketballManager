@@ -15,8 +15,12 @@ const ROLE_META: Record<StaffRole, { title: string; effectDesc: string }> = {
     effectDesc: 'Accelera il recupero fisico tra le gare e riduce gli infortuni.',
   },
   scout_director: {
-    title: 'Resp. Scouting / Sviluppo',
+    title: 'Resp. Sviluppo / Giovani',
     effectDesc: 'Migliora la crescita settimanale dei giovani (≤ 24 anni).',
+  },
+  scout: {
+    title: 'Osservatore',
+    effectDesc: 'Cerca giocatori per attributi specifici e migliora velocità e precisione dei report.',
   },
 };
 
@@ -51,8 +55,10 @@ export const StaffView: React.FC = () => {
       />
 
       {/* 1. MEMBRI ATTUALI DELLO STAFF */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {(['assistant_coach', 'fitness_coach', 'scout_director'] as StaffRole[]).map((role) => {
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {(
+          ['assistant_coach', 'fitness_coach', 'scout_director', 'scout'] as StaffRole[]
+        ).map((role) => {
           const member = userTeam.staff[role];
           const meta = ROLE_META[role];
           return (
@@ -129,7 +135,8 @@ export const StaffView: React.FC = () => {
                 ['all', 'Tutti i Ruoli'],
                 ['assistant_coach', 'Vice Allenatori'],
                 ['fitness_coach', 'Preparatori'],
-                ['scout_director', 'Resp. Scouting'],
+                ['scout_director', 'Resp. Sviluppo'],
+                ['scout', 'Osservatori'],
               ] as const
             ).map(([id, label]) => (
               <button

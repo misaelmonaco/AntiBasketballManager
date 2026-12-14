@@ -1,0 +1,63 @@
+league_id,team_id,team_name,short_name,city,arena,arena_capacity,primary_color,secondary_color,euro_cup,budget,prestige
+ESP_ACB,esp_real_madrid,Real Madrid Baloncesto,RMA,Madrid,Movistar Arena,15000,#f8fafc,#eab308,EL,24000000,98
+ESP_ACB,esp_barcelona,FC Barcelona Basket,FCB,Barcellona,Palau Blaugrana,7585,#1d4ed8,#b91c1c,EL,22000000,96
+ESP_ACB,esp_baskonia,Baskonia Vitoria-Gasteiz,BKN,Vitoria-Gasteiz,Fernando Buesa Arena,15504,#1e3a8a,#dc2626,EL,11500000,88
+ESP_ACB,esp_valencia,Valencia Basket,VBC,Valencia,Roig Arena,15600,#ea580c,#111827,EL,12500000,87
+ESP_ACB,esp_unicaja,Unicaja Malaga,UNI,Malaga,Palacio Martin Carpena,11300,#15803d,#7e22ce,EC,9500000,85
+ESP_ACB,esp_gran_canaria,Dreamland Gran Canaria,GCA,Las Palmas,Gran Canaria Arena,9870,#eab308,#1d4ed8,EC,7200000,81
+ESP_ACB,esp_joventut,Joventut Badalona,JOV,Badalona,Palau Municipal d'Esports,12760,#16a34a,#111827,EC,6200000,80
+ESP_ACB,esp_tenerife,La Laguna Tenerife,TEN,San Cristobal de La Laguna,Pabellon Santiago Martin,5100,#facc15,#111827,,7000000,81
+ESP_ACB,esp_murcia,UCAM Murcia,MUR,Murcia,Palacio de Deportes de Murcia,7454,#dc2626,#f8fafc,,5400000,76
+ESP_ACB,esp_manresa,BAXI Manresa,MAN,Manresa,Pavello Nou Congost,5000,#b91c1c,#f8fafc,,4400000,74
+ESP_ACB,esp_zaragoza,Casademont Zaragoza,ZAR,Saragozza,Pabellon Principe Felipe,10744,#dc2626,#111827,,4800000,73
+ESP_ACB,esp_bilbao,Surne Bilbao Basket,BIL,Bilbao,Bilbao Arena,10014,#111827,#e2e8f0,,4300000,72
+ESP_ACB,esp_andorra,MoraBanc Andorra,AND,Andorra la Vella,Pavello Toni Marti,5000,#2563eb,#facc15,,4200000,71
+ESP_ACB,esp_breogan,Rio Breogan,BRE,Lugo,Pazo dos Deportes,5310,#38bdf8,#f8fafc,,3600000,69
+ESP_ACB,esp_girona,Basquet Girona,GIR,Girona,Pavello Fontajau,5500,#dc2626,#f8fafc,,3700000,69
+ESP_ACB,esp_granada,Coviran Granada,GRA,Granada,Palacio Municipal de Granada,9000,#dc2626,#111827,,3500000,68
+ESP_ACB,esp_lleida,Hiopos Lleida,LLE,Lleida,Espai Fruita Barris Nord,6100,#991b1b,#f8fafc,,3300000,67
+ESP_ACB,esp_coruna,Leyma Coruna,COR,A Coruna,Coliseum da Coruna,9300,#ea580c,#111827,,3300000,67
+GRE_GBL,gre_panathinaikos,Panathinaikos AKTOR,PAO,Atene,OAKA Altion,18300,#15803d,#f8fafc,EL,21000000,97
+GRE_GBL,gre_olympiacos,Olympiacos Piraeus,OLY,Pireo,Peace and Friendship Stadium,12000,#dc2626,#f8fafc,EL,20000000,96
+GRE_GBL,gre_aek,AEK Betsson BC,AEK,Atene,SUNEL Arena,9025,#facc15,#111827,EC,4800000,80
+GRE_GBL,gre_aris,Aris Midea,ARI,Salonicco,Alexandrio Melathron,5138,#facc15,#111827,EC,3800000,77
+GRE_GBL,gre_paok,PAOK mateco,PAOK,Salonicco,PAOK Sports Arena,8500,#111827,#f8fafc,,3400000,75
+GRE_GBL,gre_promitheas,Promitheas Patras,PRO,Patrasso,Dimitris Tofalos Arena,4200,#ea580c,#111827,,3600000,75
+GRE_GBL,gre_peristeri,Peristeri Domino's,PER,Atene,Andreas Papandreou Indoor Hall,4000,#1d4ed8,#facc15,,3200000,74
+GRE_GBL,gre_panionios,Panionios BC,PAN,Atene,Makis Liougas Hall,3500,#1d4ed8,#dc2626,,2900000,71
+GRE_GBL,gre_kolossos,Kolossos H Hotels,KOL,Rodi,Kallithea Palais des Sports,1400,#0284c7,#f8fafc,,2600000,69
+GRE_GBL,gre_karditsa,AS Karditsas,KAR,Karditsa,Giannis Bourousis Indoor Hall,3000,#1e3a8a,#f8fafc,,2400000,68
+GRE_GBL,gre_lavrio,Lavrio DHI,LAV,Lavrio,Lavrio Indoor Hall,1700,#1d4ed8,#facc15,,2300000,67
+GRE_GBL,gre_maroussi,Maroussi BC,MAR,Atene,Agios Thomas Indoor Hall,1700,#eab308,#111827,,2500000,68
+FRA_LNB,fra_monaco,AS Monaco Basket,MON,Principato di Monaco,Salle Gaston Medecin,5000,#dc2626,#f8fafc,EL,18500000,93
+FRA_LNB,fra_paris,Paris Basketball,PAR,Parigi,Adidas Arena,8000,#111827,#f8fafc,EL,12500000,88
+FRA_LNB,fra_asvel,LDLC ASVEL Villeurbanne,ASV,Lione-Villeurbanne,LDLC Arena,12523,#111827,#f8fafc,EL,11500000,87
+FRA_LNB,fra_bourg,JL Bourg-en-Bresse,BOU,Bourg-en-Bresse,Ekinox,3548,#dc2626,#f8fafc,EC,6400000,80
+FRA_LNB,fra_cholet,Cholet Basket,CHO,Cholet,La Meilleraie,5191,#dc2626,#f8fafc,,4800000,76
+FRA_LNB,fra_dijon,JDA Dijon Basket,DIJ,Digione,Palais des Sports Jean-Michel Geoffroy,4628,#111827,#f8fafc,,4900000,76
+FRA_LNB,fra_lemans,Le Mans Sarthe Basket,MSB,Le Mans,Antares,6023,#ea580c,#1d4ed8,,5000000,76
+FRA_LNB,fra_strasbourg,SIG Strasbourg,SIG,Strasburgo,Rhenus Sport,6200,#dc2626,#f8fafc,,5100000,76
+FRA_LNB,fra_nanterre,Nanterre 92,NAN,Nanterre,Palais des Sports Maurice Thorez,3000,#16a34a,#f8fafc,,4600000,75
+FRA_LNB,fra_nancy,SLUC Nancy Basket,NCY,Nancy,Palais des Sports Jean-Weille,6041,#dc2626,#f8fafc,,4300000,73
+FRA_LNB,fra_saint_quentin,Saint-Quentin BB,SQB,Saint-Quentin,Palais des Sports Pierre Ratte,3800,#1d4ed8,#f8fafc,,4100000,73
+FRA_LNB,fra_limoges,Limoges CSP,LIM,Limoges,Palais des Sports de Beaublanc,5516,#15803d,#f8fafc,,4500000,75
+FRA_LNB,fra_chalon,Elan Chalon,CHA,Chalon-sur-Saone,Le Colisee,4948,#dc2626,#f8fafc,,4200000,73
+FRA_LNB,fra_gravelines,BCM Gravelines-Dunkerque,BCM,Gravelines,Stades de Flandres,3000,#ea580c,#111827,,4100000,72
+FRA_LNB,fra_le_portel,ESSM Le Portel,POR,Le Portel,Le Chaudron,3500,#15803d,#f8fafc,,3400000,69
+FRA_LNB,fra_la_rochelle,Stade Rochelais Basket,LRO,La Rochelle,Salle Gaston Neveur,1677,#facc15,#111827,,3200000,68
+TUR_BSL,tur_fenerbahce,Fenerbahce Beko,FNB,Istanbul,Ulker Sports Arena,13059,#facc15,#1e3a8a,EL,21000000,96
+TUR_BSL,tur_efes,Anadolu Efes,EFE,Istanbul,Basketball Development Center,10000,#1d4ed8,#f8fafc,EL,19000000,94
+TUR_BSL,tur_besiktas,Besiktas Fibabanka,BJK,Istanbul,BJK Emlakjet Spor Kompleksi,3200,#111827,#f8fafc,EC,8200000,83
+TUR_BSL,tur_bahcesehir,Bahcesehir Koleji,BAH,Istanbul,Sinan Erdem Dome,16000,#dc2626,#1e3a8a,EC,8500000,82
+TUR_BSL,tur_turk_telekom,Turk Telekom Ankara,TTA,Ankara,Ankara Arena,10400,#0284c7,#f8fafc,EC,7200000,81
+TUR_BSL,tur_galatasaray,Galatasaray Ekmas,GAL,Istanbul,Basketball Development Center,10000,#dc2626,#facc15,,7400000,81
+TUR_BSL,tur_karsiyaka,Pinar Karsiyaka,KSK,Smirne,Mustafa Kemal Ataturk Arena,5000,#15803d,#dc2626,,6500000,79
+TUR_BSL,tur_tofas,Tofas Bursa,TOF,Bursa,Tofas Nilufer Spor Salonu,7500,#2563eb,#f8fafc,,5600000,77
+TUR_BSL,tur_petkim,Aliaga Petkimspor,PET,Smirne,Enka Spor Salonu,3000,#ea580c,#111827,,4800000,75
+TUR_BSL,tur_bursaspor,Bursaspor Yorsan,BUR,Bursa,Tofas Nilufer Spor Salonu,7500,#16a34a,#f8fafc,,4600000,74
+TUR_BSL,tur_manisa,Manisa Basket,MNS,Manisa,Muradiye Spor Salonu,3500,#dc2626,#111827,,4500000,73
+TUR_BSL,tur_darussafaka,Darussafaka Lassa,DAC,Istanbul,Volkswagen Arena,5240,#15803d,#111827,,4400000,74
+TUR_BSL,tur_buyukcekmece,Onvo Buyukcekmece,BUY,Istanbul,Gazanfer Bilge Spor Salonu,3000,#1d4ed8,#f8fafc,,3800000,71
+TUR_BSL,tur_merkezefendi,Yukatel Merkezefendi,MRK,Denizli,Pamukkale Universitesi Arena,3490,#7e22ce,#f8fafc,,3600000,70
+TUR_BSL,tur_mersin,Mersin Spor,MRS,Mersin,Servet Tazegul Spor Salonu,7500,#eab308,#1e3a8a,,3900000,71
+TUR_BSL,tur_yalovaspor,Yalovaspor Basketbol,YAL,Yalova,90. Yil Spor Salonu,2000,#16a34a,#dc2626,,3300000,69

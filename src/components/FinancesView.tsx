@@ -1,42 +1,60 @@
 import React from 'react';
 import {
+  ArrowRight,
+  Building2,
   Coins,
   Ticket,
-  TrendingUp,
   TrendingDown,
-  Wallet,
-  Building2,
+  TrendingUp,
   Users,
+  Wallet,
 } from 'lucide-react';
+import {
+  computeArenaMatchdayEconomics,
+  getTeamCash,
+  normalizeClubFacilities,
+} from '../engine/facilitiesEngine';
+import { BudgetAllocationCard } from './finances/BudgetAllocationCard';
+import { BoardBudgetRequestCard } from './finances/BoardBudgetRequestCard';
+import { LocalSponsorsCard } from './finances/LocalSponsorsCard';
+import { generateLocalSponsorOffers } from '../engine/localSponsorsEngine';
+import { getTeamBoardObjective } from '../engine/managerEngine';
+import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { computeStandings } from '../engine/seasonEngine';
+import { getPlayerBuyoutClause } from '../engine/transferEvaluationEngine';
 import { useGameStore } from '../store/gameStore';
-import { calculateWageBill } from '../engine/ratings';
-import { getPlayerBuyoutClause } from '../engine/scoutingEngine';
 import { CountryFlag, FormationBadge } from './CountryFlag';
 import { PageHeader } from './PageHeader';
 
-function formatCurrency(val: number): string {
-  return new Intl.NumberFormat('it-IT', {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  }).format(val);
-}
-
 export const FinancesView: React.FC = () => {
-  const { career, openPlayerProfile, upgradeFacility, selectSeasonSponsor } = useGameStore();
+  const {
+    career,
+    openPlayerProfile,
+    setActiveTab,
+    adjustBudgetAllocation,
+    signLocalSponsor,
+    requestBoardExtraBudget,
+  } = useGameStore();
   if (!career) return null;
 
   const userTeam = career.teams.find((t) => t.id === career.userTeamId)!;
-  const facilities = userTeam.facilities ?? {
-    arenaLevel: 1,
-    youthLevel: 1,
-    medicalLevel: 1,
-  };
-  const sponsorOptions = [
-    { name: 'Banco Nazionale Sport', bonus: Math.round(userTeam.budget * 0.08), desc: 'Sponsor solido e garantito' },
-    { name: 'TechArena Energia', bonus: Math.round(userTeam.budget * 0.11), desc: 'Main sponsor ad alto rendimento' },
-    { name: 'Gruppo Basket Italia', bonus: Math.round(userTeam.budget * 0.06), desc: 'Partner storico del club' },
-  ];
+  const clubCash = getTeamCash(userTeam);
+  const leagueId = userTeam.leagueId ?? 'ITA_LBA';
+  const facilities = normalizeClubFacilities(
+    userTeam.facilities,
+    leagueId,
+    userTeam.prestige
+  );
+
+  const standings = computeStandings(
+    career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
+    career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
+  );
+  const arenaEcon = computeArenaMatchdayEconomics({
+    team: userTeam,
+    standings,
+  });
+
   const wageBill = calculateWageBill(userTeam.roster);
   const staffBill = Object.values(userTeam.staff ?? {}).reduce(
     (sum, s) => sum + (s?.salary ?? 0),
@@ -44,68 +62,119 @@ export const FinancesView: React.FC = () => {
   );
   const totalPayroll = wageBill + staffBill;
   const freeCap = userTeam.budget - wageBill;
-  const capUsagePct = userTeam.budget > 0 ? Math.min(100, Math.round((wageBill / userTeam.budget) * 100)) : 0;
+  const capUsagePct =
+    userTeam.budget > 0
+      ? Math.min(100, Math.round((wageBill / userTeam.budget) * 100))
+      : 0;
 
-  // Calcolo entrate da biglietteria, sponsor e diritti TV
-  const userHomeGames = career.schedule.filter((g) => g.homeTeamId === userTeam.id);
+  const userHomeGames = career.schedule.filter(
+    (g) => g.homeTeamId === userTeam.id
+  );
   const homePlayed = userHomeGames.filter((g) => g.played).length;
   const homeRemaining = userHomeGames.filter((g) => !g.played).length;
 
-  const leagueId = userTeam.leagueId ?? 'ITA_LBA';
-  const avgTicketPrice =
-    leagueId === 'ITA_LBA'
-      ? 24
-      : leagueId === 'ITA_A2'
-        ? 15
-        : leagueId === 'ITA_B' || leagueId === 'ITA_B2'
-          ? 11
-          : 8;
-  const occupancyRate = Math.min(0.95, Math.max(0.45, 0.52 + (userTeam.prestige - 40) * 0.0065));
-  const avgAttendance = Math.round(userTeam.arenaCapacity * occupancyRate);
-  const revenuePerHomeGame = avgAttendance * avgTicketPrice;
-  const ticketRevenueEarned = revenuePerHomeGame * homePlayed;
-  const ticketRevenueProjected = revenuePerHomeGame * userHomeGames.length;
+  const earnedGate =
+    facilities.matchdayRevenueEarned > 0
+      ? facilities.matchdayRevenueEarned
+      : arenaEcon.gateRevenuePerGame * homePlayed;
+  const earnedHosp =
+    facilities.hospitalityRevenueEarned > 0
+      ? facilities.hospitalityRevenueEarned
+      : arenaEcon.hospitalityRevenuePerGame * homePlayed;
+  const matchdayEarnedTotal = earnedGate + earnedHosp;
+
+  const perGameGross =
+    arenaEcon.gateRevenuePerGame + arenaEcon.hospitalityRevenuePerGame;
+  const matchdayRemainingProjected = perGameGross * homeRemaining;
+  const matchdayProjectedTotal = matchdayEarnedTotal + matchdayRemainingProjected;
+
+  const activeLocalSponsors = userTeam.localSponsors ?? [];
+  const localSponsorsUpfrontTotal = activeLocalSponsors.reduce(
+    (sum, s) => sum + s.upfrontCash,
+    0
+  );
+  const availableLocalSponsorOffers = generateLocalSponsorOffers({
+    team: userTeam,
+    standings,
+    seasonYear: career.seasonYear,
+  });
+  const currentBoardObjective =
+    career.boardObjective ?? getTeamBoardObjective(userTeam.prestige);
 
   const sponsorAndTv =
     Math.round(userTeam.budget * 0.62) +
-    (userTeam.euroCup === 'EL' ? 650000 : userTeam.euroCup === 'EC' ? 220000 : 0);
-  const projectedTotalIncome = ticketRevenueProjected + sponsorAndTv;
+    (facilities.sponsorAnnualBonus ?? 0) +
+    localSponsorsUpfrontTotal +
+    (userTeam.euroCup === 'EL'
+      ? 650_000
+      : userTeam.euroCup === 'EC'
+      ? 220_000
+      : 0);
+  const projectedTotalIncome = matchdayProjectedTotal + sponsorAndTv;
   const netBalance = projectedTotalIncome - totalPayroll;
 
   const sortedRoster = [...userTeam.roster].sort((a, b) => b.salary - a.salary);
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
-      {/* Header */}
       <PageHeader
         eyebrow="Area Economica"
         title="Finanze & Contratti"
         subtitle={`Bilancio di ${userTeam.name} • Stagione ${career.seasonYear}/${career.seasonYear + 1}`}
         right={
-          <div className="fm-subcard px-4 py-2 rounded-xl text-xs text-slate-300">
-            Palazzetto: <b className="text-white">{userTeam.arena}</b> ({userTeam.arenaCapacity.toLocaleString('it-IT')} posti)
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('facilities')}
+            className="fm-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs cursor-pointer"
+          >
+            <Building2 className="w-4 h-4" />
+            Gestisci Club &amp; Strutture
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         }
       />
 
       {/* Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+        <div className="fm-card rounded-2xl p-4 border border-amber-500/25">
+          <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
+            <span>Cassa Liquida Club</span>
+            <Coins className="w-4 h-4 text-amber-400" />
+          </div>
+          <div className="text-xl font-black font-mono text-amber-300">
+            {formatEuro(clubCash)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-2">
+            Buyout, bonus alla firma e strutture
+          </div>
+        </div>
+
         <div className="fm-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
             <span>Saldo / Margine Disponibile</span>
-            <Wallet className={`w-4 h-4 ${freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'}`} />
+            <Wallet
+              className={`w-4 h-4 ${
+                freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'
+              }`}
+            />
           </div>
-          <div className={`text-xl font-black ${freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-            {formatCurrency(freeCap)}
+          <div
+            className={`text-xl font-black font-mono ${
+              freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'
+            }`}
+          >
+            {formatEuro(freeCap)}
           </div>
           <div className="mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden">
             <div
-              className={`h-full ${capUsagePct > 95 ? 'bg-red-500' : 'bg-orange-500'}`}
+              className={`h-full ${
+                capUsagePct > 95 ? 'bg-red-500' : 'bg-orange-500'
+              }`}
               style={{ width: `${capUsagePct}%` }}
             />
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            Budget Roster: {formatCurrency(userTeam.budget)} ({capUsagePct}% usato)
+            Budget Roster: {formatEuro(userTeam.budget)} ({capUsagePct}% usato)
           </div>
         </div>
 
@@ -114,49 +183,89 @@ export const FinancesView: React.FC = () => {
             <span>Monte Ingaggi Totale</span>
             <TrendingDown className="w-4 h-4 text-orange-400" />
           </div>
-          <div className="text-xl font-black text-white">{formatCurrency(totalPayroll)}</div>
+          <div className="text-xl font-black font-mono text-white">
+            {formatEuro(totalPayroll)}
+          </div>
           <div className="text-[11px] text-slate-400 mt-2">
-            Giocatori: <b className="text-slate-200">{formatCurrency(wageBill)}</b>
+            Giocatori: <b className="text-slate-200">{formatEuro(wageBill)}</b>
           </div>
           <div className="text-[11px] text-slate-400">
-            Staff Tecnico: <b className="text-slate-200">{formatCurrency(staffBill)}</b>
+            Staff Tecnico:{' '}
+            <b className="text-slate-200">{formatEuro(staffBill)}</b>
           </div>
         </div>
 
         <div className="fm-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
-            <span>Entrate Biglietteria</span>
+            <span>Ricavi Arena &amp; Biglietteria</span>
             <Ticket className="w-4 h-4 text-sky-400" />
           </div>
-          <div className="text-xl font-black text-sky-300">
-            {formatCurrency(ticketRevenueEarned)}
+          <div className="text-xl font-black font-mono text-sky-300">
+            {formatEuro(matchdayEarnedTotal)}
           </div>
           <div className="text-[11px] text-slate-400 mt-2">
-            Incassate su {homePlayed} gare in casa ({avgAttendance.toLocaleString('it-IT')} sp./gara)
+            {homePlayed} gare in casa • Media{' '}
+            {arenaEcon.expectedAttendance.toLocaleString('it-IT')} sp. (
+            {Math.round(arenaEcon.occupancyRate * 100)}%)
           </div>
           <div className="text-[11px] text-slate-400">
-            Proiezione annua ({homePlayed + homeRemaining} gare):{' '}
-            <b className="text-slate-200">{formatCurrency(ticketRevenueProjected)}</b>
+            Proiezione annua:{' '}
+            <b className="text-slate-200">{formatEuro(matchdayProjectedTotal)}</b>
           </div>
         </div>
 
         <div className="fm-card rounded-2xl p-4">
           <div className="flex items-center justify-between text-xs text-slate-400 mb-1">
             <span>Bilancio Previsionale</span>
-            <TrendingUp className={`w-4 h-4 ${netBalance >= 0 ? 'text-emerald-400' : 'text-amber-400'}`} />
+            <TrendingUp
+              className={`w-4 h-4 ${
+                netBalance >= 0 ? 'text-emerald-400' : 'text-amber-400'
+              }`}
+            />
           </div>
-          <div className={`text-xl font-black ${netBalance >= 0 ? 'text-emerald-400' : 'text-amber-300'}`}>
+          <div
+            className={`text-xl font-black font-mono ${
+              netBalance >= 0 ? 'text-emerald-400' : 'text-amber-300'
+            }`}
+          >
             {netBalance >= 0 ? '+' : ''}
-            {formatCurrency(netBalance)}
+            {formatEuro(netBalance)}
           </div>
           <div className="text-[11px] text-slate-400 mt-2">
-            Sponsor & Diritti TV: <b className="text-slate-200">{formatCurrency(sponsorAndTv)}</b>
+            Sponsor &amp; Diritti TV:{' '}
+            <b className="text-slate-200">{formatEuro(sponsorAndTv)}</b>
           </div>
           <div className="text-[11px] text-slate-400">
-            Prezzo medio biglietto: <b className="text-slate-200">€{avgTicketPrice}</b>
+            Biglietto attuale: <b className="text-slate-200">€{arenaEcon.ticketPrice}</b>{' '}
+            ({arenaEcon.atmosphereLabel})
           </div>
         </div>
       </div>
+
+      {/* Slider FM Cassa <-> Budget Ingaggi */}
+      <BudgetAllocationCard
+        clubCash={clubCash}
+        wageBudget={userTeam.budget}
+        wageBill={wageBill}
+        onApplyAllocation={adjustBudgetAllocation}
+      />
+
+      {/* Consorzio & Imprenditori Locali (3 slot annuali) */}
+      <LocalSponsorsCard
+        activeSponsors={activeLocalSponsors}
+        availableOffers={availableLocalSponsorOffers}
+        onSignSponsor={signLocalSponsor}
+      />
+
+      {/* Richiesta Extra-Budget alla Proprietà (1x a stagione) */}
+      <BoardBudgetRequestCard
+        boardConfidence={career.boardConfidence ?? 72}
+        currentObjective={currentBoardObjective}
+        alreadyRequestedThisSeason={
+          userTeam.lastBudgetRequestSeasonYear === career.seasonYear
+        }
+        onRequestExtraBudget={requestBoardExtraBudget}
+      />
 
       {/* Breakdown Ricavi & Costi */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -167,22 +276,34 @@ export const FinancesView: React.FC = () => {
           </div>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Biglietteria Maturata ({homePlayed} gare casalinghe)</span>
-              <span className="font-bold text-emerald-400">{formatCurrency(ticketRevenueEarned)}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Biglietteria Residua ({homeRemaining} gare casalinghe)</span>
-              <span className="font-semibold text-slate-200">
-                {formatCurrency(revenuePerHomeGame * homeRemaining)}
+              <span className="text-slate-300">
+                Botteghino &amp; Store Maturati ({homePlayed} gare)
+              </span>
+              <span className="font-bold font-mono text-emerald-400">
+                {formatEuro(matchdayEarnedTotal)}
               </span>
             </div>
             <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Sponsorizzazioni, Merchandising & Diritti TV</span>
-              <span className="font-semibold text-slate-200">{formatCurrency(sponsorAndTv)}</span>
+              <span className="text-slate-300">
+                Proiezione Gare Casalinghe Residue ({homeRemaining} gare)
+              </span>
+              <span className="font-semibold font-mono text-slate-200">
+                {formatEuro(matchdayRemainingProjected)}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/70">
+              <span className="text-slate-300">
+                Sponsorizzazioni, Main Sponsor &amp; Diritti TV
+              </span>
+              <span className="font-semibold font-mono text-slate-200">
+                {formatEuro(sponsorAndTv)}
+              </span>
             </div>
             <div className="flex justify-between pt-1 font-bold text-white">
               <span>Totale Entrate Previste</span>
-              <span className="text-emerald-400">{formatCurrency(projectedTotalIncome)}</span>
+              <span className="font-mono text-emerald-400">
+                {formatEuro(projectedTotalIncome)}
+              </span>
             </div>
           </div>
         </div>
@@ -190,26 +311,41 @@ export const FinancesView: React.FC = () => {
         <div className="fm-card rounded-2xl p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-400">
             <Building2 className="w-4 h-4" />
-            Riepilogo Uscite & Staff
+            Riepilogo Uscite &amp; Impianti
           </div>
           <div className="space-y-1.5 text-xs">
             <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Ingaggi Prima Squadra ({userTeam.roster.length} giocatori)</span>
-              <span className="font-bold text-orange-300">{formatCurrency(wageBill)}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Ingaggi Staff Tecnico & Medico</span>
-              <span className="font-semibold text-slate-200">{formatCurrency(staffBill)}</span>
-            </div>
-            <div className="flex justify-between py-1 border-b border-slate-800/70">
-              <span className="text-slate-300">Margine Residuo su Budget Roster</span>
-              <span className={`font-bold ${freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                {formatCurrency(freeCap)}
+              <span className="text-slate-300">
+                Ingaggi Prima Squadra ({userTeam.roster.length} giocatori)
+              </span>
+              <span className="font-bold font-mono text-orange-300">
+                {formatEuro(wageBill)}
               </span>
             </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/70">
+              <span className="text-slate-300">Ingaggi Staff Tecnico &amp; Medico</span>
+              <span className="font-semibold font-mono text-slate-200">
+                {formatEuro(staffBill)}
+              </span>
+            </div>
+            <div className="flex justify-between py-1 border-b border-slate-800/70">
+              <span className="text-slate-300">
+                Livello Impianti (Arena {facilities.arenaLevel} • Campi{' '}
+                {facilities.trainingLevel} • Med {facilities.medicalLevel})
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveTab('facilities')}
+                className="font-bold text-sky-400 hover:text-sky-300 underline cursor-pointer"
+              >
+                Apri Strutture →
+              </button>
+            </div>
             <div className="flex justify-between pt-1 font-bold text-white">
-              <span>Totale Costi Annui</span>
-              <span className="text-orange-400">{formatCurrency(totalPayroll)}</span>
+              <span>Totale Costi Annui Stipendi</span>
+              <span className="font-mono text-orange-400">
+                {formatEuro(totalPayroll)}
+              </span>
             </div>
           </div>
         </div>
@@ -244,7 +380,8 @@ export const FinancesView: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-800/60">
               {sortedRoster.map((p) => {
-                const share = wageBill > 0 ? ((p.salary / wageBill) * 100).toFixed(1) : '0.0';
+                const share =
+                  wageBill > 0 ? ((p.salary / wageBill) * 100).toFixed(1) : '0.0';
                 const buyout = getPlayerBuyoutClause(p);
                 return (
                   <tr key={p.id} className="hover:bg-slate-800/40">
@@ -257,29 +394,36 @@ export const FinancesView: React.FC = () => {
                         >
                           {p.firstName} {p.lastName}
                         </button>
-                        <FormationBadge isItalianFormation={p.isItalianFormation} />
+                        <FormationBadge
+                          isItalianFormation={p.isItalianFormation}
+                          formationCountry={p.formationCountry}
+                          nationality={p.nationality}
+                          naturalizedNationality={p.naturalizedNationality}
+                        />
                       </div>
                     </td>
                     <td className="py-2.5 px-2 text-center font-semibold text-slate-300">
                       {p.primaryPosition}
                     </td>
-                    <td className="py-2.5 px-2 text-center text-slate-400">{p.age}</td>
+                    <td className="py-2.5 px-2 text-center text-slate-400">
+                      {p.age}
+                    </td>
                     <td className="py-2.5 px-2 text-center font-extrabold text-orange-400">
                       {p.overall}
                     </td>
                     <td className="py-2.5 px-3 text-slate-300">
                       {p.promisedRole ?? 'Giocatore di rotazione'}
                     </td>
-                    <td className="py-2.5 px-3 text-right font-bold text-emerald-300 tabular-nums">
-                      {formatCurrency(p.salary)}
+                    <td className="py-2.5 px-3 text-right font-bold font-mono text-emerald-300 tabular-nums">
+                      {formatEuro(p.salary)}
                     </td>
                     <td className="py-2.5 px-2 text-center text-slate-300">
                       {career.seasonYear + p.contractYears} ({p.contractYears}a)
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-400 tabular-nums">
-                      {formatCurrency(buyout)}
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-400 tabular-nums">
+                      {formatEuro(buyout)}
                     </td>
-                    <td className="py-2.5 px-3 text-right text-slate-300 tabular-nums">
+                    <td className="py-2.5 px-3 text-right font-mono text-slate-300 tabular-nums">
                       {share}%
                     </td>
                   </tr>
@@ -287,88 +431,6 @@ export const FinancesView: React.FC = () => {
               })}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* Strutture Club & Sponsor Stagionale */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="fm-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-400">
-              <Building2 className="w-4 h-4" />
-              Strutture Club (Livelli 1–5)
-            </div>
-            <span className="text-[11px] text-slate-400">Investi il budget libero</span>
-          </div>
-          <div className="space-y-2.5 text-xs">
-            {(
-              [
-                ['arenaLevel', 'Palazzetto & Biglietteria (+12% capienza)', facilities.arenaLevel],
-                ['youthLevel', 'Settore Giovanile U19 (migliori prospetti)', facilities.youthLevel],
-                ['medicalLevel', 'Centro Medico & Recupero (-infortuni)', facilities.medicalLevel],
-              ] as const
-            ).map(([key, label, lvl]) => {
-              const cost = lvl * 180000;
-              return (
-                <div key={key} className="fm-subcard rounded-xl p-3 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-bold text-white">{label}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
-                      Livello attuale: <b className="text-orange-400">{lvl}/5</b>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => upgradeFacility(key)}
-                    disabled={lvl >= 5}
-                    className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 disabled:opacity-40 text-sky-300 font-bold shrink-0 cursor-pointer"
-                  >
-                    {lvl >= 5 ? 'Max' : `Potenzia (${formatCurrency(cost)})`}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="fm-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
-              <Coins className="w-4 h-4" />
-              Sponsor Principale di Stagione
-            </div>
-          </div>
-          {facilities.sponsorName ? (
-            <div className="fm-subcard rounded-xl p-4 space-y-1">
-              <div className="text-xs font-bold uppercase text-emerald-400">Accordo Attivo</div>
-              <div className="text-base font-black text-white">{facilities.sponsorName}</div>
-              <div className="text-xs text-slate-300">
-                Contributo incassato al budget:{' '}
-                <b className="text-emerald-400">
-                  {formatCurrency(facilities.sponsorAnnualBonus ?? 0)}
-                </b>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2.5 text-xs">
-              {sponsorOptions.map((sp) => (
-                <div key={sp.name} className="fm-subcard rounded-xl p-3 flex items-center justify-between gap-3">
-                  <div>
-                    <div className="font-bold text-white">{sp.name}</div>
-                    <div className="text-[11px] text-slate-400">
-                      {sp.desc} • Bonus:{' '}
-                      <b className="text-emerald-400">{formatCurrency(sp.bonus)}</b>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => selectSeasonSponsor(sp.name, sp.bonus)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shrink-0 cursor-pointer"
-                  >
-                    Firma
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </div>

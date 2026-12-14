@@ -2,11 +2,13 @@ import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Briefcase,
   Building2,
   CheckCheck,
   Inbox,
   Mail,
   MailOpen,
+  Megaphone,
   MessageSquare,
   Scale,
   Stethoscope,
@@ -48,6 +50,16 @@ const CATEGORY_META: Record<
     label: 'Lega',
     badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
     icon: Scale,
+  },
+  tifosi: {
+    label: 'Tifosi & Arena',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    icon: Megaphone,
+  },
+  sponsor: {
+    label: 'Sponsor & Media',
+    badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+    icon: Briefcase,
   },
 };
 
@@ -104,6 +116,8 @@ export const MessagesView: React.FC = () => {
                   ['dirigenza', 'Dirigenza'],
                   ['vice', 'Vice'],
                   ['staff', 'Staff'],
+                  ['tifosi', 'Tifosi'],
+                  ['sponsor', 'Sponsor'],
                   ['mercato', 'Mercato'],
                   ['lega', 'Lega'],
                 ] as const

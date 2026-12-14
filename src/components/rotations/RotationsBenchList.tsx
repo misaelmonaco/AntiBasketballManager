@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowUp, GripVertical, Minus, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, Lock, Minus, Plus, Unlock } from 'lucide-react';
 import { Player, Position } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 
@@ -19,6 +19,7 @@ interface RotationsBenchListProps {
   onMoveBenchOrder: (playerId: string, dir: 'up' | 'down') => void;
   onOpenProfile: (playerId: string) => void;
   onUpdateMinutes: (playerId: string, minutes: number) => void;
+  onToggleRotationLock: (playerId: string) => void;
   onAssignToStarterSlot: (playerId: string, pos: Position) => void;
   onSwapPlayers: (idA: string, idB: string) => void;
 }
@@ -39,6 +40,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
   onMoveBenchOrder,
   onOpenProfile,
   onUpdateMinutes,
+  onToggleRotationLock,
   onAssignToStarterSlot,
   onSwapPlayers,
 }) => {
@@ -148,7 +150,12 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                       >
                         {p.firstName} {p.lastName}
                       </button>
-                      <FormationBadge isItalianFormation={p.isItalianFormation} />
+                      <FormationBadge
+                        isItalianFormation={p.isItalianFormation}
+                        formationCountry={p.formationCountry}
+                        nationality={p.nationality}
+                        naturalizedNationality={p.naturalizedNationality}
+                      />
                       {isMoveTarget && (
                         <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-bold">
                           Clicca per scambiare
@@ -210,6 +217,26 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
 
                   {p.injuryWeeks === 0 && (
                     <>
+                      <button
+                        type="button"
+                        onClick={() => onToggleRotationLock(p.id)}
+                        title={
+                          p.rotationLocked
+                            ? 'Sblocca rotazione (oggi protetta dal bilanciamento automatico)'
+                            : 'Blocca slot e minutaggio durante il bilanciamento automatico'
+                        }
+                        className={`p-1.5 rounded-lg border cursor-pointer transition-colors ${
+                          p.rotationLocked
+                            ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                            : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-400 hover:text-slate-200'
+                        }`}
+                      >
+                        {p.rotationLocked ? (
+                          <Lock className="w-3.5 h-3.5" />
+                        ) : (
+                          <Unlock className="w-3.5 h-3.5" />
+                        )}
+                      </button>
                       <button
                         type="button"
                         onClick={() => onToggleSelectMove(p.id)}

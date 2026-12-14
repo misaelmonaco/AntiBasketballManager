@@ -1,6 +1,7 @@
 import React from 'react';
 import { BarChart3 } from 'lucide-react';
 import { Team } from '../../types';
+import { getCombinedSeasonStats } from '../../engine/careerStatsUtils';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 
 export type LeaderCategory = 'ppg' | 'rpg' | 'apg' | 'pir';
@@ -68,17 +69,22 @@ export const LeagueLeadersPanel: React.FC<LeagueLeadersPanelProps> = ({
           <tbody className="divide-y divide-slate-800/60">
             {teams
               .flatMap((t) => t.roster.map((p) => ({ player: p, team: t })))
-              .filter(({ player }) => player.seasonStats.gamesPlayed > 0)
-              .map(({ player, team }) => {
-                const gp = player.seasonStats.gamesPlayed;
+              .map(({ player, team }) => ({
+                player,
+                team,
+                combined: getCombinedSeasonStats(player),
+              }))
+              .filter(({ combined }) => combined.gamesPlayed > 0)
+              .map(({ player, team, combined }) => {
+                const gp = combined.gamesPlayed;
                 return {
                   player,
                   team,
                   gp,
-                  ppg: player.seasonStats.points / gp,
-                  rpg: player.seasonStats.rebounds / gp,
-                  apg: player.seasonStats.assists / gp,
-                  pir: player.seasonStats.pir / gp,
+                  ppg: combined.points / gp,
+                  rpg: combined.rebounds / gp,
+                  apg: combined.assists / gp,
+                  pir: combined.pir / gp,
                 };
               })
               .sort((a, b) => b[leaderCat] - a[leaderCat])
@@ -100,7 +106,12 @@ export const LeagueLeadersPanel: React.FC<LeagueLeadersPanelProps> = ({
                       >
                         {row.player.firstName} {row.player.lastName}
                       </button>
-                      <FormationBadge isItalianFormation={row.player.isItalianFormation} />
+                      <FormationBadge
+                        isItalianFormation={row.player.isItalianFormation}
+                        formationCountry={row.player.formationCountry}
+                        nationality={row.player.nationality}
+                        naturalizedNationality={row.player.naturalizedNationality}
+                      />
                     </div>
                   </td>
                   <td className="py-2.5 px-3 text-slate-300 font-medium">{row.team.shortName}</td>

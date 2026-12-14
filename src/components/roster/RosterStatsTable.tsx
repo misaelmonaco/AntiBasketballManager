@@ -124,7 +124,12 @@ export const RosterStatsTable: React.FC<{
                     >
                       {p.firstName[0]}. {p.lastName}
                     </button>
-                    <FormationBadge isItalianFormation={p.isItalianFormation} />
+                    <FormationBadge
+                      isItalianFormation={p.isItalianFormation}
+                      formationCountry={p.formationCountry}
+                      nationality={p.nationality}
+                      naturalizedNationality={p.naturalizedNationality}
+                    />
                   </div>
                 </td>
                 <td className="py-2.5 px-2 font-semibold text-slate-300">{p.primaryPosition}</td>

@@ -1,7 +1,10 @@
 import {
   CourtActionType,
   CustomPlay,
+  CustomPlayFrequency,
+  CustomPlaySituation,
   CustomPlayStep,
+  DefenseType,
   PlayPassAction,
   PlayPassStyle,
   PlayPoint,
@@ -734,7 +737,77 @@ export function migrateCustomPlay(
     passes,
     shooterRole: isValidRole(raw.shooterRole) ? raw.shooterRole : 'SG',
     shotStyle: isValidShotStyle(raw.shotStyle) ? raw.shotStyle : 'auto',
+    situation:
+      raw.situation === 'vs_man' || raw.situation === 'vs_zone' || raw.situation === 'clutch'
+        ? raw.situation
+        : 'any',
+    frequency:
+      raw.frequency === 'low' || raw.frequency === 'high' ? raw.frequency : 'normal',
+    stats: raw.stats
+      ? {
+          possessions: Math.max(0, Math.round(raw.stats.possessions ?? 0)),
+          scoringPossessions: Math.max(0, Math.round(raw.stats.scoringPossessions ?? 0)),
+          points: Math.max(0, Math.round(raw.stats.points ?? 0)),
+        }
+      : { possessions: 0, scoringPossessions: 0, points: 0 },
   });
+}
+
+export function pickSituationalCustomPlay(params: {
+  plays: CustomPlay[];
+  opponentDefense: DefenseType;
+  quarter: number;
+  clockRemaining: number;
+  scoreDiff: number;
+}): CustomPlay | undefined {
+  const activePlays = params.plays.filter((p) => p.active);
+  if (activePlays.length === 0) return undefined;
+
+  const isZone =
+    params.opponentDefense.startsWith('Zona') || params.opponentDefense === 'Box-and-One';
+  const isClutch =
+    params.quarter >= 4 && params.clockRemaining <= 180 && Math.abs(params.scoreDiff) <= 8;
+
+  const eligible = activePlays.filter((p) => {
+    const sit: CustomPlaySituation = p.situation ?? 'any';
+    if (sit === 'clutch') return isClutch;
+    if (sit === 'vs_zone') return isZone;
+    if (sit === 'vs_man') return !isZone;
+    return true;
+  });
+
+  if (eligible.length === 0) return undefined;
+
+  const freqWeight = (f?: CustomPlayFrequency) =>
+    f === 'high' ? 4 : f === 'low' ? 1 : 2.2;
+
+  const hasClutchPlay = isClutch && eligible.some((p) => p.situation === 'clutch');
+  const hasHighFreq = eligible.some((p) => p.frequency === 'high');
+  const triggerProb = hasClutchPlay
+    ? 0.75
+    : hasHighFreq
+    ? 0.52
+    : eligible.every((p) => p.frequency === 'low')
+    ? 0.22
+    : 0.36;
+
+  if (Math.random() >= triggerProb) return undefined;
+
+  const weights = eligible.map((p) => {
+    let w = freqWeight(p.frequency);
+    if (isClutch && p.situation === 'clutch') w *= 2.5;
+    else if (isZone && p.situation === 'vs_zone') w *= 1.8;
+    else if (!isZone && p.situation === 'vs_man') w *= 1.5;
+    return w;
+  });
+
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * totalW;
+  for (let i = 0; i < eligible.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return eligible[i];
+  }
+  return eligible[eligible.length - 1];
 }
 
 export function parseImportedCustomPlaysJson(rawJson: string): {

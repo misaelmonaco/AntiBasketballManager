@@ -1,8 +1,5 @@
 import React from 'react';
 import {
-  Play,
-  AlertTriangle,
-  CheckCircle2,
   Newspaper,
   Wallet,
   Trophy,
@@ -20,22 +17,28 @@ import {
   formatEuro,
   validateRoster6Plus6,
 } from '../engine/ratings';
+import { formatItalianDate } from '../engine/calendarUtils';
+import { getNextUserEuroMatch } from '../engine/competitionsEngine';
 import { computeStandings, getNextPlayoffGameTeams } from '../engine/seasonEngine';
 import {
   OfficeManagerConfidenceBar,
   OfficeOffseasonBanner,
+  OfficePendingDilemmaBanner,
   OfficeRegulationBanner,
   OfficeSeasonFinishedBanner,
 } from './office/OfficeBanners';
+import { OfficeMatchdayHeroCard } from './office/OfficeMatchdayHeroCard';
 
 export const OfficeView: React.FC = () => {
   const {
     career,
     startUserMatch,
-    startNextSeason,
+    requestStartNextSeason,
     startRegularSeasonFromOffseason,
     openRosterComplianceModal,
+    openPreMatchModal,
     openChatModal,
+    resolveMessageChoice,
     dismissRegulationAlert,
     setActiveTab,
     setToast,
@@ -43,9 +46,10 @@ export const OfficeView: React.FC = () => {
   if (!career) return null;
 
   const userTeam = career.teams.find((t) => t.id === career.userTeamId)!;
+  const nextEuro = getNextUserEuroMatch(career);
   const validation = validateRoster6Plus6(
     userTeam.roster,
-    userTeam.leagueId,
+    nextEuro ? 'EUR_REST' : userTeam.leagueId,
     userTeam.lbaRosterFormat
   );
   const wageBill = calculateWageBill(userTeam.roster);
@@ -61,7 +65,14 @@ export const OfficeView: React.FC = () => {
   let isHome = true;
   let matchLabel = `Giornata ${career.currentRound} • Regular Season`;
 
-  if (career.phase === 'regular') {
+  if (nextEuro) {
+    isHome = nextEuro.match.homeTeamId === userTeam.id;
+    const oppId = isHome ? nextEuro.match.awayTeamId : nextEuro.match.homeTeamId;
+    nextOpponent = career.teams.find((t) => t.id === oppId) ?? null;
+    const grpLabel = nextEuro.match.group ? ` • Gir. ${nextEuro.match.group}` : '';
+    const dateLabel = nextEuro.match.date ? ` • ${formatItalianDate(nextEuro.match.date)}` : '';
+    matchLabel = `${nextEuro.compName}${grpLabel} • Giornata ${nextEuro.match.round}${dateLabel}`;
+  } else if (career.phase === 'regular') {
     const g = career.schedule.find(
       (x) =>
         x.round === career.currentRound &&
@@ -95,64 +106,88 @@ export const OfficeView: React.FC = () => {
 
   const leagueLabel =
     LEAGUES.find((l) => l.id === userTeam.leagueId)?.name ?? 'Serie A LBA';
+  const capPct = Math.min(100, Math.round((wageBill / Math.max(1, userTeam.budget)) * 100));
 
   return (
-    <div className="p-6 space-y-5 overflow-y-auto h-full tactical-grid-bg">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+    <div className="p-6 space-y-5 overflow-y-auto h-full">
+      {/* Club Command Banner */}
+      <div className="fm-panel rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-4 relative overflow-hidden">
+        <img
+          src="/images/scenes/office-hero.jpg"
+          alt="Ufficio Tecnico Coach"
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b15]/92 via-[#070b15]/70 to-[#070b15]/88" />
+        <div
+          className="pointer-events-none absolute inset-y-0 left-0 w-1.5 z-10"
+          style={{
+            background: `linear-gradient(180deg, ${userTeam.primaryColor}, ${userTeam.secondaryColor})`,
+          }}
+        />
+        <div className="flex items-center gap-4 pl-1 relative z-10">
           <ClubBadge
             shortName={userTeam.shortName}
             primaryColor={userTeam.primaryColor}
             secondaryColor={userTeam.secondaryColor}
-            size="md"
+            size="lg"
           />
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
               {leagueLabel} • Stagione {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)}
             </div>
-            <h1 className="text-2xl font-black text-white tracking-tight">
+            <h1 className="font-display text-2xl font-bold text-white tracking-tight">
               Ufficio Tecnico — {userTeam.name}
             </h1>
+            <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
+              <MapPin className="w-3 h-3 text-slate-500" />
+              <span>
+                {userTeam.arena} ({userTeam.arenaCapacity.toLocaleString('it-IT')} posti)
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 relative z-10">
           <button
             type="button"
             onClick={() => openChatModal({ channel: 'player' })}
-            className="px-3 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/35 text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 h-8 rounded-lg bg-[#1d222e] hover:bg-[#252b3a] border border-[rgba(238,240,245,0.08)] text-xs font-medium text-[#eef0f5] flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <MessageSquare className="w-3.5 h-3.5" />
-            Chat Giocatori
+            <MessageSquare strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8]" />
+            Spogliatoio
           </button>
           <button
             type="button"
             onClick={() => openChatModal({ channel: 'board' })}
-            className="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 text-xs font-bold text-amber-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 h-8 rounded-lg bg-[#1d222e] hover:bg-[#252b3a] border border-[rgba(238,240,245,0.08)] text-xs font-medium text-[#eef0f5] flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Building2 className="w-3.5 h-3.5" />
+            <Building2 strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8]" />
             Dirigenza
           </button>
           <button
             type="button"
             onClick={() => openChatModal({ channel: 'media' })}
-            className="px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 text-xs font-bold text-emerald-300 flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="px-3 h-8 rounded-lg bg-[#1d222e] hover:bg-[#252b3a] border border-[rgba(238,240,245,0.08)] text-xs font-medium text-[#eef0f5] flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Mic className="w-3.5 h-3.5" />
-            Media
+            <Mic strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8]" />
+            Sala Stampa
           </button>
 
-          <div className="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs flex items-center gap-2">
-            <span className="text-slate-400">Classifica:</span>
-            <span className="text-base font-black text-orange-400 tabular-nums">{userRank}°</span>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('standings')}
+            className="px-3 h-8 rounded-lg bg-[#0f1218] hover:bg-[#1d222e] border border-[rgba(238,240,245,0.08)] text-xs flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <span className="text-[#7a8296]">Posizione:</span>
+            <span className="font-broadcast text-lg font-semibold text-orange-400 leading-none tabular-nums">
+              {userRank}°
+            </span>
+          </button>
 
           {career.phase === 'finished' && career.championTeamId && (
-            <div className="px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-sm font-bold flex items-center gap-2">
-              <Trophy className="w-4 h-4" />
-              Campione:{' '}
-              {career.teams.find((t) => t.id === career.championTeamId)?.name}
+            <div className="px-3 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium flex items-center gap-2">
+              <Trophy strokeWidth={1.5} className="w-3.5 h-3.5" />
+              Campione: {career.teams.find((t) => t.id === career.championTeamId)?.name}
             </div>
           )}
         </div>
@@ -184,235 +219,63 @@ export const OfficeView: React.FC = () => {
         <OfficeSeasonFinishedBanner
           career={career}
           userLeagueId={userLeagueId}
-          onStartNextSeason={() => void startNextSeason()}
+          onStartNextSeason={() => void requestStartNextSeason()}
         />
       )}
 
       <OfficeManagerConfidenceBar career={career} userTeam={userTeam} />
 
-      {/* Top Row: Broadcast Matchday Hero + Finances */}
+      <OfficePendingDilemmaBanner
+        career={career}
+        onOpenMessages={() => setActiveTab('messages')}
+        onResolveChoice={resolveMessageChoice}
+      />
+
+      {/* Top Row: Matchday Hero + Finances */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Broadcast Matchday Hero Card */}
-        <div className="lg:col-span-2 fm-panel rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <span className="text-[11px] font-black uppercase tracking-wider text-orange-300 bg-orange-500/15 px-3 py-1 rounded-lg border border-orange-500/30">
-                {matchLabel}
-              </span>
-              {validation.valid ? (
-                <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/25">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Referto Valido ({validation.itaCount} ITA / {validation.foreignCount} STR)
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5 text-xs font-bold text-red-400 bg-red-500/10 px-2.5 py-1 rounded-lg border border-red-500/25">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  Referto non conforme
-                </span>
-              )}
-            </div>
-
-            {nextOpponent ? (
-              (() => {
-                const homeTeam = isHome ? userTeam : nextOpponent;
-                const awayTeam = isHome ? nextOpponent : userTeam;
-                return (
-                  <div className="relative overflow-hidden bg-slate-950/90 border border-white/15 rounded-2xl p-5 my-2 shadow-2xl">
-                    {/* Diagonal FM20 split between Home & Away club colors */}
-                    <div
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-20"
-                      style={{
-                        clipPath: 'polygon(0 0, 100% 0, 82% 100%, 0% 100%)',
-                        background: `linear-gradient(135deg, ${homeTeam.primaryColor}, transparent)`,
-                      }}
-                    />
-                    <div
-                      className="pointer-events-none absolute inset-y-0 right-0 w-1/2 opacity-20"
-                      style={{
-                        clipPath: 'polygon(18% 0, 100% 0, 100% 100%, 0% 100%)',
-                        background: `linear-gradient(225deg, ${awayTeam.primaryColor}, transparent)`,
-                      }}
-                    />
-                    <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-                      {/* Home */}
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <ClubBadge
-                          shortName={homeTeam.shortName}
-                          primaryColor={homeTeam.primaryColor}
-                          secondaryColor={homeTeam.secondaryColor}
-                          size="lg"
-                        />
-                        <div className="min-w-0">
-                          <div className="text-[10px] text-orange-400 uppercase font-extrabold tracking-widest">
-                            Casa
-                          </div>
-                          <div className="text-base sm:text-lg font-black text-white truncate">
-                            {homeTeam.name}
-                          </div>
-                          <div className="text-[11px] text-slate-400 truncate">
-                            {homeTeam.city}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* VS */}
-                      <div className="text-center px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
-                        <div className="text-xs font-black tracking-widest text-orange-400">VS</div>
-                        <div className="text-[10px] text-slate-400 mt-1 flex items-center justify-center gap-1 max-w-[140px] truncate">
-                          <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-                          <span className="truncate">{homeTeam.arena}</span>
-                        </div>
-                      </div>
-
-                      {/* Away */}
-                      <div className="flex items-center justify-end gap-3.5 min-w-0 text-right">
-                        <div className="min-w-0">
-                          <div className="text-[10px] text-slate-400 uppercase font-extrabold tracking-widest">
-                            Trasferta
-                          </div>
-                          <div className="text-base sm:text-lg font-black text-white truncate">
-                            {awayTeam.name}
-                          </div>
-                          <div className="text-[11px] text-slate-400 truncate">
-                            {awayTeam.city}
-                          </div>
-                        </div>
-                        <ClubBadge
-                          shortName={awayTeam.shortName}
-                          primaryColor={awayTeam.primaryColor}
-                          secondaryColor={awayTeam.secondaryColor}
-                          size="lg"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Report Pre-Partita Avversario */}
-                    {(() => {
-                      const oppGames = career.schedule
-                        .filter(
-                          (g) =>
-                            g.played &&
-                            (g.homeTeamId === nextOpponent.id || g.awayTeamId === nextOpponent.id)
-                        )
-                        .slice(-5);
-                      const oppTopScorer = [...nextOpponent.roster].sort(
-                        (a, b) =>
-                          b.seasonStats.points / Math.max(1, b.seasonStats.gamesPlayed) -
-                          a.seasonStats.points / Math.max(1, a.seasonStats.gamesPlayed)
-                      )[0];
-                      const oppPpg =
-                        oppTopScorer && oppTopScorer.seasonStats.gamesPlayed > 0
-                          ? (oppTopScorer.seasonStats.points / oppTopScorer.seasonStats.gamesPlayed).toFixed(1)
-                          : null;
-                      return (
-                        <div className="mt-4 pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3 text-[11px]">
-                          <div className="flex items-center gap-2">
-                            <span className="text-slate-400 font-semibold">
-                              Forma {nextOpponent.shortName}:
-                            </span>
-                            {oppGames.length === 0 ? (
-                              <span className="text-slate-500">Esordio</span>
-                            ) : (
-                              <div className="flex items-center gap-1">
-                                {oppGames.map((og) => {
-                                  const won =
-                                    (og.homeTeamId === nextOpponent.id &&
-                                      (og.homeScore ?? 0) > (og.awayScore ?? 0)) ||
-                                    (og.awayTeamId === nextOpponent.id &&
-                                      (og.awayScore ?? 0) > (og.homeScore ?? 0));
-                                  return (
-                                    <span
-                                      key={og.id}
-                                      className={`w-5 h-5 rounded flex items-center justify-center font-black text-[10px] ${
-                                        won
-                                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                          : 'bg-red-500/20 text-red-300 border border-red-500/40'
-                                      }`}
-                                    >
-                                      {won ? 'V' : 'P'}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                          {oppTopScorer && (
-                            <div className="text-slate-300">
-                              Pericolo #1:{' '}
-                              <b className="text-orange-300">
-                                {oppTopScorer.firstName[0]}. {oppTopScorer.lastName}
-                              </b>{' '}
-                              (OVR {oppTopScorer.overall}
-                              {oppPpg ? ` • ${oppPpg} PPG` : ''}) • Difesa:{' '}
-                              <b className="text-sky-300">{nextOpponent.tactics.defense}</b>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                );
-              })()
-            ) : (
-              <div className="p-6 text-center text-slate-400 text-sm bg-slate-950/60 rounded-xl border border-slate-800">
-                Nessuna partita in programma al momento. Controlla il tabellone nel Calendario.
-              </div>
-            )}
-
-            {!validation.valid && (
-              <div className="mt-3 p-3 rounded-xl bg-red-950/40 border border-red-900/60 text-xs text-red-200 flex items-center justify-between gap-3">
-                <span>{validation.errors[0]}</span>
-                <button
-                  onClick={() => setActiveTab('roster')}
-                  className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-bold shrink-0 cursor-pointer"
-                >
-                  Sistema Roster
-                </button>
-              </div>
-            )}
-          </div>
-
-          {nextOpponent && (
-            <div className="mt-5 flex items-center justify-end gap-3">
-              <button
-                onClick={() => setActiveTab('tactics')}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
-              >
-                Rivedi Tattica
-              </button>
-              <button
-                onClick={handlePlay}
-                disabled={!validation.valid}
-                className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-sm shadow-lg shadow-orange-500/20 cursor-pointer"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                Gioca Partita Live
-              </button>
-            </div>
-          )}
-        </div>
+        <OfficeMatchdayHeroCard
+          matchLabel={matchLabel}
+          userTeam={userTeam}
+          nextOpponent={nextOpponent}
+          isHome={isHome}
+          schedule={career.schedule}
+          validation={validation}
+          onGoToRoster={() => setActiveTab('roster')}
+          onGoToRotations={() => setActiveTab('rotations')}
+          onPlayDirect={handlePlay}
+          onOpenPreMatch={openPreMatchModal}
+        />
 
         {/* Finances Card */}
         <div className="fm-card rounded-2xl p-6 flex flex-col justify-between">
           <div>
-            <div className="flex items-center gap-2 text-sm font-black text-white mb-4 uppercase tracking-wider">
-              <Wallet className="w-4 h-4 text-orange-400" />
-              Stato Finanziario
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-white uppercase tracking-wider">
+                <Wallet className="w-4 h-4 text-orange-400" />
+                Bilancio &amp; Salary Cap
+              </div>
+              <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300">
+                {capPct}% usato
+              </span>
             </div>
 
-            <div className="space-y-3 text-sm">
-              <div className="flex justify-between items-center">
+            <div className="space-y-2.5 text-xs">
+              <div className="fm-subcard rounded-xl px-3.5 py-2.5 flex justify-between items-center">
                 <span className="text-slate-400">Budget Societario</span>
-                <span className="font-black text-white tabular-nums">{formatEuro(userTeam.budget)}</span>
+                <span className="font-mono font-bold text-sm text-white">
+                  {formatEuro(userTeam.budget)}
+                </span>
               </div>
-              <div className="flex justify-between items-center">
-                <span className="text-slate-400">Monte Ingaggi</span>
-                <span className="font-bold text-amber-400 tabular-nums">{formatEuro(wageBill)}</span>
+              <div className="fm-subcard rounded-xl px-3.5 py-2.5 flex justify-between items-center">
+                <span className="text-slate-400">Monte Ingaggi Attuale</span>
+                <span className="font-mono font-bold text-sm text-amber-400">
+                  {formatEuro(wageBill)}
+                </span>
               </div>
-              <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
-                <span className="text-slate-300 font-semibold">Spazio Salariale</span>
+              <div className="fm-subcard rounded-xl px-3.5 py-2.5 flex justify-between items-center border-white/15">
+                <span className="text-slate-200 font-semibold">Spazio Salariale Libero</span>
                 <span
-                  className={`font-black tabular-nums ${
+                  className={`font-mono font-extrabold text-sm ${
                     freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'
                   }`}
                 >
@@ -423,25 +286,24 @@ export const OfficeView: React.FC = () => {
 
             {/* Progress bar */}
             <div className="mt-4">
-              <div className="h-2 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+              <div className="h-2.5 rounded-full bg-slate-950 border border-white/10 overflow-hidden p-0.5">
                 <div
-                  className={`h-full rounded-full ${
-                    wageBill / userTeam.budget > 0.95 ? 'bg-red-500' : 'bg-orange-500'
+                  className={`h-full rounded-full transition-all ${
+                    wageBill / userTeam.budget > 0.95
+                      ? 'bg-gradient-to-r from-red-600 to-rose-400'
+                      : 'bg-gradient-to-r from-orange-500 to-amber-400'
                   }`}
-                  style={{ width: `${Math.min(100, (wageBill / userTeam.budget) * 100)}%` }}
+                  style={{ width: `${capPct}%` }}
                 />
-              </div>
-              <div className="text-[11px] text-slate-500 mt-1.5 text-right tabular-nums">
-                {Math.round((wageBill / userTeam.budget) * 100)}% del budget utilizzato
               </div>
             </div>
           </div>
 
           <button
             onClick={() => setActiveTab('free_agents')}
-            className="mt-4 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/60 text-xs font-bold text-orange-400 cursor-pointer transition-colors"
+            className="mt-4 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-white/[0.04] hover:bg-orange-500/15 border border-white/10 hover:border-orange-400/40 text-xs font-bold text-orange-300 cursor-pointer transition-all"
           >
-            Esplora Mercato Svincolati
+            Esplora Mercato Free Agent
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -450,53 +312,63 @@ export const OfficeView: React.FC = () => {
       {/* Bottom Row: Quick Standings + News */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Quick Standings */}
-        <div className="fm-card rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-black text-white flex items-center gap-2 uppercase tracking-wider">
+        <div className="fm-card rounded-2xl overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+            <h2 className="font-display text-sm font-bold text-white flex items-center gap-2 uppercase tracking-wider">
               <Trophy className="w-4 h-4 text-amber-400" />
               Classifica {leagueLabel} (Top 8)
             </h2>
             <button
-              onClick={() => setActiveTab('calendar')}
-              className="text-xs font-bold text-orange-400 hover:underline cursor-pointer"
+              onClick={() => setActiveTab('standings')}
+              className="text-xs font-bold text-orange-400 hover:text-orange-300 cursor-pointer"
             >
-              Completa →
+              Tabellone completo →
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead>
-                <tr className="text-slate-500 border-b border-slate-800 uppercase text-[10px] tracking-wider">
-                  <th className="py-2 text-left">#</th>
-                  <th className="py-2 text-left">Squadra</th>
-                  <th className="py-2 text-center">G</th>
-                  <th className="py-2 text-center">V-P</th>
-                  <th className="py-2 text-right">PT</th>
+              <thead className="fm-table-head">
+                <tr>
+                  <th className="py-2.5 pl-5 pr-2 text-left">#</th>
+                  <th className="py-2.5 px-2 text-left">Club</th>
+                  <th className="py-2.5 px-2 text-center">G</th>
+                  <th className="py-2.5 px-2 text-center">V-P</th>
+                  <th className="py-2.5 pl-2 pr-5 text-right">PT</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-white/[0.05]">
                 {standings.slice(0, 8).map((row, idx) => {
                   const isUser = row.teamId === userTeam.id;
                   return (
                     <tr
                       key={row.teamId}
-                      className={`border-b border-slate-800/50 ${
-                        isUser ? 'bg-orange-500/15 text-orange-300 font-bold' : 'text-slate-300'
-                      }`}
+                      className={
+                        isUser
+                          ? 'bg-orange-500/15 text-orange-200 font-bold'
+                          : 'text-slate-300 hover:bg-white/[0.03]'
+                      }
                     >
-                      <td className="py-2 tabular-nums font-bold">{idx + 1}</td>
-                      <td className="py-2 flex items-center gap-2">
-                        <span
-                          className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/15"
-                          style={{ backgroundColor: row.primaryColor }}
-                        />
-                        <span className="truncate">{row.teamName}</span>
+                      <td className="py-2.5 pl-5 pr-2 font-mono font-bold text-slate-400">
+                        {idx + 1}
                       </td>
-                      <td className="py-2 text-center tabular-nums">{row.played}</td>
-                      <td className="py-2 text-center tabular-nums">
+                      <td className="py-2.5 px-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white/20"
+                            style={{ backgroundColor: row.primaryColor }}
+                          />
+                          <span className="truncate font-semibold">{row.teamName}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+                        {row.played}
+                      </td>
+                      <td className="py-2.5 px-2 text-center font-mono">
                         {row.wins}-{row.losses}
                       </td>
-                      <td className="py-2 text-right font-black tabular-nums">{row.leaguePoints}</td>
+                      <td className="py-2.5 pl-2 pr-5 text-right font-mono font-extrabold text-white">
+                        {row.leaguePoints}
+                      </td>
                     </tr>
                   );
                 })}
@@ -506,22 +378,29 @@ export const OfficeView: React.FC = () => {
         </div>
 
         {/* Dynamic News */}
-        <div className="fm-card rounded-2xl p-5">
-          <div className="flex items-center gap-2 text-sm font-black text-white mb-4 uppercase tracking-wider">
-            <Newspaper className="w-4 h-4 text-orange-400" />
-            Ultime News dalla Lega
+        <div className="fm-card rounded-2xl p-5 flex flex-col">
+          <div className="flex items-center justify-between mb-4">
+            <div className="font-display flex items-center gap-2 text-sm font-bold text-white uppercase tracking-wider">
+              <Newspaper className="w-4 h-4 text-orange-400" />
+              Notiziario Lega &amp; Mercato
+            </div>
+            <span className="text-[11px] font-mono text-slate-500">
+              {career.news.length} aggiornamenti
+            </span>
           </div>
           <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
             {career.news.slice(0, 8).map((item) => (
               <div
                 key={item.id}
-                className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800/90 hover:border-slate-700/80 transition-colors"
+                className="fm-subcard p-3.5 rounded-xl hover:border-white/20 transition-colors"
               >
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/25 text-orange-300">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300">
                     {item.category}
                   </span>
-                  <span className="text-[11px] text-slate-500 tabular-nums">Giornata {item.round}</span>
+                  <span className="font-mono text-[10.5px] text-slate-500">
+                    Giornata {item.round}
+                  </span>
                 </div>
                 <div className="text-xs font-bold text-slate-100">{item.title}</div>
                 <div className="text-xs text-slate-400 mt-1 leading-relaxed">{item.body}</div>

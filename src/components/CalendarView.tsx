@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Trophy, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarPlus } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { computeStandings } from '../engine/seasonEngine';
 import { getIsoYearMonth, getRoundDate } from '../engine/calendarUtils';
@@ -10,8 +10,12 @@ import {
   MonthScheduledGame,
   MonthlyCalendarPanel,
 } from './calendar/MonthlyCalendarPanel';
+import { CalendarOffseasonFriendliesCard } from './calendar/CalendarOffseasonFriendliesCard';
+import { CalendarRoundSchedulePanel } from './calendar/CalendarRoundSchedulePanel';
+import { CalendarStandingsPanel } from './calendar/CalendarStandingsPanel';
+import { FriendlySchedulerModal } from './calendar/FriendlySchedulerModal';
 import { LeaderCategory, LeagueLeadersPanel } from './calendar/LeagueLeadersPanel';
-import { CompetitionsPanel } from './calendar/CompetitionsPanel';
+import { PlayoffBracketPanel } from './calendar/PlayoffBracketPanel';
 import { MatchBoxScoreModal } from './calendar/MatchBoxScoreModal';
 import { PageHeader } from './PageHeader';
 
@@ -20,12 +24,22 @@ interface CalendarViewProps {
 }
 
 export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthly' }) => {
-  const { career, requestFastSim, openPlayerProfile, openTeamProfile } = useGameStore();
+  const {
+    career,
+    requestFastSim,
+    openPlayerProfile,
+    openTeamProfile,
+    scheduleFriendlyMatch,
+    cancelFriendlyMatch,
+    startFriendlyMatch,
+    setToast,
+  } = useGameStore();
   const [subTab, setSubTab] = useState<
-    'standings' | 'schedule' | 'monthly' | 'leaders' | 'playoffs' | 'cups'
+    'standings' | 'schedule' | 'monthly' | 'leaders' | 'playoffs'
   >(defaultTab);
   const [leaderCat, setLeaderCat] = useState<LeaderCategory>('ppg');
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+  const [friendlyModalOpen, setFriendlyModalOpen] = useState(false);
 
   useEffect(() => {
     setSubTab(defaultTab);
@@ -91,6 +105,45 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
     gamesByDate.set(d, list);
   }
 
+  // Partite Playoff / Playout con data registrata
+  const allPlayoffSeries = [
+    ...(career.playoffs ?? []),
+    ...(career.lbaPlayout ? [career.lbaPlayout] : []),
+  ];
+  const playoffGamesById = new Map<
+    string,
+    { game: (typeof allPlayoffSeries)[number]['games'][number]; gameNum: number; date: string }
+  >();
+  for (const s of allPlayoffSeries) {
+    s.games.forEach((g, idx) => {
+      if (!g.date) return;
+      const gId = g.id ?? `${s.id}_g${idx + 1}`;
+      playoffGamesById.set(gId, { game: g, gameNum: idx + 1, date: g.date });
+      const home = teamMap.get(g.homeTeamId);
+      const away = teamMap.get(g.awayTeamId);
+      const belongsToSelectedLeague =
+        (home?.leagueId ?? 'ITA_LBA') === selectedLeagueId;
+      if (belongsToSelectedLeague) {
+        const list = gamesByDate.get(g.date) ?? [];
+        list.push({
+          id: gId,
+          date: g.date,
+          round: idx + 1,
+          homeName: home?.name ?? g.homeTeamId,
+          awayName: away?.name ?? g.awayTeamId,
+          homeShort: home?.shortName ?? 'HOM',
+          awayShort: away?.shortName ?? 'AWY',
+          isUserGame:
+            g.homeTeamId === career.userTeamId || g.awayTeamId === career.userTeamId,
+          played: true,
+          homeScore: g.homeScore,
+          awayScore: g.awayScore,
+        });
+        gamesByDate.set(g.date, list);
+      }
+    });
+  }
+
   // Mappa data -> partita della nostra squadra in Regular Season
   const userGameByDate = new Map<string, CalendarGameBadge>();
   for (const g of career.schedule) {
@@ -105,6 +158,93 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         isHome,
         played: g.played,
         score: g.played ? `${g.homeScore}-${g.awayScore}` : undefined,
+      });
+    }
+  }
+
+  // Partite EuroLega & EuroCup infrasettimanali (Martedì/Mercoledì/Giovedì)
+  const euroMatchesById = new Map<
+    string,
+    {
+      compId: 'EL' | 'EC';
+      round: number;
+      date: string;
+      homeTeamId: string;
+      awayTeamId: string;
+      played: boolean;
+      homeScore?: number;
+      awayScore?: number;
+      summary?: import('../types').GameSummaryBox;
+    }
+  >();
+  for (const compId of ['EL', 'EC'] as const) {
+    const comp = career.euroLeagues?.[compId];
+    for (const m of comp?.matches ?? []) {
+      if (!m.date) continue;
+      euroMatchesById.set(m.id, {
+        compId,
+        round: m.round,
+        date: m.date,
+        homeTeamId: m.homeTeamId,
+        awayTeamId: m.awayTeamId,
+        played: m.played,
+        homeScore: m.homeScore,
+        awayScore: m.awayScore,
+        summary: m.summary,
+      });
+      const home = teamMap.get(m.homeTeamId);
+      const away = teamMap.get(m.awayTeamId);
+      const involvesSelectedLeague =
+        (home?.leagueId ?? 'ITA_LBA') === selectedLeagueId ||
+        (away?.leagueId ?? 'ITA_LBA') === selectedLeagueId ||
+        selectedLeagueId === 'EUR_REST';
+      const isUserEuro =
+        m.homeTeamId === career.userTeamId || m.awayTeamId === career.userTeamId;
+      if (involvesSelectedLeague || isUserEuro) {
+        const list = gamesByDate.get(m.date) ?? [];
+        list.push({
+          id: m.id,
+          date: m.date,
+          round: m.round,
+          homeName: `[${compId}] ${home?.name ?? m.homeTeamName}`,
+          awayName: away?.name ?? m.awayTeamName,
+          homeShort: `${compId}:${home?.shortName ?? m.homeShort}`,
+          awayShort: away?.shortName ?? m.awayShort,
+          isUserGame: isUserEuro,
+          played: m.played,
+          homeScore: m.homeScore,
+          awayScore: m.awayScore,
+        });
+        gamesByDate.set(m.date, list);
+      }
+      if (isUserEuro) {
+        const isHome = m.homeTeamId === career.userTeamId;
+        const oppShort = isHome
+          ? away?.shortName ?? m.awayShort
+          : home?.shortName ?? m.homeShort;
+        userGameByDate.set(m.date, {
+          gameId: m.id,
+          round: m.round,
+          oppShort: `${compId} ${oppShort}`,
+          isHome,
+          played: m.played,
+          score: m.played ? `${m.homeScore}-${m.awayScore}` : undefined,
+        });
+      }
+    }
+  }
+  for (const [gId, entry] of playoffGamesById.entries()) {
+    const g = entry.game;
+    if (g.homeTeamId === career.userTeamId || g.awayTeamId === career.userTeamId) {
+      const isHome = g.homeTeamId === career.userTeamId;
+      const oppId = isHome ? g.awayTeamId : g.homeTeamId;
+      userGameByDate.set(entry.date, {
+        gameId: gId,
+        round: entry.gameNum,
+        oppShort: teamMap.get(oppId)?.shortName ?? 'OPP',
+        isHome,
+        played: true,
+        score: `${g.homeScore}-${g.awayScore}`,
       });
     }
   }
@@ -137,7 +277,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
             {(subTab === 'standings' ||
               subTab === 'schedule' ||
               subTab === 'monthly' ||
-              subTab === 'leaders') && (
+              subTab === 'leaders' ||
+              subTab === 'playoffs') && (
               <select
                 value={selectedLeagueId}
                 onChange={(e) => {
@@ -164,7 +305,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
                   ['monthly', 'Mensile'],
                   ['leaders', 'Leader'],
                   ['playoffs', 'Playoff'],
-                  ['cups', 'Coppe & Europa'],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -176,224 +316,57 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
                 </button>
               ))}
             </div>
+            {career.phase === 'offseason' && (
+              <button
+                type="button"
+                onClick={() => setFriendlyModalOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <CalendarPlus className="w-3.5 h-3.5" />
+                Organizza Amichevole
+              </button>
+            )}
           </>
         }
       />
 
+      {career.phase === 'offseason' && (
+        <CalendarOffseasonFriendliesCard
+          friendlies={career.friendlies ?? []}
+          teamMap={teamMap}
+          userTeamId={career.userTeamId}
+          onOpenScheduler={() => setFriendlyModalOpen(true)}
+          onSelectBoxScore={setSelectedGameId}
+          onStartFriendly={(friendlyId) => {
+            const res = startFriendlyMatch(friendlyId);
+            if (!res.ok && res.error) setToast(res.error);
+          }}
+          onCancelFriendly={cancelFriendlyMatch}
+        />
+      )}
+
       {subTab === 'standings' && (
-        <div className="fm-card rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="fm-table-head">
-                <tr>
-                  <th className="py-3 px-4">#</th>
-                  <th className="py-3 px-3">Squadra</th>
-                  <th className="py-3 px-2 text-center">G</th>
-                  <th className="py-3 px-2 text-center">V</th>
-                  <th className="py-3 px-2 text-center">P</th>
-                  <th className="py-3 px-2 text-center font-bold text-white">PT</th>
-                  <th className="py-3 px-2 text-center">PF</th>
-                  <th className="py-3 px-2 text-center">PS</th>
-                  <th className="py-3 px-2 text-center">Diff</th>
-                  <th className="py-3 px-3 text-center">Striscia</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {standings.map((row, idx) => {
-                  const diff = row.pointsFor - row.pointsAgainst;
-                  const isUser = row.teamId === career.userTeamId;
-                  const directPromoCount = selectedLeagueCfg.directPromotionSpots ?? 0;
-                  const playoffStartIdx = (selectedLeagueCfg.playoffStartRank ?? 1) - 1;
-                  const isDirectPromotion = idx < directPromoCount;
-                  const isPlayoffZone =
-                    idx >= playoffStartIdx &&
-                    idx < playoffStartIdx + selectedLeagueCfg.playoffTeams;
-                  const isRelegation =
-                    selectedLeagueCfg.relegationSpots > 0 &&
-                    idx >= standings.length - selectedLeagueCfg.relegationSpots;
-                  return (
-                    <tr
-                      key={row.teamId}
-                      className={`${
-                        isUser
-                          ? 'bg-orange-500/10 text-orange-200 font-bold'
-                          : 'hover:bg-slate-800/40 text-slate-200'
-                      }`}
-                    >
-                      <td className="py-2.5 px-4">
-                        <span
-                          className={`inline-block w-6 text-center py-0.5 rounded font-bold ${
-                            isDirectPromotion
-                              ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
-                              : isPlayoffZone
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : isRelegation
-                              ? 'bg-red-500/15 text-red-400'
-                              : 'text-slate-400'
-                          }`}
-                        >
-                          {idx + 1}
-                        </span>
-                      </td>
-                      <td className="py-2.5 px-3 flex items-center gap-2.5">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: row.primaryColor }}
-                        />
-                        {isUser ? (
-                          <span>{row.teamName}</span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => openTeamProfile(row.teamId)}
-                            className="text-left hover:text-orange-400 hover:underline cursor-pointer"
-                            title="Ispeziona squadra avversaria"
-                          >
-                            {row.teamName}
-                          </button>
-                        )}
-                      </td>
-                      <td className="py-2.5 px-2 text-center">{row.played}</td>
-                      <td className="py-2.5 px-2 text-center text-emerald-400">{row.wins}</td>
-                      <td className="py-2.5 px-2 text-center text-red-400">{row.losses}</td>
-                      <td className="py-2.5 px-2 text-center font-extrabold text-white">
-                        {row.leaguePoints}
-                      </td>
-                      <td className="py-2.5 px-2 text-center text-slate-400">{row.pointsFor}</td>
-                      <td className="py-2.5 px-2 text-center text-slate-400">{row.pointsAgainst}</td>
-                      <td
-                        className={`py-2.5 px-2 text-center font-semibold ${
-                          diff > 0 ? 'text-emerald-400' : diff < 0 ? 'text-red-400' : 'text-slate-400'
-                        }`}
-                      >
-                        {diff > 0 ? `+${diff}` : diff}
-                      </td>
-                      <td className="py-2.5 px-3 text-center">
-                        {row.streak !== 0 ? (
-                          <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                              row.streak > 0
-                                ? 'bg-emerald-500/15 text-emerald-300'
-                                : 'bg-red-500/15 text-red-300'
-                            }`}
-                          >
-                            {row.streak > 0 ? `V${row.streak}` : `P${Math.abs(row.streak)}`}
-                          </span>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className="px-4 py-2.5 bg-slate-950/70 border-t border-slate-800 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
-            {(selectedLeagueCfg.directPromotionSpots ?? 0) > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded bg-sky-500/40 border border-sky-400" />
-                Promozione diretta in LBA (1°)
-              </span>
-            )}
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-500/40" />
-              Playoff ({selectedLeagueCfg.playoffStartRank ?? 1}°–
-              {(selectedLeagueCfg.playoffStartRank ?? 1) + selectedLeagueCfg.playoffTeams - 1}°)
-              {selectedLeagueCfg.id === 'ITA_A2' ? ' • Vincente sale in LBA' : ''}
-            </span>
-            {selectedLeagueCfg.relegationSpots > 0 && (
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded bg-red-500/40" />
-                Retrocessione (ultime {selectedLeagueCfg.relegationSpots}
-                {selectedLeagueCfg.id === 'ITA_LBA' ? ' in Serie A2' : ''})
-              </span>
-            )}
-          </div>
-        </div>
+        <CalendarStandingsPanel
+          standings={standings}
+          userTeamId={career.userTeamId}
+          leagueCfg={selectedLeagueCfg}
+          onOpenTeamProfile={openTeamProfile}
+        />
       )}
 
       {subTab === 'schedule' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between fm-card rounded-2xl p-3.5">
-            <button
-              onClick={() => setViewRound((r) => Math.max(1, r - 1))}
-              disabled={viewRound <= 1}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <div className="flex items-center gap-2 text-sm font-bold text-white">
-              <Calendar className="w-4 h-4 text-orange-400" />
-              Giornata {clampedViewRound} / {selectedLeagueCfg.totalRounds}
-            </div>
-            <button
-              onClick={() => setViewRound((r) => Math.min(selectedLeagueCfg.totalRounds, r + 1))}
-              disabled={clampedViewRound >= selectedLeagueCfg.totalRounds}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {roundGames.map((g) => {
-              const home = teamMap.get(g.homeTeamId)!;
-              const away = teamMap.get(g.awayTeamId)!;
-              const isUserGame =
-                home.id === career.userTeamId || away.id === career.userTeamId;
-              return (
-                <div
-                  key={g.id}
-                  className={`p-4 rounded-xl border ${
-                    isUserGame
-                      ? 'bg-orange-500/10 border-orange-500/40'
-                      : 'bg-slate-900 border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2 font-bold text-white w-2/5 truncate">
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: home.primaryColor }}
-                      />
-                      <span className="truncate">{home.name}</span>
-                    </div>
-
-                    <div className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 font-extrabold text-sm text-orange-400">
-                      {g.played ? `${g.homeScore} - ${g.awayScore}` : 'VS'}
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2 font-bold text-white w-2/5 truncate">
-                      <span className="truncate">{away.name}</span>
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: away.primaryColor }}
-                      />
-                    </div>
-                  </div>
-                  {g.played && g.summary && (
-                    <div className="mt-2 pt-2 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                      <span className="truncate">
-                        {g.summary.homeTopScorer.name} ({g.summary.homeTopScorer.points} pt)
-                      </span>
-                      <button
-                        onClick={() => setSelectedGameId(g.id)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold cursor-pointer"
-                      >
-                        <BarChart3 className="w-3 h-3 text-orange-400" />
-                        Tabellino
-                      </button>
-                      <span className="truncate text-right">
-                        {g.summary.awayTopScorer.name} ({g.summary.awayTopScorer.points} pt)
-                      </span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <CalendarRoundSchedulePanel
+          round={clampedViewRound}
+          totalRounds={selectedLeagueCfg.totalRounds}
+          roundGames={roundGames}
+          teamMap={teamMap}
+          userTeamId={career.userTeamId}
+          onPrevRound={() => setViewRound((r) => Math.max(1, r - 1))}
+          onNextRound={() =>
+            setViewRound((r) => Math.min(selectedLeagueCfg.totalRounds, r + 1))
+          }
+          onSelectGame={setSelectedGameId}
+        />
       )}
 
       {subTab === 'monthly' && (
@@ -421,68 +394,61 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         />
       )}
 
-      {subTab === 'cups' && (
-        <CompetitionsPanel
-          coppaItalia={career.coppaItalia}
-          euroLeagues={career.euroLeagues}
-          userTeamId={career.userTeamId}
-        />
-      )}
-
       {subTab === 'playoffs' && (
-        <div className="space-y-4">
-          {career.playoffs.length === 0 ? (
-            <div className="fm-card rounded-2xl p-10 text-center text-slate-400 text-sm">
-              <Trophy className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-              I Playoff di {userLeagueCfg.name} inizieranno automaticamente al termine delle{' '}
-              {userLeagueCfg.totalRounds} giornate di Regular Season.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {career.playoffs.map((s) => {
-                const hi = teamMap.get(s.higherSeedId)!;
-                const lo = teamMap.get(s.lowerSeedId)!;
-                return (
-                  <div
-                    key={s.id}
-                    className="fm-card rounded-2xl p-4 space-y-2"
-                  >
-                    <div className="flex items-center justify-between text-[11px] uppercase font-bold text-orange-400">
-                      <span>{s.stage}</span>
-                      <span>Al meglio delle {s.bestOf}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm font-bold text-white">
-                      <span>{hi.name}</span>
-                      <span className="text-orange-400">{s.higherSeedWins}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-sm font-bold text-white">
-                      <span>{lo.name}</span>
-                      <span className="text-orange-400">{s.lowerSeedWins}</span>
-                    </div>
-                    {s.winnerId && (
-                      <div className="text-xs text-emerald-400 font-semibold pt-1 border-t border-slate-800">
-                        Qualificata: {teamMap.get(s.winnerId)?.name}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <PlayoffBracketPanel leagueId={selectedLeagueId} />
       )}
 
       {selectedGameId && (() => {
         const selectedGame = career.schedule.find((g) => g.id === selectedGameId);
-        if (!selectedGame || !selectedGame.played) return null;
-        const home = teamMap.get(selectedGame.homeTeamId);
-        const away = teamMap.get(selectedGame.awayTeamId);
+        const selectedFriendly = (career.friendlies ?? []).find(
+          (f) => f.id === selectedGameId
+        );
+        const selectedPlayoff = playoffGamesById.get(selectedGameId);
+        const selectedEuro = euroMatchesById.get(selectedGameId);
+        const game =
+          selectedGame ??
+          (selectedEuro
+            ? {
+                id: selectedGameId,
+                round: selectedEuro.round,
+                homeTeamId: selectedEuro.homeTeamId,
+                awayTeamId: selectedEuro.awayTeamId,
+                played: selectedEuro.played,
+                homeScore: selectedEuro.homeScore,
+                awayScore: selectedEuro.awayScore,
+                summary: selectedEuro.summary,
+              }
+            : undefined) ??
+          (selectedFriendly ? { ...selectedFriendly, round: 0 } : undefined) ??
+          (selectedPlayoff
+            ? {
+                id: selectedGameId,
+                round: selectedPlayoff.gameNum,
+                homeTeamId: selectedPlayoff.game.homeTeamId,
+                awayTeamId: selectedPlayoff.game.awayTeamId,
+                played: true,
+                homeScore: selectedPlayoff.game.homeScore,
+                awayScore: selectedPlayoff.game.awayScore,
+                summary: selectedPlayoff.game.summary,
+              }
+            : undefined);
+        if (!game || !game.played) return null;
+        const home = teamMap.get(game.homeTeamId);
+        const away = teamMap.get(game.awayTeamId);
         if (!home || !away) return null;
-        const gameLeagueCfg = getLeagueConfig(selectedGame.leagueId ?? 'ITA_LBA');
-        const date = getRoundDate(career.seasonYear, selectedGame.round, gameLeagueCfg.totalRounds);
+        const gameLeagueCfg = getLeagueConfig(
+          (selectedGame?.leagueId ?? userTeam?.leagueId ?? 'ITA_LBA')
+        );
+        const date = selectedEuro
+          ? selectedEuro.date
+          : selectedFriendly
+          ? selectedFriendly.date
+          : selectedPlayoff
+          ? selectedPlayoff.date
+          : getRoundDate(career.seasonYear, game.round, gameLeagueCfg.totalRounds);
         return (
           <MatchBoxScoreModal
-            game={selectedGame}
+            game={game}
             date={date}
             homeTeam={home}
             awayTeam={away}
@@ -494,6 +460,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
           />
         );
       })()}
+
+      {friendlyModalOpen && userTeam && (
+        <FriendlySchedulerModal
+          teams={career.teams}
+          userTeam={userTeam}
+          seasonYear={career.seasonYear}
+          currentDate={currentDate}
+          bookedDates={new Set((career.friendlies ?? []).map((f) => f.date))}
+          onSchedule={scheduleFriendlyMatch}
+          onClose={() => setFriendlyModalOpen(false)}
+        />
+      )}
     </div>
   );
 };

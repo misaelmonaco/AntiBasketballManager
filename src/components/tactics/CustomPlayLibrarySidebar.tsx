@@ -234,10 +234,32 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
                 </div>
 
                 <div
-                  className="flex items-center justify-between gap-2 text-[10px]"
+                  className="flex flex-wrap items-center justify-between gap-2 text-[10px]"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <span className="text-slate-400">{info.bestAgainst}</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-sky-300 font-bold">
+                      {cp.situation === 'clutch'
+                        ? 'Clutch'
+                        : cp.situation === 'vs_zone'
+                        ? 'vs Zona'
+                        : cp.situation === 'vs_man'
+                        ? 'vs Uomo'
+                        : 'Sempre'}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-white/5 text-slate-300 font-mono">
+                      {cp.frequency === 'high'
+                        ? 'Freq. Alta'
+                        : cp.frequency === 'low'
+                        ? 'Freq. Bassa'
+                        : 'Freq. Media'}
+                    </span>
+                    {(cp.stats?.possessions ?? 0) > 0 && (
+                      <span className="font-mono text-orange-300 font-bold">
+                        {((cp.stats?.points ?? 0) / (cp.stats?.possessions ?? 1)).toFixed(2)} PPP
+                      </span>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => onTogglePlayActive(cp)}

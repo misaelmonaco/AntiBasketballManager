@@ -223,7 +223,12 @@ export const OffseasonRosterModal: React.FC = () => {
                         <td className="py-2 px-2">
                           <div className="flex items-center gap-1.5">
                             <CountryFlag nationality={p.nationality} size="sm" />
-                            <FormationBadge isItalianFormation={p.isItalianFormation} />
+                            <FormationBadge
+                              isItalianFormation={p.isItalianFormation}
+                              formationCountry={p.formationCountry}
+                              nationality={p.nationality}
+                              naturalizedNationality={p.naturalizedNationality}
+                            />
                           </div>
                         </td>
                         <td className="py-2 px-2 font-semibold text-slate-300">

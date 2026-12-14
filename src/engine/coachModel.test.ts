@@ -7,6 +7,28 @@ import {
   CoachingPhilosophy,
   generateCoach,
 } from './coachModel';
+import {
+  awardManagerExperience,
+  createDefaultManagerProfile,
+  getMaxClubPrestigeForCoach,
+  getTotalAttributePool,
+  isBoardObjectiveMet,
+  selectCrossLeagueJobSuitors,
+} from './managerEngine';
+import { generateLeagueTeams } from '../data/generator';
+import {
+  createCustomPlayFromTemplate,
+  pickSituationalCustomPlay,
+} from './customPlayEngine';
+import {
+  COACH_SKILL_TREE_NODES,
+  computeCoachTreeBonuses,
+  getCoachTitle,
+  getXpForNextLevel,
+  MAX_COACH_LEVEL,
+  respecSkillTree,
+  unlockSkillNode,
+} from './managerSkillTree';
 
 function seededRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -116,5 +138,152 @@ describe('coachModel', () => {
       expect(val).toBeGreaterThanOrEqual(COACH_ATTR_MIN);
       expect(val).toBeLessThanOrEqual(COACH_ATTR_MAX);
     }
+  });
+
+  it('assegna XP allenatore, aggiorna record V-P e sblocca punti attributo ogni 100 XP', () => {
+    const base = createDefaultManagerProfile('Marco Rossi');
+    const step1 = awardManagerExperience({
+      profile: base,
+      xpGain: 60,
+      wonGame: true,
+    });
+    expect(step1.pointsEarned).toBe(0);
+    expect(step1.profile.xp).toBe(60);
+    expect(step1.profile.careerWins).toBe(1);
+
+    const step2 = awardManagerExperience({
+      profile: step1.profile,
+      xpGain: 55,
+      wonGame: true,
+      wonTrophy: true,
+    });
+    expect(step2.pointsEarned).toBe(1);
+    expect(step2.profile.xp).toBe(15);
+    expect(step2.profile.skillPoints).toBe(1);
+    expect(step2.profile.trophiesWon).toBe(1);
+    expect(
+      getTotalAttributePool(
+        step2.profile.background,
+        step2.profile.earnedSkillPointsTotal
+      )
+    ).toBe(67);
+  });
+
+  it('filtra correttamente gli schemi del Quaderno Coach per situazione difensiva e clutch', () => {
+    const zonePlay = {
+      ...createCustomPlayFromTemplate('horns', 'Attacco Zona'),
+      situation: 'vs_zone' as const,
+      frequency: 'high' as const,
+      active: true,
+    };
+    const clutchPlay = {
+      ...createCustomPlayFromTemplate('box_set', 'Ultimo Tiro'),
+      situation: 'clutch' as const,
+      frequency: 'high' as const,
+      active: true,
+    };
+
+    // In Q1 contro difesa a Uomo né vs_zone né clutch devono scattare
+    for (let i = 0; i < 15; i++) {
+      const picked = pickSituationalCustomPlay({
+        plays: [zonePlay, clutchPlay],
+        opponentDefense: 'Uomo',
+        quarter: 1,
+        clockRemaining: 480,
+        scoreDiff: 0,
+      });
+      expect(picked).toBeUndefined();
+    }
+  });
+
+  it('gestisce curva XP fino a livello 500, albero abilità a 27 nodi e Respec bilanciato', () => {
+    expect(getXpForNextLevel(1)).toBe(100);
+    expect(getXpForNextLevel(10)).toBeGreaterThan(400);
+    expect(getXpForNextLevel(50)).toBeGreaterThan(3000);
+    expect(getXpForNextLevel(100)).toBeGreaterThan(8000);
+    expect(getXpForNextLevel(250)).toBeGreaterThan(25000);
+    expect(getXpForNextLevel(MAX_COACH_LEVEL)).toBe(0);
+
+    expect(getCoachTitle(1)).toBe('Esordiente');
+    expect(getCoachTitle(10)).toBe('Emergente');
+    expect(getCoachTitle(50)).toBe('Esperto');
+    expect(getCoachTitle(100)).toBe('Maestro');
+    expect(getCoachTitle(250)).toBe('Icona');
+    expect(getCoachTitle(500)).toBe('Leggenda');
+
+    expect(COACH_SKILL_TREE_NODES).toHaveLength(27);
+    expect(COACH_SKILL_TREE_NODES.filter((n) => n.branch === 'allenamento')).toHaveLength(9);
+    expect(COACH_SKILL_TREE_NODES.filter((n) => n.branch === 'affari')).toHaveLength(9);
+    expect(COACH_SKILL_TREE_NODES.filter((n) => n.branch === 'tattica')).toHaveLength(9);
+    expect(COACH_SKILL_TREE_NODES.filter((n) => n.isCapstone)).toHaveLength(3);
+
+    const base = {
+      ...createDefaultManagerProfile('Coach Tree'),
+      level: 20,
+      treePointsAvailable: 5,
+    };
+
+    // Tier 2 senza prerequisito deve essere bloccato
+    const blocked = unlockSkillNode(base, 'tr_skill_mastery');
+    expect(blocked.ok).toBe(false);
+
+    // Sblocca Tier 1 e poi Tier 2
+    const step1 = unlockSkillNode(base, 'tr_drill_eff');
+    expect(step1.ok).toBe(true);
+    const step2 = unlockSkillNode(step1.profile, 'tr_skill_mastery');
+    expect(step2.ok).toBe(true);
+    expect(step2.profile.treePointsSpent).toBe(2);
+    expect(computeCoachTreeBonuses(step2.profile).drillEffectivenessPct).toBe(6);
+
+    // Respec in stagione costa budget e imposta cooldown stagionale
+    const respec1 = respecSkillTree({
+      profile: step2.profile,
+      seasonYear: 2026,
+      clubBudget: 500_000,
+      isOffseason: false,
+    });
+    expect(respec1.ok).toBe(true);
+    expect(respec1.cost).toBe(25_000);
+    expect(respec1.profile.treePointsAvailable).toBe(5);
+    expect(respec1.profile.treePointsSpent).toBe(0);
+
+    // Secondo Respec nella stessa stagione bloccato
+    const stepAfter = unlockSkillNode(respec1.profile, 'tr_drill_eff');
+    const respec2 = respecSkillTree({
+      profile: stepAfter.profile,
+      seasonYear: 2026,
+      clubBudget: 500_000,
+      isOffseason: false,
+    });
+    expect(respec2.ok).toBe(false);
+  });
+
+  it('scala il prestigio accessibile e sblocca offerte cross-lega per livello/reputazione', () => {
+    const rookie = createDefaultManagerProfile('Coach Rookie');
+    const veteran = {
+      ...rookie,
+      level: 95,
+      reputation: 88,
+      trophiesWon: 3,
+    };
+
+    expect(getMaxClubPrestigeForCoach(veteran)).toBeGreaterThan(
+      getMaxClubPrestigeForCoach(rookie)
+    );
+    expect(isBoardObjectiveMet('Qualificazione Playoff', 6)).toBe(true);
+    expect(isBoardObjectiveMet('Qualificazione Playoff', 11)).toBe(false);
+    expect(isBoardObjectiveMet('Vincere lo Scudetto', 4, true)).toBe(true);
+
+    const teams = generateLeagueTeams();
+    const lbaClub = teams.find((t) => t.leagueId === 'ITA_LBA')!;
+    const suitors = selectCrossLeagueJobSuitors({
+      teams,
+      userTeamId: lbaClub.id,
+      currentLeagueId: 'ITA_LBA',
+      boardConfidence: 84,
+      profile: veteran,
+    });
+    expect(suitors.length).toBeGreaterThanOrEqual(1);
+    expect(suitors[0].leagueId).not.toBe('ITA_LBA');
   });
 });

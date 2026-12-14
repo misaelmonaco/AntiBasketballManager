@@ -122,7 +122,12 @@ export const RotationsReservesGrid: React.FC<RotationsReservesGridProps> = ({
                     </div>
                   </div>
                 </div>
-                <FormationBadge isItalianFormation={p.isItalianFormation} />
+                <FormationBadge
+                  isItalianFormation={p.isItalianFormation}
+                  formationCountry={p.formationCountry}
+                  nationality={p.nationality}
+                  naturalizedNationality={p.naturalizedNationality}
+                />
               </div>
 
               {p.injuryWeeks === 0 && (
