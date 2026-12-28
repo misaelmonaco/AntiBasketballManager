@@ -7,7 +7,12 @@ export type LeagueId =
   | 'ITA_A2'
   | 'ITA_B'
   | 'ITA_B2'
-  | 'ITA_B_INT'
+  | 'ITA_B2_A'
+  | 'ITA_B2_B'
+  | 'ITA_B2_C'
+  | 'ITA_B2_D'
+  | 'ITA_B2_E'
+  | 'ITA_B2_F'
   | 'GRE_GBL'
   | 'GRE_A2'
   | 'FRA_LNB'
@@ -144,6 +149,73 @@ export interface TransferOffer {
   isFinalOffer?: boolean;
 }
 
+export interface IncomingTradeProposal {
+  id: string;
+  fromTeamId: string;
+  fromTeamName: string;
+  fromTeamShort: string;
+  offeredPlayerId: string;
+  offeredPlayerName: string;
+  offeredPlayerPosition: Position;
+  offeredPlayerOverall: number;
+  offeredPlayerAge: number;
+  offeredPlayerSalary: number;
+  requestedPlayerId: string;
+  requestedPlayerName: string;
+  requestedPlayerOverall: number;
+  cashAdjustment: number; // positivo = ricevuto dal club utente, negativo = pagato dal club utente
+  reason: string;
+  createdDate: string;
+  isDeadlineOffer?: boolean;
+}
+
+export interface RetiredJersey {
+  jerseyNumber: number;
+  playerId: string;
+  playerName: string;
+  position: Position;
+  retiredSeasonLabel: string;
+  seasonsWithClub: number;
+  totalPoints: number;
+  totalGames: number;
+  honorsNote?: string;
+}
+
+export interface ClubAllTimeLeaderRecord {
+  playerId?: string;
+  playerName: string;
+  value: number;
+}
+
+export interface ClubHistoryLog {
+  retiredJerseys: RetiredJersey[];
+  singleGameHighPoints?: {
+    points: number;
+    playerName: string;
+    playerId?: string;
+    opponentName: string;
+    date: string;
+  };
+  biggestWin?: {
+    margin: number;
+    score: string;
+    opponentName: string;
+    date: string;
+  };
+  bestSeasonRecord?: {
+    wins: number;
+    losses: number;
+    seasonLabel: string;
+    leagueName: string;
+  };
+  allTimeLeaders?: {
+    points?: ClubAllTimeLeaderRecord;
+    games?: ClubAllTimeLeaderRecord;
+    rebounds?: ClubAllTimeLeaderRecord;
+    assists?: ClubAllTimeLeaderRecord;
+  };
+}
+
 export type FacilityUpgradeKey =
   | 'arenaLevel'
   | 'trainingLevel'
@@ -212,14 +284,31 @@ export interface SeasonAwardRecord {
   bestDefenderStats?: string;
   coachOfTheYearName: string;
   coppaItaliaWinnerName?: string;
+  nationalCupWinnerNames?: Partial<Record<NationalCupId, string>>;
   euroleagueChampionName?: string;
   eurocupChampionName?: string;
   bclChampionName?: string;
 }
 
+export type NationalCupId =
+  | 'ITA_LBA_CUP'
+  | 'ITA_A2_CUP'
+  | 'ITA_B_CUP'
+  | 'ITA_B_INT_CUP'
+  | 'GRE_GBL_CUP'
+  | 'GRE_A2_CUP'
+  | 'FRA_LNB_CUP'
+  | 'FRA_PROB_CUP'
+  | 'TUR_BSL_CUP'
+  | 'TUR_TBL_CUP'
+  | 'ESP_ACB_CUP'
+  | 'ESP_FEB1_CUP'
+  | 'GER_BBL_CUP';
+
 export interface CupMatch {
   id: string;
   stage: 'Quarti' | 'Semifinali' | 'Finale';
+  date?: string;
   homeTeamId: string;
   homeTeamName: string;
   homeShort: string;
@@ -230,10 +319,29 @@ export interface CupMatch {
   homeScore?: number;
   awayScore?: number;
   winnerId?: string;
+  summary?: GameSummaryBox;
 }
 
 export interface CoppaItaliaState {
   seasonYear: number;
+  started: boolean;
+  finished: boolean;
+  matches: CupMatch[];
+  winnerId?: string;
+  winnerName?: string;
+}
+
+export interface NationalCupState {
+  id: NationalCupId;
+  name: string;
+  shortName: string;
+  country: string;
+  leagueIds: LeagueId[];
+  halfwayRound: number;
+  seasonYear: number;
+  quarterfinalsDate?: string;
+  semifinalsDate?: string;
+  finalDate?: string;
   started: boolean;
   finished: boolean;
   matches: CupMatch[];
@@ -306,6 +414,7 @@ export interface EuroCompetitionState {
   groupDIds?: string[];
   matches?: EuroMatch[];
   knockout?: EuroKnockoutMatch[];
+  cupBreakMonday?: string;
   championTeamId?: string;
   championName?: string;
   runnerUpName?: string;
@@ -351,6 +460,38 @@ export interface RotationPreset {
   entries: RotationPresetEntry[];
 }
 
+export interface LineupStintStat {
+  lineupKey: string;
+  playerIds: string[];
+  playerNames: string[];
+  secondsPlayed: number;
+  possessions: number;
+  pointsFor: number;
+  pointsAgainst: number;
+}
+
+export type FinancialLedgerCategory =
+  | 'matchday'
+  | 'sponsor'
+  | 'prize'
+  | 'buyout_in'
+  | 'buyout_out'
+  | 'facility'
+  | 'signing_bonus'
+  | 'board_budget'
+  | 'payroll'
+  | 'other';
+
+export interface FinancialLedgerEntry {
+  id: string;
+  date: string;
+  seasonYear: number;
+  category: FinancialLedgerCategory;
+  label: string;
+  amount: number;
+  cashAfter: number;
+}
+
 export interface Team {
   id: string;
   name: string;
@@ -382,6 +523,12 @@ export interface Team {
   training: TrainingPlan;
   /** Chimica di spogliatoio 0-100 */
   chemistry: number;
+  /** Record storici di franchigia, leader all-time e maglie ritirate */
+  clubHistory?: ClubHistoryLog;
+  /** Statistiche aggregate dei quintetti a 5 in stagione */
+  lineupStats?: LineupStintStat[];
+  /** Registro cronologico dei flussi di cassa */
+  financialLedger?: FinancialLedgerEntry[];
 }
 
 export interface StandingRow {

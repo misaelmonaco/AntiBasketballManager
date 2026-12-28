@@ -1,8 +1,12 @@
 import { getLeagueConfig } from '../data/teams';
-import { ContractRole, Player, Team, TransferOffer } from '../types';
+import { ContractOptionType, ContractRole, Player, Team, TransferOffer } from '../types';
 import { evaluateDynamicContractProposal } from './contractNegotiationEngine';
 import { getEffectivePotential } from './playerProgressionEngine';
-import { calculateWageBill, getForeignLimitForLeague } from './ratings';
+import {
+  calculateWageBill,
+  getForeignLimitForLeague,
+  isPlayerForeignForLeague,
+} from './ratings';
 
 export function getPlayerBuyoutClause(player: Player): number {
   return (
@@ -25,6 +29,10 @@ export function evaluateContractOffer(params: {
   coachReputation?: number;
   coachYouthDev?: number;
   sixMonthExitClause?: boolean;
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
+  isMidSeasonExtension?: boolean;
 }): { accepted: boolean; message: string } {
   const res = evaluateDynamicContractProposal(params);
   return {
@@ -92,10 +100,10 @@ export function generateIncomingTransferOffer(
         buyerLeagueId,
         buyer.lbaRosterFormat ?? '6+6'
       );
-      const buyerForeignCount = buyer.roster.filter(
-        (p) => !p.isItalianFormation
+      const buyerForeignCount = buyer.roster.filter((p) =>
+        isPlayerForeignForLeague(p, buyerLeagueId)
       ).length;
-      if (!target.isItalianFormation && buyerForeignCount >= maxForeign) {
+      if (isPlayerForeignForLeague(target, buyerLeagueId) && buyerForeignCount >= maxForeign) {
         return false;
       }
 
@@ -192,10 +200,13 @@ export function generateIncomingLoanOffer(
         borrowerLeagueId,
         borrower.lbaRosterFormat ?? '6+6'
       );
-      const borrowerForeignCount = borrower.roster.filter(
-        (p) => !p.isItalianFormation
+      const borrowerForeignCount = borrower.roster.filter((p) =>
+        isPlayerForeignForLeague(p, borrowerLeagueId)
       ).length;
-      if (!target.isItalianFormation && borrowerForeignCount >= maxForeign) {
+      if (
+        isPlayerForeignForLeague(target, borrowerLeagueId) &&
+        borrowerForeignCount >= maxForeign
+      ) {
         return false;
       }
       const borrowerFreeCap = borrower.budget - calculateWageBill(borrower.roster);
@@ -437,34 +448,33 @@ export function evaluatePlayerTrade(params: {
     rivalTeam.lbaRosterFormat ?? '6+6'
   );
 
-  const rivalForeignBefore = rivalTeam.roster.filter(
-    (p) => !p.isItalianFormation
+  const rivalLeagueId = rivalTeam.leagueId ?? 'ITA_LBA';
+  const userLeagueId = userTeam.leagueId ?? 'ITA_LBA';
+  const rivalMaxCap = rivalLimits.maxForeign === 0 ? 0 : rivalLimits.maxForeign + 1;
+  const userMaxCap = userLimits.maxForeign === 0 ? 0 : userLimits.maxForeign + 2;
+
+  const rivalForeignBefore = rivalTeam.roster.filter((p) =>
+    isPlayerForeignForLeague(p, rivalLeagueId)
   ).length;
   const rivalForeignAfter =
     rivalForeignBefore -
-    (requestedPlayer.isItalianFormation ? 0 : 1) +
-    (offeredPlayer.isItalianFormation ? 0 : 1);
-  if (
-    rivalForeignAfter > rivalForeignBefore &&
-    rivalForeignAfter > rivalLimits.maxForeign + 1
-  ) {
+    (isPlayerForeignForLeague(requestedPlayer, rivalLeagueId) ? 1 : 0) +
+    (isPlayerForeignForLeague(offeredPlayer, rivalLeagueId) ? 1 : 0);
+  if (rivalForeignAfter > rivalForeignBefore && rivalForeignAfter > rivalMaxCap) {
     return {
       accepted: false,
       message: `${rivalTeam.shortName} rifiuta: troppi giocatori stranieri rispetto ai limiti della lega.`,
     };
   }
 
-  const userForeignBefore = userTeam.roster.filter(
-    (p) => !p.isItalianFormation
+  const userForeignBefore = userTeam.roster.filter((p) =>
+    isPlayerForeignForLeague(p, userLeagueId)
   ).length;
   const userForeignAfter =
     userForeignBefore -
-    (offeredPlayer.isItalianFormation ? 0 : 1) +
-    (requestedPlayer.isItalianFormation ? 0 : 1);
-  if (
-    userForeignAfter > userForeignBefore &&
-    userForeignAfter > userLimits.maxForeign + 2
-  ) {
+    (isPlayerForeignForLeague(offeredPlayer, userLeagueId) ? 1 : 0) +
+    (isPlayerForeignForLeague(requestedPlayer, userLeagueId) ? 1 : 0);
+  if (userForeignAfter > userForeignBefore && userForeignAfter > userMaxCap) {
     return {
       accepted: false,
       message:

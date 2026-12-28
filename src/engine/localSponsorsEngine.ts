@@ -89,7 +89,12 @@ function getLeagueBaseLocalSponsorValue(leagueId: LeagueId): number {
     case 'ITA_B':
     case 'ITA_B2':
       return 45_000;
-    case 'ITA_B_INT':
+    case 'ITA_B2_A':
+    case 'ITA_B2_B':
+    case 'ITA_B2_C':
+    case 'ITA_B2_D':
+    case 'ITA_B2_E':
+    case 'ITA_B2_F':
     default:
       return 28_000;
   }

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ArrowUpDown, Search } from 'lucide-react';
 import { LeagueConfig, LeagueId, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 type TeamListSort = 'rank' | 'overall' | 'name' | 'budget';
 
@@ -81,17 +82,13 @@ export const OpponentTeamListSidebar: React.FC<OpponentTeamListSidebarProps> = (
           </div>
         </div>
 
-        <select
+        <LeagueDropdown
+          leagues={leagues}
           value={selectedLeagueId}
-          onChange={(e) => onChangeLeague(e.target.value as LeagueId)}
-          className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs font-bold text-slate-100 focus:outline-none focus:border-orange-500 cursor-pointer"
-        >
-          {leagues.map((lg) => (
-            <option key={lg.id} value={lg.id}>
-              {lg.name} ({lg.tier})
-            </option>
-          ))}
-        </select>
+          onChange={onChangeLeague}
+          fullWidth
+          ariaLabel="Campionato avversari"
+        />
 
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />

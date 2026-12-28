@@ -1,8 +1,8 @@
 import React from 'react';
 import { Download, FileJson, FileSpreadsheet, Upload, X } from 'lucide-react';
-import { LEAGUES } from '../../data/teams';
 import { ExternalImportMode, ExternalImportResult } from '../../services/externalDbImport';
 import { LeagueId } from '../../types';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 interface ExternalDbModalProps {
   exportScope: 'ALL' | LeagueId;
@@ -56,18 +56,13 @@ export const ExternalDbModal: React.FC<ExternalDbModalProps> = ({
               <div className="font-black text-white uppercase tracking-wider text-[11px]">
                 1. Esporta Template Modificabili
               </div>
-              <select
+              <LeagueDropdown<'ALL' | LeagueId>
+                size="sm"
                 value={exportScope}
-                onChange={(e) => onChangeExportScope(e.target.value as 'ALL' | LeagueId)}
-                className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-xs font-semibold"
-              >
-                <option value="ALL">Tutte le 5 Leghe (86 squadre)</option>
-                {LEAGUES.map((lg) => (
-                  <option key={lg.id} value={lg.id}>
-                    Solo {lg.name}
-                  </option>
-                ))}
-              </select>
+                onChange={onChangeExportScope}
+                extraOptions={[{ value: 'ALL', label: 'Tutte le Leghe' }]}
+                ariaLabel="Ambito esportazione"
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

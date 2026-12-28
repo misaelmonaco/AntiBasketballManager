@@ -11,6 +11,7 @@ import {
 import { maybeGenerateSeasonalDilemma } from '../engine/dilemmaEventsEngine';
 import {
   computeArenaMatchdayEconomics,
+  getHomeGameCashCredit,
   getTeamCash,
   normalizeClubFacilities,
 } from '../engine/facilitiesEngine';
@@ -23,6 +24,7 @@ import {
   advanceScoutAttributeSearches,
   SCOUT_ATTR_LABELS,
 } from '../engine/scoutingEngine';
+import { appendTeamLedgerEntry } from '../engine/financialLedgerEngine';
 import { computeStandings } from '../engine/seasonEngine';
 
 export interface DailyScoutingStepResult {
@@ -255,14 +257,16 @@ export function maybeCreateMatchdayDilemma(params: {
 
 /**
  * Registra gli incassi reali da botteghino e hospitality/store per le gare casalinghe dell'utente,
- * destinando il 25% dell'utile operativo netto a rimpinguare il budget disponibile.
+ * destinando alla Cassa la quota di utile netto definita in `getHomeGameCashCredit`.
  */
 export function creditUserHomeMatchdayRevenue(params: {
   teams: Team[];
   schedule: ScheduledGame[];
   userTeamId: string;
+  date?: string;
+  seasonYear?: number;
 }): Team[] {
-  const { teams, schedule, userTeamId } = params;
+  const { teams, schedule, userTeamId, date, seasonYear = 2026 } = params;
   const userTeam = teams.find((t) => t.id === userTeamId);
   if (!userTeam) return teams;
 
@@ -276,7 +280,7 @@ export function creditUserHomeMatchdayRevenue(params: {
     standings: leagueStandings,
   });
 
-  const cashInjection = Math.round(econ.netMatchdayRevenuePerGame * 0.45);
+  const cashInjection = getHomeGameCashCredit(econ);
 
   return teams.map((t) => {
     if (t.id !== userTeamId) return t;
@@ -285,9 +289,24 @@ export function creditUserHomeMatchdayRevenue(params: {
       t.leagueId,
       t.prestige
     );
+    const nextCash = getTeamCash(t) + cashInjection;
     return {
       ...t,
-      cash: getTeamCash(t) + cashInjection,
+      cash: nextCash,
+      financialLedger:
+        cashInjection > 0
+          ? appendTeamLedgerEntry(
+              t,
+              {
+                date: date ?? `${seasonYear}-10-01`,
+                seasonYear,
+                category: 'matchday',
+                label: `Incasso casalingo ${t.arena}`,
+                amount: cashInjection,
+              },
+              nextCash
+            )
+          : t.financialLedger,
       facilities: {
         ...curFac,
         matchdayRevenueEarned:

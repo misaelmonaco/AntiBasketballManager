@@ -1,10 +1,10 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { Plus, Search } from 'lucide-react';
-import { LEAGUES, TeamTemplate } from '../../data/teams';
+import { TeamTemplate } from '../../data/teams';
 import { CustomEditorDatabase } from '../../services/editorDbService';
-import { LeagueConfig, LeagueId } from '../../types';
+import { LeagueId } from '../../types';
 import { ClubBadge } from '../ClubBadge';
-import { COUNTRY_NAMES, CountryFlag } from '../CountryFlag';
+import { LeaguePillSelector } from '../LeaguePillSelector';
 
 interface DatabaseTeamsSidebarProps {
   activeLeague: LeagueId;
@@ -31,79 +31,14 @@ export const DatabaseTeamsSidebar: React.FC<DatabaseTeamsSidebarProps> = ({
   onSelectTeam,
   onCreateTeam,
 }) => {
-  const leaguesByCountry = useMemo(() => {
-    const groups: { country: string; label: string; leagues: LeagueConfig[] }[] = [];
-    const map = new Map<string, LeagueConfig[]>();
-    for (const lg of LEAGUES) {
-      const code = lg.country ?? 'ITA';
-      const arr = map.get(code) ?? [];
-      arr.push(lg);
-      map.set(code, arr);
-    }
-    for (const [country, leagues] of map.entries()) {
-      groups.push({
-        country,
-        label: COUNTRY_NAMES[country] ?? country,
-        leagues,
-      });
-    }
-    return groups;
-  }, []);
-
-  const activeCountry =
-    LEAGUES.find((l) => l.id === activeLeague)?.country ?? 'ITA';
-  const visibleLeagues =
-    leaguesByCountry.find((g) => g.country === activeCountry)?.leagues ?? LEAGUES;
-
   return (
     <aside className="lg:col-span-4 bg-slate-950/70 border-r border-slate-800 flex flex-col overflow-hidden">
       <div className="p-3.5 border-b border-slate-800 space-y-2.5">
-        {/* Row 1: Selettore Nazioni con Bandiera */}
-        <div className="flex flex-wrap gap-1.5">
-          {leaguesByCountry.map((grp) => {
-            const isCountryActive = grp.country === activeCountry;
-            return (
-              <button
-                key={grp.country}
-                type="button"
-                onClick={() => {
-                  if (!isCountryActive && grp.leagues[0]) {
-                    onSelectLeague(grp.leagues[0].id);
-                  }
-                }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition-all cursor-pointer ${
-                  isCountryActive
-                    ? 'bg-slate-800/95 text-white border-orange-500/60 shadow-sm shadow-orange-500/15'
-                    : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-white hover:border-slate-700'
-                }`}
-              >
-                <CountryFlag nationality={grp.country} size="sm" />
-                <span>{grp.label}</span>
-                <span className="text-[9.5px] font-mono opacity-65">
-                  ({grp.leagues.length})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Row 2: Campionati della nazione selezionata */}
-        <div className="flex flex-wrap gap-1">
-          {visibleLeagues.map((lg) => (
-            <button
-              key={lg.id}
-              type="button"
-              onClick={() => onSelectLeague(lg.id)}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border cursor-pointer transition-colors ${
-                activeLeague === lg.id
-                  ? 'bg-orange-500 text-slate-950 border-orange-400'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
-              }`}
-            >
-              {visibleLeagues.length === 1 ? lg.name : lg.shortName}
-            </button>
-          ))}
-        </div>
+        <LeaguePillSelector
+          activeLeague={activeLeague}
+          onSelectLeague={onSelectLeague}
+          compact
+        />
 
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />

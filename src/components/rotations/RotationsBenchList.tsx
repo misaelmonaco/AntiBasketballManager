@@ -45,13 +45,13 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
   onSwapPlayers,
 }) => {
   return (
-    <div className="fm-card rounded-2xl p-5 space-y-3">
+    <div className="fm-card rounded-2xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-sky-400">
-          Panchina (6° – 12° Uomo)
+        <h2 className="text-sm font-bold text-white">
+          Panchina (dal 6° al 12° uomo)
         </h2>
         <span className="text-xs text-slate-400">
-          Totale Panchina:{' '}
+          Totale:{' '}
           <strong className="text-white">
             {bench.reduce((s, p) => s + (p.targetMinutes ?? 0), 0)} min
           </strong>
@@ -63,7 +63,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
           Nessuna riserva in panchina.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           {bench.map((p, idx) => {
             const benchKey = `bench_${p.id}`;
             const isOverBench = dropOverKey === benchKey;
@@ -94,7 +94,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                 onClick={() => {
                   if (isMoveTarget) onMoveClickPlayer(p.id);
                 }}
-                className={`flex flex-wrap items-center justify-between gap-4 px-4 py-3 rounded-xl bg-slate-950/75 border border-l-2 transition-all ${
+                className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-l-2 transition-all ${
                   isSelectedForMove
                     ? 'border-amber-400 ring-2 ring-amber-400/60 bg-amber-500/15'
                     : isOverBench || isMoveTarget
@@ -157,7 +157,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                         naturalizedNationality={p.naturalizedNationality}
                       />
                       {isMoveTarget && (
-                        <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-bold">
                           Clicca per scambiare
                         </span>
                       )}
@@ -165,7 +165,20 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                     <div className="text-[11px] text-slate-400 flex items-center gap-2">
                       <span className="font-semibold text-slate-300">{p.primaryPosition}</span>
                       <span>• OVR {p.overall}</span>
-                      <span>• Cond. {p.condition}%</span>
+                      <span>
+                        • Cond.{' '}
+                        <span
+                          className={
+                            p.condition >= 80
+                              ? 'text-emerald-400'
+                              : p.condition >= 65
+                              ? 'text-amber-400'
+                              : 'text-red-400'
+                          }
+                        >
+                          {p.condition}%
+                        </span>
+                      </span>
                       {p.injuryWeeks > 0 && (
                         <span className="text-red-400 font-bold">
                           • Infortunato ({p.injuryWeeks} sett.)
@@ -182,7 +195,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                 >
                   <div className="flex items-center gap-2 flex-1 min-w-[180px] max-w-[220px]">
                     <button
-                      onClick={() => onUpdateMinutes(p.id, (p.targetMinutes ?? 0) - 1)}
+                      onClick={() => onUpdateMinutes(p.id, (p.targetMinutes ?? 0) - 1)} aria-label={`Togli un minuto a ${p.lastName}`}
                       className="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 cursor-pointer"
                     >
                       <Minus className="w-3 h-3" />
@@ -196,7 +209,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                       className="flex-1 flex items-center"
                     >
                       <input
-                        type="range"
+                        type="range" aria-label={`Minuti di ${p.lastName}`}
                         min={0}
                         max={40}
                         value={p.targetMinutes ?? 0}
@@ -205,7 +218,7 @@ export const RotationsBenchList: React.FC<RotationsBenchListProps> = ({
                       />
                     </div>
                     <button
-                      onClick={() => onUpdateMinutes(p.id, (p.targetMinutes ?? 0) + 1)}
+                      onClick={() => onUpdateMinutes(p.id, (p.targetMinutes ?? 0) + 1)} aria-label={`Aggiungi un minuto a ${p.lastName}`}
                       className="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />

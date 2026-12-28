@@ -4,6 +4,7 @@ import { clamp, pickWeighted, randBetween } from '../utils/math';
 export interface LineupTacticalSynergy {
   shootersCount: number;
   bestPlaymakerScore: number;
+  hasNaturalHandler: boolean;
   rimAnchorScore: number;
   reboundPower: number;
   /** Modificatore spaziature su tiri interni/penetrazioni */
@@ -36,6 +37,7 @@ export function computeLineupTacticalSynergy(
     return {
       shootersCount: 2,
       bestPlaymakerScore: 72,
+      hasNaturalHandler: true,
       rimAnchorScore: 72,
       reboundPower: 70,
       spacingInsideMod: 0,
@@ -49,13 +51,40 @@ export function computeLineupTacticalSynergy(
     };
   }
 
+  const playerAttrMean = (p: Player) => {
+    const a = p.attributes;
+    return (
+      a.threePoint +
+      a.twoPoint +
+      a.freeThrow +
+      a.passing +
+      a.ballHandling +
+      a.finishing +
+      a.perimeterDef +
+      a.postDef +
+      a.blocks +
+      a.steals +
+      a.athleticism +
+      a.rebounding +
+      a.stamina +
+      a.basketballIQ
+    ) / 14;
+  };
+  const avgAttrLevel =
+    onCourtPlayers.reduce((sum, p) => sum + playerAttrMean(p), 0) /
+    onCourtPlayers.length;
+  const tierRef = clamp(avgAttrLevel, 45, 76);
+
+  const shooterThreshold = Math.max(50, tierRef - 2);
+  const stretchBigThreshold = Math.max(53, tierRef + 1);
+
   const shootersCount = onCourtPlayers.filter(
-    (p) => p.attributes.threePoint >= 72
+    (p) => p.attributes.threePoint >= shooterThreshold
   ).length;
   const stretchBigBonus = onCourtPlayers.some(
     (p) =>
       (p.primaryPosition === 'PF' || p.primaryPosition === 'C') &&
-      p.attributes.threePoint >= 75
+      p.attributes.threePoint >= stretchBigThreshold
   )
     ? 0.008
     : 0;
@@ -80,16 +109,16 @@ export function computeLineupTacticalSynergy(
     (p) =>
       p.primaryPosition === 'PG' ||
       p.secondaryPosition === 'PG' ||
-      p.attributes.ballHandling >= 76
+      p.attributes.ballHandling >= Math.max(54, tierRef + 3)
   );
 
   let shotQualityMod = 0;
-  if (bestPlaymakerScore >= 80 && hasNaturalHandler) {
-    turnoverMod -= 0.015;
-    shotQualityMod += 0.016;
-  } else if (bestPlaymakerScore < 68 || !hasNaturalHandler) {
-    turnoverMod += bestPlaymakerScore < 66 ? 0.026 : 0.016;
-    shotQualityMod -= 0.018;
+  if (bestPlaymakerScore >= tierRef + 5 && hasNaturalHandler) {
+    turnoverMod -= 0.014;
+    shotQualityMod += 0.015;
+  } else if (bestPlaymakerScore < tierRef - 5 || !hasNaturalHandler) {
+    turnoverMod += bestPlaymakerScore < tierRef - 8 ? 0.022 : 0.013;
+    shotQualityMod -= 0.015;
   }
 
   const rimScores = onCourtPlayers.map(
@@ -102,15 +131,15 @@ export function computeLineupTacticalSynergy(
 
   let oppInsideDefenseMod = 0;
   let blockBonusMod = 0;
-  if (rimAnchorScore >= 79) {
-    oppInsideDefenseMod = -0.032;
-    blockBonusMod = 0.018;
-  } else if (rimAnchorScore >= 74) {
-    oppInsideDefenseMod = -0.014;
-    blockBonusMod = 0.007;
-  } else if (rimAnchorScore < 64) {
-    oppInsideDefenseMod = 0.034;
-    blockBonusMod = -0.012;
+  if (rimAnchorScore >= tierRef + 5) {
+    oppInsideDefenseMod = -0.028;
+    blockBonusMod = 0.016;
+  } else if (rimAnchorScore >= tierRef) {
+    oppInsideDefenseMod = -0.012;
+    blockBonusMod = 0.006;
+  } else if (rimAnchorScore < tierRef - 8) {
+    oppInsideDefenseMod = 0.028;
+    blockBonusMod = -0.01;
   }
 
   const reboundPower =
@@ -149,24 +178,24 @@ export function computeLineupTacticalSynergy(
   let twoTacticalMod = 0;
 
   if (tactics.offensiveFocus === 'Tiro da 3') {
-    if (avgThree >= 74 && shootersCount >= 3) threeTacticalMod += 0.022;
-    else if (avgThree < 66 || shootersCount <= 1) threeTacticalMod -= 0.03;
+    if (avgThree >= tierRef && shootersCount >= 3) threeTacticalMod += 0.022;
+    else if (avgThree < tierRef - 6 || shootersCount <= 1) threeTacticalMod -= 0.024;
   } else if (tactics.offensiveFocus === 'Gioco interno') {
-    if (bestInteriorFinisher >= 78) twoTacticalMod += 0.024;
-    else if (bestInteriorFinisher < 68) twoTacticalMod -= 0.028;
+    if (bestInteriorFinisher >= tierRef + 4) twoTacticalMod += 0.022;
+    else if (bestInteriorFinisher < tierRef - 5) twoTacticalMod -= 0.022;
   } else if (tactics.offensiveFocus === 'Motion') {
-    if (avgIQPass >= 74) {
-      shotQualityMod += 0.018;
-      turnoverMod -= 0.01;
-    } else if (avgIQPass < 66) {
-      shotQualityMod -= 0.02;
-      turnoverMod += 0.014;
+    if (avgIQPass >= tierRef) {
+      shotQualityMod += 0.012;
+      turnoverMod -= 0.004;
+    } else if (avgIQPass < tierRef - 6) {
+      shotQualityMod -= 0.016;
+      turnoverMod += 0.011;
     }
   } else if (tactics.offensiveFocus === 'Pick & Roll') {
-    if (bestPlaymakerScore >= 75 && bestInteriorFinisher >= 76) {
-      twoTacticalMod += 0.022;
-    } else if (bestPlaymakerScore < 67 || bestInteriorFinisher < 68) {
-      twoTacticalMod -= 0.02;
+    if (bestPlaymakerScore >= tierRef + 1 && bestInteriorFinisher >= tierRef + 2) {
+      twoTacticalMod += 0.02;
+    } else if (bestPlaymakerScore < tierRef - 5 || bestInteriorFinisher < tierRef - 5) {
+      twoTacticalMod -= 0.016;
     }
   }
 
@@ -175,24 +204,25 @@ export function computeLineupTacticalSynergy(
     tactics.pace === 'Ritmo Alto' ||
     tactics.offensiveFocus === 'Transizione'
   ) {
-    if (avgRun >= 75) {
-      shotQualityMod += 0.016;
-    } else if (avgRun < 66) {
-      shotQualityMod -= 0.022;
-      turnoverMod += 0.012;
+    if (avgRun >= tierRef + 1) {
+      shotQualityMod += 0.006;
+    } else if (avgRun < tierRef - 6) {
+      shotQualityMod -= 0.018;
+      turnoverMod += 0.01;
     }
   }
 
   const rawBalance =
     68 +
     (shootersCount - 2) * 5 +
-    (bestPlaymakerScore - 72) * 0.65 +
-    (rimAnchorScore - 70) * 0.55 +
+    (bestPlaymakerScore - tierRef) * 0.65 +
+    (rimAnchorScore - (tierRef - 2)) * 0.55 +
     (shotQualityMod + threeTacticalMod + twoTacticalMod - turnoverMod) * 260;
 
   return {
     shootersCount,
     bestPlaymakerScore,
+    hasNaturalHandler,
     rimAnchorScore,
     reboundPower,
     spacingInsideMod,

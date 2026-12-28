@@ -1,3 +1,5 @@
+import type { SeasonPhase } from '../types';
+
 const ITALIAN_MONTHS_SHORT = [
   'Gen',
   'Feb',
@@ -57,6 +59,62 @@ export function snapToWeekend(isoDate: string): string {
   return addDays(isoDate, 1); // Ven -> Sab
 }
 
+export function snapToSunday(isoDate: string): string {
+  const dow = parseIsoUtc(isoDate).getUTCDay();
+  if (dow === 0) return isoDate;
+  if (dow === 6) return addDays(isoDate, 1);
+  return dow <= 3 ? addDays(isoDate, -dow) : addDays(isoDate, 7 - dow);
+}
+
+export function getHalfwayRoundForLeague(totalRounds: number): number {
+  return Math.max(1, Math.floor(totalRounds / 2));
+}
+
+/**
+ * Calcola la settimana di sosta per la Coppa Nazionale subito dopo la fine del girone di andata:
+ * - Giornata di andata (`halfwayRound`) alla Domenica `halfwaySunday`
+ * - Martedì: Quarti di Finale
+ * - Giovedì: Semifinali
+ * - Domenica: Finale
+ * - Ritorno in campo in campionato dalla Domenica successiva (`secondHalfStart`)
+ */
+export function getNationalCupWeekDates(seasonYear: number, totalRounds = 30): {
+  halfwayRound: number;
+  halfwaySunday: string;
+  cupWeekStart: string;
+  quarterfinalsDate: string;
+  semifinalsDate: string;
+  finalDate: string;
+  secondHalfStart: string;
+} {
+  const halfwayRound = getHalfwayRoundForLeague(totalRounds);
+  const start = getSeasonStartDate(seasonYear);
+  const regEnd = getRegularSeasonEndDate(seasonYear);
+  const totalSpanDays = Math.max(28, daysBetween(start, regEnd));
+  const rawMid = addDays(
+    start,
+    Math.round(((halfwayRound - 1) / Math.max(1, totalRounds - 1)) * (totalSpanDays - 14))
+  );
+  const halfwaySunday = snapToSunday(rawMid);
+  return {
+    halfwayRound,
+    halfwaySunday,
+    cupWeekStart: addDays(halfwaySunday, 1),
+    quarterfinalsDate: addDays(halfwaySunday, 2),
+    semifinalsDate: addDays(halfwaySunday, 4),
+    finalDate: addDays(halfwaySunday, 7),
+    secondHalfStart: addDays(halfwaySunday, 14),
+  };
+}
+
+export function shiftDatePastCupWeek(
+  isoDate: string,
+  cupWeekStartMonday?: string
+): string {
+  if (!cupWeekStartMonday) return isoDate;
+  return isoDate >= cupWeekStartMonday ? addDays(isoDate, 7) : isoDate;
+}
+
 export function getNextWeekendDate(isoDate: string): string {
   const dow = parseIsoUtc(isoDate).getUTCDay();
   if (dow === 0 || dow === 6) return isoDate;
@@ -102,9 +160,27 @@ export function getRoundDate(seasonYear: number, round: number, totalRounds = 30
   const regEnd = getRegularSeasonEndDate(seasonYear);
   if (round <= totalRounds) {
     if (totalRounds <= 1) return start;
-    const totalSpanDays = Math.max(1, daysBetween(start, regEnd));
-    const offsetDays = Math.round(((Math.max(1, round) - 1) / (totalRounds - 1)) * totalSpanDays);
-    return snapToWeekend(addDays(start, offsetDays));
+    if (totalRounds === 2) return round <= 1 ? start : regEnd;
+    const cupWeek = getNationalCupWeekDates(seasonYear, totalRounds);
+    if (round <= cupWeek.halfwayRound) {
+      if (round === cupWeek.halfwayRound) return cupWeek.halfwaySunday;
+      const firstHalfSpan = Math.max(7, daysBetween(start, cupWeek.halfwaySunday));
+      const offsetDays = Math.round(
+        ((Math.max(1, round) - 1) / Math.max(1, cupWeek.halfwayRound - 1)) * firstHalfSpan
+      );
+      const cand = snapToWeekend(addDays(start, offsetDays));
+      return cand > cupWeek.halfwaySunday ? cupWeek.halfwaySunday : cand;
+    }
+    const secondHalfStart = cupWeek.secondHalfStart;
+    const secondHalfSpan = Math.max(7, daysBetween(secondHalfStart, regEnd));
+    const remRounds = Math.max(1, totalRounds - cupWeek.halfwayRound);
+    const idx = round - (cupWeek.halfwayRound + 1);
+    const offsetDays =
+      remRounds <= 1 ? secondHalfSpan : Math.round((idx / (remRounds - 1)) * secondHalfSpan);
+    const cand = snapToWeekend(addDays(secondHalfStart, offsetDays));
+    const minReturnSat = addDays(cupWeek.finalDate, 6);
+    if (cand < minReturnSat) return secondHalfStart;
+    return cand > regEnd ? regEnd : cand;
   }
   // Playoff: da metà maggio fino a fine giugno (tutte le gare nel weekend)
   const poStart = getPlayoffsStartDate(seasonYear);
@@ -286,4 +362,37 @@ export function computeAgeFromBirthDate(
   }
 
   return age >= 14 && age <= 50 ? age : undefined;
+}
+
+/**
+ * Trade Deadline (15 Febbraio) riservata esclusivamente a una futura lega NBA;
+ * nei campionati europei non esiste chiusura del mercato stile Trade Deadline.
+ */
+export function leagueUsesTradeDeadline(leagueId?: string): boolean {
+  return leagueId === 'USA_NBA';
+}
+
+export function getTradeDeadlineDate(seasonYear: number): string {
+  return `${seasonYear + 1}-02-15`;
+}
+
+export function getDaysUntilTradeDeadline(
+  currentDate: string | undefined,
+  seasonYear: number
+): number | null {
+  if (!currentDate) return null;
+  return daysBetween(currentDate, getTradeDeadlineDate(seasonYear));
+}
+
+export function isTradeWindowOpen(
+  phase: SeasonPhase,
+  currentDate: string | undefined,
+  seasonYear: number,
+  leagueId?: string
+): boolean {
+  if (!leagueUsesTradeDeadline(leagueId)) return true;
+  if (phase === 'offseason') return true;
+  if (phase !== 'regular') return false;
+  if (!currentDate) return true;
+  return currentDate <= getTradeDeadlineDate(seasonYear);
 }

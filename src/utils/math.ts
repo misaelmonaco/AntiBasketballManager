@@ -7,10 +7,12 @@ export function randBetween(min: number, max: number): number {
 }
 
 export function pickWeighted<T>(items: T[], weights: number[]): T {
-  const total = weights.reduce((a, b) => a + Math.max(0.01, b), 0);
+  const safeW = (w: number | undefined) =>
+    typeof w === 'number' && Number.isFinite(w) && w > 0.01 ? w : 0.01;
+  const total = weights.reduce((a, b) => a + safeW(b), 0);
   let r = Math.random() * total;
   for (let i = 0; i < items.length; i++) {
-    r -= Math.max(0.01, weights[i]);
+    r -= safeW(weights[i]);
     if (r <= 0) return items[i];
   }
   return items[items.length - 1];

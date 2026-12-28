@@ -1,13 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
+  ChevronDown,
   Flame,
-  Play,
   Shield,
   Sparkles,
   UserCog,
 } from 'lucide-react';
+import { OpponentTacticalReport } from '../../engine/opponentReportEngine';
 import {
   DefenseType,
   PaceType,
@@ -17,13 +16,6 @@ import {
   Team,
 } from '../../types';
 
-interface RosterValidationSummary {
-  valid: boolean;
-  itaCount: number;
-  foreignCount: number;
-  errors: string[];
-}
-
 interface PreMatchAssistantSidebarProps {
   userTeam: Team;
   opponent: Team;
@@ -32,12 +24,9 @@ interface PreMatchAssistantSidebarProps {
   weakSpotNote: string;
   recommendedDefense: DefenseType;
   recommendedPnrCoverage?: PickAndRollCoverage;
-  validation: RosterValidationSummary;
+  opponentReport: OpponentTacticalReport;
   onApplyAssistantTactics: () => void;
   onUpdateTactics: (partial: Partial<Tactics>) => void;
-  onFixRoster: () => void;
-  onClose: () => void;
-  onTipOff: () => void;
 }
 
 export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> = ({
@@ -48,17 +37,21 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
   weakSpotNote,
   recommendedDefense,
   recommendedPnrCoverage,
-  validation,
+  opponentReport,
   onApplyAssistantTactics,
   onUpdateTactics,
-  onFixRoster,
-  onClose,
-  onTipOff,
 }) => {
   const assistant = userTeam.staff?.assistant_coach;
+  const [reportApplied, setReportApplied] = useState(false);
+
+  const handleApplyReport = () => {
+    onUpdateTactics(opponentReport.combinedPatch);
+    setReportApplied(true);
+    setTimeout(() => setReportApplied(false), 2600);
+  };
 
   return (
-    <aside className="lg:col-span-5 bg-[#060913]/95 border-t lg:border-t-0 lg:border-l border-white/10 p-5 flex flex-col justify-between gap-4 overflow-y-auto">
+    <aside className="lg:col-span-5 bg-[#060913]/95 border-t lg:border-t-0 lg:border-l border-white/10 p-5 lg:overflow-y-auto">
       <div className="space-y-4">
         {/* Assistant Identity & Report */}
         <div className="fm-card rounded-2xl p-4 space-y-3 border-amber-500/30">
@@ -116,14 +109,64 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onApplyAssistantTactics}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition-all cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            Applica Contromosse del Vice ({recommendedDefense} • {recommendedPnrCoverage})
-          </button>
+          {/* Report Avversario Azionabile */}
+          <details className="group fm-subcard rounded-xl">
+            <summary className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl list-none [&::-webkit-details-marker]:hidden cursor-pointer text-xs font-bold text-sky-300 hover:text-sky-200">
+              Scouting avversario ({opponentReport.findings.length} contromosse)
+              <ChevronDown className="w-4 h-4 shrink-0 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="space-y-1.5 px-2 pb-2">
+              {opponentReport.findings.map((f) => (
+                <div
+                  key={f.id}
+                  className="p-2.5 rounded-xl bg-slate-950/80 border border-white/10 space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11.5px] font-extrabold text-white">
+                      {f.title}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[10px] font-mono font-bold text-sky-300 shrink-0">
+                      {f.metricBadge}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-400 leading-snug">
+                    {f.detail}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateTactics(f.tacticsPatch)}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-300 cursor-pointer"
+                  >
+                    Applica: {f.counterLabel}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </details>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={handleApplyReport}
+              className={`w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border text-xs font-extrabold transition-all cursor-pointer ${
+                reportApplied
+                  ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
+                  : 'bg-sky-500/20 hover:bg-sky-500/30 border-sky-400/50 text-sky-200'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              {reportApplied ? 'Report Applicato!' : 'Adatta Tattica al Report'}
+            </button>
+
+            <button
+              type="button"
+              onClick={onApplyAssistantTactics}
+              className="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition-all cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              Vice ({recommendedDefense} • {recommendedPnrCoverage})
+            </button>
+          </div>
         </div>
 
         {/* Quick Pre-Tipoff Adjustments */}
@@ -196,51 +239,6 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
               </select>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Validation + Tip-Off Footer */}
-      <div className="space-y-3 pt-3 border-t border-white/10">
-        {validation.valid ? (
-          <div className="flex items-center gap-2 text-xs text-emerald-300 font-semibold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>
-              Referto convalidato ({validation.itaCount} ITA / {validation.foreignCount} STR) — Squadra pronta per la palla a due.
-            </span>
-          </div>
-        ) : (
-          <div className="p-2.5 rounded-xl bg-red-950/50 border border-red-500/40 text-xs text-red-200 flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-              {validation.errors[0]}
-            </span>
-            <button
-              type="button"
-              onClick={onFixRoster}
-              className="px-2.5 py-1 rounded bg-red-600 text-white font-bold shrink-0 cursor-pointer"
-            >
-              Correggi
-            </button>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-xs font-bold text-slate-300 cursor-pointer"
-          >
-            Indietro
-          </button>
-          <button
-            type="button"
-            onClick={onTipOff}
-            disabled={!validation.valid}
-            className="fm-btn-primary flex-1 flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl disabled:opacity-40 text-sm cursor-pointer"
-          >
-            <Play className="w-4 h-4 fill-current" />
-            <span className="font-display">Scendi in Campo — Palla a Due</span>
-          </button>
         </div>
       </div>
     </aside>

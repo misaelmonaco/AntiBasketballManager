@@ -1,6 +1,7 @@
 import { getLeagueConfig } from '../data/teams';
 import {
   CareerSave,
+  ContractOptionType,
   ContractRole,
   FreeAgentDecisionOutcome,
   InboxMessage,
@@ -67,6 +68,9 @@ export function computeFreeAgentOfferInterest(params: {
   promisedRole: ContractRole;
   signingBonus?: number;
   sixMonthExitClause?: boolean;
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
   clubRank?: number;
   totalTeams?: number;
   coachReputation?: number;
@@ -82,6 +86,9 @@ export function computeFreeAgentOfferInterest(params: {
     promisedRole,
     signingBonus = 0,
     sixMonthExitClause = false,
+    contractOption = 'none',
+    promotionBonus = 0,
+    titleBonus = 0,
     clubRank = 6,
     totalTeams = 16,
     coachReputation = 60,
@@ -108,9 +115,16 @@ export function computeFreeAgentOfferInterest(params: {
     coachReputation,
     coachYouthDev,
     sixMonthExitClause,
+    contractOption,
+    promotionBonus,
+    titleBonus,
   });
 
-  const effectiveOfferValue = effectiveSalaryForEval + Math.round(signingBonus * 0.75);
+  const effectiveOfferValue =
+    effectiveSalaryForEval +
+    Math.round(signingBonus * 0.75) +
+    Math.round(Math.max(0, promotionBonus) * 0.35) +
+    Math.round(Math.max(0, titleBonus) * 0.32);
   const ratio = effectiveOfferValue / Math.max(1, evalRes.minAcceptableSalary);
 
   // 1. Componente economica (anchor 56 a ratio=1.0)
@@ -335,6 +349,9 @@ export function createPendingFreeAgentOffer(params: {
   promisedRole: ContractRole;
   signingBonus: number;
   sixMonthExitClause?: boolean;
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
   interest: FreeAgentInterestBreakdown;
 }): PendingFreeAgentOffer {
   const {
@@ -347,6 +364,9 @@ export function createPendingFreeAgentOffer(params: {
     promisedRole,
     signingBonus,
     sixMonthExitClause,
+    contractOption,
+    promotionBonus,
+    titleBonus,
     interest,
   } = params;
 
@@ -372,6 +392,9 @@ export function createPendingFreeAgentOffer(params: {
     promisedRole,
     signingBonus,
     sixMonthExitClause,
+    contractOption,
+    promotionBonus,
+    titleBonus,
     userInterestScore: interest.score,
     minRequiredScore: interest.minRequiredScore,
     daysRemaining: totalDays,
@@ -392,7 +415,10 @@ function buildSignedPlayer(
   contractYears: 1 | 2 | 3,
   promisedRole: ContractRole,
   signedDate: string,
-  sixMonthExitClause?: boolean
+  sixMonthExitClause?: boolean,
+  contractOption?: ContractOptionType,
+  promotionBonus?: number,
+  titleBonus?: number
 ): Player {
   const activeCount = team.roster.filter((p) => p.rosterSlot !== 'reserve').length;
   return {
@@ -400,6 +426,9 @@ function buildSignedPlayer(
     salary,
     contractYears,
     sixMonthExitClause: sixMonthExitClause || undefined,
+    contractOption: contractYears >= 2 && contractOption && contractOption !== 'none' ? contractOption : undefined,
+    promotionBonus: promotionBonus && promotionBonus > 0 ? promotionBonus : undefined,
+    titleBonus: titleBonus && titleBonus > 0 ? titleBonus : undefined,
     contractSignedDate: signedDate,
     promisedRole,
     buyoutClause: Math.round(salary * contractYears * 0.65),
@@ -479,6 +508,9 @@ export function advancePendingFreeAgentOffersOneDay(params: {
       promisedRole: offer.promisedRole,
       signingBonus: offer.signingBonus,
       sixMonthExitClause: offer.sixMonthExitClause,
+      contractOption: offer.contractOption,
+      promotionBonus: offer.promotionBonus,
+      titleBonus: offer.titleBonus,
       coachReputation: career.managerProfile?.reputation ?? 60,
       coachYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
       salaryDiscountPct: bonuses.salaryDiscountPct,
@@ -590,7 +622,10 @@ export function advancePendingFreeAgentOffersOneDay(params: {
         offer.contractYears,
         offer.promisedRole,
         nextDate,
-        offer.sixMonthExitClause
+        offer.sixMonthExitClause,
+        offer.contractOption,
+        offer.promotionBonus,
+        offer.titleBonus
       );
       teams = teams.map((t) => {
         if (t.id !== userTeam.id) return t;

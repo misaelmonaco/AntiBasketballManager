@@ -1,5 +1,33 @@
 import type { EuropeanCupId, LeagueConfig, LeagueId, Tactics } from '../types';
 import { FOREIGN_5_LEAGUES_SEEDS } from './foreignTier2AndGerTeams';
+import {
+  getSerieB2ConferenceForLeague,
+  isSerieB2League,
+  SERIE_B2_CONFERENCES,
+  SERIE_B2_LEAGUE_IDS,
+  SERIE_B2_RAW_TEAMS,
+} from './serieB2Teams';
+
+export {
+  getSerieB2ConferenceForLeague,
+  isSerieB2League,
+  SERIE_B2_CONFERENCES,
+  SERIE_B2_LEAGUE_IDS,
+};
+export type { SerieB2ConferenceId, SerieB2LeagueId } from './serieB2Teams';
+
+export const SERIE_B_NAZIONALE_IDS = ['ITA_B', 'ITA_B2'] as const;
+export type SerieBNazionaleLeagueId = (typeof SERIE_B_NAZIONALE_IDS)[number];
+
+export function isSerieBNazionaleLeague(
+  leagueId?: string
+): leagueId is SerieBNazionaleLeagueId {
+  return leagueId === 'ITA_B' || leagueId === 'ITA_B2';
+}
+
+export function getSerieBNazionaleLetter(id: SerieBNazionaleLeagueId): 'A' | 'B' {
+  return id === 'ITA_B' ? 'A' : 'B';
+}
 
 export interface TeamTemplate {
   id: string;
@@ -55,7 +83,7 @@ export const LEAGUES: LeagueConfig[] = [
     teamsCount: 18,
     totalRounds: 34,
     playoffTeams: 8,
-    relegationSpots: 1,
+    relegationSpots: 2,
     promotionSpots: 1,
   },
   {
@@ -67,22 +95,86 @@ export const LEAGUES: LeagueConfig[] = [
     teamsCount: 18,
     totalRounds: 34,
     playoffTeams: 8,
-    relegationSpots: 1,
+    relegationSpots: 2,
     promotionSpots: 1,
   },
   {
-    id: 'ITA_B_INT',
-    name: 'Serie B2',
-    shortName: 'B2',
-    tier: 'ITA-B2',
+    id: 'ITA_B2_A',
+    name: 'Serie B2 (Nord • Gir. A)',
+    shortName: 'B2-A',
+    tier: 'ITA-B2A',
+    country: 'ITA',
+    avgOverall: 52,
+    teamsCount: 15,
+    totalRounds: 30,
+    playoffTeams: 8,
+    relegationSpots: 0,
+    promotionSpots: 1,
+  },
+  {
+    id: 'ITA_B2_B',
+    name: 'Serie B2 (Nord • Gir. B)',
+    shortName: 'B2-B',
+    tier: 'ITA-B2B',
+    country: 'ITA',
+    avgOverall: 52,
+    teamsCount: 15,
+    totalRounds: 30,
+    playoffTeams: 8,
+    relegationSpots: 0,
+    promotionSpots: 1,
+  },
+  {
+    id: 'ITA_B2_C',
+    name: 'Serie B2 (Centro • Gir. C)',
+    shortName: 'B2-C',
+    tier: 'ITA-B2C',
+    country: 'ITA',
+    avgOverall: 52,
+    teamsCount: 15,
+    totalRounds: 30,
+    playoffTeams: 8,
+    relegationSpots: 0,
+    promotionSpots: 1,
+  },
+  {
+    id: 'ITA_B2_D',
+    name: 'Serie B2 (Centro • Gir. D)',
+    shortName: 'B2-D',
+    tier: 'ITA-B2D',
+    country: 'ITA',
+    avgOverall: 52,
+    teamsCount: 15,
+    totalRounds: 30,
+    playoffTeams: 8,
+    relegationSpots: 0,
+    promotionSpots: 1,
+  },
+  {
+    id: 'ITA_B2_E',
+    name: 'Serie B2 (Sud • Gir. E)',
+    shortName: 'B2-E',
+    tier: 'ITA-B2E',
+    country: 'ITA',
+    avgOverall: 52,
+    teamsCount: 16,
+    totalRounds: 30,
+    playoffTeams: 8,
+    relegationSpots: 0,
+    promotionSpots: 1,
+  },
+  {
+    id: 'ITA_B2_F',
+    name: 'Serie B2 (Sud • Gir. F)',
+    shortName: 'B2-F',
+    tier: 'ITA-B2F',
     country: 'ITA',
     avgOverall: 52,
     teamsCount: 14,
     totalRounds: 26,
-    playoffTeams: 0,
-    directPromotionSpots: 2,
+    playoffTeams: 8,
     relegationSpots: 0,
-    promotionSpots: 2,
+    promotionSpots: 1,
   },
   {
     id: 'GRE_GBL',
@@ -314,22 +406,7 @@ const RAW_LEAGUE_TEAMS: Record<LeagueId, RawTeamSeed[]> = {
     { name: 'MS Siena', city: 'Siena', colors: ['#000000', '#FFFFFF'] },
     { name: 'San Severo bk', city: 'San Severo', colors: ['#FFD100', '#000000'] },
   ],
-  ITA_B_INT: [
-    { name: 'Robur Brianza', city: 'Monza', colors: ['#003DA5', '#FFFFFF'] },
-    { name: 'Libertas Orobica', city: 'Bergamo', colors: ['#FFD100', '#000000'] },
-    { name: 'Polisportiva Po', city: 'Cremona', colors: ['#D0021B', '#FFFFFF'] },
-    { name: 'Basket Etruria', city: 'Arezzo', colors: ['#046A38', '#FFFFFF'] },
-    { name: 'Virtus Delta', city: 'Rovigo', colors: ['#003DA5', '#FFD100'] },
-    { name: 'Olimpia Campetto', city: 'Brescia', colors: ['#FFFFFF', '#003DA5'] },
-    { name: 'Sporting Valdarno', city: 'Montevarchi', colors: ['#D0021B', '#FFD100'] },
-    { name: 'Vis San Giorgio', city: 'San Giorgio', colors: ['#FFFFFF', '#000000'] },
-    { name: 'Aurora Adriatic', city: 'Ancona', colors: ['#3EA6E0', '#FFFFFF'] },
-    { name: 'Pallacanestro Sabina', city: 'Rieti', colors: ['#8B1E3F', '#FFFFFF'] },
-    { name: 'Fortitudo Tirrena', city: 'Civitavecchia', colors: ['#003DA5', '#D0021B'] },
-    { name: 'Unione Jonica', city: 'Taranto', colors: ['#D0021B', '#000000'] },
-    { name: 'CUS Partenope', city: 'Napoli', colors: ['#3EA6E0', '#FFFFFF'] },
-    { name: 'Sporting Lucania', city: 'Potenza', colors: ['#046A38', '#FFD100'] },
-  ],
+  ...SERIE_B2_RAW_TEAMS,
   GRE_GBL: [
     {
       id: 'gre_olympiacos',
@@ -1351,9 +1428,10 @@ const usedShortNames = new Set<string>();
 export const ALL_TEAM_TEMPLATES: TeamTemplate[] = LEAGUES.flatMap((league) =>
   RAW_LEAGUE_TEAMS[league.id].map((seed, idx) => {
     const { budget, prestige, arenaCapacity } = computeBudgetAndPrestige(league, seed, idx);
-    const shortName = seed.shortName
-      ? (usedShortNames.add(seed.shortName), seed.shortName)
-      : makeShortName(seed.name, seed.city, usedShortNames);
+    const shortName =
+      seed.shortName && !usedShortNames.has(seed.shortName)
+        ? (usedShortNames.add(seed.shortName), seed.shortName)
+        : makeShortName(seed.name, seed.city, usedShortNames);
     return {
       id: seed.id ?? slugifyId(league.id, seed.name),
       name: seed.name,

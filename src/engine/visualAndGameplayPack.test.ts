@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateLeagueTeams } from '../data/generator';
-import { buildGameSummaryBox } from '../store/storeHelpers';
+import { buildGameSummaryBox } from './gameSummary';
 import { simulateFullMatch } from './matchSimulator';
 import {
   generateOpponentCoachForTeam,

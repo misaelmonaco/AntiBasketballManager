@@ -33,15 +33,6 @@ type CourtViewMode = 'live' | 'shotchart';
 const LOGICAL_W = 640;
 const LOGICAL_H = 340;
 
-const SHOT_ACTIONS = new Set([
-  'three_shot',
-  'two_shot',
-  'drive',
-  'post_up',
-  'fastbreak',
-  'pick_and_roll',
-]);
-
 export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [theme, setTheme] = useState<CourtTheme>('parquet');
@@ -49,8 +40,6 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
   const [showArrows, setShowArrows] = useState<boolean>(true);
   const [showNames, setShowNames] = useState<boolean>(true);
 
-  const shotsRef = useRef<RecordedShot[]>([]);
-  const lastGameIdRef = useRef<string>(match.gameId);
   const prevPositionsRef = useRef<{
     attackSide: 'home' | 'away';
     off: Vec2[];
@@ -61,29 +50,6 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
     startTime: performance.now(),
     duration: 920,
   });
-
-  useEffect(() => {
-    if (lastGameIdRef.current !== match.gameId) {
-      lastGameIdRef.current = match.gameId;
-      shotsRef.current = [];
-    }
-    const v = match.visual;
-    if (
-      SHOT_ACTIONS.has(v.actionType) &&
-      typeof v.made === 'boolean' &&
-      !shotsRef.current.some((s) => s.possession === match.possessionCount)
-    ) {
-      const jitter = ((match.possessionCount * 7) % 5) - 2;
-      shotsRef.current.push({
-        possession: match.possessionCount,
-        teamId: v.possessionTeamId,
-        x: Math.max(5, Math.min(95, v.ballX)),
-        y: Math.max(8, Math.min(92, v.ballY + jitter)),
-        made: v.made,
-        isThree: v.actionType === 'three_shot',
-      });
-    }
-  }, [match.gameId, match.possessionCount, match.visual]);
 
   useEffect(() => {
     if (latestRenderedRef.current) {
@@ -150,7 +116,14 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
       });
 
       if (viewMode === 'shotchart') {
-        drawShotChartLayer(ctx, pad, cw, ch, shotsRef.current, toPx);
+        // Il registro del motore include anche i tiri dei quarti simulati senza animazione
+        const shots: RecordedShot[] = (match.shotLog ?? []).map((s) => ({
+          x: s.side === 'home' ? s.hx : 100 - s.hx,
+          y: s.hy,
+          made: s.made,
+          isThree: s.pts === 3,
+        }));
+        drawShotChartLayer(ctx, pad, cw, ch, shots, toPx);
         return;
       }
 

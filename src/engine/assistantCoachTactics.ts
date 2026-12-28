@@ -107,6 +107,11 @@ export function computeAssistantTactics(
     offensiveFocus = 'Gioco interno';
   }
 
+  const assistant = userTeam.staff?.assistant_coach;
+  const assistantRating = assistant?.rating ?? 58;
+  const isLowVice = assistantRating < 66;
+  const isHighVice = assistantRating >= 78;
+
   // 3. Sistema Difensivo, Copertura P&R, Intensità & Piano Avversario
   let defense: DefenseType = 'Uomo';
   let opponentFocus: OpponentDefensiveFocus = 'Equilibrata';
@@ -130,50 +135,58 @@ export function computeAssistantTactics(
     const oppSecond = oppSorted[1];
     const oppBigDef = avgAttr(oppBigs.length > 0 ? oppBigs : oppActive, (p) => p.attributes.postDef);
 
-    if (opponentTeam.tactics.pace === 'Run & Gun' || opponentTeam.tactics.offensiveFocus === 'Transizione') {
-      opponentFocus = 'Ferma Transizione';
-    } else if (oppStar && oppStar.overall >= 74 && (!oppSecond || oppStar.overall - oppSecond.overall >= 4)) {
-      opponentFocus = 'Raddoppia Stella';
-    } else if (opp3PT >= oppInside + 3) {
-      opponentFocus = 'Chiudi Arco 3PT';
-    } else if (oppInside >= opp3PT + 3) {
-      opponentFocus = 'Proteggi Area';
-    } else if (avgBigOff >= oppBigDef + 4) {
-      opponentFocus = 'Attacca i Lunghi';
+    if (!isLowVice) {
+      if (opponentTeam.tactics.pace === 'Run & Gun' || opponentTeam.tactics.offensiveFocus === 'Transizione') {
+        opponentFocus = 'Ferma Transizione';
+      } else if (oppStar && oppStar.overall >= 74 && (!oppSecond || oppStar.overall - oppSecond.overall >= 4)) {
+        opponentFocus = 'Raddoppia Stella';
+      } else if (opp3PT >= oppInside + 3) {
+        opponentFocus = 'Chiudi Arco 3PT';
+      } else if (oppInside >= opp3PT + 3) {
+        opponentFocus = 'Proteggi Area';
+      } else if (avgBigOff >= oppBigDef + 4) {
+        opponentFocus = 'Attacca i Lunghi';
+      }
     }
 
-    if (avgPerimDef >= 77 && avgAthletics >= 76 && pace === 'Run & Gun') {
-      defense = 'Pressing';
-    } else if (oppStar && oppStar.overall >= 79 && oppSecond && oppStar.overall - oppSecond.overall >= 6) {
-      defense = 'Box-and-One';
-    } else if (avgPerimDef >= 72 && avgPostDef >= 70 && opponentTeam.tactics.offensiveFocus === 'Pick & Roll') {
-      defense = 'Cambio Sistematico';
-    } else if (avgPerimDef >= 73 && avgAthletics >= 72 && opp3PT < 73) {
-      defense = 'Zona 1-3-1';
-    } else if (opponentFocus === 'Chiudi Arco 3PT') {
-      defense = avgPerimDef >= 70 ? 'Uomo' : 'Zona 3-2';
-    } else if (opponentFocus === 'Proteggi Area' && avgPostDef < oppInside) {
-      defense = 'Zona 2-3';
-    } else {
+    if (isLowVice) {
       defense = avgPerimDef >= avgPostDef + 3 ? 'Uomo' : 'Zona 2-3';
-    }
-
-    if (defense === 'Cambio Sistematico' || (avgPerimDef >= 73 && avgPostDef >= 71)) {
-      pnrCoverage = 'Switch';
-    } else if (avgPerimDef >= 76 && oppStar && oppStar.overall >= 76) {
-      pnrCoverage = 'Trap';
-    } else if (avgPostDef >= avgPerimDef + 4) {
-      pnrCoverage = 'Drop';
-    } else {
       pnrCoverage = 'Hedge & Recover';
+    } else {
+      if (isHighVice && avgPerimDef >= 77 && avgAthletics >= 76 && pace === 'Run & Gun') {
+        defense = 'Pressing';
+      } else if (isHighVice && oppStar && oppStar.overall >= 79 && oppSecond && oppStar.overall - oppSecond.overall >= 6) {
+        defense = 'Box-and-One';
+      } else if (avgPerimDef >= 72 && avgPostDef >= 70 && opponentTeam.tactics.offensiveFocus === 'Pick & Roll') {
+        defense = 'Cambio Sistematico';
+      } else if (isHighVice && avgPerimDef >= 73 && avgAthletics >= 72 && opp3PT < 73) {
+        defense = 'Zona 1-3-1';
+      } else if (opponentFocus === 'Chiudi Arco 3PT') {
+        defense = avgPerimDef >= 70 ? 'Uomo' : 'Zona 3-2';
+      } else if (opponentFocus === 'Proteggi Area' && avgPostDef < oppInside) {
+        defense = 'Zona 2-3';
+      } else {
+        defense = avgPerimDef >= avgPostDef + 3 ? 'Uomo' : 'Zona 2-3';
+      }
+
+      if (defense === 'Cambio Sistematico' || (avgPerimDef >= 73 && avgPostDef >= 71)) {
+        pnrCoverage = 'Switch';
+      } else if (isHighVice && avgPerimDef >= 76 && oppStar && oppStar.overall >= 76) {
+        pnrCoverage = 'Trap';
+      } else if (avgPostDef >= avgPerimDef + 4) {
+        pnrCoverage = 'Drop';
+      } else {
+        pnrCoverage = 'Hedge & Recover';
+      }
     }
 
-    // Genera piano matchup individuale automatico sull'avversario
+    // Genera piano matchup individuale automatico sull'avversario scalato per VAL del Vice
     const instructions: Record<string, OpponentPlayerInstruction> = {};
     const myStarters = active.slice(0, 5);
     const usedDefenders = new Set<string>();
+    const maxTargets = isLowVice ? 1 : isHighVice ? 8 : 4;
 
-    for (const oppP of oppActive.slice(0, 8)) {
+    for (const oppP of oppActive.slice(0, maxTargets)) {
       const defCand = myStarters
         .filter((m) => !usedDefenders.has(m.id))
         .sort((a, b) => {
@@ -189,10 +202,10 @@ export function computeAssistantTactics(
 
       let rule: OpponentPlayerRule = 'Standard';
       if (oppStar && oppP.id === oppStar.id) {
-        rule = oppStar.overall >= 78 ? 'Raddoppia' : 'Nega Ricezione';
-      } else if (oppP.attributes.threePoint <= 63 && oppP.primaryPosition !== 'C') {
+        rule = !isLowVice && oppStar.overall >= 78 ? 'Raddoppia' : 'Nega Ricezione';
+      } else if (isHighVice && oppP.attributes.threePoint <= 63 && oppP.primaryPosition !== 'C') {
         rule = 'Passa Sotto (3PT)';
-      } else if ((oppP.attributes.perimeterDef + oppP.attributes.postDef) / 2 <= 64) {
+      } else if (isHighVice && (oppP.attributes.perimeterDef + oppP.attributes.postDef) / 2 <= 64) {
         rule = 'Caccia Mismatch';
       }
 
@@ -209,22 +222,27 @@ export function computeAssistantTactics(
       playerInstructions: instructions,
     };
   } else {
-    if (avgPerimDef >= 77 && avgAthletics >= 76) {
-      defense = 'Pressing';
-    } else if (avgPostDef >= avgPerimDef + 4) {
-      defense = 'Zona 2-3';
-    } else if (avgPerimDef >= avgPostDef + 4) {
-      defense = 'Zona 3-2';
-    } else if (avgPerimDef >= 73 && avgPostDef >= 71) {
-      defense = 'Cambio Sistematico';
+    if (isLowVice) {
+      defense = avgPostDef >= avgPerimDef + 4 ? 'Zona 2-3' : 'Uomo';
+      pnrCoverage = 'Hedge & Recover';
     } else {
-      defense = 'Uomo';
-    }
+      if (isHighVice && avgPerimDef >= 77 && avgAthletics >= 76) {
+        defense = 'Pressing';
+      } else if (avgPostDef >= avgPerimDef + 4) {
+        defense = 'Zona 2-3';
+      } else if (avgPerimDef >= avgPostDef + 4) {
+        defense = 'Zona 3-2';
+      } else if (avgPerimDef >= 73 && avgPostDef >= 71) {
+        defense = 'Cambio Sistematico';
+      } else {
+        defense = 'Uomo';
+      }
 
-    if (defense === 'Cambio Sistematico') {
-      pnrCoverage = 'Switch';
-    } else if (avgPostDef >= avgPerimDef + 4) {
-      pnrCoverage = 'Drop';
+      if (defense === 'Cambio Sistematico') {
+        pnrCoverage = 'Switch';
+      } else if (avgPostDef >= avgPerimDef + 4) {
+        pnrCoverage = 'Drop';
+      }
     }
   }
 
@@ -296,9 +314,8 @@ export function computeAssistantTactics(
     delegateToAssistant: userTeam.tactics.delegateToAssistant,
   };
 
-  const assistant = userTeam.staff?.assistant_coach;
   const coachLabel = assistant
-    ? `Vice ${assistant.firstName} ${assistant.lastName} (VAL ${assistant.rating})`
+    ? `Vice ${assistant.firstName} ${assistant.lastName} (VAL ${assistantRating})`
     : 'Vice Allenatore';
   const oppText = opponentTeam ? ` contro ${opponentTeam.shortName}` : '';
   const summary = `${coachLabel}${oppText}: Ritmo ${pace}, Attacco ${offensiveFocus} (${offensiveAggression}), Difesa ${defense} [${pnrCoverage}] (${opponentFocus}).`;
@@ -308,14 +325,18 @@ export function computeAssistantTactics(
 
 /**
  * Piano tattico rapido suggerito/applicato dal Vice Allenatore durante la partita live o in Timeout.
+ * La precisione degli adattamenti e degli abbinamenti scala con `assistantRating`.
  */
 export function computeAssistantTimeoutPlan(
   userTeam: MatchTeamState,
   opponentTeam: MatchTeamState,
   quarter: number,
   clockRemaining: number,
-  assistantName = 'Vice Allenatore'
+  assistantName = 'Vice Allenatore',
+  assistantRating = 70
 ): { plan: TimeoutTacticalPlan; summary: string } {
+  const isLowVice = assistantRating < 66;
+  const isHighVice = assistantRating >= 78;
   const scoreDiff = userTeam.score - opponentTeam.score; // + avanti, - sotto
   const onCourt = userTeam.players.filter((p) => !p.fouledOut && p.onCourt);
   const allActive = userTeam.players.filter((p) => !p.fouledOut);
@@ -334,22 +355,29 @@ export function computeAssistantTimeoutPlan(
   let defensiveIntensity: DefensiveIntensity = userTeam.tactics.defensiveIntensity ?? 'Standard';
   const offensiveFocus: OffensiveFocus = userTeam.tactics.offensiveFocus;
 
-  const isLate = quarter >= 4 && clockRemaining <= 180;
-  if (scoreDiff <= -8 || (isLate && scoreDiff <= -4)) {
-    pace = 'Run & Gun';
+  const isLate = quarter >= 4 && clockRemaining <= (isHighVice ? 240 : 180);
+  const comebackTrigger = isLowVice
+    ? scoreDiff <= -12
+    : isHighVice
+    ? scoreDiff <= -6 || (isLate && scoreDiff <= -3)
+    : scoreDiff <= -8 || (isLate && scoreDiff <= -4);
+
+  if (comebackTrigger) {
+    pace = isLowVice ? 'Ritmo Alto' : 'Run & Gun';
     offensiveAggression = 'Tiro rapido';
     reboundPolicy = 'Aggredisci Rimbalzo';
-    pnrCoverage = 'Trap';
+    if (!isLowVice) pnrCoverage = 'Trap';
     defensiveIntensity = 'Fisica';
-    defense = opponentTeam.teamFoulsThisQuarter < 4 ? 'Pressing' : 'Zona 1-3-1';
-  } else if (scoreDiff >= 8 && quarter >= 4) {
+    defense =
+      !isLowVice && opponentTeam.teamFoulsThisQuarter < 4 ? 'Pressing' : 'Zona 1-3-1';
+  } else if (scoreDiff >= (isHighVice ? 7 : 8) && quarter >= 4) {
     pace = 'Controllo';
     offensiveAggression = 'Gestione cronometro';
     reboundPolicy = 'Rientro Difensivo';
-    pnrCoverage = 'Switch';
+    if (!isLowVice) pnrCoverage = 'Switch';
     defensiveIntensity = 'Conservativa';
-    defense = 'Cambio Sistematico';
-  } else if (userTeam.teamFoulsThisQuarter >= 4) {
+    defense = isLowVice ? 'Zona 2-3' : 'Cambio Sistematico';
+  } else if (userTeam.teamFoulsThisQuarter >= 4 && !isLowVice) {
     defense = 'Zona 2-3';
     defensiveIntensity = 'Conservativa';
   }
@@ -376,22 +404,24 @@ export function computeAssistantTimeoutPlan(
   const usedMyIds = new Set<string>();
 
   for (const oppP of oppOnCourt) {
-    const candidates = onCourt
-      .filter((m) => !usedMyIds.has(m.playerId))
-      .sort((a, b) => {
-        const diffA = Math.abs(posGroup(a.position) - posGroup(oppP.position));
-        const diffB = Math.abs(posGroup(b.position) - posGroup(oppP.position));
-        if (diffA !== diffB) return diffA - diffB;
-        return a.fouls - b.fouls || b.stamina - a.stamina;
-      });
-    if (candidates[0]) {
-      defensiveMatchups[oppP.playerId] = candidates[0].playerId;
-      usedMyIds.add(candidates[0].playerId);
+    if (!isLowVice) {
+      const candidates = onCourt
+        .filter((m) => !usedMyIds.has(m.playerId))
+        .sort((a, b) => {
+          const diffA = Math.abs(posGroup(a.position) - posGroup(oppP.position));
+          const diffB = Math.abs(posGroup(b.position) - posGroup(oppP.position));
+          if (diffA !== diffB) return diffA - diffB;
+          return a.fouls - b.fouls || b.stamina - a.stamina;
+        });
+      if (candidates[0]) {
+        defensiveMatchups[oppP.playerId] = candidates[0].playerId;
+        usedMyIds.add(candidates[0].playerId);
+      }
     }
     if (oppP.playerId === defensiveFocusPlayerId) {
       opponentPlayerRules[oppP.playerId] =
-        oppP.points >= 14 ? 'Raddoppia' : 'Nega Ricezione';
-    } else if (oppP.fouls >= 4) {
+        !isLowVice && oppP.points >= 14 ? 'Raddoppia' : 'Nega Ricezione';
+    } else if (isHighVice && oppP.fouls >= 4) {
       opponentPlayerRules[oppP.playerId] = 'Caccia Mismatch';
     }
   }
@@ -415,6 +445,6 @@ export function computeAssistantTimeoutPlan(
       defensiveMatchups,
       opponentPlayerRules,
     },
-    summary: `${assistantName}: Ritmo ${pace}, "${offensiveAggression}", Difesa ${defense} [${pnrCoverage}]. Terminale ${goToName}; focus su ${stopName}.`,
+    summary: `${assistantName} (VAL ${assistantRating}): Ritmo ${pace}, "${offensiveAggression}", Difesa ${defense} [${pnrCoverage}]. Terminale ${goToName}; focus su ${stopName}.`,
   };
 }

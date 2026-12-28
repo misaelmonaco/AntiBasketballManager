@@ -42,53 +42,56 @@ export const BudgetAllocationCard: React.FC<BudgetAllocationCardProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div className="fm-subcard rounded-xl p-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Coins className="w-4 h-4 text-amber-400 shrink-0" />
-            <div>
-              <div className="text-[10px] font-bold uppercase text-slate-400">
-                Cassa Club (Trasferimenti &amp; Strutture)
-              </div>
-              <div className="font-mono text-base font-black text-amber-300">
-                {formatEuro(previewCash)}
+      {/* I saldi attuali sono già in cima alla pagina: qui compare solo l'anteprima della modifica */}
+      {clampedDelta !== 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div className="fm-subcard rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Coins className="w-4 h-4 text-amber-400 shrink-0" />
+              <div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  Cassa Club (Trasferimenti &amp; Strutture)
+                </div>
+                <div className="font-mono text-base font-black text-amber-300">
+                  {formatEuro(previewCash)}
+                </div>
               </div>
             </div>
+            {clampedDelta !== 0 && (
+              <span
+                className={`font-mono text-xs font-extrabold ${
+                  -clampedDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
+                }`}
+              >
+                {-clampedDelta > 0 ? `+${formatEuro(-clampedDelta)}` : formatEuro(-clampedDelta)}
+              </span>
+            )}
           </div>
-          {clampedDelta !== 0 && (
-            <span
-              className={`font-mono text-xs font-extrabold ${
-                -clampedDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
-              {-clampedDelta > 0 ? `+${formatEuro(-clampedDelta)}` : formatEuro(-clampedDelta)}
-            </span>
-          )}
-        </div>
 
-        <div className="fm-subcard rounded-xl p-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div>
-              <div className="text-[10px] font-bold uppercase text-slate-400">
-                Budget Ingaggi (Margine libero: {formatEuro(previewFreeCap)})
-              </div>
-              <div className="font-mono text-base font-black text-emerald-300">
-                {formatEuro(previewBudget)}
+          <div className="fm-subcard rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  Budget Ingaggi (Margine libero: {formatEuro(previewFreeCap)})
+                </div>
+                <div className="font-mono text-base font-black text-emerald-300">
+                  {formatEuro(previewBudget)}
+                </div>
               </div>
             </div>
+            {clampedDelta !== 0 && (
+              <span
+                className={`font-mono text-xs font-extrabold ${
+                  clampedDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
+                }`}
+              >
+                {clampedDelta > 0 ? `+${formatEuro(clampedDelta)}` : formatEuro(clampedDelta)}
+              </span>
+            )}
           </div>
-          {clampedDelta !== 0 && (
-            <span
-              className={`font-mono text-xs font-extrabold ${
-                clampedDelta > 0 ? 'text-emerald-400' : 'text-rose-400'
-              }`}
-            >
-              {clampedDelta > 0 ? `+${formatEuro(clampedDelta)}` : formatEuro(clampedDelta)}
-            </span>
-          )}
         </div>
-      </div>
+      )}
 
       {canAdjust ? (
         <div className="space-y-3">

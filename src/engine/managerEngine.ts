@@ -6,6 +6,7 @@ import {
   ManagerBackground,
   ManagerPhilosophy,
   ManagerProfile,
+  SeasonPhase,
   StandingRow,
   Tactics,
   Team,
@@ -459,7 +460,12 @@ export function selectCrossLeagueJobSuitors(params: {
   const picked = new Set<string>();
 
   const nextItalianTier: Partial<Record<LeagueId, LeagueId[]>> = {
-    ITA_B_INT: ['ITA_B', 'ITA_B2'],
+    ITA_B2_A: ['ITA_B', 'ITA_B2'],
+    ITA_B2_B: ['ITA_B', 'ITA_B2'],
+    ITA_B2_C: ['ITA_B', 'ITA_B2'],
+    ITA_B2_D: ['ITA_B', 'ITA_B2'],
+    ITA_B2_E: ['ITA_B', 'ITA_B2'],
+    ITA_B2_F: ['ITA_B', 'ITA_B2'],
     ITA_B: ['ITA_A2'],
     ITA_B2: ['ITA_A2'],
     ITA_A2: ['ITA_LBA'],
@@ -535,4 +541,173 @@ export function updateBoardConfidence(params: {
 
   const floor = params.allowFiring === false ? 35 : 5;
   return Math.max(floor, Math.min(100, Math.round(params.currentConfidence + delta)));
+}
+
+export type JobApplicationFitLabel =
+  | 'Alta'
+  | 'Media'
+  | 'Bassa'
+  | 'Improbabile'
+  | 'Fuori portata'
+  | 'In attesa';
+
+export interface CoachJobApplicationEvaluation {
+  chancePct: number;
+  fitLabel: JobApplicationFitLabel;
+  onCooldown: boolean;
+  cooldownUntil?: string;
+  coachMaxPrestige: number;
+  effectiveClubPrestige: number;
+  targetObjective: BoardObjective;
+  reasons: string[];
+}
+
+/**
+ * Valuta in modo realistico le probabilità che un club accetti la candidatura
+ * dell'allenatore, confrontando reputazione/livello/trofei del coach con
+ * prestigio, coppe europee e situazione in classifica del club target.
+ */
+export function evaluateCoachJobApplication(params: {
+  targetTeam: Team;
+  profile?: ManagerProfile;
+  currentTeam?: Team;
+  boardConfidence?: number;
+  isUnemployed?: boolean;
+  phase: SeasonPhase;
+  targetRank: number;
+  targetTotalInLeague: number;
+  targetGamesPlayed: number;
+  currentDate?: string;
+  cooldownUntil?: string;
+}): CoachJobApplicationEvaluation {
+  const {
+    targetTeam,
+    profile,
+    currentTeam,
+    boardConfidence,
+    isUnemployed = false,
+    phase,
+    targetRank,
+    targetTotalInLeague,
+    targetGamesPlayed,
+    currentDate,
+    cooldownUntil,
+  } = params;
+
+  const targetObjective = getTeamBoardObjective(targetTeam.prestige);
+  const coachMaxPrestige = getMaxClubPrestigeForCoach(profile);
+  const cupBonus = targetTeam.euroCup === 'EL' ? 8 : targetTeam.euroCup === 'EC' ? 4 : 0;
+  const effectiveClubPrestige = targetTeam.prestige + cupBonus;
+  const prestigeGap = effectiveClubPrestige - coachMaxPrestige;
+
+  if (cooldownUntil && currentDate && currentDate < cooldownUntil) {
+    return {
+      chancePct: 0,
+      fitLabel: 'In attesa',
+      onCooldown: true,
+      cooldownUntil,
+      coachMaxPrestige,
+      effectiveClubPrestige,
+      targetObjective,
+      reasons: [
+        `La dirigenza ha già respinto una tua candidatura recente: potrai riprovare dal ${cooldownUntil.split('-').reverse().join('/')}.`,
+      ],
+    };
+  }
+
+  const reasons: string[] = [];
+
+  if (prestigeGap > 14) {
+    reasons.push(
+      targetTeam.euroCup === 'EL'
+        ? 'Club di EuroLega: richiede reputazione e curriculum di alto livello europeo.'
+        : 'Il club richiede un allenatore di fascia ed esperienza superiori per questa categoria.'
+    );
+    reasons.push(
+      `Fascia prestigio stimata: tuo livello fino a ~${coachMaxPrestige}, club richiesto ~${effectiveClubPrestige}.`
+    );
+    return {
+      chancePct: 0,
+      fitLabel: 'Fuori portata',
+      onCooldown: false,
+      coachMaxPrestige,
+      effectiveClubPrestige,
+      targetObjective,
+      reasons,
+    };
+  }
+
+  if (prestigeGap <= -8) {
+    reasons.push('Profilo superiore alla categoria: candidatura molto autorevole.');
+  } else if (prestigeGap <= 2) {
+    reasons.push('Reputazione e livello pienamente in linea con le ambizioni del club.');
+  } else {
+    reasons.push('Salto di categoria impegnativo rispetto alla tua reputazione attuale.');
+  }
+
+  const targetRankGoal = getBoardObjectiveTargetRank(targetObjective);
+  let benchBonus = 0;
+  if (phase === 'offseason') {
+    benchBonus = 12;
+    reasons.push('Offseason: la dirigenza sta valutando volentieri nuovi progetti tecnici.');
+  } else if (targetGamesPlayed < 4) {
+    benchBonus = -6;
+    reasons.push('Stagione appena iniziata: il club è cauto nel cambiare subito guida.');
+  } else if (targetRank >= targetRankGoal + 4 || targetRank >= targetTotalInLeague - 2) {
+    benchBonus = 18;
+    reasons.push('Panchina sotto forte pressione: la società è molto aperta a un cambio.');
+  } else if (targetRank > targetRankGoal) {
+    benchBonus = 6;
+    reasons.push('Rendimento sotto gli obiettivi stagionali: possibile apertura della società.');
+  } else if (targetRank <= 2) {
+    benchBonus = -30;
+    reasons.push('Club ai vertici della classifica: panchina molto solida e difficile da liberare.');
+  } else {
+    benchBonus = -18;
+    reasons.push('La squadra è in linea con gli obiettivi societari.');
+  }
+
+  let coachStatusBonus = 0;
+  if (isUnemployed) {
+    coachStatusBonus += 6;
+    reasons.push('Coach svincolato: subito disponibile senza vincoli contrattuali.');
+  } else if ((boardConfidence ?? 70) >= 82) {
+    coachStatusBonus += 6;
+    reasons.push('Ottima reputazione stagionale con la tua attuale dirigenza.');
+  } else if ((boardConfidence ?? 70) < 45) {
+    coachStatusBonus -= 8;
+    reasons.push('Momento complicato nel tuo club attuale: frena il tuo appeal sul mercato.');
+  }
+
+  if (
+    !isUnemployed &&
+    currentTeam &&
+    (currentTeam.leagueId ?? 'ITA_LBA') === (targetTeam.leagueId ?? 'ITA_LBA') &&
+    targetRank > 0 &&
+    targetRank <= targetRankGoal
+  ) {
+    coachStatusBonus -= 5;
+    reasons.push('Rivale diretto nella stessa lega con classifica positiva.');
+  }
+
+  const raw = Math.round(54 - prestigeGap * 3.8 + benchBonus + coachStatusBonus);
+  const chancePct = Math.max(0, Math.min(95, raw));
+  const fitLabel: JobApplicationFitLabel =
+    chancePct >= 65
+      ? 'Alta'
+      : chancePct >= 35
+      ? 'Media'
+      : chancePct >= 10
+      ? 'Bassa'
+      : 'Improbabile';
+
+  return {
+    chancePct,
+    fitLabel,
+    onCooldown: false,
+    coachMaxPrestige,
+    effectiveClubPrestige,
+    targetObjective,
+    reasons,
+  };
 }

@@ -7,9 +7,9 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { LEAGUES } from '../../data/teams';
 import { getLocalNationalityCodeForLeague } from '../../engine/ratings';
 import { useGameStore } from '../../store/gameStore';
+import { LeagueDropdown } from '../LeagueDropdown';
 import { ScoutAttributeSearchPanel } from './ScoutAttributeSearchPanel';
 import {
   CompetitionScoutFocus,
@@ -96,22 +96,19 @@ export const MarketScoutingTab: React.FC<MarketScoutingTabProps> = ({
             <label className="block text-[11px] font-semibold text-slate-400 mb-1">
               Competizione / Bacino da Monitorare
             </label>
-            <select
+            <LeagueDropdown<CompetitionScoutTarget>
               value={selectedTarget}
-              onChange={(e) =>
-                setSelectedTarget(e.target.value as CompetitionScoutTarget)
-              }
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-orange-500"
-            >
-              {LEAGUES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name} ({l.tier})
-                </option>
-              ))}
-              <option value="FREE_AGENTS">
-                Mercato Svincolati (Free Agents)
-              </option>
-            </select>
+              onChange={setSelectedTarget}
+              fullWidth
+              extraOptions={[
+                {
+                  value: 'FREE_AGENTS',
+                  label: 'Mercato Svincolati (Free Agents)',
+                  position: 'bottom',
+                },
+              ]}
+              ariaLabel="Competizione da monitorare"
+            />
           </div>
 
           <div className="sm:col-span-4">

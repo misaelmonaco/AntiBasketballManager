@@ -24,18 +24,16 @@ export const RotationPresetsBar: React.FC<RotationPresetsBarProps> = ({
   const playerMap = new Map(roster.map((p) => [p.id, p]));
 
   return (
-    <div className="fm-card rounded-2xl p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-orange-400">
-          <Bookmark className="w-3.5 h-3.5" />
-          Slot Rotazioni Tipo (Salvataggio &amp; Caricamento Rapido)
-        </div>
-        <span className="text-[11px] text-slate-400">
-          Salva fino a 3 assetti (es. Campionato, Coppa, Small Ball) e ricaricali in un clic
-        </span>
+    <div className="fm-card rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div
+        className="flex items-center gap-2 text-xs font-semibold text-slate-300"
+        title="Salva fino a 3 assetti (es. Campionato, Coppa, Small Ball) e ricaricali in un clic"
+      >
+        <Bookmark className="w-3.5 h-3.5 text-orange-400" />
+        Assetti salvati
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 flex-1 min-w-[280px]">
         {SLOTS.map((slotIndex) => {
           const preset = presets?.[slotIndex] ?? null;
           const displayName =
@@ -56,54 +54,34 @@ export const RotationPresetsBar: React.FC<RotationPresetsBarProps> = ({
           return (
             <div
               key={slotIndex}
-              className={`fm-subcard rounded-xl p-3 flex flex-col justify-between gap-2.5 border ${
-                preset ? 'border-orange-500/25' : 'border-slate-800/80'
+              title={
+                preset
+                  ? `Quintetto: ${starterNames.join(', ') || 'non disponibile'} • ${savedMins}/200 min`
+                  : 'Slot vuoto'
+              }
+              className={`fm-subcard rounded-xl p-1.5 flex items-center gap-1.5 ${
+                preset ? 'border-orange-500/30' : ''
               }`}
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Slot {slotIndex + 1}
-                  </span>
-                  {preset ? (
-                    <span className="text-[10px] font-mono font-bold text-emerald-400">
-                      {savedMins}/200 min
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-slate-500 italic">Vuoto</span>
-                  )}
-                </div>
-
-                <input
-                  type="text"
-                  value={displayName}
-                  maxLength={26}
-                  onChange={(e) =>
-                    setDraftNames((prev) => ({ ...prev, [slotIndex]: e.target.value }))
-                  }
-                  placeholder={`Rotazione ${slotIndex + 1}`}
-                  className="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700/80 text-xs font-bold text-white focus:outline-none focus:border-orange-500"
-                />
-
-                {preset ? (
-                  <div className="text-[11px] text-slate-400 truncate">
-                    {starterNames.length > 0
-                      ? `5: ${starterNames.join(', ')}`
-                      : 'Assetto salvato'}
-                  </div>
-                ) : (
-                  <div className="text-[11px] text-slate-500">
-                    Imposta quintetto e minuti, poi salva qui.
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5 pt-1">
+              <input
+                type="text"
+                value={displayName}
+                maxLength={26}
+                aria-label={`Nome assetto ${slotIndex + 1}`}
+                onChange={(e) =>
+                  setDraftNames((prev) => ({ ...prev, [slotIndex]: e.target.value }))
+                }
+                placeholder={`Rotazione ${slotIndex + 1}`}
+                className={`min-w-0 flex-1 px-2 py-1 rounded-lg bg-transparent border border-transparent hover:border-slate-700 focus:border-orange-500 focus:outline-none text-xs font-semibold ${
+                  preset ? 'text-white' : 'text-slate-400'
+                }`}
+              />
+              <div className="flex items-center gap-1 shrink-0">
                 {preset && (
                   <button
                     type="button"
                     onClick={() => onLoadSlot(slotIndex)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-[11px] font-extrabold transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-[11px] font-extrabold transition-colors cursor-pointer"
                   >
                     <Download className="w-3 h-3" />
                     Carica
@@ -119,17 +97,20 @@ export const RotationPresetsBar: React.FC<RotationPresetsBarProps> = ({
                       return next;
                     });
                   }}
-                  className={`${
-                    preset ? 'px-2.5' : 'flex-1'
-                  } inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition-colors cursor-pointer`}
+                  aria-label={
+                    preset ? `Sovrascrivi ${displayName}` : `Salva in ${displayName}`
+                  }
+                  title={preset ? 'Sovrascrivi con la rotazione attuale' : 'Salva la rotazione attuale'}
+                  className={`inline-flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-bold text-slate-200 transition-colors cursor-pointer`}
                 >
                   <Save className="w-3 h-3 text-sky-400" />
-                  {preset ? 'Aggiorna' : 'Salva qui'}
+                  {!preset && 'Salva'}
                 </button>
                 {preset && (
                   <button
                     type="button"
                     title="Svuota slot"
+                    aria-label={`Svuota ${displayName}`}
                     onClick={() => onDeleteSlot(slotIndex)}
                     className="p-1.5 rounded-lg bg-slate-900 hover:bg-red-950/60 border border-slate-800 hover:border-red-500/40 text-slate-400 hover:text-red-300 transition-colors cursor-pointer"
                   >

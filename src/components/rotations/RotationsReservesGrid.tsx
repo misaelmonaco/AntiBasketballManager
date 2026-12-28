@@ -41,10 +41,10 @@ export const RotationsReservesGrid: React.FC<RotationsReservesGridProps> = ({
   if (reserves.length === 0) return null;
 
   return (
-    <div className="fm-card rounded-2xl p-5 space-y-3">
+    <div className="fm-card rounded-2xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-400">
-          Tribuna / Fuori Referto ({reserves.length})
+        <h2 className="text-sm font-bold text-white">
+          Tribuna, fuori referto ({reserves.length})
         </h2>
         <span className="text-xs text-slate-500">
           Trascina, clicca &ldquo;Sposta&rdquo; o usa il menu per inserire in Quintetto o Panchina
@@ -114,7 +114,7 @@ export const RotationsReservesGrid: React.FC<RotationsReservesGridProps> = ({
                     >
                       {p.firstName[0]}. {p.lastName}
                     </button>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[11px] text-slate-400">
                       {p.primaryPosition} • OVR {p.overall}
                       {p.injuryWeeks > 0 && (
                         <span className="text-red-400 font-bold"> • Inf. {p.injuryWeeks}s</span>
@@ -138,7 +138,7 @@ export const RotationsReservesGrid: React.FC<RotationsReservesGridProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleSelectMove(p.id)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer border ${
+                    className={`px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer border ${
                       isSelectedForMove
                         ? 'bg-amber-500 text-slate-950 border-amber-400'
                         : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
@@ -157,7 +157,7 @@ export const RotationsReservesGrid: React.FC<RotationsReservesGridProps> = ({
                         onSwapPlayers(p.id, val);
                       }
                     }}
-                    className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 focus:outline-none focus:border-orange-500 cursor-pointer"
+                    className="flex-1 min-w-0 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-300 focus:outline-none focus:border-orange-500 cursor-pointer"
                   >
                     <option value="">Inserisci per...</option>
                     <optgroup label="Quintetto Base (Titolari)">

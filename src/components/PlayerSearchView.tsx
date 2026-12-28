@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { getBuyoutPrice } from '../engine/buyoutMarketEngine';
+import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
 import {
   calculateWageBill,
   formatEuro,
@@ -52,12 +54,12 @@ export const PlayerSearchView: React.FC = () => {
   const [natFilter, setNatFilter] = useState<'ALL' | 'ITA' | 'FOREIGN'>('ALL');
   const [ageFilter, setAgeFilter] = useState<SearchAgeFilter>('ALL');
   const [contractFilter, setContractFilter] = useState<SearchContractFilter>('ALL');
-  const [minOvr, setMinOvr] = useState<number>(40);
+  const [minOvr, setMinOvr] = useState<number>(0);
   const [min3pt, setMin3pt] = useState<number>(0);
   const [minDef, setMinDef] = useState<number>(0);
   const [minPlay, setMinPlay] = useState<number>(0);
   const [minReb, setMinReb] = useState<number>(0);
-  const [maxSalary, setMaxSalary] = useState<number>(3000000);
+  const [maxSalary, setMaxSalary] = useState<number>(0);
   const [onlyScouted, setOnlyScouted] = useState(false);
   const [onlyShortlist, setOnlyShortlist] = useState(false);
   const [excludeUserTeam, setExcludeUserTeam] = useState(true);
@@ -98,12 +100,12 @@ export const PlayerSearchView: React.FC = () => {
     setNatFilter('ALL');
     setAgeFilter('ALL');
     setContractFilter('ALL');
-    setMinOvr(40);
+    setMinOvr(0);
     setMin3pt(0);
     setMinDef(0);
     setMinPlay(0);
     setMinReb(0);
-    setMaxSalary(3000000);
+    setMaxSalary(0);
     setOnlyScouted(false);
     setOnlyShortlist(false);
   };
@@ -115,12 +117,12 @@ export const PlayerSearchView: React.FC = () => {
     natFilter !== 'ALL' ||
     ageFilter !== 'ALL' ||
     contractFilter !== 'ALL' ||
-    minOvr !== 40 ||
+    minOvr !== 0 ||
     min3pt !== 0 ||
     minDef !== 0 ||
     minPlay !== 0 ||
     minReb !== 0 ||
-    maxSalary !== 3000000 ||
+    maxSalary !== 0 ||
     onlyScouted ||
     onlyShortlist;
 
@@ -167,7 +169,13 @@ export const PlayerSearchView: React.FC = () => {
       ) {
         return false;
       }
-      if (posFilter !== 'ALL' && p.primaryPosition !== posFilter) return false;
+      if (
+        posFilter !== 'ALL' &&
+        p.primaryPosition !== posFilter &&
+        p.secondaryPosition !== posFilter
+      ) {
+        return false;
+      }
       const isLocal = isPlayerLocalForLeague(p, userTeam?.leagueId);
       if (natFilter === 'ITA' && !isLocal) return false;
       if (natFilter === 'FOREIGN' && isLocal) return false;
@@ -179,14 +187,14 @@ export const PlayerSearchView: React.FC = () => {
       if (contractFilter === 'EXPIRING' && item.clubId !== null && p.contractYears > 1) return false;
       if (contractFilter === 'MULTI' && (item.clubId === null || p.contractYears < 2)) return false;
 
-      if (p.overall < minOvr) return false;
+      if (minOvr > 0 && p.overall < minOvr) return false;
       if (p.attributes.threePoint < min3pt) return false;
       const avgDef = (p.attributes.perimeterDef + p.attributes.postDef) / 2;
       if (avgDef < minDef) return false;
       const avgPlay = (p.attributes.passing + p.attributes.ballHandling) / 2;
       if (avgPlay < minPlay) return false;
       if (p.attributes.rebounding < minReb) return false;
-      if (p.salary > maxSalary) return false;
+      if (maxSalary > 0 && p.salary > maxSalary) return false;
 
       if (onlyScouted && !item.isUserClub && !scoutSet.has(p.id)) return false;
       if (onlyShortlist && !shortlistSet.has(p.id)) return false;
@@ -212,7 +220,8 @@ export const PlayerSearchView: React.FC = () => {
           break;
         case 'nationality':
           cmp =
-            Number(b.player.isItalianFormation) - Number(a.player.isItalianFormation) ||
+            Number(isPlayerLocalForLeague(b.player, userTeam?.leagueId)) -
+              Number(isPlayerLocalForLeague(a.player, userTeam?.leagueId)) ||
             a.player.nationality.localeCompare(b.player.nationality);
           break;
         case 'position':
@@ -267,6 +276,7 @@ export const PlayerSearchView: React.FC = () => {
     searchQuery,
     scoutedList,
     shortlistList,
+    userTeam?.leagueId,
     sortKey,
     sortDir,
   ]);
@@ -357,8 +367,17 @@ export const PlayerSearchView: React.FC = () => {
         onOpenProfile={openPlayerProfile}
         onStartScouting={startScoutingPlayer}
         onOfferFreeAgent={(p) => setNegotiation({ player: p, mode: 'free_agent' })}
-        onOfferBuyout={(p, fromTeamId, fromTeamName, buyoutCost) =>
-          setNegotiation({ player: p, mode: 'buyout', fromTeamId, fromTeamName, buyoutCost })
+        onOfferBuyout={(p, fromTeamId, fromTeamName) =>
+          setNegotiation({
+            player: p,
+            mode: 'buyout',
+            fromTeamId,
+            fromTeamName,
+            buyoutCost: getBuyoutPrice(
+              p,
+              computeCoachTreeBonuses(career.managerProfile).buyoutDiscountPct
+            ),
+          })
         }
         onRequestLoan={(p, fromTeamId, fromTeamName) => {
           setLoanFeedback(null);
@@ -379,7 +398,7 @@ export const PlayerSearchView: React.FC = () => {
           rivalTeamName={negotiation.fromTeamName}
           isScouted={scoutedSet.has(negotiation.player.id)}
           onClose={() => setNegotiation(null)}
-          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             negotiation.mode === 'free_agent'
               ? negotiateFreeAgent(
                   negotiation.player.id,
@@ -387,7 +406,8 @@ export const PlayerSearchView: React.FC = () => {
                   years,
                   role,
                   signingBonus,
-                  sixMonthExitClause
+                  sixMonthExitClause,
+                  clauses
                 )
               : buyoutRivalPlayer(
                   negotiation.fromTeamId!,
@@ -396,7 +416,8 @@ export const PlayerSearchView: React.FC = () => {
                   years,
                   role,
                   signingBonus,
-                  sixMonthExitClause
+                  sixMonthExitClause,
+                  clauses
                 )
           }
         />

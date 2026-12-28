@@ -1,4 +1,11 @@
 import {
+  appendGameToSeries,
+  closeRegularSeason,
+  computePostseasonStandings,
+  createIncomingOfferNews,
+  markGamePlayed,
+} from '../../engine/seasonRoundEngine';
+import {
   FastSimAlert,
   FastSimMatchSummary,
   FiringOfferContext,
@@ -8,19 +15,31 @@ import {
   SeasonPhase,
   Team,
 } from '../../types';
-import { getLeagueConfig } from '../../data/teams';
+import {
+  getLeagueConfig,
+} from '../../data/teams';
 import {
   addDays,
   getRoundDate,
   getSeasonStartDate,
+  getTradeDeadlineDate,
   isWeekendDate,
+  leagueUsesTradeDeadline,
 } from '../../engine/calendarUtils';
 import { computeAssistantTactics } from '../../engine/assistantCoachTactics';
+import { updateClubHistoryAfterMatch } from '../../engine/clubHistoryEngine';
+import { runTradeDeadlineDayEvent } from '../../engine/tradeDeadlineEngine';
+import { simulateYouthLeagueRound } from '../../engine/youthLeagueEngine';
 import {
+  createClubTakeoverMessages,
   createIncomingOfferMessage,
   createInjuryAlertMessage,
   createPlayerUnhappyMessage,
 } from '../../engine/messagesEngine';
+import {
+  closeStintOnClubChange,
+  recordMatchResultInCoachHistory,
+} from '../../engine/coachHistoryEngine';
 import {
   awardManagerExperience,
   createDefaultManagerProfile,
@@ -38,10 +57,15 @@ import {
 import { advanceDailyIndividualTrainingPrograms } from '../../engine/trainingProgramEngine';
 import { autoFixRosterLineup, validateRoster6Plus6 } from '../../engine/ratings';
 import {
-  advanceCoppaItaliaIfReady,
   getUserLeagueTotalRounds,
   simulateEuroMatchesForDate,
 } from '../../engine/competitionsEngine';
+import {
+  createInitialNationalCups,
+  initializeNationalCupsIfReady,
+  simulateNationalCupMatchesForDate,
+  syncLegacyCoppaItalia,
+} from '../../engine/nationalCupEngine';
 import {
   runCpuInSeasonMarket,
   runCpuOffseasonWave,
@@ -51,15 +75,11 @@ import { simulateFullMatch } from '../../engine/matchSimulator';
 import {
   applyMatchStatsToTeams,
   checkAndAdvancePlayoffs,
-  computeStandings,
-  createLbaPlayoutSeries,
-  createPlayoffQuarterfinals,
   generateRoundNews,
   getNextPlayoffGameTeams,
 } from '../../engine/seasonEngine';
 import {
   applyFriendlyResultToCareer,
-  buildGameSummaryBox,
   evaluateUserConfidenceAndFiring,
 } from '../storeHelpers';
 import {
@@ -96,23 +116,17 @@ export function createCalendarAdvanceSlice(
         career.currentDate ??
         getRoundDate(career.seasonYear, career.currentRound);
       const round = firingContext?.round ?? career.currentRound;
-
-      const welcomeMsg: InboxMessage = {
-        id: `msg_hire_${Date.now()}`,
-        category: 'dirigenza',
-        senderName: `Direzione ${newClub.name}`,
-        senderRole: 'Benvenuto nel Club',
-        subject: `Nuovo incarico: Benvenuto a ${newClub.name} (${leagueCfg.shortName})`,
-        body: `Gentile Coach ${career.managerName},\n\nla società ${newClub.name} ti dà il benvenuto sulla nostra panchina!\nIl nostro obiettivo stagionale è "${newObjective}" con un budget complessivo di €${newClub.budget.toLocaleString(
-          'it-IT'
-        )}.\nBuon lavoro in palestra e sul mercato.`,
+      const oldClub = career.teams.find((t) => t.id === career.userTeamId);
+      const welcomeMsgs = createClubTakeoverMessages({
+        team: newClub,
+        managerName: career.managerName,
+        boardObjective: newObjective,
+        leagueName: leagueCfg.name,
+        seasonYear: career.seasonYear,
         date: dateStr,
         round,
-        read: false,
-        urgent: true,
-        actionTab: 'office',
-        actionLabel: 'Vai all’Ufficio',
-      };
+        previousClubName: oldClub?.name,
+      });
 
       const hireNews: NewsItem = {
         id: `news_hire_${Date.now()}`,
@@ -138,16 +152,25 @@ export function createCalendarAdvanceSlice(
             )
           : career.teams;
 
+      const updatedManagerOnHire = closeStintOnClubChange({
+        profile: career.managerProfile,
+        oldTeam: oldClub,
+        newTeam: newClub,
+        seasonYear: career.seasonYear,
+        outcome: 'esonerato',
+      });
+
       set({
         career: {
           ...career,
           userTeamId: newClub.id,
+          managerProfile: updatedManagerOnHire,
           teams: teamsWithPlaybook,
           boardObjective: newObjective,
           boardConfidence: 70,
           regulationAlert: undefined,
           incomingOffers: [],
-          messages: [welcomeMsg, ...(career.messages ?? [])].slice(0, 60),
+          messages: welcomeMsgs,
           news: [hireNews, ...career.news].slice(0, 40),
         },
         firingContext: null,
@@ -325,6 +348,9 @@ export function createCalendarAdvanceSlice(
       let newNews = [...career.news];
       let nextIncomingOffers = [...career.incomingOffers];
       let userMatchPlayed: FastSimMatchSummary | undefined;
+      let userRegularWon: boolean | null = null;
+      let userPlayoffWon: boolean | null = null;
+      const userCupOutcomes: boolean[] = [];
       let newStarterBuyoutOffer = false;
 
       const isObserver = Boolean(career.observerMode);
@@ -352,7 +378,15 @@ export function createCalendarAdvanceSlice(
       const nextScouted = scoutStep.nextScouted;
 
       let nextEuroLeagues = career.euroLeagues;
-      let nextCoppaItalia = career.coppaItalia;
+      let nextNationalCups =
+        career.nationalCups ?? createInitialNationalCups(career.seasonYear);
+      let nextCoppaItalia = syncLegacyCoppaItalia(
+        nextNationalCups,
+        career.seasonYear
+      );
+      let userWonCupMatch = false;
+      let userWonCupTrophy = false;
+      const cupMessages: InboxMessage[] = [];
       const totalRounds = getUserLeagueTotalRounds(updatedTeams, career.userTeamId);
       const userLeagueId = prevUserTeam?.leagueId ?? 'ITA_LBA';
 
@@ -694,16 +728,24 @@ export function createCalendarAdvanceSlice(
 
             if (ht.id === career.userTeamId || at.id === career.userTeamId) {
               const userIsHome = ht.id === career.userTeamId;
+              updatedTeams = updatedTeams.map((t) =>
+                t.id === career.userTeamId
+                  ? updateClubHistoryAfterMatch(t, res, currentDate)
+                  : t
+              );
               if (userIsHome) {
                 updatedTeams = creditUserHomeMatchdayRevenue({
                   teams: updatedTeams,
                   schedule: updatedSchedule,
                   userTeamId: career.userTeamId,
+                  date: currentDate,
+                  seasonYear: career.seasonYear,
                 });
               }
               const userWon = userIsHome
                 ? res.home.score > res.away.score
                 : res.away.score > res.home.score;
+              userRegularWon = userWon;
               userMatchPlayed = {
                 date: currentDate,
                 roundLabel: `Giornata ${round}`,
@@ -728,13 +770,7 @@ export function createCalendarAdvanceSlice(
           updatedSchedule = updatedSchedule.map((g) => {
             const res = simResults.get(g.id);
             if (!res) return g;
-            return {
-              ...g,
-              played: true,
-              homeScore: res.home.score,
-              awayScore: res.away.score,
-              summary: buildGameSummaryBox(res),
-            };
+            return markGamePlayed(g, res);
           });
 
           const playedRoundGames = updatedSchedule.filter((g) => g.round === round);
@@ -744,70 +780,39 @@ export function createCalendarAdvanceSlice(
             ...newNews,
           ].slice(0, 40);
 
-          if (nextCoppaItalia) {
-            const coppaRes = advanceCoppaItaliaIfReady(
-              nextCoppaItalia,
-              updatedTeams,
-              updatedSchedule,
-              round
-            );
-            nextCoppaItalia = coppaRes.coppaItalia;
-            if (coppaRes.news) {
-              newNews = [coppaRes.news, ...newNews].slice(0, 40);
-            }
+          const initCupRes = initializeNationalCupsIfReady({
+            nationalCups: nextNationalCups,
+            teams: updatedTeams,
+            schedule: updatedSchedule,
+            currentDate,
+            seasonYear: career.seasonYear,
+            userTeamId: career.userTeamId,
+            observerMode: isObserver,
+          });
+          nextNationalCups = initCupRes.nationalCups;
+          nextCoppaItalia = syncLegacyCoppaItalia(nextNationalCups, career.seasonYear);
+          if (initCupRes.news.length > 0) {
+            newNews = [...initCupRes.news, ...newNews].slice(0, 40);
+          }
+          if (initCupRes.messages.length > 0) {
+            cupMessages.push(...initCupRes.messages);
           }
 
           nextRound = round + 1;
           if (round >= totalRounds) {
             nextRound = totalRounds + 1;
-            const leagueTeams = updatedTeams.filter(
-              (t) => (t.leagueId ?? 'ITA_LBA') === userLeagueId
-            );
-            const leagueSchedule = updatedSchedule.filter(
-              (g) => (g.leagueId ?? 'ITA_LBA') === userLeagueId
-            );
-            const standings = computeStandings(leagueTeams, leagueSchedule);
-            if (userLeagueId === 'ITA_B_INT') {
-              nextPhase = 'finished';
-              updatedPlayoffs = [];
-              updatedLbaPlayout = undefined;
-              newNews = [
-                {
-                  id: `news_po_start_${Date.now()}`,
-                  round: nextRound,
-                  category: 'Lega' as const,
-                  title: 'Regular Season Serie B2 Conclusa!',
-                  body: `Conclusa la Regular Season di Serie B2: ${
-                    standings[0]?.teamName ?? 'la 1ª'
-                  } (in B-A) e ${
-                    standings[1]?.teamName ?? 'la 2ª'
-                  } (in B-B) sono promosse direttamente in Serie B Nazionale!`,
-                },
-                ...newNews,
-              ].slice(0, 40);
-            } else {
-              nextPhase = 'playoffs';
-              updatedPlayoffs = createPlayoffQuarterfinals(standings, userLeagueId);
-              updatedLbaPlayout =
-                userLeagueId === 'ITA_LBA' ? createLbaPlayoutSeries(standings) : undefined;
-              newNews = [
-                {
-                  id: `news_po_start_${Date.now()}`,
-                  round: nextRound,
-                  category: 'Lega' as const,
-                  title: 'Iniziano i Playoff!',
-                  body:
-                    userLeagueId === 'ITA_A2'
-                      ? `Conclusa la Regular Season: ${
-                          standings[0]?.teamName ?? 'la 1ª classificata'
-                        } è promossa direttamente in Serie A LBA! I posti dal 2° al 9° si sfidano ai Playoff per la seconda promozione. Le ultime 2 retrocedono in Serie B.`
-                      : userLeagueId === 'ITA_LBA'
-                      ? 'Conclusa la Regular Season: le prime 8 si sfidano ai Playoff (al meglio delle 5 gare). La 16ª retrocede in A2; 14ª vs 15ª al Playout salvezza!'
-                      : 'Conclusa la Regular Season: le prime 8 squadre si sfidano ai Playoff per la promozione in Serie A2. L\'ultima classificata retrocede in Serie B2.',
-                },
-                ...newNews,
-              ].slice(0, 40);
-            }
+            const closing = closeRegularSeason({
+              teams: updatedTeams,
+              schedule: updatedSchedule,
+              leagueId: userLeagueId,
+              nextRound,
+            });
+            updatedTeams = closing.teams;
+            updatedSchedule = closing.schedule;
+            nextPhase = 'playoffs';
+            updatedPlayoffs = closing.playoffs;
+            updatedLbaPlayout = closing.lbaPlayout;
+            newNews = [closing.news, ...newNews].slice(0, 40);
           }
 
           const cpuMarket = runCpuInSeasonMarket(
@@ -840,30 +845,11 @@ export function createCalendarAdvanceSlice(
             if (offeredPlayer?.rosterSlot === 'starter') {
               newStarterBuyoutOffer = true;
             }
-            newNews = [
-              {
-                id: `news_offer_${Date.now()}`,
-                round: nextRound,
-                category: 'Mercato' as const,
-                title: `Offerta di Buyout per ${incoming.playerName}`,
-                body: `${
-                  incoming.fromTeamName
-                } offre €${incoming.buyoutAmount.toLocaleString(
-                  'it-IT'
-                )} per attivare la clausola di ${incoming.playerName}.`,
-              },
-              ...newNews,
-            ].slice(0, 40);
+            newNews = [createIncomingOfferNews(incoming, nextRound), ...newNews].slice(0, 40);
           }
         } else if (career.phase === 'playoffs') {
           const teamMap = new Map(updatedTeams.map((t) => [t.id, t]));
-          const leagueTeams = updatedTeams.filter(
-            (t) => (t.leagueId ?? 'ITA_LBA') === userLeagueId
-          );
-          const leagueSchedule = updatedSchedule.filter(
-            (g) => (g.leagueId ?? 'ITA_LBA') === userLeagueId
-          );
-          const standings = computeStandings(leagueTeams, leagueSchedule);
+          const standings = computePostseasonStandings(updatedTeams, updatedSchedule, userLeagueId);
 
           const stepSeriesCpu = (s: NonNullable<typeof updatedLbaPlayout>) => {
             if (s.winnerId) return s;
@@ -892,16 +878,24 @@ export function createCalendarAdvanceSlice(
 
             if (ht.id === career.userTeamId || at.id === career.userTeamId) {
               const userIsHome = ht.id === career.userTeamId;
+              updatedTeams = updatedTeams.map((t) =>
+                t.id === career.userTeamId
+                  ? updateClubHistoryAfterMatch(t, res, currentDate)
+                  : t
+              );
               if (userIsHome) {
                 updatedTeams = creditUserHomeMatchdayRevenue({
                   teams: updatedTeams,
                   schedule: updatedSchedule,
                   userTeamId: career.userTeamId,
+                  date: currentDate,
+                  seasonYear: career.seasonYear,
                 });
               }
               const userWon = userIsHome
                 ? res.home.score > res.away.score
                 : res.away.score > res.home.score;
+              userPlayoffWon = userWon;
               userMatchPlayed = {
                 date: currentDate,
                 roundLabel: `${s.stage === 'Playout' ? 'Playout' : `Playoff ${s.stage}`} G${s.games.length + 1}`,
@@ -914,35 +908,7 @@ export function createCalendarAdvanceSlice(
               };
             }
 
-            const homeWon = res.home.score > res.away.score;
-            const winnerTeamId = homeWon ? res.home.teamId : res.away.teamId;
-            const hiWins =
-              s.higherSeedWins + (winnerTeamId === s.higherSeedId ? 1 : 0);
-            const loWins = s.lowerSeedWins + (winnerTeamId === s.lowerSeedId ? 1 : 0);
-            const needed = Math.ceil(s.bestOf / 2);
-            return {
-              ...s,
-              higherSeedWins: hiWins,
-              lowerSeedWins: loWins,
-              winnerId:
-                hiWins >= needed
-                  ? s.higherSeedId
-                  : loWins >= needed
-                  ? s.lowerSeedId
-                  : undefined,
-              games: [
-                ...s.games,
-                {
-                  id: res.gameId,
-                  date: currentDate,
-                  homeTeamId: res.home.teamId,
-                  awayTeamId: res.away.teamId,
-                  homeScore: res.home.score,
-                  awayScore: res.away.score,
-                  summary: buildGameSummaryBox(res),
-                },
-              ],
-            };
+            return appendGameToSeries(s, res, res.gameId, currentDate);
           };
 
           updatedPlayoffs = updatedPlayoffs.map(stepSeriesCpu);
@@ -968,7 +934,7 @@ export function createCalendarAdvanceSlice(
       let nextUserTeamId = career.userTeamId;
       let nextBoardObjective = career.boardObjective;
       let firedContext: FiringOfferContext | undefined;
-      const generatedMessages: InboxMessage[] = [];
+      const generatedMessages: InboxMessage[] = [...cupMessages];
 
       if (userMatchPlayed && career.phase === 'regular') {
         const confEval = evaluateUserConfidenceAndFiring({
@@ -1090,31 +1056,129 @@ export function createCalendarAdvanceSlice(
         }
       }
 
+      // Coppe Nazionali (Quarti Mar, Semifinali Gio, Finale Dom nella settimana di sosta)
+      if (career.phase === 'regular' || career.phase === 'playoffs') {
+        const initCupDay = initializeNationalCupsIfReady({
+          nationalCups: nextNationalCups,
+          teams: updatedTeams,
+          schedule: updatedSchedule,
+          currentDate: nextDate,
+          seasonYear: career.seasonYear,
+          userTeamId: nextUserTeamId,
+          observerMode: isObserver,
+        });
+        nextNationalCups = initCupDay.nationalCups;
+        if (initCupDay.news.length > 0) {
+          newNews = [...initCupDay.news, ...newNews].slice(0, 40);
+        }
+        if (initCupDay.messages.length > 0) {
+          generatedMessages.push(...initCupDay.messages);
+        }
+
+        const simCupDay = simulateNationalCupMatchesForDate({
+          nationalCups: nextNationalCups,
+          teams: updatedTeams,
+          currentDate: nextDate,
+          userTeamId: nextUserTeamId,
+          observerMode: isObserver,
+        });
+        nextNationalCups = simCupDay.nationalCups;
+        updatedTeams = simCupDay.teams;
+        nextCoppaItalia = syncLegacyCoppaItalia(nextNationalCups, career.seasonYear);
+        if (simCupDay.news.length > 0) {
+          newNews = [...simCupDay.news, ...newNews].slice(0, 40);
+        }
+        if (simCupDay.userCupMatchStates.length > 0) {
+          const treeBonusesCup = computeCoachTreeBonuses(career.managerProfile);
+          for (const cupMs of simCupDay.userCupMatchStates) {
+            updatedTeams = updateMoraleAndChemistryAfterMatch(
+              updatedTeams,
+              cupMs,
+              nextUserTeamId,
+              career.managerProfile?.attributes.lockerRoom ?? 10,
+              career.managerProfile?.reputation ?? 60,
+              treeBonusesCup.moraleLossReductionPct,
+              treeBonusesCup.chemistryStabilityPct
+            );
+            updatedTeams = updatedTeams.map((t) =>
+              t.id === nextUserTeamId
+                ? updateClubHistoryAfterMatch(t, cupMs, nextDate)
+                : t
+            );
+            const wonCupGame =
+              cupMs.home.teamId === nextUserTeamId
+                ? cupMs.home.score > cupMs.away.score
+                : cupMs.away.score > cupMs.home.score;
+            userCupOutcomes.push(wonCupGame);
+          }
+        }
+        if (simCupDay.userCupMatch && !userMatchPlayed) {
+          userMatchPlayed = simCupDay.userCupMatch;
+        }
+        if (simCupDay.userWonMatch) userWonCupMatch = true;
+        if (simCupDay.userWonTrophy) userWonCupTrophy = true;
+      }
+
       const wonTitleToday =
         nextPhase === 'finished' && championTeamId === nextUserTeamId;
       const drillXp =
         dailyTrain.completedSummaries.length * COACH_XP_SOURCES.trainingProgramCompleted;
       const matchXp = userMatchPlayed
         ? userMatchPlayed.userWon
-          ? career.phase === 'playoffs'
+          ? userWonCupMatch
+            ? COACH_XP_SOURCES.coppaItaliaWin
+            : career.phase === 'playoffs'
             ? COACH_XP_SOURCES.playoffWin
             : COACH_XP_SOURCES.regularWin
           : 10
         : 0;
-      const trophyXp = wonTitleToday ? COACH_XP_SOURCES.leagueTrophy : 0;
+      const trophyXp =
+        (wonTitleToday ? COACH_XP_SOURCES.leagueTrophy : 0) +
+        (userWonCupTrophy ? COACH_XP_SOURCES.coppaItaliaTrophy : 0);
       const totalXpGain = matchXp + trophyXp + drillXp;
 
-      const nextManagerProfile =
-        userMatchPlayed || wonTitleToday || drillXp > 0
+      let nextManagerProfile =
+        userMatchPlayed || wonTitleToday || userWonCupTrophy || drillXp > 0
           ? awardManagerExperience({
               profile:
                 career.managerProfile ?? createDefaultManagerProfile(career.managerName),
               xpGain: totalXpGain,
               wonGame: userMatchPlayed?.userWon,
               lostGame: userMatchPlayed ? !userMatchPlayed.userWon : false,
-              wonTrophy: wonTitleToday,
+              wonTrophy: wonTitleToday || userWonCupTrophy,
             }).profile
           : career.managerProfile;
+
+      const userClubForHistory = updatedTeams.find((t) => t.id === nextUserTeamId);
+      if (!isObserver && userClubForHistory) {
+        if (userRegularWon !== null) {
+          nextManagerProfile = recordMatchResultInCoachHistory(
+            nextManagerProfile,
+            userClubForHistory,
+            career.seasonYear,
+            userRegularWon,
+            'regular'
+          );
+        }
+        if (userPlayoffWon !== null) {
+          nextManagerProfile = recordMatchResultInCoachHistory(
+            nextManagerProfile,
+            userClubForHistory,
+            career.seasonYear,
+            userPlayoffWon,
+            'playoff'
+          );
+        }
+        for (const cupWon of userCupOutcomes) {
+          nextManagerProfile = recordMatchResultInCoachHistory(
+            nextManagerProfile,
+            userClubForHistory,
+            career.seasonYear,
+            cupWon,
+            'national_cup'
+          );
+        }
+      }
 
       // Partite Europee infrasettimanali (Martedì/Mercoledì/Giovedì) con motore completo simulateFullMatch
       if (nextEuroLeagues && (career.phase === 'regular' || career.phase === 'playoffs')) {
@@ -1128,6 +1192,93 @@ export function createCalendarAdvanceSlice(
         updatedTeams = euroStep.teams;
         if (euroStep.news.length > 0) {
           newNews = [...euroStep.news, ...newNews].slice(0, 40);
+        }
+        if (!isObserver && nextUserTeamId) {
+          const userClubEuroSim = updatedTeams.find((t) => t.id === nextUserTeamId);
+          const euroCompLabel =
+            userClubEuroSim?.euroCup === 'EL' ? 'EuroLega' : 'EuroCup';
+          for (const em of euroStep.matchStates) {
+            if (
+              em.home.teamId !== nextUserTeamId &&
+              em.away.teamId !== nextUserTeamId
+            ) {
+              continue;
+            }
+            const wonEm =
+              em.home.teamId === nextUserTeamId
+                ? em.home.score > em.away.score
+                : em.away.score > em.home.score;
+            const profBase =
+              nextManagerProfile ?? createDefaultManagerProfile(career.managerName);
+            nextManagerProfile = awardManagerExperience({
+              profile: profBase,
+              xpGain: wonEm ? COACH_XP_SOURCES.regularWin + 12 : 12,
+              wonGame: wonEm,
+              lostGame: !wonEm,
+            }).profile;
+            nextManagerProfile = recordMatchResultInCoachHistory(
+              nextManagerProfile,
+              userClubEuroSim,
+              career.seasonYear,
+              wonEm,
+              'euro_cup',
+              euroCompLabel
+            );
+          }
+        }
+      }
+
+      // Campionato Giovanile NextGen Cup U19 (1 giornata ogni 7 giorni in Regular Season)
+      let nextYouthLeague = career.youthLeague;
+      if (nextPhase === 'regular') {
+        const uLeagueId =
+          updatedTeams.find((t) => t.id === nextUserTeamId)?.leagueId ?? 'ITA_LBA';
+        const youthStep = simulateYouthLeagueRound({
+          youthLeague: nextYouthLeague,
+          teams: updatedTeams,
+          userTeamId: nextUserTeamId,
+          userLeagueId: uLeagueId,
+          seasonYear: career.seasonYear,
+          currentDate: nextDate,
+        });
+        nextYouthLeague = youthStep.youthLeague;
+        updatedTeams = youthStep.teams;
+      }
+
+      // Evento Trade Deadline Day (solo per leghe con Trade Deadline, es. futura NBA)
+      let nextIncomingTradeProposals = career.incomingTradeProposals ?? [];
+      let nextHandledDeadlineYear = career.tradeDeadlineHandledSeasonYear;
+      let triggeredTradeDeadlineToday = false;
+      const activeUserLeagueId = updatedTeams.find(
+        (t) => t.id === nextUserTeamId
+      )?.leagueId;
+      if (
+        leagueUsesTradeDeadline(activeUserLeagueId) &&
+        nextPhase === 'regular' &&
+        nextDate >= getTradeDeadlineDate(career.seasonYear) &&
+        nextHandledDeadlineYear !== career.seasonYear
+      ) {
+        triggeredTradeDeadlineToday = true;
+        nextHandledDeadlineYear = career.seasonYear;
+        const deadlineRes = runTradeDeadlineDayEvent({
+          career: {
+            ...career,
+            teams: updatedTeams,
+            incomingOffers: nextIncomingOffers,
+            incomingTradeProposals: nextIncomingTradeProposals,
+            currentRound: nextRound,
+            userTeamId: nextUserTeamId,
+          },
+          currentDate: nextDate,
+        });
+        updatedTeams = deadlineRes.teams;
+        nextIncomingTradeProposals = deadlineRes.incomingTradeProposals;
+        nextIncomingOffers = deadlineRes.incomingOffers;
+        if (deadlineRes.news.length > 0) {
+          newNews = [...deadlineRes.news, ...newNews].slice(0, 40);
+        }
+        if (deadlineRes.messages.length > 0) {
+          generatedMessages.unshift(...deadlineRes.messages);
         }
       }
 
@@ -1143,7 +1294,9 @@ export function createCalendarAdvanceSlice(
           playoffs: updatedPlayoffs,
           lbaPlayout: updatedLbaPlayout,
           coppaItalia: nextCoppaItalia,
+          nationalCups: nextNationalCups,
           euroLeagues: nextEuroLeagues,
+          youthLeague: nextYouthLeague,
           currentRound: nextRound,
           currentDate: nextDate,
           phase: nextPhase,
@@ -1155,6 +1308,8 @@ export function createCalendarAdvanceSlice(
           scoutAttributeSearches: nextAttributeSearches,
           lastDilemmaRound: nextLastDilemmaRound,
           incomingOffers: nextIncomingOffers,
+          incomingTradeProposals: nextIncomingTradeProposals,
+          tradeDeadlineHandledSeasonYear: nextHandledDeadlineYear,
           news: newNews,
           messages: [...generatedMessages, ...(career.messages ?? [])].slice(0, 60),
         },
@@ -1209,6 +1364,16 @@ export function createCalendarAdvanceSlice(
               } ha subito un infortunio (${
                 severeNewInjury.injuryWeeks * 7
               } giorni di stop).`,
+              date: nextDate,
+            };
+          } else if (triggeredTradeDeadlineToday && !isObserver) {
+            alert = {
+              reason: 'buyout_offer',
+              title: 'Trade Deadline Day (15 Febbraio)!',
+              message:
+                nextIncomingTradeProposals.length > 0
+                  ? `Ultimo giorno di mercato invernale: hai ${nextIncomingTradeProposals.length} proposte di scambio sul tavolo!`
+                  : 'Oggi alle 23:59 chiude il mercato invernale (scambi, prestiti e buyout).',
               date: nextDate,
             };
           } else if (newStarterBuyoutOffer) {

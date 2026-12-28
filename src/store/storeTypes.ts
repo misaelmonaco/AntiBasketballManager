@@ -3,8 +3,10 @@ import {
   CareerSave,
   ChatChannel,
   ChatTone,
+  ClutchSettings,
   CompetitionScoutFocus,
   CompetitionScoutTarget,
+  ContractClausesInput,
   ContractRole,
   FacilityUpgradeKey,
   FastSimAlert,
@@ -31,6 +33,7 @@ import {
   TrainingPlan,
 } from '../types';
 import { TimeoutTacticalPlan } from '../engine/matchSimulator';
+import type { AssistantRotationDepth } from '../engine/assistantRotationEngine';
 
 export type ScreenMode = 'menu' | 'dashboard' | 'match';
 
@@ -151,6 +154,11 @@ export interface GameStore {
   ) => Promise<void>;
   startObserverCareer: (slotName?: string) => Promise<void>;
   takeOverTeamFromObserver: (teamId: string) => void;
+  applyForClubJob: (
+    teamId: string,
+    rng?: () => number
+  ) => { ok: boolean; accepted: boolean; chancePct: number; message: string };
+  resignToObserver: () => { ok: boolean; message: string };
   loadCareer: (slotId: string) => Promise<void>;
   loadCareerObject: (career: CareerSave) => void;
   saveCurrentCareer: () => Promise<void>;
@@ -167,6 +175,7 @@ export interface GameStore {
   updatePlayerTargetMinutes: (playerId: string, minutes: number) => void;
   togglePlayerRotationLock: (playerId: string) => void;
   autoBalanceMinutes: () => void;
+  applyAssistantRotation: (rotationSize: AssistantRotationDepth) => void;
   autoAdjustForInjuries: () => void;
   zeroAllMinutes: () => void;
   saveRotationPreset: (slotIndex: 0 | 1 | 2, customName?: string) => void;
@@ -175,6 +184,12 @@ export interface GameStore {
   callUpYouthItalianPlayer: () => void;
   promoteYouthPlayer: (playerId: string) => void;
   demoteToYouthRoster: (playerId: string) => void;
+  loanOutYouthPlayer: (
+    playerId: string,
+    destinationTeamId: string,
+    guaranteedMinutes: number,
+    salarySharePct: 50 | 75 | 100
+  ) => { ok: boolean; message: string };
   updateTactics: (patch: Partial<Tactics>) => void;
   applyAssistantTacticsNow: () => void;
   setDelegateTacticsToAssistant: (enabled: boolean) => void;
@@ -205,7 +220,8 @@ export interface GameStore {
     contractYears: 1 | 2 | 3,
     promisedRole: ContractRole,
     signingBonus?: number,
-    sixMonthExitClause?: boolean
+    sixMonthExitClause?: boolean,
+    clauses?: ContractClausesInput
   ) => { accepted: boolean; pending?: boolean; message: string };
   withdrawFreeAgentOffer: (playerId: string) => void;
   renewPlayerContract: (
@@ -214,7 +230,8 @@ export interface GameStore {
     contractYears: 1 | 2 | 3,
     promisedRole: ContractRole,
     signingBonus?: number,
-    sixMonthExitClause?: boolean
+    sixMonthExitClause?: boolean,
+    clauses?: ContractClausesInput
   ) => { accepted: boolean; message: string };
   buyoutRivalPlayer: (
     fromTeamId: string,
@@ -223,7 +240,8 @@ export interface GameStore {
     contractYears: 1 | 2 | 3,
     promisedRole: ContractRole,
     signingBonus?: number,
-    sixMonthExitClause?: boolean
+    sixMonthExitClause?: boolean,
+    clauses?: ContractClausesInput
   ) => { accepted: boolean; message: string };
   exerciseSixMonthExitClause: (playerId: string) => { ok: boolean; message: string };
   requestPlayerLoan: (
@@ -259,6 +277,7 @@ export interface GameStore {
   userCallTimeout: () => void;
   userApplyTimeoutTactics: (plan: TimeoutTacticalPlan) => void;
   userSubstitute: (outPlayerId: string, inPlayerId: string) => void;
+  updateLiveClutchSettings: (patch: Partial<ClutchSettings>) => void;
   setUserLbaRosterFormat: (format: LbaRosterFormat) => void;
   completeLiveMatchAndAdvance: () => void;
   startNextSeason: (options?: {
@@ -285,6 +304,11 @@ export interface GameStore {
     requestedPlayerId: string,
     cashAdjustment: number
   ) => { accepted: boolean; message: string };
+  respondToIncomingTradeProposal: (
+    proposalId: string,
+    accept: boolean
+  ) => { ok: boolean; message: string };
+  retireClubJersey: (playerId: string) => { ok: boolean; message: string };
   upgradeFacility: (facility: FacilityUpgradeKey) => {
     ok: boolean;
     message: string;

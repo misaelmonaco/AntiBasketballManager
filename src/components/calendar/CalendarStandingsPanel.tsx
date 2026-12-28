@@ -1,4 +1,5 @@
 import React from 'react';
+import { isSerieB2League } from '../../data/teams';
 import { LeagueConfig, StandingRow } from '../../types';
 
 interface CalendarStandingsPanelProps {
@@ -137,9 +138,7 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
         {directPromoCount > 0 && (
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded bg-sky-500/40 border border-sky-400" />
-            {leagueCfg.id === 'ITA_B_INT'
-              ? 'Promozione diretta in Serie B (1ª → B-A, 2ª → B-B)'
-              : 'Promozione diretta in LBA (1°)'}
+            Promozione diretta in LBA (1°)
           </span>
         )}
         {leagueCfg.playoffTeams > 0 && (
@@ -151,6 +150,8 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
               ? ' • Vincente sale in LBA'
               : leagueCfg.id === 'ITA_B' || leagueCfg.id === 'ITA_B2'
               ? ' • Vincente sale in A2'
+              : isSerieB2League(leagueCfg.id)
+              ? ' • Incrocio Conference Bo3 (3+1 promozioni in Serie B)'
               : ''}
           </span>
         )}
@@ -167,7 +168,7 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
               ? 'Retrocessione diretta in A2 (16ª)'
               : leagueCfg.id === 'ITA_A2'
               ? 'Retrocessione diretta in Serie B (19ª e 20ª)'
-              : 'Retrocessione diretta in Serie B2 (ultima)'}
+              : 'Retrocessione diretta in Serie B2 (ultime 2)'}
           </span>
         )}
       </div>

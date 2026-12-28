@@ -100,11 +100,11 @@ export const RosterConfirmCutModal: React.FC<{
         <span className="text-amber-400 font-bold">
           {formatEuro(calculateBuyout(player))}
         </span>{' '}
-        dal budget societario, liberando{' '}
+        dalla Cassa del club (e dal budget ingaggi se la Cassa non basta), liberando{' '}
         <span className="text-emerald-400 font-bold">
           {formatEuro(player.salary)}
         </span>{' '}
-        di spazio salariale.
+        di spazio salariale. L&apos;operazione non si può annullare.
       </p>
       <div className="flex justify-end gap-2 mt-6">
         <button

@@ -62,7 +62,7 @@ export const FreeAgentsView: React.FC = () => {
   const [leagueFilter, setLeagueFilter] = useState<LeagueOriginFilter>('ALL');
   const [ageFilter, setAgeFilter] = useState<AgeFilter>('ALL');
   const [minOvr, setMinOvr] = useState<number>(0);
-  const [maxSalary, setMaxSalary] = useState<number>(1500000);
+  const [maxSalary, setMaxSalary] = useState<number>(0);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [onlyShortlist, setOnlyShortlist] = useState(false);
   const [onlyAffordable, setOnlyAffordable] = useState(false);
@@ -84,7 +84,7 @@ export const FreeAgentsView: React.FC = () => {
     leagueFilter !== 'ALL' ||
     ageFilter !== 'ALL' ||
     minOvr !== 0 ||
-    maxSalary !== 1500000 ||
+    maxSalary !== 0 ||
     searchQuery.trim() !== '' ||
     onlyShortlist ||
     onlyAffordable;
@@ -95,7 +95,7 @@ export const FreeAgentsView: React.FC = () => {
     setLeagueFilter('ALL');
     setAgeFilter('ALL');
     setMinOvr(0);
-    setMaxSalary(1500000);
+    setMaxSalary(0);
     setSearchQuery('');
     setOnlyShortlist(false);
     setOnlyAffordable(false);
@@ -111,8 +111,8 @@ export const FreeAgentsView: React.FC = () => {
     const teamFreeCap = userTeam
       ? Math.max(0, userTeam.budget - calculateWageBill(userTeam.roster))
       : 1500000;
-    const maxRealisticOvr =
-      userLeagueId === 'ITA_B' ? 64 : userLeagueId === 'ITA_A2' ? 72 : 99;
+    const leagueAvg = getLeagueConfig(userLeagueId).avgOverall;
+    const maxRealisticOvr = leagueAvg >= 70 ? 99 : Math.min(99, leagueAvg + 8);
 
     const filtered = freeAgents.filter((p) => {
       if (onlyShortlist && !shortlistIds.includes(p.id)) return false;
@@ -124,7 +124,13 @@ export const FreeAgentsView: React.FC = () => {
         const targetLeague = leagueFilter === 'MY_LEAGUE' ? userLeagueId : leagueFilter;
         if (!getPlayerPreviousLeagues(p).includes(targetLeague)) return false;
       }
-      if (posFilter !== 'ALL' && p.primaryPosition !== posFilter) return false;
+      if (
+        posFilter !== 'ALL' &&
+        p.primaryPosition !== posFilter &&
+        p.secondaryPosition !== posFilter
+      ) {
+        return false;
+      }
       const isLocal = isPlayerLocalForLeague(p, userTeam?.leagueId);
       if (natFilter === 'ITA' && !isLocal) return false;
       if (natFilter === 'FOREIGN' && isLocal) return false;
@@ -132,10 +138,10 @@ export const FreeAgentsView: React.FC = () => {
       if (ageFilter === '23_27' && (p.age < 23 || p.age > 27)) return false;
       if (ageFilter === '28_32' && (p.age < 28 || p.age > 32)) return false;
       if (ageFilter === '33_PLUS' && p.age < 33) return false;
-      if (p.overall < minOvr) return false;
-      if (p.salary > maxSalary) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+      if (minOvr > 0 && p.overall < minOvr) return false;
+      if (maxSalary > 0 && p.salary > maxSalary) return false;
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
         if (!`${p.firstName} ${p.lastName}`.toLowerCase().includes(q)) return false;
       }
       return true;
@@ -150,7 +156,8 @@ export const FreeAgentsView: React.FC = () => {
           break;
         case 'nationality':
           cmp =
-            Number(b.isItalianFormation) - Number(a.isItalianFormation) ||
+            Number(isPlayerLocalForLeague(b, userTeam?.leagueId)) -
+              Number(isPlayerLocalForLeague(a, userTeam?.leagueId)) ||
             a.nationality.localeCompare(b.nationality);
           break;
         case 'position':
@@ -182,6 +189,10 @@ export const FreeAgentsView: React.FC = () => {
     freeAgents,
     onlyShortlist,
     shortlistIds,
+    onlyAffordable,
+    leagueFilter,
+    userLeagueId,
+    userTeam,
     posFilter,
     natFilter,
     ageFilter,
@@ -292,7 +303,7 @@ export const FreeAgentsView: React.FC = () => {
         onToggleAffordable={() => setOnlyAffordable((v) => !v)}
         onlyShortlist={onlyShortlist}
         onToggleShortlist={() => setOnlyShortlist((v) => !v)}
-        shortlistCount={shortlistIds.length}
+        shortlistCount={freeAgents.filter((p) => shortlistIds.includes(p.id)).length}
         hasActiveFilters={hasActiveFilters}
         onResetFilters={resetFilters}
         userLeagueId={userTeam?.leagueId}
@@ -571,14 +582,15 @@ export const FreeAgentsView: React.FC = () => {
           }
           isScouted={scoutedSet.has(negotiationPlayer.id)}
           onClose={() => setNegotiationPlayer(null)}
-          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             negotiateFreeAgent(
               negotiationPlayer.id,
               salary,
               years,
               role,
               signingBonus,
-              sixMonthExitClause
+              sixMonthExitClause,
+              clauses
             )
           }
         />

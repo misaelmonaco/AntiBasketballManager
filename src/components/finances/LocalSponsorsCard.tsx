@@ -21,7 +21,7 @@ export const LocalSponsorsCard: React.FC<Props> = ({
     <div className="fm-card rounded-2xl p-5 space-y-4 border border-emerald-500/25">
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
             <Briefcase className="w-3.5 h-3.5" />
             Consorzio &amp; Imprenditori Locali (Contratti Annuali)
           </div>
@@ -37,7 +37,7 @@ export const LocalSponsorsCard: React.FC<Props> = ({
       {/* Partner già firmati */}
       {activeSponsors.length > 0 && (
         <div className="space-y-2">
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Partner Attivi questa Stagione
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -52,7 +52,7 @@ export const LocalSponsorsCard: React.FC<Props> = ({
                   </span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 </div>
-                <div className="text-[10px] text-emerald-300/80">{s.sector}</div>
+                <div className="text-[11px] text-emerald-300/80">{s.sector}</div>
                 <div className="flex items-center justify-between text-[11px] pt-1">
                   <span className="text-slate-300">
                     Incassati: <b className="font-mono text-emerald-300">{formatEuro(s.upfrontCash)}</b>
@@ -63,7 +63,7 @@ export const LocalSponsorsCard: React.FC<Props> = ({
                     </span>
                   )}
                 </div>
-                <div className="text-[10px] text-slate-400 leading-snug">
+                <div className="text-[11px] text-slate-400 leading-snug">
                   {s.conditionLabel}
                 </div>
               </div>
@@ -75,13 +75,13 @@ export const LocalSponsorsCard: React.FC<Props> = ({
       {/* Proposte disponibili */}
       {slotsLeft > 0 ? (
         <div className="space-y-2">
-          <div className="text-[10.5px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             Imprenditori Interessati ({availableOffers.length} proposte disponibili • {slotsLeft}{' '}
             {slotsLeft === 1 ? 'slot libero' : 'slot liberi'})
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {availableOffers.slice(0, 3).map((deal) => (
+            {availableOffers.map((deal) => (
               <div
                 key={deal.id}
                 className="rounded-xl border border-slate-800 bg-slate-950/75 p-3.5 flex flex-col justify-between gap-3 hover:border-slate-700 transition-colors"
@@ -90,14 +90,14 @@ export const LocalSponsorsCard: React.FC<Props> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-xs font-extrabold text-white">{deal.name}</div>
-                      <div className="text-[10px] text-sky-400 font-semibold">{deal.sector}</div>
+                      <div className="text-[11px] text-sky-400 font-semibold">{deal.sector}</div>
                     </div>
                     <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 font-mono text-[11px] font-black text-emerald-300 shrink-0">
                       +{formatEuro(deal.upfrontCash)}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400 leading-snug">{deal.tagline}</p>
-                  <div className="text-[10.5px] text-amber-200/90 bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                  <div className="text-[11px] text-amber-200/90 bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
                     {deal.objectiveBonus > 0 ? (
                       <>
                         <b className="font-mono text-amber-300">

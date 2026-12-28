@@ -73,7 +73,7 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
   };
 
   return (
-    <div className="xl:col-span-4 fm-card rounded-2xl p-4 space-y-4">
+    <div className="xl:col-span-3 fm-card rounded-2xl p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-extrabold text-white">Playbook Disegnati ({customPlays.length})</h3>

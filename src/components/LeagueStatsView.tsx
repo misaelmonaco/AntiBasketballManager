@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Award, BarChart3, Flame, Shield, Target, Users } from 'lucide-react';
+import { Award, BarChart3, Flame, Layers, Shield, Target, Users } from 'lucide-react';
 import { LEAGUES } from '../data/teams';
 import {
   getLocalFilterLabelForLeague,
@@ -10,12 +10,14 @@ import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Position, Team } from '../types';
 import { ClubBadge } from './ClubBadge';
+import { LeagueDropdown } from './LeagueDropdown';
 import {
   LeagueTeamRankingsPanel,
   TeamSortMetric,
 } from './calendar/LeagueTeamRankingsPanel';
 import { CountryFlag, FormationBadge } from './CountryFlag';
 import { PageHeader } from './PageHeader';
+import { LineupStatsPanel } from './stats/LineupStatsPanel';
 
 type PlayerStatCategory =
   | 'ppg'
@@ -45,7 +47,7 @@ export const LeagueStatsView: React.FC = () => {
   const defaultLeague: LeagueId = userTeam?.leagueId ?? 'ITA_LBA';
 
   const [selectedLeagueId, setSelectedLeagueId] = useState<LeagueId>(defaultLeague);
-  const [mode, setMode] = useState<'players' | 'teams'>('players');
+  const [mode, setMode] = useState<'players' | 'teams' | 'lineups'>('players');
   const [statCat, setStatCat] = useState<PlayerStatCategory>('ppg');
   const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
   const [eligFilter, setEligFilter] = useState<'all' | 'ita' | 'foreign' | 'u22'>('all');
@@ -209,17 +211,10 @@ export const LeagueStatsView: React.FC = () => {
         subtitle={`Classifiche individuali, percentuali al tiro ed efficienza offensiva/difensiva dei club di ${leagueInfo.name}`}
         right={
           <>
-            <select
+            <LeagueDropdown
               value={selectedLeagueId}
-              onChange={(e) => setSelectedLeagueId(e.target.value as LeagueId)}
-              className="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-white/12 text-xs font-bold text-slate-100 focus:outline-none focus:border-orange-500 cursor-pointer"
-            >
-              {LEAGUES.map((lg) => (
-                <option key={lg.id} value={lg.id}>
-                  {lg.name} ({lg.tier})
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedLeagueId}
+            />
 
             <div className="fm-tabs">
               <button
@@ -241,6 +236,16 @@ export const LeagueStatsView: React.FC = () => {
               >
                 <Users className="w-3.5 h-3.5" />
                 Analytics Squadre
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('lineups')}
+                className={`fm-tab flex items-center gap-1.5 ${
+                  mode === 'lineups' ? 'fm-tab-active' : ''
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                Quintetti +/-
               </button>
             </div>
           </>
@@ -522,6 +527,16 @@ export const LeagueStatsView: React.FC = () => {
             </div>
           </div>
         </>
+      ) : mode === 'lineups' ? (
+        <LineupStatsPanel
+          teams={leagueTeams}
+          defaultTeamId={
+            leagueTeams.some((t) => t.id === career.userTeamId)
+              ? career.userTeamId
+              : leagueTeams[0]?.id ?? career.userTeamId
+          }
+          onOpenPlayerProfile={openPlayerProfile}
+        />
       ) : (
         <LeagueTeamRankingsPanel
           teamAnalytics={teamAnalytics}

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Building2, Check, Sparkles, X } from 'lucide-react';
-import { getLeagueConfig, LEAGUES, TeamTemplate } from '../../data/teams';
+import { getLeagueConfig, TeamTemplate } from '../../data/teams';
 import { createDefaultCustomTeamTemplate } from '../../services/editorDbService';
 import { EuropeanCupId, LeagueId } from '../../types';
 import { ClubBadge } from '../ClubBadge';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 interface CreateTeamModalProps {
   initialLeagueId: LeagueId;
@@ -151,17 +152,12 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
               <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
                 Campionato
               </label>
-              <select
+              <LeagueDropdown
                 value={draft.leagueId}
-                onChange={(e) => handleLeagueChange(e.target.value as LeagueId)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-orange-500"
-              >
-                {LEAGUES.map((lg) => (
-                  <option key={lg.id} value={lg.id}>
-                    {lg.name} ({lg.tier})
-                  </option>
-                ))}
-              </select>
+                onChange={handleLeagueChange}
+                fullWidth
+                ariaLabel="Campionato"
+              />
             </div>
 
             <div>

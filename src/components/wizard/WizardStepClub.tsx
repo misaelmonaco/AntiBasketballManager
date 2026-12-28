@@ -3,9 +3,9 @@ import { Globe, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { LEAGUES } from '../../data/teams';
 import { getEffectiveTeamTemplates } from '../../services/editorDbService';
 import { getTeamBoardObjective } from '../../engine/managerEngine';
-import { LeagueConfig, LeagueId } from '../../types';
+import { LeagueId } from '../../types';
 import { ClubBadge } from '../ClubBadge';
-import { COUNTRY_NAMES, CountryFlag } from '../CountryFlag';
+import { LeaguePillSelector } from '../LeaguePillSelector';
 
 interface WizardStepClubProps {
   selectedTeamId: string;
@@ -32,28 +32,19 @@ export const WizardStepClub: React.FC<WizardStepClubProps> = ({
   const leagueConfig = LEAGUES.find((l) => l.id === activeLeague) ?? LEAGUES[0];
   const leagueTeams = allTeams.filter((t) => t.leagueId === activeLeague);
 
-  const leaguesByCountry = useMemo(() => {
-    const groups: { country: string; label: string; leagues: LeagueConfig[] }[] = [];
-    const map = new Map<string, LeagueConfig[]>();
-    for (const lg of LEAGUES) {
-      const code = lg.country ?? 'ITA';
-      const arr = map.get(code) ?? [];
-      arr.push(lg);
-      map.set(code, arr);
+  const teamCountByLeague = useMemo(() => {
+    const counts: Partial<Record<LeagueId, number>> = {};
+    for (const t of allTeams) {
+      counts[t.leagueId] = (counts[t.leagueId] ?? 0) + 1;
     }
-    for (const [country, leagues] of map.entries()) {
-      groups.push({
-        country,
-        label: COUNTRY_NAMES[country] ?? country,
-        leagues,
-      });
-    }
-    return groups;
-  }, []);
+    return counts;
+  }, [allTeams]);
 
-  const activeCountry = leagueConfig.country ?? 'ITA';
-  const visibleLeagues =
-    leaguesByCountry.find((g) => g.country === activeCountry)?.leagues ?? LEAGUES;
+  const handleSelectLeague = (leagueId: LeagueId) => {
+    setActiveLeague(leagueId);
+    const first = allTeams.find((t) => t.leagueId === leagueId);
+    if (first) onSelectTeam(first.id);
+  };
 
   return (
     <div className="space-y-4">
@@ -68,62 +59,13 @@ export const WizardStepClub: React.FC<WizardStepClubProps> = ({
           </span>
         </div>
 
-        {/* Row 1: Nazioni con bandiera */}
-        <div className="flex flex-wrap gap-2 mb-2.5">
-          {leaguesByCountry.map((grp) => {
-            const isCountryActive = grp.country === activeCountry;
-            return (
-              <button
-                key={grp.country}
-                type="button"
-                onClick={() => {
-                  if (!isCountryActive && grp.leagues[0]) {
-                    const targetLg = grp.leagues[0].id;
-                    setActiveLeague(targetLg);
-                    const first = allTeams.find((t) => t.leagueId === targetLg);
-                    if (first) onSelectTeam(first.id);
-                  }
-                }}
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                  isCountryActive
-                    ? 'bg-slate-800/95 text-white border-orange-500/70 shadow-sm shadow-orange-500/15'
-                    : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <CountryFlag nationality={grp.country} size="md" />
-                <span>{grp.label}</span>
-                <span className="text-[10px] font-mono opacity-65">
-                  ({grp.leagues.length} {grp.leagues.length === 1 ? 'lega' : 'leghe'})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Row 2: Campionati della nazione selezionata */}
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {visibleLeagues.map((lg) => {
-            const isActive = lg.id === activeLeague;
-            return (
-              <button
-                key={lg.id}
-                type="button"
-                onClick={() => {
-                  setActiveLeague(lg.id);
-                  const first = allTeams.find((t) => t.leagueId === lg.id);
-                  if (first) onSelectTeam(first.id);
-                }}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-orange-500 text-slate-950 border-orange-400'
-                    : 'bg-slate-950/80 text-slate-300 border-slate-800 hover:border-slate-700'
-                }`}
-              >
-                <span>{visibleLeagues.length === 1 ? lg.name : lg.shortName}</span>
-                <span className="opacity-70">({lg.avgOverall})</span>
-              </button>
-            );
-          })}
+        <div className="mb-3">
+          <LeaguePillSelector
+            activeLeague={activeLeague}
+            onSelectLeague={handleSelectLeague}
+            teamCountByLeague={teamCountByLeague}
+            showAvgOverall
+          />
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">

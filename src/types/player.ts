@@ -105,6 +105,24 @@ export type ContractRole =
   | 'Sesto uomo'
   | 'Giocatore di rotazione';
 
+export type ContractOptionType = 'none' | 'player_option' | 'team_option';
+
+export interface ContractClausesInput {
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
+}
+
+export interface YouthSeasonStats {
+  gamesPlayed: number;
+  points: number;
+  rebounds: number;
+  assists: number;
+  steals: number;
+  blocks: number;
+  pir: number;
+}
+
 export type PlayerPersonality =
   | 'Leader'
   | 'Professionista'
@@ -308,6 +326,14 @@ export interface Player {
   injuryProneness: number;
   /** Ruolo garantito nel contratto */
   promisedRole?: ContractRole;
+  /** Eventuale opzione di uscita/estensione sull'ultimo anno contrattuale */
+  contractOption?: ContractOptionType;
+  /** Bonus promozione in categoria superiore (Euro, una tantum da Cassa) */
+  promotionBonus?: number;
+  /** Bonus vittoria campionato / titolo (Euro, una tantum da Cassa) */
+  titleBonus?: number;
+  /** Ultimo anno sportivo in cui il giocatore ha già firmato un'estensione anticipata */
+  extendedSeasonYear?: number;
   /** Clausola di buyout per uscita anticipata */
   buyoutClause?: number;
   /** True se il giocatore è stato messo sul mercato (lista trasferimenti) */
@@ -326,6 +352,8 @@ export interface Player {
   loanOriginalSalary?: number;
   /** Eventuale prezzo fissato per il diritto di riscatto a titolo definitivo */
   loanBuyoutOption?: number;
+  /** True se il giovane in prestito deve rientrare nel settore giovanile U19 a fine stagione */
+  loanReturnToYouth?: boolean;
   /** True se slot e minutaggio del giocatore sono bloccati durante il bilanciamento automatico */
   rotationLocked?: boolean;
   /** Settimane di infortunio residue (0 = sano) */
@@ -352,4 +380,6 @@ export interface Player {
   lastLeague?: string;
   gameLog: PlayerGameLogEntry[];
   careerHistory: CareerHistoryEntry[];
+  /** Statistiche accumulate nel Campionato / NextGen Cup U19 */
+  youthStats?: YouthSeasonStats;
 }

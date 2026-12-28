@@ -150,6 +150,28 @@ export function performAutoSubstitutions(
   return events;
 }
 
+/**
+ * Con i cambi manuali rimpiazza solo chi è uscito per 5 falli: la squadra non può restare in
+ * inferiorità numerica finché ha giocatori disponibili in panchina.
+ */
+export function replaceFouledOutPlayers(teamState: MatchTeamState): string[] {
+  const events: string[] = [];
+  const onCourt = teamState.players.filter((p) => p.onCourt && !p.fouledOut);
+  const coveredRoles = new Set(onCourt.map((p) => p.position));
+  const bench = teamState.players
+    .filter((p) => !p.onCourt && !p.fouledOut)
+    .sort(
+      (a, b) =>
+        Number(coveredRoles.has(a.position)) - Number(coveredRoles.has(b.position)) ||
+        (a.benchOrder ?? 99) - (b.benchOrder ?? 99)
+    );
+  for (const p of bench.slice(0, Math.max(0, 5 - onCourt.length))) {
+    p.onCourt = true;
+    events.push(`Cambio obbligato ${teamState.shortName}: entra ${p.name}.`);
+  }
+  return events;
+}
+
 export function callTimeout(state: MatchState, side: 'home' | 'away'): MatchState {
   if (state.finished) return state;
   const team = side === 'home' ? state.home : state.away;

@@ -7,10 +7,15 @@ import {
   normalizeClubFacilities,
   PRICING_STRATEGIES,
 } from '../../engine/facilitiesEngine';
+import { appendTeamLedgerEntry } from '../../engine/financialLedgerEngine';
 import {
   evaluateBoardExtraBudgetRequest,
   MAX_LOCAL_SPONSORS,
 } from '../../engine/localSponsorsEngine';
+import {
+  getClubLegendCandidates,
+  retirePlayerJersey,
+} from '../../engine/clubHistoryEngine';
 import { getTeamBoardObjective } from '../../engine/managerEngine';
 import { computeStandings } from '../../engine/seasonEngine';
 import { calculateWageBill, formatEuro } from '../../engine/ratings';
@@ -26,7 +31,8 @@ type ClubSliceKeys =
   | 'selectSeasonSponsor'
   | 'signLocalSponsor'
   | 'requestBoardExtraBudget'
-  | 'adjustBudgetAllocation';
+  | 'adjustBudgetAllocation'
+  | 'retireClubJersey';
 
 export function createClubSlice(
   set: StoreSet,
@@ -72,6 +78,8 @@ export function createClubSlice(
       }
 
       const nextLvl = currentLvl + 1;
+      const def = FACILITY_DEFINITIONS.find((d) => d.key === facility);
+      const ledgerDate = career.currentDate ?? `${career.seasonYear}-10-01`;
       const teams = career.teams.map((t) => {
         if (t.id !== userTeam.id) return t;
         const spent = applyCashExpense(t, upgradeCost);
@@ -79,6 +87,17 @@ export function createClubSlice(
           ...t,
           cash: spent.cash,
           budget: spent.budget,
+          financialLedger: appendTeamLedgerEntry(
+            t,
+            {
+              date: ledgerDate,
+              seasonYear: career.seasonYear,
+              category: 'facility',
+              label: `Potenziamento ${def?.title ?? facility} (Lv.${nextLvl})`,
+              amount: -upgradeCost,
+            },
+            spent.cash
+          ),
           prestige:
             facility === 'arenaLevel' || facility === 'trainingLevel'
               ? Math.min(99, t.prestige + 1)
@@ -93,8 +112,6 @@ export function createClubSlice(
           },
         };
       });
-
-      const def = FACILITY_DEFINITIONS.find((d) => d.key === facility);
       const msg = `${def?.title ?? 'Struttura'} potenziata al Livello ${nextLvl}/5 (-${formatEuro(upgradeCost)})!`;
       set({
         career: { ...career, teams },
@@ -218,6 +235,7 @@ export function createClubSlice(
         return;
       }
 
+      const ledgerDate = career.currentDate ?? `${career.seasonYear}-10-01`;
       const teams = career.teams.map((t) => {
         if (t.id !== userTeam.id) return t;
         const curFac = normalizeClubFacilities(
@@ -225,9 +243,21 @@ export function createClubSlice(
           t.leagueId,
           t.prestige
         );
+        const nextCash = getTeamCash(t) + annualBonus;
         return {
           ...t,
-          cash: getTeamCash(t) + annualBonus,
+          cash: nextCash,
+          financialLedger: appendTeamLedgerEntry(
+            t,
+            {
+              date: ledgerDate,
+              seasonYear: career.seasonYear,
+              category: 'sponsor',
+              label: `Main Sponsor: ${sponsorName}`,
+              amount: annualBonus,
+            },
+            nextCash
+          ),
           facilities: {
             ...curFac,
             sponsorName,
@@ -263,15 +293,27 @@ export function createClubSlice(
       }
 
       const signedDeal = { ...deal, signedSeasonYear: career.seasonYear };
-      const teams = career.teams.map((t) =>
-        t.id === userTeam.id
-          ? {
-              ...t,
-              cash: getTeamCash(t) + deal.upfrontCash,
-              localSponsors: [...(t.localSponsors ?? []), signedDeal],
-            }
-          : t
-      );
+      const ledgerDate = career.currentDate ?? `${career.seasonYear}-10-01`;
+      const teams = career.teams.map((t) => {
+        if (t.id !== userTeam.id) return t;
+        const nextCash = getTeamCash(t) + deal.upfrontCash;
+        return {
+          ...t,
+          cash: nextCash,
+          financialLedger: appendTeamLedgerEntry(
+            t,
+            {
+              date: ledgerDate,
+              seasonYear: career.seasonYear,
+              category: 'sponsor',
+              label: `Partner Locale: ${deal.name}`,
+              amount: deal.upfrontCash,
+            },
+            nextCash
+          ),
+          localSponsors: [...(t.localSponsors ?? []), signedDeal],
+        };
+      });
 
       const newsItem = {
         id: `news_local_sp_${Date.now()}`,
@@ -328,16 +370,31 @@ export function createClubSlice(
         totalTeams: Math.max(1, lTeams.length),
       });
 
-      const teams = career.teams.map((t) =>
-        t.id === userTeam.id
-          ? {
-              ...t,
-              budget: t.budget + evalRes.budgetAdded,
-              cash: getTeamCash(t) + evalRes.cashAdded,
-              lastBudgetRequestSeasonYear: career.seasonYear,
-            }
-          : t
-      );
+      const ledgerDate = career.currentDate ?? `${career.seasonYear}-10-01`;
+      const teams = career.teams.map((t) => {
+        if (t.id !== userTeam.id) return t;
+        const nextCash = getTeamCash(t) + evalRes.cashAdded;
+        return {
+          ...t,
+          budget: t.budget + evalRes.budgetAdded,
+          cash: nextCash,
+          financialLedger:
+            evalRes.cashAdded > 0
+              ? appendTeamLedgerEntry(
+                  t,
+                  {
+                    date: ledgerDate,
+                    seasonYear: career.seasonYear,
+                    category: 'board_budget',
+                    label: 'Aumento di capitale Proprietà',
+                    amount: evalRes.cashAdded,
+                  },
+                  nextCash
+                )
+              : t.financialLedger,
+          lastBudgetRequestSeasonYear: career.seasonYear,
+        };
+      });
 
       const boardMsg = {
         id: `msg_board_budget_${career.seasonYear}_${Date.now()}`,
@@ -383,12 +440,28 @@ export function createClubSlice(
       ) * 1000;
       if (clampedDelta === 0) return;
 
+      const ledgerDate = career.currentDate ?? `${career.seasonYear}-10-01`;
+      const nextCash = curCash - clampedDelta;
       const teams = career.teams.map((t) =>
         t.id === userTeam.id
           ? {
               ...t,
               budget: t.budget + clampedDelta,
-              cash: curCash - clampedDelta,
+              cash: nextCash,
+              financialLedger: appendTeamLedgerEntry(
+                t,
+                {
+                  date: ledgerDate,
+                  seasonYear: career.seasonYear,
+                  category: 'payroll',
+                  label:
+                    clampedDelta > 0
+                      ? 'Trasferimento Cassa -> Budget Ingaggi'
+                      : 'Trasferimento Budget Ingaggi -> Cassa',
+                  amount: -clampedDelta,
+                },
+                nextCash
+              ),
             }
           : t
       );
@@ -400,6 +473,49 @@ export function createClubSlice(
             ? `Spostati ${formatEuro(clampedDelta)} dalla Cassa al Budget Ingaggi.`
             : `Spostati ${formatEuro(Math.abs(clampedDelta))} dal Budget Ingaggi alla Cassa Club.`,
       });
+    },
+
+    retireClubJersey: (playerId) => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
+
+      const candidate = getClubLegendCandidates(userTeam, career).find(
+        (c) => c.playerId === playerId
+      );
+      if (!candidate) {
+        return {
+          ok: false,
+          message: 'Giocatore non idoneo al ritiro della maglia o numero già ritirato.',
+        };
+      }
+
+      const seasonLabel = `${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)}`;
+      const res = retirePlayerJersey(userTeam, candidate, seasonLabel);
+      if (!res.ok) {
+        set({ toast: res.message });
+        return { ok: false, message: res.message };
+      }
+
+      const teams = career.teams.map((t) => (t.id === userTeam.id ? res.team : t));
+      const newsItem = {
+        id: `news_retire_jersey_${candidate.playerId}_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Lega' as const,
+        title: `CERIMONIA AL ${userTeam.arena.toUpperCase()}: ritirata la #${candidate.jerseyNumber} di ${candidate.playerName}`,
+        body: `${userTeam.name} onora una leggenda del club issando sul soffitto del palazzetto la canotta #${candidate.jerseyNumber} di ${candidate.playerName}.`,
+      };
+
+      set({
+        career: {
+          ...career,
+          teams,
+          news: [newsItem, ...career.news].slice(0, 40),
+        },
+        toast: res.message,
+      });
+      return { ok: true, message: res.message };
     },
   };
 }

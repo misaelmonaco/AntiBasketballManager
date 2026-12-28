@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, MapPin, Shield, Sliders, Users } from 'lucide-react';
+import { Award, Briefcase, MapPin, Shield, Sliders, Users } from 'lucide-react';
 import { Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 import { OpponentTeamMetrics } from './opponentAnalytics';
@@ -15,6 +15,9 @@ interface OpponentClubHeaderProps {
   isSameLeague: boolean;
   isNextOpponent: boolean;
   onGoToTactics: () => void;
+  canApplyForJob?: boolean;
+  applyButtonLabel?: string;
+  onOpenApplyModal?: () => void;
 }
 
 const SUB_TABS: { id: OpponentSubTab; label: string }[] = [
@@ -34,6 +37,9 @@ export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({
   isSameLeague,
   isNextOpponent,
   onGoToTactics,
+  canApplyForJob = false,
+  applyButtonLabel = 'Candidati alla panchina',
+  onOpenApplyModal,
 }) => {
   const euroCupLabel =
     team.euroCup === 'EL' ? 'EuroLeague' : team.euroCup === 'EC' ? 'EuroCup' : null;
@@ -92,6 +98,17 @@ export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({
               >
                 <Sliders className="w-3.5 h-3.5" />
                 Piano Gara
+              </button>
+            )}
+            {canApplyForJob && onOpenApplyModal && (
+              <button
+                type="button"
+                onClick={onOpenApplyModal}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/45 text-emerald-300 text-xs font-extrabold cursor-pointer shadow-sm transition-colors"
+                title={applyButtonLabel}
+              >
+                <Briefcase className="w-3.5 h-3.5" />
+                {applyButtonLabel}
               </button>
             )}
           </div>

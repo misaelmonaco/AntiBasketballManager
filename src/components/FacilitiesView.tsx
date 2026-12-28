@@ -16,6 +16,7 @@ import { calculateWageBill, formatEuro } from '../engine/ratings';
 import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { ClubBadge } from './ClubBadge';
+import { ClubHallOfFameCard } from './facilities/ClubHallOfFameCard';
 import { ClubIdentityCard } from './facilities/ClubIdentityCard';
 import { FacilityUpgradesGrid } from './facilities/FacilityUpgradesGrid';
 import { TicketingAndSponsorPanel } from './facilities/TicketingAndSponsorPanel';
@@ -31,6 +32,7 @@ export const FacilitiesView: React.FC = () => {
     renameClubArena,
     updateClubIdentity,
     selectSeasonSponsor,
+    retireClubJersey,
     setActiveTab,
   } = useGameStore();
 
@@ -193,6 +195,13 @@ export const FacilitiesView: React.FC = () => {
 
       {/* Identità & Colori Societari */}
       <ClubIdentityCard team={userTeam} onSaveIdentity={updateClubIdentity} />
+
+      {/* Hall of Fame, Record di Franchigia & Ritiro Maglie */}
+      <ClubHallOfFameCard
+        team={userTeam}
+        career={career}
+        onRetireJersey={retireClubJersey}
+      />
 
       {/* 5 Infrastructures Grid */}
       <div className="space-y-2.5">

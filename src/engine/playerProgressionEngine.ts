@@ -260,11 +260,13 @@ export function applySeasonAgeAndDevelopment(ctx: SeasonDevelopmentContext): {
         : 1.0;
 
     let targetOvrGain = 0;
+    const loanDevBoost = Boolean(player.loanedFromTeamId) && gp >= 12 && avgMin >= 12 ? 1 : 0;
     if (gap > 0) {
       const rawGain =
         (0.8 + gap * 0.28) * minFactor * facFactor * persFactor +
-        (rng() * 1.1 - 0.35);
-      targetOvrGain = clamp(Math.round(rawGain), 1, Math.min(5, gap + 1));
+        (rng() * 1.1 - 0.35) +
+        loanDevBoost;
+      targetOvrGain = clamp(Math.round(rawGain), 1, Math.min(5, gap + loanDevBoost));
     } else if (avgMin >= 20 && avgPir >= 14 && rng() < 0.35) {
       // Raro breakout oltre il potenziale previsto
       targetOvrGain = 1;

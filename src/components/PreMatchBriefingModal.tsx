@@ -3,11 +3,14 @@ import { MapPin, Swords, X } from 'lucide-react';
 import { computeAssistantTactics } from '../engine/assistantCoachTactics';
 import { formatItalianDate } from '../engine/calendarUtils';
 import { buildUnrestrictedEuroTeam, getNextUserEuroMatch } from '../engine/competitionsEngine';
+import { getNextUserNationalCupMatch } from '../engine/nationalCupEngine';
+import { buildOpponentTacticalReport } from '../engine/opponentReportEngine';
 import { validateRoster6Plus6 } from '../engine/ratings';
 import { getNextPlayoffGameTeams } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { Player, Position, Team } from '../types';
 import { PreMatchAssistantSidebar } from './match/PreMatchAssistantSidebar';
+import { PreMatchFooter } from './match/PreMatchFooter';
 import { PreMatchLineupsPanel } from './match/PreMatchLineupsPanel';
 
 const POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -89,7 +92,32 @@ export const PreMatchBriefingModal: React.FC = () => {
     const userTeam = career.teams.find((t) => t.id === career.userTeamId);
     if (!userTeam) return null;
 
+    const nextCup = getNextUserNationalCupMatch(career);
     const nextEuro = getNextUserEuroMatch(career);
+    const playCupFirst =
+      Boolean(nextCup) &&
+      (!nextEuro || (nextCup!.match.date ?? '') <= (nextEuro.match.date ?? ''));
+
+    if (playCupFirst && nextCup) {
+      const isHome = nextCup.match.homeTeamId === userTeam.id;
+      const opponent = career.teams.find(
+        (t) => t.id === (isHome ? nextCup.match.awayTeamId : nextCup.match.homeTeamId)
+      );
+      if (opponent) {
+        const dt = nextCup.match.date
+          ? ` • ${formatItalianDate(nextCup.match.date)}`
+          : '';
+        return {
+          userTeam,
+          opponent,
+          isHome,
+          isEuroMatch: false,
+          label: `${nextCup.cupName} • ${nextCup.match.stage}${dt}`,
+          arena: 'Campo Neutro (Final Eight)',
+        };
+      }
+    }
+
     if (nextEuro) {
       const isHome = nextEuro.match.homeTeamId === userTeam.id;
       const rawOpp = career.teams.find(
@@ -195,6 +223,11 @@ export const PreMatchBriefingModal: React.FC = () => {
   const oppBenchOvr = avgBenchOvr(opponent);
 
   const assistantRec = computeAssistantTactics(userTeam, opponent);
+  const opponentReport = buildOpponentTacticalReport(
+    userTeam,
+    opponent,
+    career.schedule
+  );
   const oppActive = opponent.roster.filter(
     (p) => p.rosterSlot !== 'reserve' && p.injuryWeeks === 0
   );
@@ -278,7 +311,7 @@ export const PreMatchBriefingModal: React.FC = () => {
         </div>
 
         {/* Body */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] overflow-y-auto lg:overflow-hidden">
           <PreMatchLineupsPanel
             managerName={career.managerName}
             managerProfile={career.managerProfile}
@@ -309,17 +342,21 @@ export const PreMatchBriefingModal: React.FC = () => {
             weakSpotNote={weakSpotNote}
             recommendedDefense={assistantRec.tactics.defense}
             recommendedPnrCoverage={assistantRec.tactics.pnrCoverage}
-            validation={validation}
+            opponentReport={opponentReport}
             onApplyAssistantTactics={applyAssistantTacticsNow}
             onUpdateTactics={updateTactics}
-            onFixRoster={() => {
-              closePreMatchModal();
-              setActiveTab('roster');
-            }}
-            onClose={closePreMatchModal}
-            onTipOff={handleTipOff}
           />
         </div>
+
+        <PreMatchFooter
+          validation={validation}
+          onFixRoster={() => {
+            closePreMatchModal();
+            setActiveTab('roster');
+          }}
+          onClose={closePreMatchModal}
+          onTipOff={handleTipOff}
+        />
       </div>
     </div>
   );

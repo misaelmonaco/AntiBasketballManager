@@ -3,8 +3,10 @@ import { CalendarPlus } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { computeStandings } from '../engine/seasonEngine';
 import { getIsoYearMonth, getRoundDate } from '../engine/calendarUtils';
-import { getLeagueConfig, LEAGUES } from '../data/teams';
+import { getNationalCupIdForLeague } from '../engine/nationalCupEngine';
+import { getLeagueConfig } from '../data/teams';
 import { LeagueId } from '../types';
+import { LeagueDropdown } from './LeagueDropdown';
 import {
   CalendarGameBadge,
   MonthScheduledGame,
@@ -233,6 +235,78 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
       }
     }
   }
+  // Partite Coppe Nazionali Final Eight (Martedì Quarti / Giovedì Semifinali / Domenica Finale)
+  const nationalCupMatchesById = new Map<
+    string,
+    {
+      cupShort: string;
+      round: number;
+      date: string;
+      homeTeamId: string;
+      awayTeamId: string;
+      played: boolean;
+      homeScore?: number;
+      awayScore?: number;
+      summary?: import('../types').GameSummaryBox;
+    }
+  >();
+  const selectedCupId = getNationalCupIdForLeague(selectedLeagueId);
+  for (const cup of Object.values(career.nationalCups ?? {})) {
+    if (!cup || !cup.started) continue;
+    const belongsSelected = cup.id === selectedCupId;
+    for (const m of cup.matches) {
+      if (!m.date) continue;
+      nationalCupMatchesById.set(m.id, {
+        cupShort: cup.shortName,
+        round: cup.halfwayRound,
+        date: m.date,
+        homeTeamId: m.homeTeamId,
+        awayTeamId: m.awayTeamId,
+        played: m.played,
+        homeScore: m.homeScore,
+        awayScore: m.awayScore,
+        summary: m.summary,
+      });
+      const isUserCup =
+        m.homeTeamId === career.userTeamId || m.awayTeamId === career.userTeamId;
+      if (belongsSelected || isUserCup) {
+        const home = teamMap.get(m.homeTeamId);
+        const away = teamMap.get(m.awayTeamId);
+        const list = gamesByDate.get(m.date) ?? [];
+        list.push({
+          id: m.id,
+          date: m.date,
+          round: cup.halfwayRound,
+          homeName: `[${cup.shortName}] ${home?.name ?? m.homeTeamName}`,
+          awayName: away?.name ?? m.awayTeamName,
+          homeShort: `${cup.shortName}:${home?.shortName ?? m.homeShort}`,
+          awayShort: away?.shortName ?? m.awayShort,
+          isUserGame: isUserCup,
+          played: m.played,
+          homeScore: m.homeScore,
+          awayScore: m.awayScore,
+        });
+        gamesByDate.set(m.date, list);
+      }
+      if (isUserCup) {
+        const isHome = m.homeTeamId === career.userTeamId;
+        const home = teamMap.get(m.homeTeamId);
+        const away = teamMap.get(m.awayTeamId);
+        const oppShort = isHome
+          ? away?.shortName ?? m.awayShort
+          : home?.shortName ?? m.homeShort;
+        userGameByDate.set(m.date, {
+          gameId: m.id,
+          round: cup.halfwayRound,
+          oppShort: `${cup.shortName} ${oppShort}`,
+          isHome,
+          played: m.played,
+          score: m.played ? `${m.homeScore}-${m.awayScore}` : undefined,
+        });
+      }
+    }
+  }
+
   for (const [gId, entry] of playoffGamesById.entries()) {
     const g = entry.game;
     if (g.homeTeamId === career.userTeamId || g.awayTeamId === career.userTeamId) {
@@ -279,22 +353,15 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
               subTab === 'monthly' ||
               subTab === 'leaders' ||
               subTab === 'playoffs') && (
-              <select
+              <LeagueDropdown
+                size="sm"
                 value={selectedLeagueId}
-                onChange={(e) => {
-                  const nextLid = e.target.value as LeagueId;
+                onChange={(nextLid) => {
                   setSelectedLeagueId(nextLid);
                   const nextCfg = getLeagueConfig(nextLid);
                   setViewRound((r) => Math.min(r, nextCfg.totalRounds));
                 }}
-                className="px-3 py-1.5 rounded-xl bg-slate-950/90 border border-slate-700/80 text-xs font-bold text-slate-200 focus:outline-none focus:border-orange-500 cursor-pointer"
-              >
-                {LEAGUES.map((lg) => (
-                  <option key={lg.id} value={lg.id}>
-                    {lg.name} ({lg.tier})
-                  </option>
-                ))}
-              </select>
+              />
             )}
 
             <div className="fm-tabs">
@@ -405,6 +472,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         );
         const selectedPlayoff = playoffGamesById.get(selectedGameId);
         const selectedEuro = euroMatchesById.get(selectedGameId);
+        const selectedCupMatch = nationalCupMatchesById.get(selectedGameId);
         const game =
           selectedGame ??
           (selectedEuro
@@ -417,6 +485,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
                 homeScore: selectedEuro.homeScore,
                 awayScore: selectedEuro.awayScore,
                 summary: selectedEuro.summary,
+              }
+            : undefined) ??
+          (selectedCupMatch
+            ? {
+                id: selectedGameId,
+                round: selectedCupMatch.round,
+                homeTeamId: selectedCupMatch.homeTeamId,
+                awayTeamId: selectedCupMatch.awayTeamId,
+                played: selectedCupMatch.played,
+                homeScore: selectedCupMatch.homeScore,
+                awayScore: selectedCupMatch.awayScore,
+                summary: selectedCupMatch.summary,
               }
             : undefined) ??
           (selectedFriendly ? { ...selectedFriendly, round: 0 } : undefined) ??
@@ -441,6 +521,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         );
         const date = selectedEuro
           ? selectedEuro.date
+          : selectedCupMatch
+          ? selectedCupMatch.date
           : selectedFriendly
           ? selectedFriendly.date
           : selectedPlayoff

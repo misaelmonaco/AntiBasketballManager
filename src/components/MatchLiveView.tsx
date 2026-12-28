@@ -1,14 +1,25 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, CheckCircle2, FastForward, Pause, Play, SkipForward, Timer, Users, X } from 'lucide-react';
+import { BookOpen, CheckCircle2, FastForward, Pause, Play, SkipForward, Timer, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { Nationality } from '../types';
 import { useGameStore } from '../store/gameStore';
 import { formatClock } from '../engine/ratings';
+import {
+  getSoundSettings,
+  playBuzzer,
+  playCrowdRoar,
+  playSwish,
+  playTimeoutHorn,
+  playWhistle,
+  subscribeSoundSettings,
+  toggleSoundEnabled,
+} from '../services/soundEffectsService';
 import { BasketballCourtCanvas } from './BasketballCourtCanvas';
 import { MatchTeamShootingCard } from './match/MatchTeamShootingCard';
 import { MatchScoreboardHeader } from './match/MatchScoreboardHeader';
 import { MatchPlayByPlayFeed } from './match/MatchPlayByPlayFeed';
 import { MatchBoxScoreTable } from './match/MatchBoxScoreTable';
 import { MatchSubstitutionsModal } from './match/MatchSubstitutionsModal';
+import { MatchClutchControlBar } from './match/MatchClutchControlBar';
 import { ManagerAvatar } from './ManagerAvatar';
 import { TimeoutModal } from './TimeoutModal';
 import { createDefaultManagerProfile } from '../engine/managerEngine';
@@ -27,6 +38,7 @@ export const MatchLiveView: React.FC = () => {
     userApplyTimeoutTactics,
     callLiveSidelinePlay,
     userSubstitute,
+    updateLiveClutchSettings,
     setDelegateTacticsToAssistant,
     setToast,
     completeLiveMatchAndAdvance,
@@ -35,18 +47,28 @@ export const MatchLiveView: React.FC = () => {
   const [playing, setPlaying] = useState<boolean>(true);
   const [speed, setSpeed] = useState<1 | 2 | 5>(1);
   const [pauseOnQuarterEnd, setPauseOnQuarterEnd] = useState<boolean>(false);
+  const [soundEnabled, setSoundEnabledState] = useState<boolean>(
+    () => getSoundSettings().enabled
+  );
   const [boxTab, setBoxTab] = useState<'home' | 'away'>('home');
   const [showSubModal, setShowSubModal] = useState<boolean>(false);
   const [showTimeoutModal, setShowTimeoutModal] = useState<boolean>(false);
   const [subOutId, setSubOutId] = useState<string>('');
   const lastAutoTimeoutPossRef = useRef<number>(-99);
   const prevQuarterRef = useRef<number>(liveMatch?.quarter ?? 1);
+  const lastSoundEventIdRef = useRef<string>('');
+
+  useEffect(
+    () => subscribeSoundSettings((snap) => setSoundEnabledState(snap.enabled)),
+    []
+  );
 
   useEffect(() => {
     if (!liveMatch) return;
     if (liveMatch.quarter > prevQuarterRef.current) {
       const endedQuarter = prevQuarterRef.current;
       prevQuarterRef.current = liveMatch.quarter;
+      playBuzzer();
       if (pauseOnQuarterEnd && playing && !liveMatch.finished) {
         setPlaying(false);
         const endedLabel =
@@ -57,6 +79,26 @@ export const MatchLiveView: React.FC = () => {
       prevQuarterRef.current = liveMatch.quarter;
     }
   }, [liveMatch?.quarter, liveMatch?.finished, pauseOnQuarterEnd, playing, setToast]);
+
+  useEffect(() => {
+    const latest = liveMatch?.playByPlay[0];
+    if (!liveMatch || !latest || latest.id === lastSoundEventIdRef.current) return;
+    lastSoundEventIdRef.current = latest.id;
+    if (speed === 5 && latest.type !== 'period') return;
+
+    if (liveMatch.finished || latest.type === 'period') {
+      if (liveMatch.possessionCount > 0) playBuzzer();
+    } else if (latest.type === 'score3') {
+      playSwish();
+      playCrowdRoar();
+    } else if (latest.type === 'score2' || latest.type === 'freethrow') {
+      playSwish();
+    } else if (latest.type === 'foul' || latest.type === 'turnover') {
+      playWhistle();
+    } else if (latest.type === 'timeout') {
+      playTimeoutHorn();
+    }
+  }, [liveMatch, speed]);
 
   const nationalityByPlayerId = useMemo(() => {
     const map = new Map<string, Nationality>();
@@ -100,7 +142,8 @@ export const MatchLiveView: React.FC = () => {
         oppTeam,
         liveMatch.quarter,
         liveMatch.clockRemaining,
-        astLabel
+        astLabel,
+        ast?.rating ?? 58
       );
       userApplyTimeoutTactics(plan);
       setToast(`Timeout automatico del Vice! ${summary}`);
@@ -268,7 +311,8 @@ export const MatchLiveView: React.FC = () => {
                     opponentTeamState,
                     liveMatch.quarter,
                     liveMatch.clockRemaining,
-                    assistantLabel
+                    assistantLabel,
+                    assistantStaff?.rating ?? 58
                   );
                   userApplyTimeoutTactics(plan);
                   setToast(summary);
@@ -281,9 +325,23 @@ export const MatchLiveView: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => toggleSoundEnabled()}
+            title={soundEnabled ? 'Disattiva Audio Partita' : 'Attiva Audio Partita'}
+            className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+              soundEnabled
+                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               setPlaying(false);
               userCallTimeout();
+              playTimeoutHorn();
               setShowTimeoutModal(true);
             }}
             disabled={liveMatch.finished || userTeamState.timeoutsRemaining <= 0}
@@ -309,6 +367,23 @@ export const MatchLiveView: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {/* Clutch Time Control Bar negli ultimi 3 minuti di Q4/OT */}
+      {!liveMatch.finished && liveMatch.quarter >= 4 && liveMatch.clockRemaining <= 180 && (
+        <MatchClutchControlBar
+          quarter={liveMatch.quarter}
+          clockRemaining={liveMatch.clockRemaining}
+          scoreDiff={userTeamState.score - opponentTeamState.score}
+          settings={
+            userTeamState.clutchSettings ?? {
+              intentionalFoul: false,
+              defendThree: false,
+              useClock: false,
+            }
+          }
+          onToggle={updateLiveClutchSettings}
+        />
+      )}
 
       {/* Live Sideline Play-Call Bar (Chiama Schema dalla Panchina senza Timeout) */}
       {!liveMatch.finished && (userTeamState.tactics.customPlays ?? []).length > 0 && (
@@ -401,6 +476,7 @@ export const MatchLiveView: React.FC = () => {
           quarter={liveMatch.quarter}
           clockRemaining={liveMatch.clockRemaining}
           assistantName={assistantLabel}
+          assistantRating={assistantStaff?.rating ?? 58}
           quarterLabel={quarterLabel}
           clockFormatted={clockFormatted}
           onSubstitute={userSubstitute}

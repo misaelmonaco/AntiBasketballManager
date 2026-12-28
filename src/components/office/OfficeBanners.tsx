@@ -326,26 +326,20 @@ export const OfficeManagerConfidenceBar: React.FC<{
               <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
               Fiducia Dirigenza
             </span>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold border ${
-                  allowFiring
-                    ? 'bg-orange-500/15 border-orange-500/30 text-orange-300'
-                    : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                }`}
-              >
-                {allowFiring ? 'Esonero <20%' : 'Panchina Blindata'}
-              </span>
-              <span className={`font-black tabular-nums ${confStatus.text}`}>
-                {confidence}% • {confStatus.label}
-              </span>
-            </div>
+            <span className={`font-black tabular-nums whitespace-nowrap ${confStatus.text}`}>
+              {confidence}% • {confStatus.label}
+            </span>
           </div>
           <div className="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
             <div
               className={`h-full transition-all duration-300 ${confStatus.color}`}
               style={{ width: `${confidence}%` }}
             />
+          </div>
+          <div
+            className={`text-[11px] ${allowFiring ? 'text-slate-400' : 'text-emerald-300'}`}
+          >
+            {allowFiring ? 'Rischio esonero sotto il 20%' : 'Panchina blindata'}
           </div>
         </div>
       </div>

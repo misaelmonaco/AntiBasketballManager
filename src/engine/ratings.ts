@@ -448,13 +448,29 @@ export function getForeignLimitForLeague(
       ruleLabel: 'Regola Serie A2 (7-12 a referto, max 2 stranieri)',
     };
   }
-  if (leagueId === 'ITA_B' || leagueId === 'ITA_B2' || leagueId === 'ITA_B_INT') {
+  if (leagueId === 'ITA_B' || leagueId === 'ITA_B2') {
     return {
       maxForeign: 1,
       minIta: 6,
       minActive: 7,
       maxActive: 12,
-      ruleLabel: 'Regola Serie B (7-12 a referto, max 1 straniero)',
+      ruleLabel: 'Regola Serie B Nazionale (7-12 a referto, max 1 straniero)',
+    };
+  }
+  if (
+    leagueId === 'ITA_B2_A' ||
+    leagueId === 'ITA_B2_B' ||
+    leagueId === 'ITA_B2_C' ||
+    leagueId === 'ITA_B2_D' ||
+    leagueId === 'ITA_B2_E' ||
+    leagueId === 'ITA_B2_F'
+  ) {
+    return {
+      maxForeign: 0,
+      minIta: 7,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola Serie B2 (7-12 a referto, solo formazione ITA — 0 stranieri)',
     };
   }
   if (lbaFormat === '5+5') {
@@ -541,6 +557,8 @@ export function validateRoster6Plus6(
     errors.push(
       leagueId === 'ESP_ACB'
         ? `${ruleLabel} violata: massimo ${maxForeign} extracomunitari a referto (attuali: ${foreignCount}).`
+        : maxForeign === 0
+        ? `${ruleLabel} violata: non sono ammessi giocatori stranieri a referto (attuali: ${foreignCount}).`
         : `${ruleLabel} violata: massimo ${maxForeign} ${
             maxForeign === 1 ? 'giocatore straniero' : 'giocatori stranieri'
           } a referto (attuali: ${foreignCount}).`
@@ -579,7 +597,10 @@ export function validateRoster6Plus6(
       );
     }
     const effectiveMinIta =
-      leagueId === 'ITA_A2' || leagueId === 'ITA_B' || leagueId === 'ITA_B2' || leagueId === 'ITA_B_INT'
+      leagueId === 'ITA_A2' ||
+      leagueId === 'ITA_B' ||
+      leagueId === 'ITA_B2' ||
+      leagueId?.startsWith('ITA_B2_')
         ? Math.max(0, active.length - maxForeign)
         : minIta;
     if (itaCount < effectiveMinIta) {
@@ -615,6 +636,29 @@ export function validateRoster6Plus6(
 
 export function calculateWageBill(roster: Player[]): number {
   return roster.reduce((sum, p) => sum + p.salary, 0);
+}
+
+/** Stima i minuti coperti in ogni ruolo: i titolari nel loro slot, la panchina divisa tra primo e secondo ruolo. */
+export function estimatePositionMinutes(
+  starterSlots: { pos: Position; player: Pick<Player, 'targetMinutes'> | null }[],
+  bench: Pick<Player, 'targetMinutes' | 'primaryPosition' | 'secondaryPosition'>[]
+): Record<Position, number> {
+  const minutes: Record<Position, number> = { PG: 0, SG: 0, SF: 0, PF: 0, C: 0 };
+  for (const { pos, player } of starterSlots) minutes[pos] += player?.targetMinutes ?? 0;
+  for (const p of bench) {
+    const total = p.targetMinutes ?? 0;
+    const secondary = p.secondaryPosition ? Math.round(total * 0.25) : 0;
+    minutes[p.primaryPosition] += total - secondary;
+    if (p.secondaryPosition) minutes[p.secondaryPosition] += secondary;
+  }
+  return minutes;
+}
+
+/** Contratto che finisce a giugno: i prestiti sono esclusi perché il giocatore rientra al suo club. */
+export function isContractExpiring(
+  player: Pick<Player, 'contractYears' | 'loanedFromTeamId'>
+): boolean {
+  return !player.loanedFromTeamId && player.contractYears <= 1;
 }
 
 export function calculateBuyout(player: Player): number {
@@ -872,19 +916,30 @@ export function autoFixRosterLineup(
   const benchIds = new Set(
     activeList.filter((p) => !starterSlotMap.has(p.id)).map((p) => p.id)
   );
+  const assignedIds = new Set<string>();
 
   const mapped = [...healthy, ...injured].map((p) => {
+    if (assignedIds.has(p.id)) {
+      return {
+        ...p,
+        rosterSlot: 'reserve' as const,
+        starterSlot: undefined,
+      };
+    }
     const sSlot = starterSlotMap.get(p.id);
     if (sSlot) {
+      assignedIds.add(p.id);
       return {
         ...p,
         rosterSlot: 'starter' as const,
         starterSlot: sSlot,
       };
     }
+    const isBench = benchIds.has(p.id);
+    if (isBench) assignedIds.add(p.id);
     return {
       ...p,
-      rosterSlot: benchIds.has(p.id) ? ('bench' as const) : ('reserve' as const),
+      rosterSlot: isBench ? ('bench' as const) : ('reserve' as const),
       starterSlot: undefined,
     };
   });

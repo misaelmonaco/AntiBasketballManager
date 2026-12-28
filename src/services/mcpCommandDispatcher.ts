@@ -189,6 +189,9 @@ function summarizeLiveMatch(match: MatchState | null, userTeamId: string) {
     isPlayoff: match.isPlayoff,
     isFriendly: Boolean(match.isFriendly),
     euroCupId: match.euroCupId ?? null,
+    nationalCupId: match.nationalCupId ?? null,
+    nationalCupName: match.nationalCupName ?? null,
+    nationalCupStage: match.nationalCupStage ?? null,
     quarter: match.quarter,
     clockRemaining: match.clockRemaining,
     possession: match.possession,
@@ -342,11 +345,13 @@ function formatBoxScoreFromLiveMatch(
       ? 'FRIENDLY'
       : match.euroCupId
         ? match.euroCupId
-        : match.isPlayoff
-          ? 'PLAYOFFS'
-          : 'LEAGUE',
+        : match.nationalCupId
+          ? match.nationalCupId
+          : match.isPlayoff
+            ? 'PLAYOFFS'
+            : 'LEAGUE',
     round: match.round,
-    date: match.euroMatchDate ?? null,
+    date: match.euroMatchDate ?? match.nationalCupMatchDate ?? null,
     boxScoreAvailable: true,
     homeTeam: {
       id: match.home.teamId,

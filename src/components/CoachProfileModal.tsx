@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { BookOpen, GitBranch, Sliders, UserCog, X } from 'lucide-react';
+import { BookOpen, GitBranch, History, Sliders, UserCog, X } from 'lucide-react';
 import {
   createDefaultManagerProfile,
   getAutoAllocatedAttributes,
@@ -17,6 +17,7 @@ import {
 } from '../types';
 import { CoachSkillTreePanel } from './CoachSkillTreePanel';
 import { CoachAttributesTab } from './coach/CoachAttributesTab';
+import { CoachCareerHistoryTab } from './coach/CoachCareerHistoryTab';
 import { CoachPlaybookTab } from './coach/CoachPlaybookTab';
 import { CoachPreviewSidebar } from './coach/CoachPreviewSidebar';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
@@ -38,7 +39,7 @@ export const CoachProfileModal: React.FC = () => {
     return career.managerProfile ?? createDefaultManagerProfile(career.managerName);
   }, [career]);
 
-  const [tab, setTab] = useState<'identity' | 'attributes' | 'tree' | 'playbook'>('attributes');
+  const [tab, setTab] = useState<'identity' | 'attributes' | 'tree' | 'playbook' | 'history'>('attributes');
   const [firstName, setFirstName] = useState(baseProfile.firstName);
   const [lastName, setLastName] = useState(baseProfile.lastName);
   const [age, setAge] = useState(baseProfile.age);
@@ -205,6 +206,16 @@ export const CoachProfileModal: React.FC = () => {
                 <BookOpen className="w-3.5 h-3.5" />
                 Quaderno Schemi ({personalPlays.length})
               </button>
+              <button
+                type="button"
+                onClick={() => setTab('history')}
+                className={`fm-tab flex items-center gap-1.5 ${
+                  tab === 'history' ? 'fm-tab-active' : ''
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                Storia Carriera
+              </button>
             </div>
 
             <button
@@ -276,6 +287,8 @@ export const CoachProfileModal: React.FC = () => {
                 }}
               />
             )}
+
+            {tab === 'history' && <CoachCareerHistoryTab profile={baseProfile} />}
           </div>
 
           <CoachPreviewSidebar

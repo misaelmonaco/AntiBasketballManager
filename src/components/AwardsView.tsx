@@ -6,8 +6,10 @@ import { computePlayerPerGameStats, PlayerPerGameStats } from '../engine/leagueS
 import { isPlayerLocalForLeague } from '../engine/ratings';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Player, Position, Team } from '../types';
+import { ClubHallOfFameCard } from './facilities/ClubHallOfFameCard';
 import { HallOfFameSection } from './awards/HallOfFameSection';
 import { ClubBadge } from './ClubBadge';
+import { LeagueDropdown } from './LeagueDropdown';
 import { PageHeader } from './PageHeader';
 import { nextSortState, SortableTh, SortDir } from './SortableHeader';
 import { ClubTrophyCabinet } from './TrophyShowcase';
@@ -187,17 +189,11 @@ export const AwardsView: React.FC = () => {
         subtitle={`Classifiche statistiche individuali, corsa MVP e storico campioni — ${activeLeagueName}`}
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <LeagueDropdown
+              size="sm"
               value={selectedLeagueId}
-              onChange={(e) => setSelectedLeagueId(e.target.value as LeagueId)}
-              className="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-orange-500"
-            >
-              {LEAGUES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.name}
-                </option>
-              ))}
-            </select>
+              onChange={setSelectedLeagueId}
+            />
 
             <select
               value={posFilter}
@@ -384,6 +380,10 @@ export const AwardsView: React.FC = () => {
         activePlayerIds={activePlayerIds}
         onOpenPlayer={openPlayerProfile}
       />
+
+      {userTeam && career && (
+        <ClubHallOfFameCard team={userTeam} career={career} />
+      )}
     </div>
   );
 };

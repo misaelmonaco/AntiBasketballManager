@@ -1,7 +1,8 @@
-import { ALL_TEAM_TEMPLATES, getLeagueConfig, TeamTemplate } from '../data/teams';
+import { ALL_TEAM_TEMPLATES, getLeagueConfig, isSerieB2League, TeamTemplate } from '../data/teams';
 import { LBA_REAL_ROSTERS } from '../data/lbaRealRosters';
 import { A2_REAL_ROSTERS } from '../data/a2RealRosters';
 import { SERIE_B_REAL_ROSTERS } from '../data/serieBRealRosters';
+import { SERIE_B2_REAL_ROSTERS } from '../data/serieB2RealRosters';
 import { GRE_REAL_ROSTERS } from '../data/greRealRosters';
 import { FRA_REAL_ROSTERS } from '../data/fraRealRosters';
 import { TUR_REAL_ROSTERS } from '../data/turRealRosters';
@@ -140,7 +141,7 @@ export function createDefaultCustomTeamTemplate(leagueId: LeagueId): TeamTemplat
       ? 2800000
       : leagueId === 'ITA_A2'
       ? 1100000
-      : leagueId === 'ITA_B_INT'
+      : isSerieB2League(leagueId)
       ? 350000
       : 600000;
   const defaultPrestige =
@@ -148,7 +149,7 @@ export function createDefaultCustomTeamTemplate(leagueId: LeagueId): TeamTemplat
       ? 72
       : leagueId === 'ITA_A2'
       ? 60
-      : leagueId === 'ITA_B_INT'
+      : isSerieB2League(leagueId)
       ? 46
       : 52;
   const defaultCapacity =
@@ -267,6 +268,7 @@ export function getDefaultRosterTemplatesForTeam(
     LBA_REAL_ROSTERS[teamId] ??
     A2_REAL_ROSTERS[teamId] ??
     SERIE_B_REAL_ROSTERS[teamId] ??
+    SERIE_B2_REAL_ROSTERS[teamId] ??
     GRE_REAL_ROSTERS[teamId] ??
     FRA_REAL_ROSTERS[teamId] ??
     TUR_REAL_ROSTERS[teamId] ??

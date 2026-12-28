@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Gli slate di Tailwind sono allineati alle superfici neutre del tema: un'unica scala di grigi
+   in tutta l'app. slate-500 è schiarito per restare leggibile come testo secondario. */
+@theme {
+  --color-slate-950: #0a0d13;
+  --color-slate-900: #10141b;
+  --color-slate-800: #1e242f;
+  --color-slate-700: #2d3441;
+  --color-slate-600: #4b5465;
+  --color-slate-500: #7d869a;
+  --color-slate-400: #a1a9b9;
+  --color-slate-300: #ccd1dc;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -45,6 +58,22 @@
 
   .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Navigazione da tastiera sempre visibile */
+:where(button, a, select, input, textarea, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

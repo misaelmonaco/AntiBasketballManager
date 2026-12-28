@@ -12,6 +12,7 @@ import {
   autoFixRosterLineup,
   calculateOverall,
   getForeignLimitForLeague,
+  isPlayerForeignForLeague,
   validateRoster6Plus6,
 } from './ratings';
 import {
@@ -92,18 +93,18 @@ import {
 } from '../components/opponents/opponentAnalytics';
 
 describe('Database & Regola 6+6', () => {
-  it('genera 255 squadre su 15 leghe/pool (5 ITA + 9 esteri + Resto d-Europa), 60 free agent e calendari completi', () => {
+  it('genera 331 squadre su 20 leghe/pool (10 ITA tra cui 6 gironi Serie B2 + 9 esteri + Resto d-Europa), 60 free agent e calendari completi', () => {
     const teams = generateLeagueTeams();
     const fas = generateFreeAgents(60);
     const schedule = generateSchedule(teams);
 
-    expect(teams).toHaveLength(255);
+    expect(teams).toHaveLength(331);
     expect(teams.reduce((s, t) => s + t.roster.length, 0)).toBe(
-      221 + 230 + 501 + 14 * 12 + 177 + 244 + 251 + 281 + 251 + 275 + 222 + 224 + 261 + 289
+      221 + 230 + 501 + 1400 + 177 + 244 + 251 + 281 + 251 + 275 + 222 + 224 + 261 + 289
     );
     expect(fas).toHaveLength(60);
-    // 2332 (9 leghe prec.) + 240 (GRE_A2) + 380 (FRA_PROB) + 272 (TUR_TBL) + 306 (ESP_FEB1) + 306 (GER_BBL) = 3836
-    expect(schedule).toHaveLength(3836);
+    // 3836 - 182 (vecchio girone B2 da 14) + 1262 (6 gironi B2: 4x210 + 240 + 182) = 4916
+    expect(schedule).toHaveLength(4916);
 
     for (const lg of LEAGUES) {
       const lgTeams = teams.filter((t) => t.leagueId === lg.id);
@@ -1749,13 +1750,17 @@ describe('Editor Database Pre-Carriera', () => {
     for (const rel of movements.relegatedFromLba) {
       const updated = nextCareer.teams.find((t) => t.id === rel.id)!;
       expect(updated.leagueId).toBe('ITA_A2');
-      expect(updated.roster.filter((p) => !p.isItalianFormation).length).toBeLessThanOrEqual(2);
+      expect(
+        updated.roster.filter((p) => isPlayerForeignForLeague(p, 'ITA_A2')).length
+      ).toBeLessThanOrEqual(2);
       expect(updated.budget).toBeLessThanOrEqual(1_550_000);
     }
 
     for (const relA2 of movements.relegatedFromA2) {
       const updated = nextCareer.teams.find((t) => t.id === relA2.id)!;
-      expect(updated.roster.filter((p) => !p.isItalianFormation).length).toBeLessThanOrEqual(1);
+      expect(
+        updated.roster.filter((p) => isPlayerForeignForLeague(p, 'ITA_B')).length
+      ).toBeLessThanOrEqual(1);
     }
 
     for (const promoLba of movements.promotedToLba) {
@@ -1837,18 +1842,25 @@ describe('Editor Database Pre-Carriera', () => {
     });
 
     const outRelA2 = res.teams.find((t) => t.id === 'rel_lba_a2')!;
+    expect(new Set(outRelA2.roster.map((p) => p.id)).size).toBe(outRelA2.roster.length);
     const limitsA2 = getForeignLimitForLeague('ITA_A2');
-    expect(outRelA2.roster.filter((p) => !p.isItalianFormation).length).toBeLessThanOrEqual(limitsA2.maxForeign);
+    expect(
+      outRelA2.roster.filter((p) => isPlayerForeignForLeague(p, 'ITA_A2')).length
+    ).toBeLessThanOrEqual(limitsA2.maxForeign);
     const valRelA2 = validateRoster6Plus6(outRelA2.roster, 'ITA_A2');
     expect(valRelA2.errors).toEqual([]);
     expect(valRelA2.valid).toBe(true);
 
     const outRelB = res.teams.find((t) => t.id === 'rel_a2_b')!;
+    expect(new Set(outRelB.roster.map((p) => p.id)).size).toBe(outRelB.roster.length);
     const limitsB = getForeignLimitForLeague('ITA_B');
-    expect(outRelB.roster.filter((p) => !p.isItalianFormation).length).toBeLessThanOrEqual(limitsB.maxForeign);
+    expect(
+      outRelB.roster.filter((p) => isPlayerForeignForLeague(p, 'ITA_B')).length
+    ).toBeLessThanOrEqual(limitsB.maxForeign);
     expect(validateRoster6Plus6(outRelB.roster, 'ITA_B').valid).toBe(true);
 
     const outPromoLba = res.teams.find((t) => t.id === 'promo_a2_lba')!;
+    expect(new Set(outPromoLba.roster.map((p) => p.id)).size).toBe(outPromoLba.roster.length);
     expect(validateRoster6Plus6(outPromoLba.roster, 'ITA_LBA', '6+6').valid).toBe(true);
     expect(outPromoLba.roster.some((p) => p.overall > 62)).toBe(true);
   });

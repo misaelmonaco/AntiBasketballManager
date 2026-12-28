@@ -16,6 +16,7 @@ import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Team } from '../types';
 import { ClubBadge } from './ClubBadge';
+import { LeagueDropdown } from './LeagueDropdown';
 
 interface TeamStandingMeta {
   rank: number;
@@ -271,18 +272,13 @@ export const CoachFiredModal: React.FC = () => {
                 />
               </div>
 
-              <select
+              <LeagueDropdown<'ALL' | LeagueId>
+                size="sm"
                 value={leagueFilter}
-                onChange={(e) => setLeagueFilter(e.target.value as 'ALL' | LeagueId)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 focus:outline-none focus:border-orange-500"
-              >
-                <option value="ALL">Tutti i campionati</option>
-                {LEAGUES.map((lg) => (
-                  <option key={lg.id} value={lg.id}>
-                    {lg.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setLeagueFilter}
+                extraOptions={[{ value: 'ALL', label: 'Tutti i campionati' }]}
+                ariaLabel="Filtra per campionato"
+              />
             </div>
           )}
         </div>

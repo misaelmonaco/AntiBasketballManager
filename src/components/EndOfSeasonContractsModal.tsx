@@ -30,7 +30,12 @@ export const EndOfSeasonContractsModal: React.FC = () => {
   const expiringFirst = useMemo(
     () =>
       (userTeam?.roster ?? [])
-        .filter((p) => !p.loanedFromTeamId && p.contractYears <= 1)
+        .filter(
+          (p) =>
+            !p.loanedFromTeamId &&
+            (p.contractYears <= 1 ||
+              (p.contractOption === 'team_option' && p.contractYears === 2))
+        )
         .sort((a, b) => b.overall - a.overall),
     [userTeam]
   );
@@ -182,6 +187,11 @@ export const EndOfSeasonContractsModal: React.FC = () => {
                               nationality={p.nationality}
                               naturalizedNationality={p.naturalizedNationality}
                             />
+                            {p.contractOption === 'team_option' && p.contractYears === 2 && (
+                              <span className="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
+                                Opzione Squadra (+1)
+                              </span>
+                            )}
                           </div>
                           <div className="text-[11px] text-slate-400 mt-0.5">
                             {p.age} anni • Ingaggio:{' '}
@@ -203,12 +213,16 @@ export const EndOfSeasonContractsModal: React.FC = () => {
                           {isKept ? (
                             <>
                               <CheckCircle2 className="w-3.5 h-3.5" />
-                              Confermato (+1a)
+                              {p.contractOption === 'team_option' && p.contractYears === 2
+                                ? 'Esercita Opzione (+1a)'
+                                : 'Confermato (+1a)'}
                             </>
                           ) : (
                             <>
                               <UserMinus className="w-3.5 h-3.5" />
-                              Svincola (FA)
+                              {p.contractOption === 'team_option' && p.contractYears === 2
+                                ? 'Rifiuta Opzione'
+                                : 'Svincola (FA)'}
                             </>
                           )}
                         </button>

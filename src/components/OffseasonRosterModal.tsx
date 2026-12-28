@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -19,7 +19,9 @@ import {
   validateRoster6Plus6,
 } from '../engine/ratings';
 import { getLeagueConfig } from '../data/teams';
+import { Player } from '../types';
 import { CountryFlag, FormationBadge } from './CountryFlag';
+import { RosterConfirmCutModal } from './roster/RosterModals';
 
 export const OffseasonRosterModal: React.FC = () => {
   const {
@@ -35,6 +37,8 @@ export const OffseasonRosterModal: React.FC = () => {
     setActiveTab,
     setToast,
   } = useGameStore();
+
+  const [confirmCut, setConfirmCut] = useState<Player | null>(null);
 
   if (!career || !rosterComplianceModalOpen) return null;
 
@@ -284,12 +288,13 @@ export const OffseasonRosterModal: React.FC = () => {
                               <Tag className="w-3.5 h-3.5" />
                             </button>
                             <button
-                              onClick={() => {
-                                const res = cutPlayer(p.id);
-                                if (!res.ok) setToast(res.message);
-                              }}
-                              disabled={userTeam.roster.length <= 7}
-                              title={`Taglia (buonuscita ${formatEuro(cutCost)})`}
+                              onClick={() => setConfirmCut(p)}
+                              disabled={userTeam.roster.length <= 7 || Boolean(p.loanedFromTeamId)}
+                              title={
+                                p.loanedFromTeamId
+                                  ? 'In prestito: non si può tagliare'
+                                  : `Taglia (buonuscita ${formatEuro(cutCost)})`
+                              }
                               className="p-1.5 rounded-lg bg-red-950/50 hover:bg-red-900/70 disabled:opacity-30 text-red-300 cursor-pointer"
                             >
                               <UserX className="w-3.5 h-3.5" />
@@ -333,6 +338,18 @@ export const OffseasonRosterModal: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {confirmCut && (
+        <RosterConfirmCutModal
+          player={confirmCut}
+          onCancel={() => setConfirmCut(null)}
+          onConfirm={() => {
+            const res = cutPlayer(confirmCut.id);
+            if (!res.ok) setToast(res.message);
+            setConfirmCut(null);
+          }}
+        />
+      )}
     </div>
   );
 };

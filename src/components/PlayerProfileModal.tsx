@@ -3,40 +3,27 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Banknote,
-  HeartPulse,
   FileSignature,
   UserX,
   Binoculars,
   Handshake,
-  Trophy,
-  ClipboardList,
   MessageSquare,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { calculateWageBill } from '../engine/ratings';
 import { computePlayerCareerSummary } from '../engine/careerStatsUtils';
-import {
-  getEffectivePotential,
-  getPlayerCareerStage,
-  getPotentialEstimate,
-} from '../engine/playerProgressionEngine';
-import {
-  getAttributeEstimate,
-  getPlayerBuyoutClause,
-} from '../engine/scoutingEngine';
-import {
-  resolvePlayerShortTermGoal,
-  SHORT_TERM_GOALS,
-} from '../engine/contractNegotiationEngine';
+import { getBuyoutPrice } from '../engine/buyoutMarketEngine';
+import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
+import { getPlayerBuyoutClause } from '../engine/scoutingEngine';
 import { Player, Team } from '../types';
-import { ClubBadge } from './ClubBadge';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
-import { COUNTRY_NAMES, CountryFlag, FormationBadge } from './CountryFlag';
-import { PlayerTraitBadges, ScoutScorePill } from './PlayerTraitBadges';
 import { PlayerBuyoutOffersModal } from './player/PlayerBuyoutOffersModal';
 import { PlayerCareerStatsTable } from './player/PlayerCareerStatsTable';
 import { PlayerCompareModal } from './player/PlayerCompareModal';
-import { PlayerSkillsGrid, StarRating } from './player/PlayerSkillsGrid';
+import { PlayerContractSummaryGrid } from './player/PlayerContractSummaryGrid';
+import { PlayerIdentityBanner } from './player/PlayerIdentityBanner';
+import { PlayerSkillsGrid } from './player/PlayerSkillsGrid';
+import { RosterConfirmCutModal } from './roster/RosterModals';
 import { ShotChartCourt } from './ShotChartCourt';
 
 export const PlayerProfileModal: React.FC = () => {
@@ -60,6 +47,9 @@ export const PlayerProfileModal: React.FC = () => {
   const [showNegModal, setShowNegModal] = useState<boolean>(false);
   const [showCompareModal, setShowCompareModal] = useState<boolean>(false);
   const [showBuyoutOffersModal, setShowBuyoutOffersModal] = useState<boolean>(false);
+
+  // Per id: se si apre un altro dossier la conferma non passa al nuovo giocatore
+  const [confirmCutId, setConfirmCutId] = useState<string | null>(null);
 
   if (!career || !inspectedPlayerId) return null;
 
@@ -124,7 +114,6 @@ export const PlayerProfileModal: React.FC = () => {
 
   const careerSummary = computePlayerCareerSummary(player.seasonStats, player.careerHistory);
   const estimatedPotential = Math.min(99, player.overall + Math.max(0, 27 - player.age) * 2);
-
   const bannerPrimary = ownerTeam?.primaryColor ?? '#334155';
   const bannerSecondary = ownerTeam?.secondaryColor ?? '#94a3b8';
 
@@ -190,7 +179,11 @@ export const PlayerProfileModal: React.FC = () => {
                 className="fm-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs cursor-pointer"
               >
                 <FileSignature className="w-3.5 h-3.5" />
-                Offri Rinnovo
+                {career.phase === 'regular' &&
+                player.contractYears <= 2 &&
+                player.extendedSeasonYear !== career.seasonYear
+                  ? 'Estensione Anticipata'
+                  : 'Offri Rinnovo'}
               </button>
               {player.sixMonthExitClause && (
                 <button
@@ -206,11 +199,14 @@ export const PlayerProfileModal: React.FC = () => {
                 </button>
               )}
               <button
-                onClick={() => {
-                  const res = cutPlayer(player.id);
-                  if (res.ok) closePlayerProfile();
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-800/60 font-semibold text-xs cursor-pointer transition-colors"
+                onClick={() => setConfirmCutId(player.id)}
+                disabled={Boolean(player.loanedFromTeamId)}
+                title={
+                  player.loanedFromTeamId
+                    ? 'In prestito: non si può tagliare, rientra a fine stagione'
+                    : undefined
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed bg-red-950/60 hover:bg-red-900 text-red-200 border border-red-800/60 font-semibold text-xs cursor-pointer transition-colors"
               >
                 <UserX className="w-3.5 h-3.5" />
                 Taglia
@@ -249,313 +245,23 @@ export const PlayerProfileModal: React.FC = () => {
       {/* Main Sheet */}
       <div className="flex-1 overflow-y-auto p-4 lg:p-6">
         <div className="max-w-7xl mx-auto space-y-5">
-          {/* 1. Broadcast Player Identity Hero Banner */}
-          <div
-            className="relative overflow-hidden rounded-2xl border border-white/15 p-5 sm:p-6 flex flex-wrap items-center justify-between gap-5 shadow-2xl"
-            style={{
-              background: `linear-gradient(125deg, ${bannerPrimary}66 0%, rgba(12, 18, 34, 0.96) 52%, rgba(7, 11, 21, 0.99) 100%)`,
-            }}
-          >
-            <div
-              className="pointer-events-none absolute right-0 top-0 bottom-0 w-72 opacity-15"
-              style={{
-                clipPath: 'polygon(35% 0, 100% 0, 100% 100%, 0% 100%)',
-                backgroundColor: bannerSecondary,
-              }}
-            />
+          <PlayerIdentityBanner
+            player={player}
+            ownerTeam={ownerTeam}
+            userTeam={userTeam}
+            isScouted={isScouted}
+            scoutRating={scoutRating}
+          />
 
-            <div className="relative z-10 flex items-center gap-4">
-              {/* Jersey / Shield Emblem */}
-              <div
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-white/25 flex flex-col items-center justify-center shadow-xl relative shrink-0 overflow-hidden"
-                style={{
-                  background: `linear-gradient(145deg, ${bannerPrimary}, #0f172a)`,
-                }}
-              >
-                <span className="text-[9px] font-extrabold uppercase tracking-widest text-white/70">
-                  MAGLIA
-                </span>
-                <span className="font-broadcast text-3xl sm:text-4xl font-black text-white leading-none mt-0.5">
-                  #{player.jerseyNumber}
-                </span>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <CountryFlag nationality={player.nationality} size="lg" />
-                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                    {player.firstName} {player.lastName}
-                  </h1>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-orange-500/20 border border-orange-500/40 font-mono text-orange-300 text-xs font-extrabold">
-                    {player.primaryPosition}
-                    {player.secondaryPosition ? ` / ${player.secondaryPosition}` : ''}
-                  </span>
-                  <FormationBadge
-                    isItalianFormation={player.isItalianFormation}
-                    formationCountry={player.formationCountry}
-                    nationality={player.nationality}
-                    naturalizedNationality={player.naturalizedNationality}
-                  />
-                </div>
-                <div className="text-xs text-slate-300 mt-1.5 flex flex-wrap items-center gap-2">
-                  {ownerTeam && (
-                    <ClubBadge
-                      shortName={ownerTeam.shortName}
-                      primaryColor={ownerTeam.primaryColor}
-                      secondaryColor={ownerTeam.secondaryColor}
-                      size="xs"
-                    />
-                  )}
-                  <span className="font-semibold text-white">
-                    {ownerTeam ? ownerTeam.name : 'Svincolato (Free Agent)'}
-                  </span>
-                  <span className="text-slate-500">•</span>
-                  <span>{COUNTRY_NAMES[player.nationality] ?? player.nationality}</span>
-                  <span className="text-slate-500">•</span>
-                  <span className="font-mono">
-                    {player.heightCm} cm / {player.weightKg} kg
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <ScoutScorePill
-                    player={player}
-                    isScouted={isScouted}
-                    scoutRating={scoutRating}
-                    userTactics={userTeam?.tactics}
-                  />
-                  <PlayerTraitBadges
-                    player={player}
-                    isScouted={isScouted}
-                    scoutRating={scoutRating}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="relative z-10 flex flex-wrap items-center gap-3">
-              <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md">
-                <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
-                  <span>Valutazione OVR</span>
-                  {isScouted && (player.lastOvrDelta ?? 0) !== 0 && (
-                    <span
-                      className={`font-mono text-[10px] font-black ${
-                        (player.lastOvrDelta ?? 0) > 0 ? 'text-emerald-400' : 'text-rose-400'
-                      }`}
-                    >
-                      {(player.lastOvrDelta ?? 0) > 0
-                        ? `▲ +${player.lastOvrDelta}`
-                        : `▼ ${player.lastOvrDelta}`}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2.5 mt-0.5">
-                  <span className="font-broadcast text-3xl font-black text-orange-400 leading-none">
-                    {isScouted
-                      ? player.overall
-                      : (() => {
-                          const est = getAttributeEstimate(
-                            player.overall,
-                            player.id,
-                            'ovr',
-                            scoutRating
-                          );
-                          return `${est.min}-${est.max}`;
-                        })()}
-                  </span>
-                  <StarRating
-                    value={
-                      isScouted
-                        ? player.overall
-                        : (() => {
-                            const est = getAttributeEstimate(
-                              player.overall,
-                              player.id,
-                              'ovr',
-                              scoutRating
-                            );
-                            return Math.round((est.min + est.max) / 2);
-                          })()
-                    }
-                  />
-                </div>
-              </div>
-
-              {(() => {
-                const truePot = getEffectivePotential(player);
-                const potEst = getPotentialEstimate(player, scoutRating);
-                const stage = getPlayerCareerStage(player);
-                const potDisplay = isScouted
-                  ? String(truePot)
-                  : potEst.min === potEst.max
-                  ? String(potEst.min)
-                  : `${potEst.min}-${potEst.max}`;
-                return (
-                  <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md">
-                    <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
-                      <span>Potenziale</span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded border text-[9px] font-extrabold ${stage.badgeClass}`}
-                      >
-                        {stage.label}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="font-broadcast text-3xl font-black text-sky-300 leading-none">
-                        {potDisplay}
-                      </span>
-                      {isScouted && truePot > player.overall && (
-                        <span className="text-[11px] font-mono font-bold text-emerald-400">
-                          +{truePot - player.overall} margine
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md text-center">
-                <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold">
-                  Forma / Morale
-                </div>
-                <div className="font-mono text-base font-extrabold text-white mt-1">
-                  <span className={player.condition >= 80 ? 'text-emerald-400' : 'text-amber-400'}>
-                    {player.condition}%
-                  </span>{' '}
-                  <span className="text-slate-600">/</span>{' '}
-                  <span className="text-sky-300">
-                    {isScouted ? `${player.morale}%` : '?'}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* 2. Upper Split: Contract & Bio (Left) + Palmarès (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <div className="lg:col-span-8 fm-card rounded-2xl p-5">
-              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-orange-400 mb-3.5">
-                <ClipboardList className="w-4 h-4" />
-                Contratto &amp; Profilo Atleta
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Ingaggio Annuo:</span>
-                  <span className="font-mono font-bold text-orange-300">
-                    {formatEuro(player.salary)}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Durata Contratto:</span>
-                  <span className="font-mono font-bold text-white">
-                    {player.contractYears} {player.contractYears === 1 ? 'anno' : 'anni'} (Giu{' '}
-                    {expiryYear})
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Età &amp; Data di Nascita:</span>
-                  <span className="font-mono font-semibold text-slate-100">
-                    {player.age} anni ({player.birthDate})
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Taglia Fisica:</span>
-                  <span className="font-mono font-semibold text-slate-100">
-                    {player.heightCm} cm • {player.weightKg} kg
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Status &amp; Personalità:</span>
-                  <span className="font-semibold text-slate-100">
-                    {player.promisedRole} • {player.personality}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Obiettivo a Breve Termine:</span>
-                  <span className="font-semibold text-sky-300">
-                    {SHORT_TERM_GOALS[resolvePlayerShortTermGoal(player)].label}
-                  </span>
-                </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-1.5">
-                  <span className="text-slate-400">Clausola Buyout:</span>
-                  <span className="font-mono font-semibold text-slate-100">
-                    {isFreeAgent ? 'Svincolato (€0)' : formatEuro(buyoutCost)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <HeartPulse
-                    className={`w-4 h-4 ${
-                      player.injuryWeeks > 0 ? 'text-red-400' : 'text-emerald-400'
-                    }`}
-                  />
-                  <span
-                    className={
-                      player.injuryWeeks > 0
-                        ? 'font-bold text-red-400'
-                        : 'font-semibold text-emerald-300'
-                    }
-                  >
-                    {player.injuryWeeks > 0
-                      ? `Infortunato (${player.injuryWeeks} settimane di stop)`
-                      : 'Idoneità medica completa — Pronto a scendere in campo'}
-                  </span>
-                </div>
-                <span className="px-2.5 py-1 rounded-lg bg-black/35 border border-white/10 text-[11px] font-semibold text-slate-300">
-                  {player.rosterSlot === 'starter'
-                    ? 'Quintetto Base'
-                    : player.rosterSlot === 'bench'
-                    ? 'Panchina (A Referto)'
-                    : 'Fuori Referto / Riserva'}
-                </span>
-              </div>
-            </div>
-
-            {/* Palmarès / Riepilogo Carriera */}
-            <div className="lg:col-span-4 fm-card rounded-2xl p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-400 mb-3">
-                  <Trophy className="w-4 h-4" />
-                  Riepilogo Carriera &amp; Upside
-                </div>
-                <div className="space-y-2 text-xs text-slate-300">
-                  <div className="fm-subcard rounded-xl px-3 py-2 flex justify-between items-center">
-                    <span className="text-slate-400">Stagioni registrate</span>
-                    <span className="font-mono font-bold text-white">
-                      {careerSummary.seasonsPlayed}
-                    </span>
-                  </div>
-                  <div className="fm-subcard rounded-xl px-3 py-2 flex justify-between items-center">
-                    <span className="text-slate-400">Presenze carriera</span>
-                    <span className="font-mono font-bold text-white">
-                      {careerSummary.totalGp}
-                    </span>
-                  </div>
-                  <div className="fm-subcard rounded-xl px-3 py-2 flex justify-between items-center">
-                    <span className="text-slate-400">Punti totali realizzati</span>
-                    <span className="font-mono font-bold text-orange-400">
-                      {careerSummary.totalPts}
-                    </span>
-                  </div>
-                  <div className="fm-subcard rounded-xl px-3 py-2 flex justify-between items-center">
-                    <span className="text-slate-400">Potenziale stimato</span>
-                    <span className="font-mono font-bold text-emerald-400">
-                      {isScouted ? estimatedPotential : 'Richiede scouting'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-3 pt-2.5 border-t border-white/[0.06] text-[11px] text-slate-400 flex justify-between">
-                <span>
-                  Target minuti: <b className="font-mono text-slate-200">{player.targetMinutes}m</b>
-                </span>
-                <span>
-                  Priorità: <b className="text-slate-200">{player.minutePriority}</b>
-                </span>
-              </div>
-            </div>
-          </div>
+          <PlayerContractSummaryGrid
+            player={player}
+            expiryYear={expiryYear}
+            isFreeAgent={isFreeAgent}
+            buyoutCost={buyoutCost}
+            isScouted={isScouted}
+            careerSummary={careerSummary}
+            estimatedPotential={estimatedPotential}
+          />
 
           {/* 3. Middle Section: Season & Career Stats Table */}
           <PlayerCareerStatsTable
@@ -594,11 +300,18 @@ export const PlayerProfileModal: React.FC = () => {
           player={player}
           mode={isUserPlayer ? 'renewal' : isFreeAgent ? 'free_agent' : 'buyout'}
           freeCap={isUserPlayer ? freeCap + player.salary : freeCap}
-          buyoutCost={!isUserPlayer && !isFreeAgent ? buyoutCost : 0}
+          buyoutCost={
+            !isUserPlayer && !isFreeAgent
+              ? getBuyoutPrice(
+                  player,
+                  computeCoachTreeBonuses(career.managerProfile).buyoutDiscountPct
+                )
+              : 0
+          }
           rivalTeamName={ownerTeam?.name}
           isScouted={isScouted}
           onClose={() => setShowNegModal(false)}
-          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) => {
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) => {
             if (isUserPlayer) {
               return renewPlayerContract(
                 player.id,
@@ -606,7 +319,8 @@ export const PlayerProfileModal: React.FC = () => {
                 years,
                 role,
                 signingBonus,
-                sixMonthExitClause
+                sixMonthExitClause,
+                clauses
               );
             }
             if (isFreeAgent) {
@@ -616,7 +330,8 @@ export const PlayerProfileModal: React.FC = () => {
                 years,
                 role,
                 signingBonus,
-                sixMonthExitClause
+                sixMonthExitClause,
+                clauses
               );
             }
             return buyoutRivalPlayer(
@@ -626,8 +341,21 @@ export const PlayerProfileModal: React.FC = () => {
               years,
               role,
               signingBonus,
-              sixMonthExitClause
+              sixMonthExitClause,
+              clauses
             );
+          }}
+        />
+      )}
+
+      {confirmCutId === player.id && isUserPlayer && (
+        <RosterConfirmCutModal
+          player={player}
+          onCancel={() => setConfirmCutId(null)}
+          onConfirm={() => {
+            const res = cutPlayer(player.id);
+            setConfirmCutId(null);
+            if (res.ok) closePlayerProfile();
           }}
         />
       )}

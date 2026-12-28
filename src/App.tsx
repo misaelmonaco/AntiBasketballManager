@@ -1,27 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
 import { TitleBar } from './components/TitleBar';
 import { MainMenu } from './components/MainMenu';
 import { Sidebar } from './components/Sidebar';
 import { OfficeView } from './components/OfficeView';
-import { MessagesView } from './components/MessagesView';
-import { RosterView } from './components/RosterView';
-import { RotationsView } from './components/RotationsView';
-import { TacticsView } from './components/TacticsView';
-import { StaffView } from './components/StaffView';
-import { TrainingView } from './components/TrainingView';
-import { MarketView } from './components/MarketView';
-import { FreeAgentsView } from './components/FreeAgentsView';
-import { PlayerSearchView } from './components/PlayerSearchView';
-import { OpponentsView } from './components/OpponentsView';
-import { CalendarView } from './components/CalendarView';
-import { LeagueStatsView } from './components/LeagueStatsView';
-import { PlayoffsHubView } from './components/PlayoffsHubView';
-import { EuroCupsView } from './components/EuroCupsView';
-import { AwardsView } from './components/AwardsView';
-import { FacilitiesView } from './components/FacilitiesView';
-import { FinancesView } from './components/FinancesView';
-import { MatchLiveView } from './components/MatchLiveView';
 import { PlayerProfileModal } from './components/PlayerProfileModal';
 import { CoachProfileModal } from './components/CoachProfileModal';
 import { PreMatchBriefingModal } from './components/PreMatchBriefingModal';
@@ -35,6 +17,31 @@ import { FreeAgencyOutcomeModal } from './components/market/FreeAgencyOutcomeMod
 import { InteractionChatModal } from './components/InteractionChatModal';
 import { isTauriRuntime } from './services/saveService';
 import { useGameStore } from './store/gameStore';
+
+const MessagesView = lazy(() => import('./components/MessagesView').then((m) => ({ default: m.MessagesView })));
+const RosterView = lazy(() => import('./components/RosterView').then((m) => ({ default: m.RosterView })));
+const RotationsView = lazy(() => import('./components/RotationsView').then((m) => ({ default: m.RotationsView })));
+const TacticsView = lazy(() => import('./components/TacticsView').then((m) => ({ default: m.TacticsView })));
+const StaffView = lazy(() => import('./components/StaffView').then((m) => ({ default: m.StaffView })));
+const TrainingView = lazy(() => import('./components/TrainingView').then((m) => ({ default: m.TrainingView })));
+const MarketView = lazy(() => import('./components/MarketView').then((m) => ({ default: m.MarketView })));
+const FreeAgentsView = lazy(() => import('./components/FreeAgentsView').then((m) => ({ default: m.FreeAgentsView })));
+const PlayerSearchView = lazy(() => import('./components/PlayerSearchView').then((m) => ({ default: m.PlayerSearchView })));
+const OpponentsView = lazy(() => import('./components/OpponentsView').then((m) => ({ default: m.OpponentsView })));
+const CalendarView = lazy(() => import('./components/CalendarView').then((m) => ({ default: m.CalendarView })));
+const LeagueStatsView = lazy(() => import('./components/LeagueStatsView').then((m) => ({ default: m.LeagueStatsView })));
+const PlayoffsHubView = lazy(() => import('./components/PlayoffsHubView').then((m) => ({ default: m.PlayoffsHubView })));
+const EuroCupsView = lazy(() => import('./components/EuroCupsView').then((m) => ({ default: m.EuroCupsView })));
+const AwardsView = lazy(() => import('./components/AwardsView').then((m) => ({ default: m.AwardsView })));
+const FacilitiesView = lazy(() => import('./components/FacilitiesView').then((m) => ({ default: m.FacilitiesView })));
+const FinancesView = lazy(() => import('./components/FinancesView').then((m) => ({ default: m.FinancesView })));
+const MatchLiveView = lazy(() => import('./components/MatchLiveView').then((m) => ({ default: m.MatchLiveView })));
+
+const RouteFallback: React.FC = () => (
+  <div className="flex-1 flex items-center justify-center p-8 text-xs font-semibold text-slate-400">
+    Caricamento sezione...
+  </div>
+);
 
 export const App: React.FC = () => {
   const { screen, activeTab, career, toast, clearToast } = useGameStore();
@@ -73,33 +80,39 @@ export const App: React.FC = () => {
             <Sidebar />
             <main
               key={activeTab}
-              className="flex-1 tactical-grid-bg overflow-hidden animate-view-in"
+              className="flex-1 tactical-grid-bg overflow-hidden animate-view-in flex flex-col"
             >
-              {activeTab === 'office' && <OfficeView />}
-              {activeTab === 'messages' && <MessagesView />}
-              {activeTab === 'roster' && <RosterView />}
-              {activeTab === 'rotations' && <RotationsView />}
-              {activeTab === 'tactics' && <TacticsView />}
-              {activeTab === 'training' && <TrainingView />}
-              {activeTab === 'staff' && <StaffView />}
-              {activeTab === 'market' && <MarketView />}
-              {activeTab === 'free_agents' && <FreeAgentsView />}
-              {activeTab === 'search' && <PlayerSearchView />}
-              {activeTab === 'opponents' && <OpponentsView />}
-              {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}
-              {activeTab === 'standings' && <CalendarView defaultTab="standings" />}
-              {activeTab === 'stats_center' && <LeagueStatsView />}
-              {activeTab === 'playoffs_hub' && <PlayoffsHubView />}
-              {activeTab === 'euro_cups' && <EuroCupsView />}
-              {activeTab === 'awards' && <AwardsView />}
-              {activeTab === 'facilities' && <FacilitiesView />}
-              {activeTab === 'finances' && <FinancesView />}
+              <Suspense fallback={<RouteFallback />}>
+                {activeTab === 'office' && <OfficeView />}
+                {activeTab === 'messages' && <MessagesView />}
+                {activeTab === 'roster' && <RosterView />}
+                {activeTab === 'rotations' && <RotationsView />}
+                {activeTab === 'tactics' && <TacticsView />}
+                {activeTab === 'training' && <TrainingView />}
+                {activeTab === 'staff' && <StaffView />}
+                {activeTab === 'market' && <MarketView />}
+                {activeTab === 'free_agents' && <FreeAgentsView />}
+                {activeTab === 'search' && <PlayerSearchView />}
+                {activeTab === 'opponents' && <OpponentsView />}
+                {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}
+                {activeTab === 'standings' && <CalendarView defaultTab="standings" />}
+                {activeTab === 'stats_center' && <LeagueStatsView />}
+                {activeTab === 'playoffs_hub' && <PlayoffsHubView />}
+                {activeTab === 'euro_cups' && <EuroCupsView />}
+                {activeTab === 'awards' && <AwardsView />}
+                {activeTab === 'facilities' && <FacilitiesView />}
+                {activeTab === 'finances' && <FinancesView />}
+              </Suspense>
             </main>
           </div>
         </div>
       )}
 
-      {screen === 'match' && <MatchLiveView />}
+      {screen === 'match' && (
+        <Suspense fallback={<RouteFallback />}>
+          <MatchLiveView />
+        </Suspense>
+      )}
 
       <PlayerProfileModal />
       <CoachProfileModal />

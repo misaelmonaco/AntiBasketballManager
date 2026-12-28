@@ -1,7 +1,7 @@
 import React from 'react';
 import { Binoculars, Clock, RotateCcw, Search, Star, X } from 'lucide-react';
-import { LEAGUES } from '../../data/teams';
 import { LeagueId, Position, ScoutingAssignment } from '../../types';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 export type SearchSourceFilter = 'ALL' | 'FREE_AGENTS' | 'CONTRACTED' | LeagueId;
 export type SearchAgeFilter = 'ALL' | 'U20' | 'U22' | '23_27' | '28_32' | '33_PLUS';
@@ -144,20 +144,18 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
             )}
           </div>
 
-          <select
+          <LeagueDropdown<SearchSourceFilter>
+            size="sm"
             value={sourceFilter}
-            onChange={(e) => onSourceFilterChange(e.target.value as SearchSourceFilter)}
-            className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-          >
-            <option value="ALL">Tutte le Provenienze</option>
-            <option value="FREE_AGENTS">Solo Svincolati (FA)</option>
-            <option value="CONTRACTED">Tutti Sotto Contratto</option>
-            {LEAGUES.map((lg) => (
-              <option key={lg.id} value={lg.id}>
-                Campionato: {lg.name}
-              </option>
-            ))}
-          </select>
+            onChange={onSourceFilterChange}
+            leagueLabelPrefix="Campionato: "
+            extraOptions={[
+              { value: 'ALL', label: 'Tutte le Provenienze' },
+              { value: 'FREE_AGENTS', label: 'Solo Svincolati (FA)' },
+              { value: 'CONTRACTED', label: 'Tutti Sotto Contratto' },
+            ]}
+            ariaLabel="Provenienza giocatore"
+          />
 
           <select
             value={posFilter}
@@ -202,7 +200,7 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
           >
             <option value="ALL">Contratto: Tutti</option>
             <option value="EXPIRING">In scadenza (1 anno / FA)</option>
-            <option value="MULTI">Contratto biennale (2 anni)</option>
+            <option value="MULTI">Pluriennale (2-3 anni)</option>
           </select>
         </div>
 
@@ -213,7 +211,9 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
             onChange={(e) => onMinOvrChange(Number(e.target.value))}
             className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
           >
-            <option value={40}>OVR: Qualsiasi</option>
+            <option value={0}>OVR: Qualsiasi</option>
+            <option value={52}>OVR ≥ 52</option>
+            <option value={58}>OVR ≥ 58</option>
             <option value={62}>OVR ≥ 62</option>
             <option value={68}>OVR ≥ 68</option>
             <option value={72}>OVR ≥ 72</option>
@@ -269,7 +269,8 @@ export const PlayerSearchFilters: React.FC<PlayerSearchFiltersProps> = ({
             onChange={(e) => onMaxSalaryChange(Number(e.target.value))}
             className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
           >
-            <option value={3000000}>Stipendio Max: Tutti</option>
+            <option value={0}>Stipendio Max: Tutti</option>
+            <option value={50000}>Max ~50k €</option>
             <option value={100000}>Max ~100k €</option>
             <option value={200000}>Max ~200k €</option>
             <option value={350000}>Max ~350k €</option>

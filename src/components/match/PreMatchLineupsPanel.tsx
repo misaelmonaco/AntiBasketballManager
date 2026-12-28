@@ -40,7 +40,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
   onOpenTactics,
 }) => {
   return (
-    <div className="lg:col-span-7 p-5 overflow-y-auto space-y-4">
+    <div className="lg:col-span-7 p-5 lg:overflow-y-auto space-y-4">
       {/* Coaching Bench Matchup */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="fm-subcard rounded-xl p-3 flex items-center gap-3 border border-white/10">

@@ -2,7 +2,9 @@ import {
   createPlayer,
   generateYouthIntakePlayers,
 } from '../data/generator';
+import { isSerieB2League } from '../data/teams';
 import {
+  LeagueId,
   Player,
   Position,
   Tactics,
@@ -47,13 +49,13 @@ export const ROAD_TO_GLORY_PROFILES: RoadToGloryProfileDef[] = [
   {
     id: 'balanced',
     label: 'Progetto Solido (Consigliato)',
-    subtitle: 'Budget equilibrato da Serie B2, 1 straniero consentito e buona cassa iniziale.',
+    subtitle: 'Budget equilibrato da Serie B2, rosa solida di formazione italiana e buona cassa iniziale.',
     budget: 340_000,
     cash: 75_000,
     arenaCapacity: 1700,
     prestige: 45,
     avgOverall: 52,
-    foreignSlots: 1,
+    foreignSlots: 0,
   },
   {
     id: 'consortium',
@@ -64,7 +66,7 @@ export const ROAD_TO_GLORY_PROFILES: RoadToGloryProfileDef[] = [
     arenaCapacity: 2300,
     prestige: 50,
     avgOverall: 55,
-    foreignSlots: 1,
+    foreignSlots: 0,
   },
 ];
 
@@ -76,6 +78,7 @@ export interface RoadToGloryClubConfig {
   primaryColor: string;
   secondaryColor: string;
   profileId: RoadToGloryProfileId;
+  leagueId?: LeagueId;
   replaceTeamId?: string;
   roster: Player[];
   youthRoster: Player[];
@@ -171,7 +174,7 @@ export function generateRoadToGloryStarterRoster(
     4,
     seasonYear,
     1,
-    'ITA_B_INT'
+    'ITA_B2_A'
   ).map((yp, idx) => ({
     ...yp,
     jerseyNumber: 40 + idx,
@@ -180,7 +183,7 @@ export function generateRoadToGloryStarterRoster(
 
   return {
     roster: autoBalanceRotationMinutes(
-      autoFixRosterLineup(normalizedRoster, 'ITA_B_INT')
+      autoFixRosterLineup(normalizedRoster, 'ITA_B2_A')
     ),
     youthRoster,
   };
@@ -210,8 +213,15 @@ export function buildCustomRoadToGloryTeam(params: {
   const cleanCity = config.city.trim() || 'Italia';
   const cleanArena = config.arena.trim() || `Pala${cleanCity}`;
 
+  const targetLeagueId: LeagueId =
+    config.leagueId && isSerieB2League(config.leagueId)
+      ? config.leagueId
+      : isSerieB2League(templateB2Team.leagueId)
+      ? templateB2Team.leagueId
+      : 'ITA_B2_A';
+
   const fixedRoster = autoBalanceRotationMinutes(
-    autoFixRosterLineup(config.roster, 'ITA_B_INT')
+    autoFixRosterLineup(config.roster, targetLeagueId)
   );
   const wageBill = calculateWageBill(fixedRoster);
   const finalBudget = Math.max(
@@ -233,7 +243,7 @@ export function buildCustomRoadToGloryTeam(params: {
     arenaCapacity: profile.arenaCapacity,
     primaryColor: config.primaryColor || '#f97316',
     secondaryColor: config.secondaryColor || '#f8fafc',
-    leagueId: 'ITA_B_INT',
+    leagueId: targetLeagueId,
     lbaRosterFormat: undefined,
     euroCup: undefined,
     budget: finalBudget,
@@ -241,7 +251,7 @@ export function buildCustomRoadToGloryTeam(params: {
     prestige: profile.prestige,
     facilities: normalizeClubFacilities(
       { arenaLevel: 1, trainingLevel: 1, medicalLevel: 1, youthLevel: 1, hospitalityLevel: 1 },
-      'ITA_B_INT',
+      targetLeagueId,
       profile.prestige
     ),
     localSponsors: [],

@@ -846,136 +846,43 @@ export function parseImportedCustomPlaysJson(rawJson: string): {
   }
 }
 
-/**
- * Disegna una mezza campo FIBA d'attacco verso destra (coordinate x: 50..100, y: 0..100)
- * e restituisce le funzioni di proiezione bidirezionale pixel <-> coordinate normalizzate.
- */
-export function drawFibaHalfCourtFloor(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  pad: number,
-  theme: 'parquet' | 'tactical'
-): {
-  hoopPx: { x: number; y: number };
-  toPx: (pt: PlayPoint) => { px: number; py: number };
-  fromPx: (px: number, py: number) => PlayPoint;
-} {
-  const cw = w - pad * 2;
-  const ch = h - pad * 2;
-  const midY = pad + ch / 2;
+/** Esecuzioni nella stessa gara prima che la difesa inizi a riconoscere lo schema. */
+export const PLAY_READ_START = 5;
+const PLAY_READ_FULL = 17;
 
-  ctx.fillStyle = '#020617';
-  ctx.fillRect(0, 0, w, h);
+/** Quanto la difesa ha letto uno schema: 0 = sorpresa piena, 1 = movimento ormai previsto. */
+export function computePlayReadLevel(usesInGame: number): number {
+  const level = (usesInGame - PLAY_READ_START) / (PLAY_READ_FULL - PLAY_READ_START);
+  return Math.max(0, Math.min(1, level));
+}
 
-  if (theme === 'parquet') {
-    const grad = ctx.createLinearGradient(pad, pad, pad, pad + ch);
-    grad.addColorStop(0, '#b57b45');
-    grad.addColorStop(0.5, '#c98e55');
-    grad.addColorStop(1, '#a66d38');
-    ctx.fillStyle = grad;
-    ctx.fillRect(pad, pad, cw, ch);
-
-    ctx.strokeStyle = 'rgba(0,0,0,0.065)';
-    ctx.lineWidth = 1;
-    for (let y = pad + 14; y < pad + ch; y += 14) {
-      ctx.beginPath();
-      ctx.moveTo(pad, y);
-      ctx.lineTo(pad + cw, y);
-      ctx.stroke();
+/** Specchia lo schema sull'altro lato del campo. */
+export function mirrorCustomPlay(play: CustomPlay): CustomPlay {
+  const steps = getEffectiveSteps(play).map((step) => {
+    const positions = clonePositions(step.positions);
+    for (const role of ALL_ROLES) {
+      positions[role].y = Number((100 - positions[role].y).toFixed(1));
     }
-  } else {
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(pad, pad, cw, ch);
+    return { ...step, positions };
+  });
+  return syncCustomPlayFields({ ...play, steps });
+}
 
-    // Griglia leggera lavagna
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-    ctx.lineWidth = 1;
-    for (let i = 1; i < 10; i++) {
-      const gx = pad + (cw * i) / 10;
-      ctx.beginPath();
-      ctx.moveTo(gx, pad);
-      ctx.lineTo(gx, pad + ch);
-      ctx.stroke();
-      const gy = pad + (ch * i) / 10;
-      ctx.beginPath();
-      ctx.moveTo(pad, gy);
-      ctx.lineTo(pad + cw, gy);
-      ctx.stroke();
-    }
+/** Difesa a uomo indicativa: ogni difensore sta fra il proprio uomo e il canestro, con aiuto verso la palla. */
+export function computeManDefenders(
+  positions: Record<Position, PlayPoint>,
+  ballHandler: Position
+): Record<Position, PlayPoint> {
+  const ball = positions[ballHandler];
+  const defenders = {} as Record<Position, PlayPoint>;
+  for (const role of ALL_ROLES) {
+    const man = positions[role];
+    const toHoop = role === ballHandler ? 0.17 : 0.24;
+    const help = role === ballHandler ? 0 : 0.1;
+    defenders[role] = {
+      x: man.x + (RIGHT_HOOP_X - man.x) * toHoop + (ball.x - man.x) * help,
+      y: man.y + (HOOP_Y - man.y) * toHoop + (ball.y - man.y) * help,
+    };
   }
-
-  const lineColor = theme === 'parquet' ? '#f8fafc' : 'rgba(226, 232, 240, 0.8)';
-  const paintColor =
-    theme === 'parquet' ? 'rgba(234, 88, 12, 0.28)' : 'rgba(249, 115, 22, 0.14)';
-
-  const toPx = (pt: PlayPoint) => ({
-    px: pad + ((pt.x - 50) / 50) * cw,
-    py: pad + (pt.y / 100) * ch,
-  });
-
-  const fromPx = (px: number, py: number): PlayPoint => ({
-    x: Math.max(52, Math.min(96, Number((50 + ((px - pad) / cw) * 50).toFixed(1)))),
-    y: Math.max(4, Math.min(96, Number((((py - pad) / ch) * 100).toFixed(1)))),
-  });
-
-  // Perimetro mezza campo
-  ctx.strokeStyle = lineColor;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(pad, pad, cw, ch);
-
-  // Semicerchio metà campo a sinistra
-  ctx.beginPath();
-  ctx.arc(pad, midY, ch * 0.13, -Math.PI / 2, Math.PI / 2);
-  ctx.stroke();
-
-  // Area dei 3 secondi (5.8m su 14m)
-  const keyW = cw * (5.8 / 14);
-  const keyH = ch * (4.9 / 15);
-  const keyX = pad + cw - keyW;
-  const keyY = midY - keyH / 2;
-
-  ctx.fillStyle = paintColor;
-  ctx.fillRect(keyX, keyY, keyW, keyH);
-  ctx.strokeRect(keyX, keyY, keyW, keyH);
-
-  // Semicerchio tiro libero
-  ctx.beginPath();
-  ctx.arc(keyX, midY, keyH / 2, Math.PI / 2, (Math.PI * 3) / 2);
-  ctx.stroke();
-
-  // Arco da 3 punti FIBA
-  const hoopPx = {
-    x: pad + cw * (1 - 1.575 / 14),
-    y: midY,
-  };
-  const threeR = ch * (6.75 / 15);
-  const threeDy = ch * (6.6 / 15);
-  const cornerYTop = midY - threeDy;
-  const cornerYBot = midY + threeDy;
-  const threeAngle = Math.asin(threeDy / threeR);
-  const threeDx = Math.sqrt(threeR * threeR - threeDy * threeDy);
-
-  ctx.beginPath();
-  ctx.moveTo(pad + cw, cornerYBot);
-  ctx.lineTo(hoopPx.x - threeDx, cornerYBot);
-  ctx.arc(hoopPx.x, midY, threeR, Math.PI - threeAngle, Math.PI + threeAngle, false);
-  ctx.lineTo(pad + cw, cornerYTop);
-  ctx.stroke();
-
-  // Tabellone e ferro
-  ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(pad + cw * (1 - 1.2 / 14), midY - 16);
-  ctx.lineTo(pad + cw * (1 - 1.2 / 14), midY + 16);
-  ctx.stroke();
-
-  ctx.strokeStyle = '#f97316';
-  ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  ctx.arc(hoopPx.x, midY, 6, 0, Math.PI * 2);
-  ctx.stroke();
-
-  return { hoopPx, toPx, fromPx };
+  return defenders;
 }

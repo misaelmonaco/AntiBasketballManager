@@ -1,4 +1,8 @@
 import { Player, RosterSlot } from '../../types';
+import {
+  AssistantRotationDepth,
+  computeAssistantRotation,
+} from '../../engine/assistantRotationEngine';
 import { getYouthFacilityBonusOvr } from '../../engine/facilitiesEngine';
 import {
   autoAdjustRotationsForInjuries,
@@ -23,6 +27,7 @@ type RosterSliceKeys =
   | 'updatePlayerTargetMinutes'
   | 'togglePlayerRotationLock'
   | 'autoBalanceMinutes'
+  | 'applyAssistantRotation'
   | 'autoAdjustForInjuries'
   | 'zeroAllMinutes'
   | 'saveRotationPreset'
@@ -31,6 +36,7 @@ type RosterSliceKeys =
   | 'callUpYouthItalianPlayer'
   | 'promoteYouthPlayer'
   | 'demoteToYouthRoster'
+  | 'loanOutYouthPlayer'
   | 'setUserLbaRosterFormat';
 
 export function createRosterSlice(
@@ -380,6 +386,26 @@ export function createRosterSlice(
       });
     },
 
+    applyAssistantRotation: (rotationSize: AssistantRotationDepth) => {
+      const { career } = get();
+      if (!career) return;
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return;
+
+      const result = computeAssistantRotation({
+        team: userTeam,
+        rotationSize,
+      });
+
+      const teams = career.teams.map((t) =>
+        t.id === userTeam.id ? { ...t, roster: result.roster } : t
+      );
+      set({
+        career: { ...career, teams },
+        toast: result.summary,
+      });
+    },
+
     autoAdjustForInjuries: () => {
       const { career } = get();
       if (!career) return;
@@ -716,6 +742,91 @@ export function createRosterSlice(
         career: { ...career, teams },
         toast: `${target.firstName} ${target.lastName} rientra nel Settore Giovanile U19.`,
       });
+    },
+
+    loanOutYouthPlayer: (playerId, destinationTeamId, guaranteedMinutes, salarySharePct) => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      const destTeam = career.teams.find((t) => t.id === destinationTeamId);
+      if (!userTeam || !destTeam || destTeam.id === userTeam.id) {
+        return { ok: false, message: 'Club destinatario non valido.' };
+      }
+
+      const fromYouth = (userTeam.youthRoster ?? []).find((p) => p.id === playerId);
+      const fromFirst = !fromYouth
+        ? userTeam.roster.find((p) => p.id === playerId)
+        : undefined;
+      const target = fromYouth ?? fromFirst;
+      if (!target) {
+        return { ok: false, message: 'Giocatore non trovato.' };
+      }
+      if (target.loanedFromTeamId) {
+        return { ok: false, message: 'Il giocatore è già in prestito.' };
+      }
+      if (fromFirst && userTeam.roster.length <= 10) {
+        const msg = 'Devi mantenere almeno 10 giocatori in Prima Squadra.';
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const loanedPlayer: Player = {
+        ...target,
+        onLoanList: false,
+        onTransferList: false,
+        loanedFromTeamId: userTeam.id,
+        loanedFromTeamName: userTeam.name,
+        loanOriginalSalary: target.salary,
+        loanReturnToYouth: Boolean(fromYouth),
+        salary: Math.round(target.salary * (salarySharePct / 100)),
+        rosterSlot: guaranteedMinutes >= 22 ? 'starter' : 'bench',
+        targetMinutes: guaranteedMinutes,
+        rotationLocked: true,
+        morale: Math.min(99, target.morale + 10),
+      };
+
+      const teams = career.teams.map((t) => {
+        if (t.id === userTeam.id) {
+          return {
+            ...t,
+            youthRoster: fromYouth
+              ? (t.youthRoster ?? []).filter((p) => p.id !== playerId)
+              : t.youthRoster,
+            roster: fromFirst
+              ? t.roster.filter((p) => p.id !== playerId)
+              : t.roster,
+          };
+        }
+        if (t.id === destTeam.id) {
+          const nextHostRoster = autoBalanceRotationMinutes(
+            normalizeTeamRotationSlots([...t.roster, loanedPlayer])
+          );
+          return {
+            ...t,
+            roster: nextHostRoster,
+          };
+        }
+        return t;
+      });
+
+      const newsItem = {
+        id: `news_youth_loan_${Date.now()}`,
+        round: career.currentRound,
+        category: 'Mercato' as const,
+        title: `PRESTITO GIOVANI: ${target.firstName} ${target.lastName} a ${destTeam.shortName}`,
+        body: `${userTeam.name} manda a farsi le ossa il talento ${target.firstName} ${target.lastName} (${target.primaryPosition}, ${target.age}a) in prestito a ${destTeam.name} con ${guaranteedMinutes} min/partita garantiti.`,
+      };
+
+      const msg = `${target.firstName} ${target.lastName} inviato in prestito a ${destTeam.name} (${guaranteedMinutes} min/g garantiti)!`;
+      set({
+        career: {
+          ...career,
+          teams,
+          news: [newsItem, ...career.news].slice(0, 40),
+        },
+        toast: msg,
+      });
+      return { ok: true, message: msg };
     },
 
     setUserLbaRosterFormat: (format) => {

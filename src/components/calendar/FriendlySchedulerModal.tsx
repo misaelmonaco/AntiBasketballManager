@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { CalendarPlus, Home, Plane, X } from 'lucide-react';
-import { LEAGUES } from '../../data/teams';
 import {
   addDays,
   formatItalianDate,
   getSeasonStartDate,
 } from '../../engine/calendarUtils';
 import { LeagueId, Team } from '../../types';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 interface FriendlySchedulerModalProps {
   teams: Team[];
@@ -110,17 +110,12 @@ export const FriendlySchedulerModal: React.FC<FriendlySchedulerModalProps> = ({
             <label className="block text-[11px] font-bold text-slate-400 mb-1">
               Campionato Avversario
             </label>
-            <select
+            <LeagueDropdown
               value={leagueFilter}
-              onChange={(e) => setLeagueFilter(e.target.value as LeagueId)}
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white"
-            >
-              {LEAGUES.map((lg) => (
-                <option key={lg.id} value={lg.id}>
-                  {lg.name} ({lg.tier})
-                </option>
-              ))}
-            </select>
+              onChange={setLeagueFilter}
+              fullWidth
+              ariaLabel="Campionato avversario"
+            />
           </div>
 
           <div>

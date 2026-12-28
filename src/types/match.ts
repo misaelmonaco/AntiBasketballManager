@@ -1,4 +1,4 @@
-import { EuropeanCupId, LeagueId } from './club';
+import { EuropeanCupId, LeagueId, LineupStintStat, NationalCupId } from './club';
 import { Position, ShotChartAttempt } from './player';
 import { CustomPlayUsageStats, OpponentPlayerRule, Tactics } from './tactics';
 
@@ -75,7 +75,7 @@ export interface FriendlyMatch {
   summary?: GameSummaryBox;
 }
 
-export type PlayoffStage = 'Quarti' | 'Semifinali' | 'Finale' | 'Playout';
+export type PlayoffStage = 'Ottavi' | 'Quarti' | 'Semifinali' | 'Finale' | 'Playout';
 
 export interface PlayoffGameRecord {
   id?: string;
@@ -182,6 +182,12 @@ export interface PlayerBoxScore {
   stamina: number;
 }
 
+export interface ClutchSettings {
+  intentionalFoul: boolean;
+  defendThree: boolean;
+  useClock: boolean;
+}
+
 export interface MatchTeamState {
   teamId: string;
   name: string;
@@ -201,8 +207,16 @@ export interface MatchTeamState {
   opponentPlayerRules?: Record<string, OpponentPlayerRule>;
   nextAtoPlayId?: string | null;
   customPlayUsage?: Record<string, CustomPlayUsageStats>;
+  clutchSettings?: ClutchSettings;
+  lineupStats?: Record<string, LineupStintStat>;
   players: PlayerBoxScore[];
 }
+
+export type PossessionOrigin =
+  | 'normal'
+  | 'steal'
+  | 'offensive_rebound'
+  | 'sideline_foul';
 
 export interface MatchState {
   gameId: string;
@@ -212,11 +226,18 @@ export interface MatchState {
   euroCupId?: EuropeanCupId;
   euroMatchId?: string;
   euroMatchDate?: string;
+  nationalCupId?: NationalCupId;
+  nationalCupMatchId?: string;
+  nationalCupMatchDate?: string;
+  nationalCupName?: string;
+  nationalCupStage?: 'Quarti' | 'Semifinali' | 'Finale';
   playoffSeriesId?: string;
   quarter: number; // 1..4, 5+ for OT
   clockRemaining: number; // seconds in current quarter (600 -> 0, 300 for OT)
   possession: 'home' | 'away';
   possessionCount: number;
+  /** Come è iniziato il possesso corrente: regola reset a 14" e contropiede. */
+  possessionOrigin?: PossessionOrigin;
   finished: boolean;
   home: MatchTeamState;
   away: MatchTeamState;

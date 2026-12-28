@@ -173,7 +173,12 @@ export function getTicketPriceBoundsForLeague(leagueId?: LeagueId): {
     case 'ITA_B':
     case 'ITA_B2':
       return { reference: 11, min: 5, max: 26 };
-    case 'ITA_B_INT':
+    case 'ITA_B2_A':
+    case 'ITA_B2_B':
+    case 'ITA_B2_C':
+    case 'ITA_B2_D':
+    case 'ITA_B2_E':
+    case 'ITA_B2_F':
       return { reference: 8, min: 4, max: 20 };
   }
 }
@@ -204,7 +209,12 @@ export function getLeagueCostMultiplier(leagueId?: LeagueId): number {
     case 'ITA_B':
     case 'ITA_B2':
       return 0.24;
-    case 'ITA_B_INT':
+    case 'ITA_B2_A':
+    case 'ITA_B2_B':
+    case 'ITA_B2_C':
+    case 'ITA_B2_D':
+    case 'ITA_B2_E':
+    case 'ITA_B2_F':
       return 0.14;
   }
 }
@@ -486,4 +496,13 @@ export function computeArenaMatchdayEconomics(params: {
     fanSentimentLabel,
     homeCourtShotBonus,
   };
+}
+
+/** Quota dell'utile netto di una gara casalinga che entra davvero in Cassa. */
+const HOME_GAME_CASH_SHARE = 0.45;
+
+export function getHomeGameCashCredit(
+  econ: Pick<ArenaMatchdayEconomics, 'netMatchdayRevenuePerGame'>
+): number {
+  return Math.round(econ.netMatchdayRevenuePerGame * HOME_GAME_CASH_SHARE);
 }

@@ -29,6 +29,7 @@ interface TimeoutModalProps {
   quarter?: number;
   clockRemaining?: number;
   assistantName?: string;
+  assistantRating?: number;
   quarterLabel: string;
   clockFormatted: string;
   onSubstitute: (outPlayerId: string, inPlayerId: string) => void;
@@ -54,6 +55,7 @@ export const TimeoutModal: React.FC<TimeoutModalProps> = ({
   quarter = 1,
   clockRemaining = 300,
   assistantName = 'Vice Allenatore',
+  assistantRating = 70,
   quarterLabel,
   clockFormatted,
   onSubstitute,
@@ -168,7 +170,8 @@ export const TimeoutModal: React.FC<TimeoutModalProps> = ({
       opponentTeam,
       quarter,
       clockRemaining,
-      assistantName
+      assistantName,
+      assistantRating
     );
     setPace(plan.pace);
     setOffensiveFocus(plan.offensiveFocus);

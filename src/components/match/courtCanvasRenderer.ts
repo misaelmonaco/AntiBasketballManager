@@ -10,8 +10,6 @@ import {
 import { CUSTOM_PLAY_MOVE_END } from '../../engine/customPlayEngine';
 
 export interface RecordedShot {
-  possession: number;
-  teamId: string;
   x: number;
   y: number;
   made: boolean;

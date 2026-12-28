@@ -1,17 +1,18 @@
 import React, { useMemo, useState } from 'react';
-import { Award, BarChart3, CalendarDays, Crown, Flame, Globe2, Shield, Trophy } from 'lucide-react';
+import { Award, BarChart3, CalendarDays, Crown, Flame, Globe2, Trophy } from 'lucide-react';
 import { formatItalianDate } from '../engine/calendarUtils';
+import { getNationalCupIdForLeague } from '../engine/nationalCupEngine';
 import { useGameStore } from '../store/gameStore';
 import {
   EuroCompetitionState,
-  EuroKnockoutMatch,
-  EuroStandingRow,
   GameSummaryBox,
+  NationalCupId,
   ScheduledGame,
 } from '../types';
 import { MatchBoxScoreModal } from './calendar/MatchBoxScoreModal';
-import { ClubBadge } from './ClubBadge';
-import { CountryFlag } from './CountryFlag';
+import { EuroKnockoutBracketPanel } from './cups/EuroKnockoutBracketPanel';
+import { EuroStandingsTable } from './cups/EuroStandingsTable';
+import { NationalCupsPanel } from './cups/NationalCupsPanel';
 import { PageHeader } from './PageHeader';
 
 type CupTab = 'EL' | 'EC' | 'COPPA';
@@ -25,6 +26,10 @@ export const EuroCupsView: React.FC = () => {
   const { career, openPlayerProfile } = useGameStore();
   const [cupTab, setCupTab] = useState<CupTab>('EL');
   const [selectedRound, setSelectedRound] = useState<number>(1);
+  const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
+  const defaultCupId: NationalCupId =
+    getNationalCupIdForLeague(userTeam?.leagueId) ?? 'ITA_LBA_CUP';
+  const [selectedCupId, setSelectedCupId] = useState<NationalCupId>(defaultCupId);
   const [selectedBox, setSelectedBox] = useState<SelectedEuroBox | null>(null);
 
   const teamMap = useMemo(
@@ -36,6 +41,7 @@ export const EuroCupsView: React.FC = () => {
 
   const euroEL = career.euroLeagues?.EL;
   const euroEC = career.euroLeagues?.EC;
+  const nationalCups = career.nationalCups;
   const coppa = career.coppaItalia;
 
   const activeComp: EuroCompetitionState | undefined =
@@ -74,245 +80,12 @@ export const EuroCupsView: React.FC = () => {
     });
   };
 
-  const renderStandingsTable = (
-    rows: EuroStandingRow[],
-    title: string,
-    directPlayoffCutoff: number,
-    playInCutoff: number,
-    accent: 'orange' | 'emerald'
-  ) => (
-    <div
-      className={`fm-card rounded-2xl overflow-hidden border ${
-        accent === 'orange' ? 'border-orange-500/25' : 'border-emerald-500/25'
-      }`}
-    >
-      <div
-        className={`px-4 py-3 border-b flex items-center justify-between gap-2 ${
-          accent === 'orange'
-            ? 'bg-orange-950/25 border-orange-500/20'
-            : 'bg-emerald-950/25 border-emerald-500/20'
-        }`}
-      >
-        <div
-          className={`text-xs font-extrabold uppercase tracking-wider flex items-center gap-2 ${
-            accent === 'orange' ? 'text-orange-300' : 'text-emerald-300'
-          }`}
-        >
-          {accent === 'orange' ? <Flame className="w-3.5 h-3.5" /> : <Shield className="w-3.5 h-3.5" />}
-          {title}
-        </div>
-        <div className="flex items-center gap-3 text-[10px] text-slate-400">
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
-            Top {directPlayoffCutoff} Playoff
-          </span>
-          {playInCutoff > directPlayoffCutoff && (
-            <span className="inline-flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              {directPlayoffCutoff + 1}–{playInCutoff}{' '}
-              {accent === 'orange' ? 'Play-In' : 'Ottavi'}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-xs text-left">
-          <thead className="fm-table-head">
-            <tr>
-              <th className="py-2.5 px-3 text-center">#</th>
-              <th className="py-2.5 px-3">Club</th>
-              <th className="py-2.5 px-2 text-center">PG</th>
-              <th className="py-2.5 px-2 text-center">V</th>
-              <th className="py-2.5 px-2 text-center">P</th>
-              <th className="py-2.5 px-2 text-center">PF</th>
-              <th className="py-2.5 px-2 text-center">PS</th>
-              <th className="py-2.5 px-3 text-center">Diff</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800/60 tabular-nums">
-            {rows.map((row, idx) => {
-              const rank = idx + 1;
-              const club = teamMap.get(row.teamId);
-              const isUser = row.teamId === career.userTeamId;
-              const diff = row.pointsFor - row.pointsAgainst;
-              const zoneBorder =
-                rank <= directPlayoffCutoff
-                  ? 'border-l-2 border-l-emerald-400'
-                  : rank <= playInCutoff
-                  ? 'border-l-2 border-l-amber-400'
-                  : 'border-l-2 border-l-transparent';
-
-              return (
-                <tr
-                  key={row.teamId}
-                  className={`${zoneBorder} ${
-                    isUser ? 'bg-orange-500/12' : 'hover:bg-slate-800/40'
-                  }`}
-                >
-                  <td className="py-2 px-3 text-center font-bold text-slate-400">{rank}</td>
-                  <td className="py-2 px-3">
-                    <div className="flex items-center gap-2">
-                      {club && (
-                        <ClubBadge
-                          shortName={club.shortName}
-                          primaryColor={club.primaryColor}
-                          secondaryColor={club.secondaryColor}
-                          size="sm"
-                        />
-                      )}
-                      <CountryFlag nationality={row.country} size="sm" />
-                      <span
-                        className={`font-bold truncate ${
-                          isUser ? 'text-orange-300' : 'text-slate-100'
-                        }`}
-                      >
-                        {row.teamName}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-2 px-2 text-center text-slate-300">{row.played}</td>
-                  <td className="py-2 px-2 text-center font-extrabold text-emerald-400">
-                    {row.wins}
-                  </td>
-                  <td className="py-2 px-2 text-center text-rose-400">{row.losses}</td>
-                  <td className="py-2 px-2 text-center text-slate-300">{row.pointsFor}</td>
-                  <td className="py-2 px-2 text-center text-slate-400">{row.pointsAgainst}</td>
-                  <td
-                    className={`py-2 px-3 text-center font-bold ${
-                      diff > 0
-                        ? 'text-emerald-400'
-                        : diff < 0
-                        ? 'text-rose-400'
-                        : 'text-slate-400'
-                    }`}
-                  >
-                    {diff > 0 ? `+${diff}` : diff}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-
-  const renderKnockoutBracket = (knockout: EuroKnockoutMatch[]) => {
-    if (knockout.length === 0) {
-      return (
-        <div className="fm-card rounded-2xl p-6 text-center text-xs text-slate-400">
-          La fase a eliminazione diretta (
-          {isEL
-            ? 'Play-In, Quarti Bo5 & Final Four'
-            : 'Ottavi, Quarti, Semifinali Bo3 & Finale Bo3'}
-          ) inizierà al termine della Regular Season europea.
-        </div>
-      );
-    }
-
-    const stages: EuroKnockoutMatch['stage'][] = [
-      'Play-In',
-      'Ottavi',
-      'Quarti',
-      'Semifinali',
-      'Finale',
-    ];
-
-    return (
-      <div className="space-y-4">
-        {stages.map((stage) => {
-          const items = knockout.filter((k) => k.stage === stage);
-          if (items.length === 0) return null;
-          return (
-            <div key={stage} className="fm-card rounded-2xl p-4 space-y-3">
-              <div
-                className={`text-xs font-extrabold uppercase tracking-wider ${
-                  isEL ? 'text-orange-400' : 'text-emerald-400'
-                }`}
-              >
-                {stage}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {items.map((m) => {
-                  const hasBox = Boolean(m.summary);
-                  const [hs, as] = (m.lastScore ?? '').split('-').map(Number);
-                  return (
-                    <div
-                      key={m.id}
-                      onClick={() =>
-                        hasBox &&
-                        openBoxScore({
-                          id: m.id,
-                          round: 40,
-                          homeTeamId: m.homeTeamId,
-                          awayTeamId: m.awayTeamId,
-                          homeScore: Number.isFinite(hs) ? hs : m.homeWins,
-                          awayScore: Number.isFinite(as) ? as : m.awayWins,
-                          date: m.date,
-                          summary: m.summary,
-                        })
-                      }
-                      className={`fm-subcard rounded-xl p-3 space-y-1.5 text-xs ${
-                        hasBox
-                          ? 'hover:border-orange-500/40 cursor-pointer transition-colors'
-                          : ''
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
-                        <span>
-                          {m.label}
-                          {m.date ? ` • ${formatItalianDate(m.date)}` : ''}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          {m.bestOf === 1 ? 'Gara secca' : `Bo${m.bestOf}`}
-                          {hasBox && <BarChart3 className="w-3 h-3 text-sky-400" />}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`font-bold ${
-                            m.winnerId === m.homeTeamId ? 'text-amber-300' : 'text-slate-200'
-                          }`}
-                        >
-                          {m.homeTeamName}
-                        </span>
-                        <span className="font-mono font-black text-white">
-                          {m.bestOf === 1 && m.lastScore
-                            ? m.lastScore.split('-')[0]
-                            : m.homeWins}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`font-bold ${
-                            m.winnerId === m.awayTeamId ? 'text-amber-300' : 'text-slate-200'
-                          }`}
-                        >
-                          {m.awayTeamName}
-                        </span>
-                        <span className="font-mono font-black text-white">
-                          {m.bestOf === 1 && m.lastScore
-                            ? m.lastScore.split('-')[1]
-                            : m.awayWins}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Coppe Europee Infrasettimanali (Mar / Mer / Gio)"
-        title="EuroLega, BKT EuroCup & Coppa Italia"
-        subtitle={`Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)} — 52 club europei (EuroLega 20 • EuroCup 32) • Simulazione completa con tabellini`}
+        eyebrow="Coppe Europee & Coppe Nazionali"
+        title="EuroLega, BKT EuroCup & Coppe Nazionali"
+        subtitle={`Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)} — 52 club europei (EuroLega 20 • EuroCup 32) & 13 Coppe Nazionali Final Eight`}
         right={
           <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1 text-xs font-bold">
             <button
@@ -352,7 +125,7 @@ export const EuroCupsView: React.FC = () => {
               }`}
             >
               <Trophy className="w-3.5 h-3.5" />
-              Coppa Italia
+              Coppe Nazionali
             </button>
           </div>
         }
@@ -360,7 +133,6 @@ export const EuroCupsView: React.FC = () => {
 
       {cupTab !== 'COPPA' && activeComp && (
         <>
-          {/* Banner identità distinta EuroLega vs EuroCup */}
           <div
             className={`rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border ${
               isEL
@@ -426,60 +198,48 @@ export const EuroCupsView: React.FC = () => {
             )}
           </div>
 
-          {/* Classifiche */}
           {isEL ? (
-            renderStandingsTable(
-              activeComp.standings,
-              'Classifica Girone Unico EuroLega (20 Squadre)',
-              6,
-              10,
-              'orange'
-            )
+            <EuroStandingsTable
+              rows={activeComp.standings}
+              title="Classifica Girone Unico EuroLega (20 Squadre)"
+              directPlayoffCutoff={6}
+              playInCutoff={10}
+              accent="orange"
+              userTeamId={career.userTeamId}
+              teamMap={teamMap}
+            />
           ) : (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              {renderStandingsTable(
-                activeComp.standings.filter((r) =>
-                  (activeComp.groupAIds ?? []).includes(r.teamId)
-                ),
-                'EuroCup — Girone A (Mercoledì)',
-                4,
-                4,
-                'emerald'
-              )}
-              {renderStandingsTable(
-                activeComp.standings.filter((r) =>
-                  (activeComp.groupBIds ?? []).includes(r.teamId)
-                ),
-                'EuroCup — Girone B (Mercoledì)',
-                4,
-                4,
-                'emerald'
-              )}
-              {renderStandingsTable(
-                activeComp.standings.filter((r) =>
-                  (activeComp.groupCIds ?? []).includes(r.teamId)
-                ),
-                'EuroCup — Girone C (Giovedì)',
-                4,
-                4,
-                'emerald'
-              )}
-              {renderStandingsTable(
-                activeComp.standings.filter((r) =>
-                  (activeComp.groupDIds ?? []).includes(r.teamId)
-                ),
-                'EuroCup — Girone D (Giovedì)',
-                4,
-                4,
-                'emerald'
-              )}
+              {(
+                [
+                  { label: 'Girone A (Mercoledì)', ids: activeComp.groupAIds },
+                  { label: 'Girone B (Mercoledì)', ids: activeComp.groupBIds },
+                  { label: 'Girone C (Giovedì)', ids: activeComp.groupCIds },
+                  { label: 'Girone D (Giovedì)', ids: activeComp.groupDIds },
+                ] as const
+              ).map((grp) => (
+                <EuroStandingsTable
+                  key={grp.label}
+                  rows={activeComp.standings.filter((r) =>
+                    (grp.ids ?? []).includes(r.teamId)
+                  )}
+                  title={`EuroCup — ${grp.label}`}
+                  directPlayoffCutoff={4}
+                  playInCutoff={4}
+                  accent="emerald"
+                  userTeamId={career.userTeamId}
+                  teamMap={teamMap}
+                />
+              ))}
             </div>
           )}
 
-          {/* Fase Finale / Knockout */}
-          {renderKnockoutBracket(activeComp.knockout ?? [])}
+          <EuroKnockoutBracketPanel
+            knockout={activeComp.knockout ?? []}
+            isEL={isEL}
+            onOpenBoxScore={openBoxScore}
+          />
 
-          {/* Risultati per Giornata con Date Infrasettimanali e Tabellini Cliccabili */}
           <div className="fm-card rounded-2xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
@@ -590,66 +350,16 @@ export const EuroCupsView: React.FC = () => {
       )}
 
       {cupTab === 'COPPA' && (
-        <div className="fm-card rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-black text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-sky-400" />
-              Final Eight Coppa Italia {career.seasonYear + 1}
-            </div>
-            {coppa?.winnerName && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-                <Crown className="w-3.5 h-3.5" />
-                Vincitrice: {coppa.winnerName}
-              </span>
-            )}
-          </div>
-
-          {!coppa || coppa.matches.length === 0 ? (
-            <div className="text-xs text-slate-400 py-6 text-center">
-              La Final Eight di Coppa Italia si disputa tra le prime 8 di Serie A LBA al termine del girone d&apos;andata (Giornata 16).
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {(['Quarti', 'Semifinali', 'Finale'] as const).map((stage) => (
-                <div key={stage} className="space-y-2.5">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
-                    {stage}
-                  </div>
-                  {coppa.matches
-                    .filter((m) => m.stage === stage)
-                    .map((m) => (
-                      <div key={m.id} className="fm-subcard rounded-xl p-3 space-y-1 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`font-bold ${
-                              m.winnerId === m.homeTeamId ? 'text-amber-300' : 'text-slate-200'
-                            }`}
-                          >
-                            {m.homeTeamName}
-                          </span>
-                          <span className="font-mono font-black text-white">
-                            {m.homeScore ?? '-'}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`font-bold ${
-                              m.winnerId === m.awayTeamId ? 'text-amber-300' : 'text-slate-200'
-                            }`}
-                          >
-                            {m.awayTeamName}
-                          </span>
-                          <span className="font-mono font-black text-white">
-                            {m.awayScore ?? '-'}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <NationalCupsPanel
+          seasonYear={career.seasonYear}
+          userTeamId={career.userTeamId}
+          defaultCupId={defaultCupId}
+          selectedCupId={selectedCupId}
+          onSelectCup={setSelectedCupId}
+          nationalCups={nationalCups}
+          legacyCoppa={coppa}
+          onOpenBoxScore={openBoxScore}
+        />
       )}
 
       {selectedBox && (() => {

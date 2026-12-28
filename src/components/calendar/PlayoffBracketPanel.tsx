@@ -1,9 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Award, Crown, Trophy } from 'lucide-react';
-import { getLeagueConfig } from '../../data/teams';
+import {
+  getLeagueConfig,
+  getSerieB2ConferenceForLeague,
+  isSerieB2League,
+} from '../../data/teams';
 import {
   computeStandings,
   createPlayoffQuarterfinals,
+  createSerieB2ConferencePlayoffs,
 } from '../../engine/seasonEngine';
 import { useGameStore } from '../../store/gameStore';
 import { LeagueId, PlayoffSeries, Team } from '../../types';
@@ -54,23 +59,71 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
     [career?.teams]
   );
 
-  const isUserLeague = targetLeagueId === (userTeam?.leagueId ?? 'ITA_LBA');
+  const b2Conf = getSerieB2ConferenceForLeague(targetLeagueId);
+  const userLeagueId = userTeam?.leagueId ?? 'ITA_LBA';
+  const isUserLeague = b2Conf
+    ? b2Conf.divisions.includes(userLeagueId as (typeof b2Conf.divisions)[number])
+    : targetLeagueId === userLeagueId;
   const hasLivePlayoffs = Boolean(
     isUserLeague && career && career.playoffs.length > 0
   );
 
+  const div1Standings = useMemo(
+    () =>
+      b2Conf
+        ? computeStandings(
+            (career?.teams ?? []).filter((t) => t.leagueId === b2Conf.divisions[0]),
+            (career?.schedule ?? []).filter((g) => g.leagueId === b2Conf.divisions[0])
+          )
+        : [],
+    [career?.teams, career?.schedule, b2Conf]
+  );
+
+  const div2Standings = useMemo(
+    () =>
+      b2Conf
+        ? computeStandings(
+            (career?.teams ?? []).filter((t) => t.leagueId === b2Conf.divisions[1]),
+            (career?.schedule ?? []).filter((g) => g.leagueId === b2Conf.divisions[1])
+          )
+        : [],
+    [career?.teams, career?.schedule, b2Conf]
+  );
+
+  const confSeedLabelByTeamId = useMemo(() => {
+    const map = new Map<string, string>();
+    if (b2Conf) {
+      const l1 = b2Conf.divisions[0].slice(-1);
+      const l2 = b2Conf.divisions[1].slice(-1);
+      div1Standings.forEach((s, idx) => map.set(s.teamId, `${idx + 1}${l1}`));
+      div2Standings.forEach((s, idx) => map.set(s.teamId, `${idx + 1}${l2}`));
+    }
+    return map;
+  }, [b2Conf, div1Standings, div2Standings]);
+
   const effectiveSeries: PlayoffSeries[] = useMemo(() => {
     if (hasLivePlayoffs && career) return career.playoffs;
+    if (b2Conf && div1Standings.length >= 8 && div2Standings.length >= 8) {
+      return createSerieB2ConferencePlayoffs(div1Standings, div2Standings);
+    }
     if (standings.length >= 8) {
       return createPlayoffQuarterfinals(standings, targetLeagueId);
     }
     return [];
-  }, [hasLivePlayoffs, career, standings, targetLeagueId]);
+  }, [hasLivePlayoffs, career, b2Conf, div1Standings, div2Standings, standings, targetLeagueId]);
 
   if (!career) return null;
 
+  const isB2Bracket = Boolean(b2Conf && isSerieB2League(targetLeagueId));
+  const ofSeries = [0, 1, 2, 3, 4, 5, 6, 7].map(
+    (idx) =>
+      effectiveSeries.find((s) => s.id === `po_of_${idx + 1}`) ??
+      effectiveSeries.filter((s) => s.stage === 'Ottavi')[idx]
+  );
   const qfSeries = [0, 1, 2, 3].map(
-    (idx) => effectiveSeries.find((s) => s.id === `po_qf_${idx + 1}`) ?? effectiveSeries[idx]
+    (idx) =>
+      effectiveSeries.find((s) => s.id === `po_qf_${idx + 1}`) ??
+      effectiveSeries.filter((s) => s.stage === 'Quarti')[idx]
   );
   const sfSeries = [0, 1].map(
     (idx) =>
@@ -121,7 +174,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
 
   const renderTeamSlot = (
     team: Team | undefined,
-    seed: number | undefined,
+    seed: number | string | undefined,
     wins: number | undefined,
     isWinner: boolean,
     isEliminated: boolean,
@@ -207,19 +260,25 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
           <span className={involvesUser ? 'text-orange-300' : 'text-slate-400'}>
             {fallbackTitle}
           </span>
-          <span className="font-mono text-slate-500">
-            {series?.winnerId
-              ? 'Conclusa'
-              : hasLivePlayoffs && series
-              ? `Gara ${Math.min(series.bestOf, series.games.length + 1)}/${series.bestOf}`
-              : 'Best of 5'}
-          </span>
+            <span className="font-mono text-slate-500">
+              {series?.winnerId
+                ? 'Conclusa'
+                : hasLivePlayoffs && series
+                ? `Gara ${Math.min(series.bestOf, series.games.length + 1)}/${series.bestOf}`
+                : isB2Bracket
+                ? 'Best of 3'
+                : 'Best of 5'}
+            </span>
         </div>
 
         <div className="divide-y divide-white/[0.06]">
           {renderTeamSlot(
             hi,
-            hi ? seedByTeamId.get(hi.id) : undefined,
+            hi
+              ? isB2Bracket
+                ? confSeedLabelByTeamId.get(hi.id)
+                : seedByTeamId.get(hi.id)
+              : undefined,
             series?.higherSeedWins,
             Boolean(series?.winnerId && series.winnerId === series.higherSeedId),
             Boolean(series?.winnerId && series.winnerId !== series.higherSeedId),
@@ -227,7 +286,11 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
           )}
           {renderTeamSlot(
             lo,
-            lo ? seedByTeamId.get(lo.id) : undefined,
+            lo
+              ? isB2Bracket
+                ? confSeedLabelByTeamId.get(lo.id)
+                : seedByTeamId.get(lo.id)
+              : undefined,
             series?.lowerSeedWins,
             Boolean(series?.winnerId && series.winnerId === series.lowerSeedId),
             Boolean(series?.winnerId && series.winnerId !== series.lowerSeedId),
@@ -260,7 +323,9 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
               )}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Formato serie al meglio delle 5 gare (sequenza casa/trasferta 2-2-1). Clicca su qualsiasi serie per esplorare gare, palazzetti e protagonisti.
+              {isB2Bracket
+                ? `${b2Conf?.label}: tabellone incrociato a 16 squadre (Ottavi → Quarti → Semifinali → Finale) al meglio delle 3 gare (1-1-1). La vincente sale in Serie B Nazionale; le 3 finaliste perdenti si giocano la 4ª promozione.`
+                : 'Formato serie al meglio delle 5 gare (sequenza casa/trasferta 2-2-1). Clicca su qualsiasi serie per esplorare gare, palazzetti e protagonisti.'}
             </p>
           </div>
         </div>
@@ -282,17 +347,48 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
         ) : null}
       </div>
 
-      {targetLeagueId === 'ITA_B_INT' ? (
-        <div className="fm-panel rounded-2xl p-6 border-sky-500/35 text-center space-y-2">
-          <Award className="w-8 h-8 text-sky-400 mx-auto" />
-          <div className="font-broadcast text-lg font-black uppercase text-white">
-            Serie B2 — Promozione Diretta
+      {isB2Bracket && b2Conf ? (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          <div className="xl:col-span-3 space-y-2.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400 px-1">
+              Ottavi di Finale (Bo3 • 1-1-1)
+            </div>
+            {ofSeries.map((ser, idx) =>
+              renderSeriesNode(
+                ser,
+                `Ottavo ${idx + 1}`,
+                'Seed Superiore',
+                'Seed Inferiore'
+              )
+            )}
           </div>
-          <p className="text-xs text-slate-300 max-w-xl mx-auto">
-            In Serie B2 non si disputano i Playoff: al termine della Regular Season le prime 2
-            classificate vengono promosse direttamente in Serie B Nazionale (1ª in Serie B-A, 2ª in
-            Serie B-B).
-          </p>
+          <div className="xl:col-span-3 space-y-4">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-sky-400 px-1">
+              Quarti di Finale (Bo3)
+            </div>
+            {qfSeries.map((ser, idx) =>
+              renderSeriesNode(
+                ser,
+                `Quarto ${idx + 1}`,
+                `Vincente Ottavo ${idx * 2 + 1}`,
+                `Vincente Ottavo ${idx * 2 + 2}`
+              )
+            )}
+          </div>
+          <div className="xl:col-span-3 space-y-6">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-indigo-400 px-1">
+              Semifinali (Bo3)
+            </div>
+            {renderSeriesNode(sfSeries[0], 'Semifinale 1', 'Vincente Quarto 1', 'Vincente Quarto 2')}
+            {renderSeriesNode(sfSeries[1], 'Semifinale 2', 'Vincente Quarto 3', 'Vincente Quarto 4')}
+          </div>
+          <div className="xl:col-span-3 space-y-4">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-400 px-1 flex items-center gap-1.5">
+              <Trophy className="w-3.5 h-3.5" />
+              Finale {b2Conf.label}
+            </div>
+            {renderSeriesNode(finalSeries, 'Finale Conference', 'Vincente SF 1', 'Vincente SF 2')}
+          </div>
         </div>
       ) : (
         <>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Eye, GraduationCap } from 'lucide-react';
+import { ArrowUpRight, Eye, GraduationCap, Send } from 'lucide-react';
 import { getEffectivePotential } from '../../engine/playerProgressionEngine';
 import { formatEuro } from '../../engine/ratings';
 import { Player } from '../../types';
@@ -25,6 +25,7 @@ interface RosterYouthTableProps {
   onSort: (key: RosterSortKey) => void;
   onCallUpYouth: () => void;
   onPromoteYouth: (playerId: string) => void;
+  onLoanYouth: (player: Player) => void;
   onOpenProfile: (playerId: string) => void;
 }
 
@@ -35,10 +36,11 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
   onSort,
   onCallUpYouth,
   onPromoteYouth,
+  onLoanYouth,
   onOpenProfile,
 }) => {
   return (
-    <div className="fm-card rounded-2xl overflow-hidden">
+    <div className="fm-card rounded-2xl overflow-clip">
       <div className="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
         <div className="text-xs font-bold text-emerald-300 flex items-center gap-2">
           <GraduationCap className="w-4 h-4" />
@@ -53,9 +55,9 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
           </button>
         )}
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto min-[1420px]:overflow-visible">
         <table className="w-full text-xs text-left">
-          <thead className="fm-table-head">
+          <thead className="fm-table-head sticky -top-6 z-10">
             <tr>
               <SortableTh label="Giocatore U19" sortKey="name" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} className="py-3 px-4" />
               <SortableTh label="Naz" sortKey="nationality" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} className="py-3 px-2" />
@@ -63,6 +65,11 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
               <SortableTh label="Età" sortKey="age" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} align="center" className="py-3 px-2" />
               <SortableTh label="OVR" sortKey="overall" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} align="center" className="py-3 px-2" />
               <SortableTh label="Cond." sortKey="condition" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} align="center" className="py-3 px-2" />
+              <th className="py-3 px-2 text-center">PG</th>
+              <th className="py-3 px-2 text-center">PTS</th>
+              <th className="py-3 px-2 text-center">REB</th>
+              <th className="py-3 px-2 text-center">AST</th>
+              <th className="py-3 px-2 text-center">PIR</th>
               <SortableTh label="Stipendio" sortKey="salary" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} className="py-3 px-3" />
               <th className="py-3 px-4 text-right">Azione</th>
             </tr>
@@ -70,7 +77,7 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
           <tbody className="divide-y divide-slate-800/60">
             {sortedYouth.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-500">
+                <td colSpan={13} className="py-8 text-center text-slate-500">
                   Tutti i giovani U19 sono già stati convocati in Prima Squadra.
                 </td>
               </tr>
@@ -119,6 +126,29 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
                   <td className="py-3 px-2 text-center text-emerald-400 font-semibold">
                     {p.condition}%
                   </td>
+                  <td className="py-3 px-2 text-center font-mono text-xs text-slate-300">
+                    {p.youthStats?.gamesPlayed ?? 0}
+                  </td>
+                  <td className="py-3 px-2 text-center font-mono text-xs font-bold text-orange-300">
+                    {p.youthStats && p.youthStats.gamesPlayed > 0
+                      ? (p.youthStats.points / p.youthStats.gamesPlayed).toFixed(1)
+                      : '—'}
+                  </td>
+                  <td className="py-3 px-2 text-center font-mono text-xs text-slate-300">
+                    {p.youthStats && p.youthStats.gamesPlayed > 0
+                      ? (p.youthStats.rebounds / p.youthStats.gamesPlayed).toFixed(1)
+                      : '—'}
+                  </td>
+                  <td className="py-3 px-2 text-center font-mono text-xs text-slate-300">
+                    {p.youthStats && p.youthStats.gamesPlayed > 0
+                      ? (p.youthStats.assists / p.youthStats.gamesPlayed).toFixed(1)
+                      : '—'}
+                  </td>
+                  <td className="py-3 px-2 text-center font-mono text-xs text-emerald-300">
+                    {p.youthStats && p.youthStats.gamesPlayed > 0
+                      ? (p.youthStats.pir / p.youthStats.gamesPlayed).toFixed(1)
+                      : '—'}
+                  </td>
                   <td className="py-3 px-3 text-slate-300">{formatEuro(p.salary)}</td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-2">
@@ -128,6 +158,14 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
                         className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={() => onLoanYouth(p)}
+                        title="Manda in prestito in categoria inferiore per farlo crescere"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold cursor-pointer transition-colors"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        Prestito
                       </button>
                       <button
                         onClick={() => onPromoteYouth(p.id)}

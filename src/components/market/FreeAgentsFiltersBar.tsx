@@ -1,8 +1,8 @@
 import React from 'react';
 import { RotateCcw, Search, ShieldCheck, Star } from 'lucide-react';
-import { LEAGUES } from '../../data/teams';
 import { getLocalFilterLabelForLeague } from '../../engine/ratings';
 import { LeagueId, Position } from '../../types';
+import { LeagueDropdown } from '../LeagueDropdown';
 
 export type AgeFilter = 'ALL' | 'U22' | '23_27' | '28_32' | '33_PLUS';
 export type LeagueOriginFilter = 'ALL' | 'MY_LEAGUE' | LeagueId | 'NCAA';
@@ -96,20 +96,18 @@ export const FreeAgentsFiltersBar: React.FC<FreeAgentsFiltersBarProps> = ({
         <option value="FOREIGN">Solo Stranieri</option>
       </select>
 
-      <select
+      <LeagueDropdown<LeagueOriginFilter>
+        size="sm"
         value={leagueFilter}
-        onChange={(e) => onLeagueChange(e.target.value as LeagueOriginFilter)}
-        className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
-      >
-        <option value="ALL">Provenienza: Tutte</option>
-        <option value="MY_LEAGUE">Solo {userLeagueShortName}</option>
-        {LEAGUES.map((lg) => (
-          <option key={lg.id} value={lg.id}>
-            Ex {lg.shortName} ({lg.name})
-          </option>
-        ))}
-        <option value="NCAA">NCAA / Esordienti</option>
-      </select>
+        onChange={onLeagueChange}
+        leagueLabelPrefix="Ex "
+        extraOptions={[
+          { value: 'ALL', label: 'Provenienza: Tutte' },
+          { value: 'MY_LEAGUE', label: `Solo ${userLeagueShortName}` },
+          { value: 'NCAA', label: 'NCAA / Esordienti', position: 'bottom' },
+        ]}
+        ariaLabel="Provenienza campionato"
+      />
 
       <select
         value={ageFilter}
@@ -140,10 +138,13 @@ export const FreeAgentsFiltersBar: React.FC<FreeAgentsFiltersBarProps> = ({
         onChange={(e) => onMaxSalaryChange(Number(e.target.value))}
         className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-orange-500"
       >
-        <option value={1500000}>Richiesta: Qualsiasi</option>
+        <option value={0}>Richiesta: Qualsiasi</option>
+        <option value={50000}>Max ~50k €</option>
+        <option value={100000}>Max ~100k €</option>
         <option value={150000}>Max ~150k €</option>
         <option value={250000}>Max ~250k €</option>
         <option value={400000}>Max ~400k €</option>
+        <option value={750000}>Max ~750k €</option>
       </select>
     </div>
 

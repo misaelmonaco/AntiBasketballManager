@@ -22,17 +22,24 @@ export function drawArrow(
   if (dist < 10) return;
 
   const angle = Math.atan2(y2 - y1, x2 - x1);
-  const shorten = 14;
+  // La punta si ferma prima della pedina (raggio 14,5) per restare visibile
+  const shorten = Math.min(19, dist * 0.45);
   const ex = x2 - Math.cos(angle) * shorten;
   const ey = y2 - Math.sin(angle) * shorten;
 
   ctx.save();
-  if (dashed) ctx.setLineDash([5, 4]);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
   ctx.lineTo(ex, ey);
+  if (dashed) {
+    // Bordo scuro: passaggi e tiro restano leggibili anche sul parquet chiaro
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.setLineDash([6, 4]);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
   ctx.stroke();
 
   ctx.setLineDash([]);
@@ -44,6 +51,64 @@ export function drawArrow(
   ctx.lineTo(ex - head * Math.cos(angle + Math.PI / 6), ey - head * Math.sin(angle + Math.PI / 6));
   ctx.closePath();
   ctx.fill();
+  ctx.restore();
+}
+
+/** Palleggio: linea a zig-zag, come sulle lavagne degli allenatori. */
+export function drawDribblePath(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  color: string
+): void {
+  const dist = Math.hypot(x2 - x1, y2 - y1);
+  if (dist < 34) {
+    drawArrow(ctx, x1, y1, x2, y2, color);
+    return;
+  }
+  const ux = (x2 - x1) / dist;
+  const uy = (y2 - y1) / dist;
+  const waveEnd = dist - 30;
+  const waves = Math.max(2, Math.round(waveEnd / 9));
+
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.2;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  for (let i = 1; i < waves; i++) {
+    const along = (waveEnd * i) / waves;
+    const side = i % 2 === 0 ? 5 : -5;
+    ctx.lineTo(x1 + ux * along - uy * side, y1 + uy * along + ux * side);
+  }
+  ctx.lineTo(x1 + ux * waveEnd, y1 + uy * waveEnd);
+  ctx.stroke();
+  ctx.restore();
+  drawArrow(ctx, x1 + ux * waveEnd, y1 + uy * waveEnd, x2, y2, color);
+}
+
+export function drawDefenderToken(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  label: string
+): void {
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+  ctx.strokeStyle = '#f87171';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(px, py, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#fecaca';
+  ctx.font = '800 9px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`X${label}`, px, py + 0.5);
   ctx.restore();
 }
 

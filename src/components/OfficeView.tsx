@@ -19,6 +19,7 @@ import {
 } from '../engine/ratings';
 import { formatItalianDate } from '../engine/calendarUtils';
 import { getNextUserEuroMatch } from '../engine/competitionsEngine';
+import { getNextUserNationalCupMatch } from '../engine/nationalCupEngine';
 import { computeStandings, getNextPlayoffGameTeams } from '../engine/seasonEngine';
 import {
   OfficeManagerConfidenceBar,
@@ -46,10 +47,14 @@ export const OfficeView: React.FC = () => {
   if (!career) return null;
 
   const userTeam = career.teams.find((t) => t.id === career.userTeamId)!;
+  const nextCup = getNextUserNationalCupMatch(career);
   const nextEuro = getNextUserEuroMatch(career);
+  const playCupFirst =
+    Boolean(nextCup) &&
+    (!nextEuro || (nextCup!.match.date ?? '') <= (nextEuro.match.date ?? ''));
   const validation = validateRoster6Plus6(
     userTeam.roster,
-    nextEuro ? 'EUR_REST' : userTeam.leagueId,
+    !playCupFirst && nextEuro ? 'EUR_REST' : userTeam.leagueId,
     userTeam.lbaRosterFormat
   );
   const wageBill = calculateWageBill(userTeam.roster);
@@ -65,7 +70,15 @@ export const OfficeView: React.FC = () => {
   let isHome = true;
   let matchLabel = `Giornata ${career.currentRound} • Regular Season`;
 
-  if (nextEuro) {
+  if (playCupFirst && nextCup) {
+    isHome = nextCup.match.homeTeamId === userTeam.id;
+    const oppId = isHome ? nextCup.match.awayTeamId : nextCup.match.homeTeamId;
+    nextOpponent = career.teams.find((t) => t.id === oppId) ?? null;
+    const dateLabel = nextCup.match.date
+      ? ` • ${formatItalianDate(nextCup.match.date)}`
+      : '';
+    matchLabel = `${nextCup.cupName} • ${nextCup.match.stage}${dateLabel}`;
+  } else if (nextEuro) {
     isHome = nextEuro.match.homeTeamId === userTeam.id;
     const oppId = isHome ? nextEuro.match.awayTeamId : nextEuro.match.homeTeamId;
     nextOpponent = career.teams.find((t) => t.id === oppId) ?? null;
@@ -83,6 +96,8 @@ export const OfficeView: React.FC = () => {
       isHome = g.homeTeamId === userTeam.id;
       const oppId = isHome ? g.awayTeamId : g.homeTeamId;
       nextOpponent = career.teams.find((t) => t.id === oppId) ?? null;
+    } else {
+      matchLabel = `Giornata ${career.currentRound} • Turno di Riposo (BYE)`;
     }
   } else if (career.phase === 'playoffs') {
     const series = career.playoffs.find(

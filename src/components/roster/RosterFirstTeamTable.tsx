@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ArrowDownLeft,
+  Clock,
   Eye,
   FileSignature,
   Tag,
@@ -10,9 +11,10 @@ import {
   getEffectivePotential,
   getPlayerCareerStage,
 } from '../../engine/playerProgressionEngine';
-import { formatEuro } from '../../engine/ratings';
+import { formatEuro, isContractExpiring } from '../../engine/ratings';
 import { Player, Position } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
+import { RowActionsMenu } from '../RowActionsMenu';
 import { SortableTh, SortDir } from '../SortableHeader';
 import { RosterSortKey } from './RosterYouthTable';
 
@@ -61,10 +63,11 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
   onConfirmCut,
 }) => {
   return (
-    <div className="fm-card rounded-2xl overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className="fm-card rounded-2xl overflow-clip">
+      {/* Su schermi larghi niente scroll interno: così l'intestazione resta agganciata alla pagina */}
+      <div className="overflow-x-auto min-[1360px]:overflow-visible">
         <table className="w-full text-xs text-left">
-          <thead className="fm-table-head">
+          <thead className="fm-table-head sticky -top-6 z-10">
             <tr>
               <SortableTh
                 label="Referto"
@@ -73,7 +76,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 sortDir={sortDir}
                 onSort={onSort}
                 align="center"
-                className="py-3 px-3"
+                className="py-2 px-3"
               />
               <SortableTh
                 label="Giocatore"
@@ -81,7 +84,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 activeKey={sortKey}
                 sortDir={sortDir}
                 onSort={onSort}
-                className="py-3 px-3"
+                className="py-2 px-3"
               />
               <SortableTh
                 label="Naz."
@@ -89,7 +92,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 activeKey={sortKey}
                 sortDir={sortDir}
                 onSort={onSort}
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="Ruolo"
@@ -97,7 +100,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 activeKey={sortKey}
                 sortDir={sortDir}
                 onSort={onSort}
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="Età"
@@ -106,7 +109,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 sortDir={sortDir}
                 onSort={onSort}
                 align="center"
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="OVR"
@@ -115,7 +118,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 sortDir={sortDir}
                 onSort={onSort}
                 align="center"
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="Cond."
@@ -124,7 +127,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 sortDir={sortDir}
                 onSort={onSort}
                 align="center"
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="Morale"
@@ -133,7 +136,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 sortDir={sortDir}
                 onSort={onSort}
                 align="center"
-                className="py-3 px-2"
+                className="py-2 px-2"
               />
               <SortableTh
                 label="Stipendio"
@@ -141,7 +144,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 activeKey={sortKey}
                 sortDir={sortDir}
                 onSort={onSort}
-                className="py-3 px-3"
+                className="py-2 px-3"
               />
               <SortableTh
                 label="Scadenza"
@@ -149,15 +152,16 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                 activeKey={sortKey}
                 sortDir={sortDir}
                 onSort={onSort}
-                className="py-3 px-3"
+                className="py-2 px-3"
               />
-              <th className="py-3 px-3 text-right">Azioni</th>
+              <th className="py-2 px-3 text-right">Azioni</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.06]">
             {players.map((p) => {
               const isActive = p.rosterSlot !== 'reserve';
               const expiryYear = seasonYear + p.contractYears;
+              const isExpiring = isContractExpiring(p);
               return (
                 <tr
                   key={p.id}
@@ -171,7 +175,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       : 'bg-black/25 opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <td className="py-3 px-3 text-center">
+                  <td className="py-2 px-3 text-center">
                     <input
                       type="checkbox"
                       checked={isActive}
@@ -182,34 +186,34 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       }
                     />
                   </td>
-                  <td className="py-3 px-3">
+                  <td className="py-2 px-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-slate-900 border border-white/10 font-mono text-[10.5px] font-bold text-slate-300 flex items-center justify-center shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-slate-900 border border-white/10 font-mono text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0">
                         #{p.jerseyNumber}
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
                             onClick={() => onOpenProfile(p.id)}
-                            className="font-bold text-slate-100 hover:text-orange-400 transition-colors text-left cursor-pointer"
+                            className="whitespace-nowrap font-bold text-slate-100 hover:text-orange-400 transition-colors text-left cursor-pointer"
                           >
                             {p.firstName} {p.lastName}
                           </button>
                           {p.onTransferList && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[9px] font-extrabold uppercase">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-extrabold uppercase">
                               Sul Mercato
                             </span>
                           )}
                           {p.loanedFromTeamName && (
                             <span
                               title={`In prestito da ${p.loanedFromTeamName}`}
-                              className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[9px] font-extrabold uppercase"
+                              className="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-extrabold uppercase"
                             >
                               Prestito
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
+                        <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5 whitespace-nowrap">
                           <span
                             className={
                               p.rosterSlot === 'starter'
@@ -218,7 +222,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                             }
                           >
                             {p.rosterSlot === 'starter'
-                              ? 'Quintetto Base'
+                              ? 'Titolare'
                               : p.rosterSlot === 'bench'
                               ? 'Panchina'
                               : 'Fuori Referto'}
@@ -232,7 +236,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-2">
+                  <td className="py-2 px-2">
                     <div className="flex items-center gap-1.5">
                       <CountryFlag nationality={p.nationality} size="sm" />
                       <FormationBadge
@@ -243,7 +247,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       />
                     </div>
                   </td>
-                  <td className="py-3 px-2">
+                  <td className="py-2 px-2">
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded-md border font-mono text-[11px] font-bold ${
                         POS_PILL_STYLE[p.primaryPosition]
@@ -253,8 +257,8 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       {p.secondaryPosition ? `/${p.secondaryPosition}` : ''}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-center font-mono text-slate-300">{p.age}</td>
-                  <td className="py-3 px-2 text-center">
+                  <td className="py-2 px-2 text-center font-mono text-slate-300">{p.age}</td>
+                  <td className="py-2 px-2 text-center">
                     {(() => {
                       const pot = getEffectivePotential(p);
                       const hasUpside = pot > p.overall;
@@ -273,7 +277,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                             {delta !== 0 && (
                               <span
                                 title={`Variazione OVR ultima stagione: ${delta > 0 ? `+${delta}` : delta}`}
-                                className={`font-mono text-[10px] font-black ${
+                                className={`font-mono text-[11px] font-black ${
                                   delta > 0 ? 'text-emerald-400' : 'text-rose-400'
                                 }`}
                               >
@@ -284,12 +288,12 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                           {hasUpside ? (
                             <span
                               title={`Potenziale stimato: ${pot} (${stage.label})`}
-                              className="font-mono text-[9.5px] font-bold text-sky-300 leading-none"
+                              className="font-mono text-[11px] font-bold text-sky-300 leading-none"
                             >
                               POT {pot}
                             </span>
                           ) : p.age >= 33 ? (
-                            <span className="font-mono text-[9px] font-bold text-rose-400/90 leading-none">
+                            <span className="font-mono text-[11px] font-bold text-rose-400/90 leading-none">
                               Calo
                             </span>
                           ) : null}
@@ -297,7 +301,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       );
                     })()}
                   </td>
-                  <td className="py-3 px-2 text-center">
+                  <td className="py-2 px-2 text-center">
                     <div className="inline-flex flex-col items-center gap-1 min-w-[44px]">
                       <span
                         className={`font-mono font-bold text-[11px] leading-none ${
@@ -324,7 +328,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 px-2 text-center">
+                  <td className="py-2 px-2 text-center">
                     <span
                       className={`font-mono font-bold ${
                         p.morale >= 70
@@ -337,57 +341,70 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                       {p.morale}
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-mono font-semibold text-slate-200">
+                  <td className="py-2 px-3 font-mono font-semibold text-slate-200">
                     {formatEuro(p.salary)}
                   </td>
-                  <td className="py-3 px-3 font-mono text-slate-400">Giu {expiryYear}</td>
-                  <td className="py-3 px-3 text-right">
+                  <td className="py-2 px-3 whitespace-nowrap">
+                    {isExpiring ? (
+                      <span
+                        title="Contratto in scadenza: senza rinnovo lascia il club a fine stagione"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-500/40 bg-amber-500/15 font-semibold text-amber-300"
+                      >
+                        <Clock className="w-3 h-3" />
+                        Giu {expiryYear}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">Giu {expiryYear}</span>
+                    )}
+                  </td>
+                  <td className="py-2 px-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
-                        onClick={() => onOpenProfile(p.id)}
-                        title="Dossier giocatore"
-                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </button>
-                      {p.age <= 19 && (
-                        <button
-                          onClick={() => onDemoteToYouth(p.id)}
-                          title="Rimanda nelle Giovanili U19"
-                          className="p-1.5 rounded-lg bg-slate-900 hover:bg-emerald-500/20 border border-white/10 text-slate-300 hover:text-emerald-300 transition-colors cursor-pointer"
-                        >
-                          <ArrowDownLeft className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      <button
-                        onClick={() => onToggleTransferList(p.id)}
-                        title={
-                          p.onTransferList
-                            ? 'Rimuovi dalla lista trasferimenti'
-                            : 'Metti sul mercato (attira offerte)'
-                        }
-                        className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
-                          p.onTransferList
-                            ? 'bg-amber-500/25 border-amber-500/50 text-amber-300'
-                            : 'bg-slate-900 hover:bg-amber-500/20 border-white/10 text-slate-300 hover:text-amber-300'
+                        type="button"
+                        onClick={() => onRenewPlayer(p)}
+                        aria-label={`Rinnova ${p.firstName} ${p.lastName}`}
+                        title="Rinnova contratto"
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-semibold transition-colors cursor-pointer ${
+                          isExpiring
+                            ? 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-500/40 text-amber-200'
+                            : 'bg-slate-800 hover:bg-slate-700 border-transparent text-slate-300'
                         }`}
                       >
-                        <Tag className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => onRenewPlayer(p)}
-                        title="Rinnova contratto"
-                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-orange-500/20 border border-white/10 text-slate-300 hover:text-orange-300 transition-colors cursor-pointer"
-                      >
                         <FileSignature className="w-3.5 h-3.5" />
+                        <span className="hidden min-[1420px]:inline">Rinnova</span>
                       </button>
-                      <button
-                        onClick={() => onConfirmCut(p)}
-                        title="Taglia giocatore (con buonuscita)"
-                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-red-950/70 border border-white/10 hover:border-red-500/40 text-slate-400 hover:text-red-300 transition-colors cursor-pointer"
-                      >
-                        <UserX className="w-3.5 h-3.5" />
-                      </button>
+                      <RowActionsMenu
+                        label={`Altre azioni per ${p.firstName} ${p.lastName}`}
+                        actions={[
+                          {
+                            label: 'Apri dossier',
+                            icon: <Eye className="w-3.5 h-3.5" />,
+                            onSelect: () => onOpenProfile(p.id),
+                          },
+                          {
+                            label: p.onTransferList ? 'Togli dal mercato' : 'Metti sul mercato',
+                            icon: <Tag className="w-3.5 h-3.5" />,
+                            onSelect: () => onToggleTransferList(p.id),
+                          },
+                          ...(p.age <= 19
+                            ? [
+                                {
+                                  label: 'Rimanda in U19',
+                                  icon: <ArrowDownLeft className="w-3.5 h-3.5" />,
+                                  onSelect: () => onDemoteToYouth(p.id),
+                                },
+                              ]
+                            : []),
+                          {
+                            label: 'Taglia giocatore…',
+                            icon: <UserX className="w-3.5 h-3.5" />,
+                            onSelect: () => onConfirmCut(p),
+                            danger: true,
+                            disabled: Boolean(p.loanedFromTeamId),
+                            hint: 'In prestito: rientra a fine stagione',
+                          },
+                        ]}
+                      />
                     </div>
                   </td>
                 </tr>

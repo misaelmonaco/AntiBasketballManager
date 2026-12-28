@@ -2,7 +2,6 @@ import { getLeagueConfig } from '../data/teams';
 import {
   CareerSave,
   CoppaItaliaState,
-  CupMatch,
   EuroCompetitionState,
   EuroKnockoutMatch,
   EuroMatch,
@@ -11,14 +10,19 @@ import {
   GameSummaryBox,
   MatchState,
   NewsItem,
-  ScheduledGame,
   Team,
 } from '../types';
-import { getEuroMatchDate, getEuroPostseasonDate, getRoundDate } from './calendarUtils';
+import {
+  getEuroMatchDate,
+  getEuroPostseasonDate,
+  getNationalCupWeekDates,
+  getRoundDate,
+  shiftDatePastCupWeek,
+} from './calendarUtils';
 import { simulateFullMatch } from './matchSimulator';
 import { autoBalanceRotationMinutes, autoFixRosterLineup } from './ratings';
-import { applyMatchStatsToTeams, computeStandings } from './seasonEngine';
-import { buildGameSummaryBox } from '../store/storeHelpers';
+import { applyMatchStatsToTeams } from './seasonEngine';
+import { buildGameSummaryBox } from './gameSummary';
 
 export function getUserLeagueTotalRounds(teams: Team[], userTeamId: string): number {
   const userTeam = teams.find((t) => t.id === userTeamId);
@@ -390,8 +394,11 @@ function makeKoMatch(
 
 export function createInitialEuroCompetitions(
   teams: Team[],
-  seasonYear = 2026
+  seasonYear = 2026,
+  blockedCupWeekStartMonday?: string
 ): Record<EuropeanCupId, EuroCompetitionState> {
+  const effectiveCupBreakMonday =
+    blockedCupWeekStartMonday ?? getNationalCupWeekDates(seasonYear, 30).cupWeekStart;
   const elTagged = teams.filter((t) => t.euroCup === 'EL');
   const elTeams =
     elTagged.length >= 20
@@ -431,11 +438,18 @@ export function createInitialEuroCompetitions(
     groups[gIdx].push(team);
   });
 
-  const elMatches = buildRoundRobinSchedule(elTeams, 'EL', seasonYear, 'el');
-  const ecMatchesA = buildRoundRobinSchedule(groupA, 'EC', seasonYear, 'ec_a', 'A');
-  const ecMatchesB = buildRoundRobinSchedule(groupB, 'EC', seasonYear, 'ec_b', 'B');
-  const ecMatchesC = buildRoundRobinSchedule(groupC, 'EC', seasonYear, 'ec_c', 'C');
-  const ecMatchesD = buildRoundRobinSchedule(groupD, 'EC', seasonYear, 'ec_d', 'D');
+  const shiftMatches = (list: EuroMatch[]) =>
+    list.map((m) =>
+      m.date
+        ? { ...m, date: shiftDatePastCupWeek(m.date, effectiveCupBreakMonday) }
+        : m
+    );
+
+  const elMatches = shiftMatches(buildRoundRobinSchedule(elTeams, 'EL', seasonYear, 'el'));
+  const ecMatchesA = shiftMatches(buildRoundRobinSchedule(groupA, 'EC', seasonYear, 'ec_a', 'A'));
+  const ecMatchesB = shiftMatches(buildRoundRobinSchedule(groupB, 'EC', seasonYear, 'ec_b', 'B'));
+  const ecMatchesC = shiftMatches(buildRoundRobinSchedule(groupC, 'EC', seasonYear, 'ec_c', 'C'));
+  const ecMatchesD = shiftMatches(buildRoundRobinSchedule(groupD, 'EC', seasonYear, 'ec_d', 'D'));
 
   return {
     EL: {
@@ -444,6 +458,7 @@ export function createInitialEuroCompetitions(
       roundsPlayed: 0,
       totalRounds: elTeams.length >= 2 ? (elTeams.length - 1) * 2 : 0,
       phase: 'regular',
+      cupBreakMonday: effectiveCupBreakMonday,
       standings: sortEuroStandings(elTeams.map(createInitialStandingRow)),
       matches: elMatches,
       knockout: [],
@@ -454,6 +469,7 @@ export function createInitialEuroCompetitions(
       roundsPlayed: 0,
       totalRounds: groupA.length >= 2 ? (groupA.length - 1) * 2 : 0,
       phase: 'regular',
+      cupBreakMonday: effectiveCupBreakMonday,
       standings: sortEuroStandings(ecTeams.map(createInitialStandingRow)),
       groupAIds: groupA.map((t) => t.id),
       groupBIds: groupB.map((t) => t.id),
@@ -531,7 +547,10 @@ function resolveEuroLeaguePostseasonStep(
 
   // 1. Play-In (7 vs 8, 9 vs 10 -> perdente 7-8 vs vincente 9-10)
   if (!ko.some((m) => m.id === 'el_pi_1')) {
-    const piDate = getEuroPostseasonDate(seasonYear, 'EL', 0);
+    const piDate = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EL', 0),
+      comp.cupBreakMonday
+    );
     const r1 = simKnockoutSeries(
       makeKoMatch('el_pi_1', 'Play-In', 'Play-In 7ª vs 8ª', 1, st[6], st[7], piDate),
       teamMap,
@@ -569,7 +588,10 @@ function resolveEuroLeaguePostseasonStep(
 
   // 2. Quarti di Finale (Bo5)
   if (!ko.some((m) => m.id === 'el_qf_1')) {
-    const qfDate = getEuroPostseasonDate(seasonYear, 'EL', 1);
+    const qfDate = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EL', 1),
+      comp.cupBreakMonday
+    );
     const seed7 = byId.get(ko.find((m) => m.id === 'el_pi_1')!.winnerId!) ?? st[6];
     const seed8 = byId.get(ko.find((m) => m.id === 'el_pi_3')!.winnerId!) ?? st[7];
     const resList = [
@@ -590,7 +612,10 @@ function resolveEuroLeaguePostseasonStep(
 
   // 3. Final Four (Semifinali + Finale)
   if (!ko.some((m) => m.id === 'el_final')) {
-    const f4Date = getEuroPostseasonDate(seasonYear, 'EL', 2);
+    const f4Date = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EL', 2),
+      comp.cupBreakMonday
+    );
     const q1w = byId.get(ko.find((m) => m.id === 'el_qf_1')!.winnerId!)!;
     const q2w = byId.get(ko.find((m) => m.id === 'el_qf_2')!.winnerId!)!;
     const q3w = byId.get(ko.find((m) => m.id === 'el_qf_3')!.winnerId!)!;
@@ -671,7 +696,10 @@ function resolveEuroCupPostseasonStep(
 
   // 1. Ottavi di Finale (16 squadre: Top 4 di ciascuno dei 4 gironi)
   if (!ko.some((m) => m.id === 'ec_r16_1')) {
-    const d = getEuroPostseasonDate(seasonYear, 'EC', 0);
+    const d = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EC', 0),
+      comp.cupBreakMonday
+    );
     const resList = [
       simKnockoutSeries(makeKoMatch('ec_r16_1', 'Ottavi', 'Ottavo 1 (1ªA vs 4ªB)', 1, stA[0], stB[3], d), teamMap, d),
       simKnockoutSeries(makeKoMatch('ec_r16_2', 'Ottavi', 'Ottavo 2 (2ªC vs 3ªD)', 1, stC[1], stD[2], d), teamMap, d),
@@ -694,7 +722,10 @@ function resolveEuroCupPostseasonStep(
 
   // 2. Quarti di Finale (8 vincenti degli Ottavi)
   if (!ko.some((m) => m.id === 'ec_qf_1')) {
-    const d = getEuroPostseasonDate(seasonYear, 'EC', 1);
+    const d = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EC', 1),
+      comp.cupBreakMonday
+    );
     const w = (id: string) => byId.get(ko.find((m) => m.id === id)!.winnerId!)!;
     const resList = [
       simKnockoutSeries(makeKoMatch('ec_qf_1', 'Quarti', 'Quarto 1', 1, w('ec_r16_1'), w('ec_r16_2'), d), teamMap, d),
@@ -714,7 +745,10 @@ function resolveEuroCupPostseasonStep(
 
   // 3. Semifinali (Bo3)
   if (!ko.some((m) => m.id === 'ec_sf_1')) {
-    const d = getEuroPostseasonDate(seasonYear, 'EC', 2);
+    const d = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EC', 2),
+      comp.cupBreakMonday
+    );
     const q1w = byId.get(ko.find((m) => m.id === 'ec_qf_1')!.winnerId!)!;
     const q2w = byId.get(ko.find((m) => m.id === 'ec_qf_2')!.winnerId!)!;
     const q3w = byId.get(ko.find((m) => m.id === 'ec_qf_3')!.winnerId!)!;
@@ -741,7 +775,10 @@ function resolveEuroCupPostseasonStep(
 
   // 4. Finale (Bo3)
   if (!ko.some((m) => m.id === 'ec_final')) {
-    const d = getEuroPostseasonDate(seasonYear, 'EC', 3);
+    const d = shiftDatePastCupWeek(
+      getEuroPostseasonDate(seasonYear, 'EC', 3),
+      comp.cupBreakMonday
+    );
     const sf1w = byId.get(ko.find((m) => m.id === 'ec_sf_1')!.winnerId!)!;
     const sf2w = byId.get(ko.find((m) => m.id === 'ec_sf_2')!.winnerId!)!;
     const fin = simKnockoutSeries(
@@ -865,6 +902,7 @@ export function simulateEuroMatchesForDate(
   teams: Team[];
   news: NewsItem[];
   matchesPlayedCount: number;
+  matchStates: MatchState[];
 } {
   const teamMap = new Map(teams.map((t) => [t.id, t]));
   const base =
@@ -893,7 +931,13 @@ export function simulateEuroMatchesForDate(
       : !ko.some((m) => m.id === 'el_qf_1')
       ? 1
       : 2;
-    if (targetDate >= getEuroPostseasonDate(seasonYear, 'EL', nextStepIdx)) {
+    if (
+      targetDate >=
+      shiftDatePastCupWeek(
+        getEuroPostseasonDate(seasonYear, 'EL', nextStepIdx),
+        nextEL.cupBreakMonday
+      )
+    ) {
       const po = resolveEuroLeaguePostseasonStep(nextEL, teamMap, seasonYear);
       nextEL = po.comp;
       allMatchStates.push(...po.matchStates);
@@ -919,7 +963,13 @@ export function simulateEuroMatchesForDate(
       : !ko.some((m) => m.id === 'ec_sf_1')
       ? 2
       : 3;
-    if (targetDate >= getEuroPostseasonDate(seasonYear, 'EC', nextStepIdx)) {
+    if (
+      targetDate >=
+      shiftDatePastCupWeek(
+        getEuroPostseasonDate(seasonYear, 'EC', nextStepIdx),
+        nextEC.cupBreakMonday
+      )
+    ) {
       const po = resolveEuroCupPostseasonStep(nextEC, teamMap, seasonYear);
       nextEC = po.comp;
       allMatchStates.push(...po.matchStates);
@@ -934,6 +984,7 @@ export function simulateEuroMatchesForDate(
     teams: nextTeams,
     news,
     matchesPlayedCount,
+    matchStates: allMatchStates,
   };
 }
 
@@ -1198,149 +1249,5 @@ export function createInitialCoppaItalia(seasonYear: number): CoppaItaliaState {
     started: false,
     finished: false,
     matches: [],
-  };
-}
-
-function simSingleCupMatch(
-  match: CupMatch,
-  teamMap: Map<string, Team>
-): CupMatch {
-  const h = teamMap.get(match.homeTeamId);
-  const a = teamMap.get(match.awayTeamId);
-  const res = simEuroFullGame(match.id, 16, h, a, true);
-
-  return {
-    ...match,
-    played: true,
-    homeScore: res.homeScore,
-    awayScore: res.awayScore,
-    winnerId: res.homeWon ? match.homeTeamId : match.awayTeamId,
-  };
-}
-
-export function advanceCoppaItaliaIfReady(
-  coppaItalia: CoppaItaliaState,
-  teams: Team[],
-  schedule: ScheduledGame[],
-  currentRound: number
-): { coppaItalia: CoppaItaliaState; news?: NewsItem } {
-  if (coppaItalia.finished || currentRound < 16) {
-    return { coppaItalia };
-  }
-
-  const lbaTeams = teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === 'ITA_LBA');
-  const lbaSchedule = schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === 'ITA_LBA');
-  const standings = computeStandings(lbaTeams, lbaSchedule);
-  const top8 = standings.slice(0, 8);
-  if (top8.length < 8) return { coppaItalia };
-
-  const teamMap = new Map(lbaTeams.map((t) => [t.id, t]));
-  const pairs: [number, number][] = [
-    [0, 7],
-    [3, 4],
-    [1, 6],
-    [2, 5],
-  ];
-
-  const qfMatches: CupMatch[] = pairs.map(([hi, lo], idx) =>
-    simSingleCupMatch(
-      {
-        id: `ci_qf_${idx + 1}`,
-        stage: 'Quarti',
-        homeTeamId: top8[hi].teamId,
-        homeTeamName: top8[hi].teamName,
-        homeShort: top8[hi].shortName,
-        awayTeamId: top8[lo].teamId,
-        awayTeamName: top8[lo].teamName,
-        awayShort: top8[lo].shortName,
-        played: false,
-      },
-      teamMap
-    )
-  );
-
-  const getWinnerInfo = (id: string) => {
-    const t = teamMap.get(id);
-    return {
-      id,
-      name: t?.name ?? 'Club',
-      short: t?.shortName ?? 'CLB',
-    };
-  };
-
-  const sf1A = getWinnerInfo(qfMatches[0].winnerId!);
-  const sf1B = getWinnerInfo(qfMatches[1].winnerId!);
-  const sf2A = getWinnerInfo(qfMatches[2].winnerId!);
-  const sf2B = getWinnerInfo(qfMatches[3].winnerId!);
-
-  const sfMatches: CupMatch[] = [
-    simSingleCupMatch(
-      {
-        id: 'ci_sf_1',
-        stage: 'Semifinali',
-        homeTeamId: sf1A.id,
-        homeTeamName: sf1A.name,
-        homeShort: sf1A.short,
-        awayTeamId: sf1B.id,
-        awayTeamName: sf1B.name,
-        awayShort: sf1B.short,
-        played: false,
-      },
-      teamMap
-    ),
-    simSingleCupMatch(
-      {
-        id: 'ci_sf_2',
-        stage: 'Semifinali',
-        homeTeamId: sf2A.id,
-        homeTeamName: sf2A.name,
-        homeShort: sf2A.short,
-        awayTeamId: sf2B.id,
-        awayTeamName: sf2B.name,
-        awayShort: sf2B.short,
-        played: false,
-      },
-      teamMap
-    ),
-  ];
-
-  const finA = getWinnerInfo(sfMatches[0].winnerId!);
-  const finB = getWinnerInfo(sfMatches[1].winnerId!);
-
-  const finalMatch = simSingleCupMatch(
-    {
-      id: 'ci_final',
-      stage: 'Finale',
-      homeTeamId: finA.id,
-      homeTeamName: finA.name,
-      homeShort: finA.short,
-      awayTeamId: finB.id,
-      awayTeamName: finB.name,
-      awayShort: finB.short,
-      played: false,
-    },
-    teamMap
-  );
-
-  const winner = getWinnerInfo(finalMatch.winnerId!);
-
-  return {
-    coppaItalia: {
-      ...coppaItalia,
-      started: true,
-      finished: true,
-      matches: [...qfMatches, ...sfMatches, finalMatch],
-      winnerId: winner.id,
-      winnerName: winner.name,
-    },
-    news: {
-      id: `news_coppa_${coppaItalia.seasonYear}_${Date.now()}`,
-      round: currentRound,
-      category: 'Lega',
-      title: `Final Eight Coppa Italia: trionfa ${winner.name}!`,
-      body: `${winner.name} conquista la Coppa Italia battendo in finale ${
-        winner.id === finA.id ? finB.name : finA.name
-      } (${finalMatch.homeScore}-${finalMatch.awayScore}).`,
-    },
   };
 }

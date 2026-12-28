@@ -79,7 +79,7 @@ export const RosterStatsTable: React.FC<{
   }, [roster, sortKey, sortDir]);
 
   return (
-    <div className="fm-card rounded-2xl overflow-hidden">
+    <div className="fm-card rounded-2xl overflow-clip">
       <div className="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex items-center justify-between">
         <div className="text-xs font-bold text-orange-300 flex items-center gap-2">
           <BarChart3 className="w-4 h-4" />
@@ -89,9 +89,9 @@ export const RosterStatsTable: React.FC<{
           Clicca sulle intestazioni per ordinare qualsiasi colonna
         </span>
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto min-[1600px]:overflow-visible">
         <table className="w-full text-xs text-left">
-          <thead className="fm-table-head">
+          <thead className="fm-table-head sticky -top-6 z-10">
             <tr>
               <SortableTh label="Giocatore" sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-3 px-3" />
               <SortableTh label="Ruolo" sortKey="position" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-3 px-2" />

@@ -4,7 +4,10 @@ import {
   EuroCompetitionState,
   EuropeanCupId,
   FacilityUpgradeKey,
+  IncomingTradeProposal,
   LeagueId,
+  NationalCupId,
+  NationalCupState,
   ScoutAttributeSearchAssignment,
   ScoutingAssignment,
   SeasonAwardRecord,
@@ -13,7 +16,13 @@ import {
   TransferOffer,
 } from './club';
 import { FriendlyMatch, PlayoffSeries, ScheduledGame } from './match';
-import { ContractRole, Nationality, Player, Position } from './player';
+import {
+  ContractOptionType,
+  ContractRole,
+  Nationality,
+  Player,
+  Position,
+} from './player';
 import { CustomPlay } from './tactics';
 
 export type NewsCategory = 'Mercato' | 'Risultati' | 'Lega' | 'Infortunio';
@@ -85,6 +94,48 @@ export interface CoachSkillNodeDef {
   unit: '%' | 'slot' | 'pts' | 'weeks';
 }
 
+export type CoachCareerStintOutcome =
+  | 'in_corso'
+  | 'confermato'
+  | 'promosso'
+  | 'retrocesso'
+  | 'esonerato'
+  | 'cambio_club'
+  | 'dimissioni';
+
+export type CoachMatchCompetition =
+  | 'regular'
+  | 'playoff'
+  | 'national_cup'
+  | 'euro_cup';
+
+export interface CoachCompRecord {
+  wins: number;
+  losses: number;
+}
+
+export interface CoachCareerStint {
+  id: string;
+  teamId: string;
+  teamName: string;
+  teamShort: string;
+  primaryColor: string;
+  leagueId: LeagueId;
+  leagueName: string;
+  seasonLabel: string;
+  seasonYear: number;
+  wins: number;
+  losses: number;
+  regularRecord?: CoachCompRecord;
+  playoffRecord?: CoachCompRecord;
+  nationalCupRecord?: CoachCompRecord;
+  euroCupRecord?: CoachCompRecord;
+  euroCupName?: string;
+  finalRank?: number;
+  trophies: string[];
+  outcome: CoachCareerStintOutcome;
+}
+
 export interface ManagerProfile {
   firstName: string;
   lastName: string;
@@ -108,6 +159,7 @@ export interface ManagerProfile {
   careerLosses?: number;
   trophiesWon?: number;
   personalPlaybook?: CustomPlay[];
+  careerHistory?: CoachCareerStint[];
 }
 
 export type BoardObjective =
@@ -264,6 +316,9 @@ export interface PendingFreeAgentOffer {
   promisedRole: ContractRole;
   signingBonus: number;
   sixMonthExitClause?: boolean;
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
   userInterestScore: number; // 0-100
   minRequiredScore: number;
   daysRemaining: number;
@@ -291,6 +346,42 @@ export interface FreeAgentDecisionOutcome {
   summary: string;
 }
 
+export interface YouthLeagueStandingRow {
+  teamId: string;
+  teamName: string;
+  shortName: string;
+  leagueId: LeagueId;
+  played: number;
+  wins: number;
+  losses: number;
+  pointsFor: number;
+  pointsAgainst: number;
+}
+
+export interface YouthLeagueMatchResult {
+  id: string;
+  round: number;
+  date: string;
+  homeTeamId: string;
+  homeShort: string;
+  awayTeamId: string;
+  awayShort: string;
+  homeScore: number;
+  awayScore: number;
+  mvpName: string;
+  mvpPir: number;
+}
+
+export interface YouthLeagueState {
+  seasonYear: number;
+  leagueName: string;
+  roundsPlayed: number;
+  totalRounds: number;
+  lastSimulatedDate?: string;
+  standings: YouthLeagueStandingRow[];
+  recentMatches: YouthLeagueMatchResult[];
+}
+
 export interface CareerSave {
   version: number;
   slotId: string;
@@ -301,6 +392,10 @@ export interface CareerSave {
   allowFiring?: boolean;
   /** True se la carriera è in modalità solo simulazione / osservatore (nessuna squadra gestita dall'utente) */
   observerMode?: boolean;
+  /** True se il coach si è dimesso ed è attualmente svincolato in modalità osservatore */
+  unemployedCoach?: boolean;
+  /** Cooldown candidature per club: teamId -> data ISO YYYY-MM-DD fino alla quale non ci si può ricandidare */
+  jobApplicationCooldowns?: Record<string, string>;
   boardObjective?: BoardObjective;
   boardConfidence?: number; // 0-100
   userTeamId: string;
@@ -319,13 +414,17 @@ export interface CareerSave {
   scoutAttributeSearches?: ScoutAttributeSearchAssignment[];
   lastDilemmaRound?: number;
   incomingOffers: TransferOffer[];
+  incomingTradeProposals?: IncomingTradeProposal[];
+  tradeDeadlineHandledSeasonYear?: number;
   pendingFreeAgentOffers?: PendingFreeAgentOffer[];
   recentFreeAgentOutcomes?: FreeAgentDecisionOutcome[];
+  youthLeague?: YouthLeagueState;
   schedule: ScheduledGame[];
   friendlies?: FriendlyMatch[];
   playoffs: PlayoffSeries[];
   lbaPlayout?: PlayoffSeries;
   coppaItalia?: CoppaItaliaState;
+  nationalCups?: Partial<Record<NationalCupId, NationalCupState>>;
   euroLeagues?: Record<EuropeanCupId, EuroCompetitionState>;
   news: NewsItem[];
   messages?: InboxMessage[];

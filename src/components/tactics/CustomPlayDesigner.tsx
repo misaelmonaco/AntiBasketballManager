@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Play, RotateCcw, Square } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { FlipVertical2, Play, Redo2, RotateCcw, Shield, Square, Undo2 } from 'lucide-react';
 import {
   CustomPlay,
   CustomPlayFrequency,
@@ -18,12 +18,19 @@ import {
   getEffectivePasses,
   getEffectiveScreens,
   getEffectiveSteps,
+  mirrorCustomPlay,
   syncCustomPlayFields,
 } from '../../engine/customPlayEngine';
 import { CustomPlayCanvas } from './CustomPlayCanvas';
 import { CustomPlayActionsPanel } from './CustomPlayActionsPanel';
 import { CustomPlayLibrarySidebar } from './CustomPlayLibrarySidebar';
 import { CustomPlayTimelineBar } from './CustomPlayTimelineBar';
+import { BoardTheme } from './halfCourtRenderer';
+import { usePlayHistory } from './usePlayHistory';
+
+const PREVIEW_SPEEDS = [0.5, 1, 1.5];
+const TOOL_BUTTON =
+  'inline-flex items-center justify-center gap-1.5 h-8 px-2.5 rounded-lg bg-slate-900 border border-white/10 text-[11px] font-bold text-slate-300 hover:text-white hover:border-white/25 disabled:opacity-35 disabled:pointer-events-none cursor-pointer transition-colors';
 
 interface CustomPlayDesignerProps {
   customPlays: CustomPlay[];
@@ -36,8 +43,15 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
 }) => {
   const [selectedId, setSelectedId] = useState<string>(customPlays[0]?.id ?? '');
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
-  const [theme, setTheme] = useState<'parquet' | 'tactical'>('parquet');
+  const [theme, setTheme] = useState<BoardTheme>('parquet');
   const [previewing, setPreviewing] = useState<boolean>(false);
+  const [previewSpeed, setPreviewSpeed] = useState<number>(1);
+  const [showDefenders, setShowDefenders] = useState<boolean>(false);
+  const savePlays = useCallback(
+    (plays: CustomPlay[]) => onUpdateTactics({ customPlays: plays }),
+    [onUpdateTactics]
+  );
+  const { commit, undo, redo, canUndo, canRedo } = usePlayHistory(customPlays, savePlays);
 
   const activePlay =
     customPlays.find((p) => p.id === selectedId) ?? customPlays[0] ?? null;
@@ -62,15 +76,16 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
     [activePlay]
   );
 
-  const updatePlay = (updated: CustomPlay) => {
-    onUpdateTactics({
-      customPlays: customPlays.map((p) => (p.id === updated.id ? updated : p)),
-    });
+  const updatePlay = (updated: CustomPlay, mergeKey?: string) => {
+    commit(
+      customPlays.map((p) => (p.id === updated.id ? updated : p)),
+      mergeKey
+    );
   };
 
   const handleAddTemplate = (key: PlayTemplateKey) => {
     const newPlay = createCustomPlayFromTemplate(key);
-    onUpdateTactics({ customPlays: [...customPlays, newPlay] });
+    commit([...customPlays, newPlay]);
     setSelectedId(newPlay.id);
     setActiveStepIdx(0);
     setPreviewing(false);
@@ -82,7 +97,7 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
       id: `cplay_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
       name: `${play.name} (Copia)`.slice(0, 36),
     };
-    onUpdateTactics({ customPlays: [...customPlays, copy] });
+    commit([...customPlays, copy]);
     setSelectedId(copy.id);
     setActiveStepIdx(0);
     setPreviewing(false);
@@ -90,7 +105,7 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
 
   const handleDelete = (id: string) => {
     const next = customPlays.filter((p) => p.id !== id);
-    onUpdateTactics({ customPlays: next });
+    commit(next);
     if (selectedId === id) {
       setSelectedId(next[0]?.id ?? '');
       setActiveStepIdx(0);
@@ -99,7 +114,7 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
 
   const handleImportPlays = (imported: CustomPlay[]) => {
     const merged = [...customPlays, ...imported];
-    onUpdateTactics({ customPlays: merged });
+    commit(merged);
     setSelectedId(imported[0].id);
     setActiveStepIdx(0);
     setPreviewing(false);
@@ -283,7 +298,7 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
       />
 
       {/* Colonna Destra: Lavagna Interattiva */}
-      <div className="xl:col-span-8 fm-card rounded-2xl p-5 space-y-4">
+      <div className="xl:col-span-9 fm-card rounded-2xl p-5 space-y-4">
         {!activePlay || !analysis ? (
           <div className="h-full flex flex-col items-center justify-center py-16 text-center space-y-3">
             <p className="text-sm text-slate-300 font-semibold">
@@ -316,8 +331,9 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
                   value={activePlay.name}
                   maxLength={36}
                   onChange={(e) =>
-                    updatePlay({ ...activePlay, name: e.target.value })
+                    updatePlay({ ...activePlay, name: e.target.value }, `name:${activePlay.id}`)
                   }
+                  aria-label="Nome dello schema"
                   className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-extrabold text-white focus:outline-none focus:border-orange-500 flex-1 max-w-xs"
                 />
                 <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 cursor-pointer">
@@ -334,27 +350,6 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => setTheme('parquet')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                      theme === 'parquet' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
-                    }`}
-                  >
-                    Parquet
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTheme('tactical')}
-                    className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
-                      theme === 'tactical' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
-                    }`}
-                  >
-                    Lavagna
-                  </button>
-                </div>
-
                 <button
                   type="button"
                   onClick={handleResetPlayToBlank}
@@ -490,20 +485,107 @@ export const CustomPlayDesigner: React.FC<CustomPlayDesignerProps> = ({
             {/* Area Disegno: Canvas + Controlli della Fase */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               <div className="lg:col-span-7 flex flex-col items-center gap-2">
+                <div className="w-full max-w-[620px] flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    className={TOOL_BUTTON}
+                    onClick={undo}
+                    disabled={!canUndo}
+                    title="Annulla (Ctrl+Z)"
+                    aria-label="Annulla"
+                  >
+                    <Undo2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    className={TOOL_BUTTON}
+                    onClick={redo}
+                    disabled={!canRedo}
+                    title="Ripeti (Ctrl+Y)"
+                    aria-label="Ripeti"
+                  >
+                    <Redo2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    className={TOOL_BUTTON}
+                    onClick={() => updatePlay(mirrorCustomPlay(activePlay))}
+                    title="Specchia lo schema sull'altro lato del campo"
+                    aria-label="Specchia lo schema"
+                  >
+                    <FlipVertical2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    className={`${TOOL_BUTTON} ${
+                      showDefenders ? '!border-rose-400/60 !text-rose-300 !bg-rose-500/15' : ''
+                    }`}
+                    onClick={() => setShowDefenders((v) => !v)}
+                    aria-pressed={showDefenders}
+                    title="Mostra una difesa a uomo indicativa"
+                  >
+                    <Shield className="w-3.5 h-3.5" />
+                    Difesa
+                  </button>
+                  <div className="ml-auto flex items-center gap-1.5">
+                    <div
+                      className="flex items-center h-8 bg-slate-900 p-0.5 rounded-lg border border-white/10"
+                      role="group"
+                      aria-label="Velocità anteprima"
+                    >
+                      {PREVIEW_SPEEDS.map((sp) => (
+                        <button
+                          key={sp}
+                          type="button"
+                          onClick={() => setPreviewSpeed(sp)}
+                          aria-pressed={previewSpeed === sp}
+                          className={`h-full px-2 rounded-md text-[11px] font-bold cursor-pointer ${
+                            previewSpeed === sp
+                              ? 'bg-slate-700 text-white'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          {String(sp).replace('.', ',')}×
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-slate-800">
+                      <button
+                        type="button"
+                        onClick={() => setTheme('parquet')}
+                        className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                          theme === 'parquet' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
+                        }`}
+                      >
+                        Parquet
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme('tactical')}
+                        className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
+                          theme === 'tactical' ? 'bg-orange-500 text-slate-950' : 'text-slate-400'
+                        }`}
+                      >
+                        Lavagna
+                      </button>
+                    </div>
+                  </div>
+                </div>
                 <CustomPlayCanvas
                   play={activePlay}
                   stepIndex={safeStepIdx}
                   theme={theme}
                   previewing={previewing}
+                  previewSpeed={previewSpeed}
+                  showDefenders={showDefenders}
                   onChangePosition={handlePositionChange}
                 />
                 <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] text-slate-400">
-                  <span>Trascina i ruoli (1–5) sul campo</span>
-                  <span>•</span>
-                  <span className="text-amber-300 font-bold">T = Blocco</span>
-                  <span>•</span>
-                  <span className="text-yellow-300 font-bold">---▶ Passaggio (#1, #2...)</span>
-                  <span>•</span>
+                  <span>Trascina i ruoli (1–5)</span>
+                  <span className="text-sky-300 font-bold">→ Taglio</span>
+                  <span className="text-sky-300 font-bold">⌇ Palleggio</span>
+                  <span className="text-yellow-300 font-bold">⇢ Passaggio</span>
+                  <span className="text-amber-300 font-bold">⊤ Blocco</span>
                   <span className="text-emerald-400 font-bold">◯ Tiro finale</span>
                 </div>
               </div>

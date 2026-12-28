@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { formatItalianDate, getMarketOpenDate } from '../engine/calendarUtils';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
 import {
-  getAttributeEstimate,
-  getSalaryEstimate,
-} from '../engine/scoutingEngine';
-import { LeagueId, Player } from '../types';
+  formatItalianDate,
+  getDaysUntilTradeDeadline,
+  getMarketOpenDate,
+  getTradeDeadlineDate,
+  isTradeWindowOpen,
+  leagueUsesTradeDeadline,
+} from '../engine/calendarUtils';
+import { getBuyoutPrice } from '../engine/buyoutMarketEngine';
+import { getTeamCash } from '../engine/facilitiesEngine';
+import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
+import { generateMarketRumors } from '../engine/marketRumorsEngine';
+import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { getAttributeEstimate } from '../engine/scoutingEngine';
+import { Player } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { PageHeader } from './PageHeader';
 import { MarketOffersTab } from './market/MarketOffersTab';
 import { MarketLoanModal } from './market/MarketLoanModal';
 import { MarketTradeModal } from './market/MarketTradeModal';
-import { MarketRivalsTab } from './market/MarketRivalsTab';
+import { createMarketRivalsState, MarketRivalsTab } from './market/MarketRivalsTab';
+import { MarketRumorsTab } from './market/MarketRumorsTab';
 import { MarketScoutedTab, ScoutedPlayerEntry } from './market/MarketScoutedTab';
 import { MarketScoutingTab } from './market/MarketScoutingTab';
 import { MarketInspectPlayerModal } from './market/MarketInspectPlayerModal';
@@ -31,16 +40,19 @@ export const MarketView: React.FC = () => {
     advanceScoutingDays,
     respondToIncomingOffer,
     counterIncomingOffer,
+    respondToIncomingTradeProposal,
     togglePlayerTransferList,
     togglePlayerLoanList,
     openPlayerProfile,
   } = useGameStore();
 
-  const [marketTab, setMarketTab] = useState<'rivals' | 'scouting' | 'scouted' | 'offers'>(
+  const [marketTab, setMarketTab] = useState<'rivals' | 'rumors' | 'scouting' | 'scouted' | 'offers'>(
     'rivals'
   );
-  const [selectedRivalLeague, setSelectedRivalLeague] = useState<'ALL' | LeagueId>('ALL');
-  const [selectedRivalId, setSelectedRivalId] = useState<string>('');
+  const userLeagueId =
+    career?.teams.find((t) => t.id === career.userTeamId)?.leagueId ?? 'ITA_LBA';
+  // Resta qui e non nella scheda: i filtri sopravvivono al cambio di scheda
+  const [rivalsState, setRivalsState] = useState(() => createMarketRivalsState(userLeagueId));
 
   const [inspectPlayer, setInspectPlayer] = useState<{
     player: Player;
@@ -69,19 +81,45 @@ export const MarketView: React.FC = () => {
 
   if (!career) return null;
   const userTeam = career.teams.find((t) => t.id === career.userTeamId)!;
+  const rumors = useMemo(
+    () =>
+      generateMarketRumors({
+        teams: career.teams,
+        userTeam,
+        seasonYear: career.seasonYear,
+        currentRound: career.currentRound,
+      }),
+    [career.teams, userTeam, career.seasonYear, career.currentRound]
+  );
   const allRivalTeams = career.teams.filter((t) => t.id !== userTeam.id);
-  const rivalTeams =
-    selectedRivalLeague === 'ALL'
-      ? allRivalTeams
-      : allRivalTeams.filter((t) => (t.leagueId ?? 'ITA_LBA') === selectedRivalLeague);
-  const activeRival =
-    rivalTeams.find((t) => t.id === selectedRivalId) ?? rivalTeams[0];
-
   const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
+  const cash = getTeamCash(userTeam);
+  const { buyoutDiscountPct } = computeCoachTreeBonuses(career.managerProfile);
+  const openBuyout = (player: Player, fromTeamId: string, fromTeamName: string) =>
+    setNegotiation({
+      player,
+      mode: 'buyout',
+      fromTeamId,
+      fromTeamName,
+      buyoutCost: getBuyoutPrice(player, buyoutDiscountPct),
+    });
   const scoutRating =
     userTeam.staff?.scout?.rating ?? userTeam.staff?.scout_director?.rating ?? 60;
   const scoutedSet = new Set(career.scoutedPlayerIds);
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
+  const incomingTradeProposals = career.incomingTradeProposals ?? [];
+  const hasTradeDeadline = leagueUsesTradeDeadline(userTeam.leagueId);
+  const tradeWindowOpen = isTradeWindowOpen(
+    career.phase,
+    career.currentDate,
+    career.seasonYear,
+    userTeam.leagueId
+  );
+  const daysToDeadline = getDaysUntilTradeDeadline(
+    career.currentDate,
+    career.seasonYear
+  );
+  const deadlineIso = getTradeDeadlineDate(career.seasonYear);
 
   const scoutedEntries: ScoutedPlayerEntry[] = [];
   const seenScoutedIds = new Set<string>();
@@ -104,12 +142,6 @@ export const MarketView: React.FC = () => {
     if (isScouted) return String(val);
     const est = getAttributeEstimate(val, pid, key, scoutRating);
     return `${est.min}-${est.max}`;
-  };
-
-  const formatSalaryCell = (p: Player, isScouted: boolean) => {
-    if (isScouted) return formatEuro(p.salary);
-    const est = getSalaryEstimate(p.salary, p.id, scoutRating);
-    return `${Math.round(est.min / 1000)}k - ${Math.round(est.max / 1000)}k €`;
   };
 
   return (
@@ -135,7 +167,7 @@ export const MarketView: React.FC = () => {
                 >
                   {formatEuro(freeCap)}
                 </span>{' '}
-                • Mercato estivo:{' '}
+                • Cassa: <b className="text-white">{formatEuro(cash)}</b> • Mercato estivo:{' '}
                 <span className="text-sky-400 font-semibold">
                   apertura {formatItalianDate(getMarketOpenDate(career.seasonYear))}
                 </span>
@@ -146,12 +178,16 @@ export const MarketView: React.FC = () => {
                 {(
                   [
                     ['rivals', 'Altre Squadre (Buyout)'],
+                    ['rumors', `Voci (${rumors.length})`],
                     [
                       'scouting',
                       `Rete Scouting (${career.activeScouting.length + (career.competitionScouting?.length ?? 0)})`,
                     ],
                     ['scouted', `Osservati (${scoutedEntries.length})`],
-                    ['offers', `Offerte (${career.incomingOffers.length})`],
+                    [
+                      'offers',
+                      `Offerte (${career.incomingOffers.length + incomingTradeProposals.length})`,
+                    ],
                   ] as const
                 ).map(([id, label]) => (
                   <button
@@ -168,29 +204,61 @@ export const MarketView: React.FC = () => {
         </div>
       </div>
 
-      {marketTab === 'rivals' && activeRival && (
+      {/* Trade Deadline Banner (solo per leghe con Trade Deadline, es. futura NBA) */}
+      {hasTradeDeadline && career.phase !== 'offseason' && (
+        <div
+          className={`rounded-2xl px-4 py-2.5 border text-xs flex flex-wrap items-center justify-between gap-2 ${
+            !tradeWindowOpen
+              ? 'bg-rose-950/35 border-rose-500/35 text-rose-200'
+              : daysToDeadline !== null && daysToDeadline <= 7
+              ? 'bg-amber-950/40 border-amber-500/45 text-amber-200'
+              : 'bg-slate-950/70 border-slate-800 text-slate-300'
+          }`}
+        >
+          <span>
+            {tradeWindowOpen ? (
+              <>
+                <b className="text-white">Finestra Scambi, Prestiti &amp; Buyout aperta</b> •
+                Trade Deadline: <b className="font-mono">{formatItalianDate(deadlineIso)}</b>
+                {daysToDeadline !== null && daysToDeadline >= 0 && (
+                  <span className="ml-1.5 font-mono text-amber-300">
+                    ({daysToDeadline === 0 ? 'OGGI DEADLINE!' : `-${daysToDeadline}g`})
+                  </span>
+                )}
+              </>
+            ) : (
+              <>
+                <b className="text-rose-300">Mercato tra club chiuso</b> (Trade Deadline del{' '}
+                {formatItalianDate(deadlineIso)} superata) — Riaprirà in Offseason. Puoi comunque ingaggiare Free Agent.
+              </>
+            )}
+          </span>
+          {incomingTradeProposals.length > 0 && marketTab !== 'offers' && (
+            <button
+              type="button"
+              onClick={() => setMarketTab('offers')}
+              className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] cursor-pointer"
+            >
+              Vedi {incomingTradeProposals.length} Scambi Ricevuti →
+            </button>
+          )}
+        </div>
+      )}
+
+      {marketTab === 'rivals' && (
         <MarketRivalsTab
-          allRivalTeams={allRivalTeams}
-          rivalTeams={rivalTeams}
-          activeRival={activeRival}
-          selectedRivalLeague={selectedRivalLeague}
+          teams={career.teams}
+          userTeamId={userTeam.id}
+          userLeagueId={userLeagueId}
+          state={rivalsState}
           scoutRating={scoutRating}
-          scoutedSet={scoutedSet}
+          scoutedIds={career.scoutedPlayerIds}
           activeScoutSet={activeScoutSet}
           shortlistIds={career.shortlistPlayerIds ?? []}
-          formatEst={formatEst}
-          formatSalaryCell={formatSalaryCell}
-          onChangeLeague={(nextLeague) => {
-            setSelectedRivalLeague(nextLeague);
-            const firstInLeague =
-              nextLeague === 'ALL'
-                ? allRivalTeams[0]
-                : allRivalTeams.find((t) => (t.leagueId ?? 'ITA_LBA') === nextLeague);
-            if (firstInLeague) {
-              setSelectedRivalId(firstInLeague.id);
-            }
-          }}
-          onChangeRival={setSelectedRivalId}
+          cash={cash}
+          freeCap={freeCap}
+          buyoutDiscountPct={buyoutDiscountPct}
+          onChangeState={setRivalsState}
           onOpenProfile={openPlayerProfile}
           onInspectPlayer={(player, originLabel) =>
             setInspectPlayer({ player, originLabel })
@@ -205,14 +273,20 @@ export const MarketView: React.FC = () => {
             setLoanSharePct(75);
             setLoanModal({ player, fromTeamId, fromTeamName });
           }}
-          onOpenBuyout={(player, fromTeamId, fromTeamName, buyoutCost) =>
-            setNegotiation({
-              player,
-              mode: 'buyout',
-              fromTeamId,
-              fromTeamName,
-              buyoutCost,
-            })
+          onOpenBuyout={openBuyout}
+        />
+      )}
+
+      {marketTab === 'rumors' && (
+        <MarketRumorsTab
+          rumors={rumors}
+          scoutedSet={scoutedSet}
+          activeScoutSet={activeScoutSet}
+          onOpenProfile={openPlayerProfile}
+          onStartScouting={startScoutingPlayer}
+          onOpenBuyout={openBuyout}
+          onOpenTrade={(player, fromTeamId, fromTeamName) =>
+            setTradeTarget({ player, fromTeamId, fromTeamName })
           }
         />
       )}
@@ -236,15 +310,7 @@ export const MarketView: React.FC = () => {
             setInspectPlayer({ player, originLabel })
           }
           onToggleShortlist={toggleShortlistPlayer}
-          onOpenBuyout={(player, fromTeamId, fromTeamName, buyoutCost) =>
-            setNegotiation({
-              player,
-              mode: 'buyout',
-              fromTeamId,
-              fromTeamName,
-              buyoutCost,
-            })
-          }
+          onOpenBuyout={openBuyout}
           onOpenLoan={(player, fromTeamId, fromTeamName) => {
             setLoanFeedback(null);
             setLoanSharePct(75);
@@ -259,9 +325,11 @@ export const MarketView: React.FC = () => {
       {marketTab === 'offers' && (
         <MarketOffersTab
           incomingOffers={career.incomingOffers}
+          incomingTradeProposals={incomingTradeProposals}
           roster={userTeam.roster}
           onRespondOffer={respondToIncomingOffer}
           onCounterOffer={counterIncomingOffer}
+          onRespondTradeProposal={respondToIncomingTradeProposal}
           onToggleTransferList={togglePlayerTransferList}
           onToggleLoanList={togglePlayerLoanList}
           onExerciseLoanBuyout={exerciseLoanBuyout}
@@ -287,7 +355,7 @@ export const MarketView: React.FC = () => {
           rivalTeamName={negotiation.fromTeamName}
           isScouted={scoutedSet.has(negotiation.player.id)}
           onClose={() => setNegotiation(null)}
-          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             buyoutRivalPlayer(
               negotiation.fromTeamId!,
               negotiation.player.id,
@@ -295,7 +363,8 @@ export const MarketView: React.FC = () => {
               years,
               role,
               signingBonus,
-              sixMonthExitClause
+              sixMonthExitClause,
+              clauses
             )
           }
         />

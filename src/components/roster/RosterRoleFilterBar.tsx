@@ -17,6 +17,8 @@ interface RosterRoleFilterBarProps {
   groupByRole: boolean;
   onChangeRoleFilter: (role: 'ALL' | Position) => void;
   onToggleGroupByRole: () => void;
+  /** Filtri aggiuntivi mostrati prima dei ruoli */
+  children?: React.ReactNode;
 }
 
 export const RosterRoleFilterBar: React.FC<RosterRoleFilterBarProps> = ({
@@ -25,13 +27,13 @@ export const RosterRoleFilterBar: React.FC<RosterRoleFilterBarProps> = ({
   groupByRole,
   onChangeRoleFilter,
   onToggleGroupByRole,
+  children,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#151922] border border-[rgba(238,240,245,0.08)] rounded-xl px-4 py-2.5">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-xs font-medium text-[#7a8296] mr-1.5">
-          Ruolo principale:
-        </span>
+    <div className="flex flex-wrap items-center justify-between gap-3 bg-[#151922] border border-[rgba(238,240,245,0.08)] rounded-xl px-3 py-2">
+      {children}
+      <div className="flex flex-wrap items-center gap-1.5 mr-auto">
+        <span className="text-xs font-medium text-[#7a8296] mr-0.5">Ruolo</span>
         <button
           onClick={() => onChangeRoleFilter('ALL')}
           className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
@@ -40,7 +42,7 @@ export const RosterRoleFilterBar: React.FC<RosterRoleFilterBarProps> = ({
               : 'bg-[#1d222e] text-[#a3a9b8] hover:text-[#eef0f5]'
           }`}
         >
-          Tutti ({players.length})
+          Tutti
         </button>
         {ROSTER_POSITIONS.map((pos) => {
           const count = players.filter((p) => p.primaryPosition === pos).length;

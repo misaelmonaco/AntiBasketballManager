@@ -56,17 +56,17 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
   onSwapPlayers,
 }) => {
   return (
-    <div className="fm-card rounded-2xl p-5 space-y-4">
+    <div className="fm-card rounded-2xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-2">
-          <Users className="w-4 h-4" />
-          Quintetto Base (5 Titolari)
+        <h2 className="text-sm font-bold text-white flex items-center gap-2">
+          <Users className="w-4 h-4 text-orange-400" />
+          Quintetto base
           <span className="text-[11px] font-normal normal-case text-slate-400 hidden sm:inline">
             • Trascina un giocatore o clicca &ldquo;Sposta&rdquo; per scambiarlo in qualsiasi slot
           </span>
         </h2>
         <span className="text-xs text-slate-400">
-          Totale Titolari:{' '}
+          Totale:{' '}
           <strong className="text-white">
             {starters.reduce((s, p) => s + (p.targetMinutes ?? 0), 0)} min
           </strong>
@@ -108,7 +108,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                   onMoveClickStarterSlot(pos, player);
                 }
               }}
-              className={`bg-slate-950/80 border border-l-2 rounded-xl p-3.5 flex flex-col justify-between gap-3 transition-all ${
+              className={`bg-slate-950/80 border border-l-2 rounded-xl p-3 flex flex-col justify-between gap-2.5 transition-all ${
                 isSelectedForMove
                   ? 'border-amber-400 ring-2 ring-amber-400/60 bg-amber-500/15'
                   : isOver || isMoveTarget
@@ -133,7 +133,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                   {player && player.injuryWeeks === 0 && (
                     <GripVertical className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   )}
-                  <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[10px] font-black">
+                  <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[11px] font-black">
                     {pos}
                   </span>
                   {player && (
@@ -154,7 +154,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
               </div>
 
               {isMoveTarget && (
-                <div className="text-[10px] font-bold text-orange-300 bg-orange-500/20 border border-orange-500/40 rounded px-2 py-0.5 text-center">
+                <div className="text-[11px] font-bold text-orange-300 bg-orange-500/20 border border-orange-500/40 rounded px-2 py-0.5 text-center">
                   Clicca per mettere in {pos}
                 </div>
               )}
@@ -173,7 +173,9 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                         {player.firstName[0]}. {player.lastName}
                       </button>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        {POSITION_SHORT[player.primaryPosition]} • Cond.{' '}
+                        {POSITION_SHORT[player.primaryPosition]}
+                        <br />
+                        Condizione{' '}
                         <span
                           className={
                             player.condition >= 80
@@ -219,7 +221,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                             onToggleSelectMove(player.id);
                           }}
                           title="Seleziona per spostare o scambiare"
-                          className={`px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 cursor-pointer border ${
+                          className={`px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer border ${
                             isSelectedForMove
                               ? 'bg-amber-500 text-slate-950 border-amber-400'
                               : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
@@ -237,7 +239,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                       <span className="text-slate-400">Minuti</span>
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() => onUpdateMinutes(player.id, (player.targetMinutes ?? 0) - 1)}
+                          onClick={() => onUpdateMinutes(player.id, (player.targetMinutes ?? 0) - 1)} aria-label={`Togli un minuto a ${player.lastName}`}
                           className="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 cursor-pointer"
                         >
                           <Minus className="w-3 h-3" />
@@ -246,7 +248,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                           {player.targetMinutes ?? 0}
                         </span>
                         <button
-                          onClick={() => onUpdateMinutes(player.id, (player.targetMinutes ?? 0) + 1)}
+                          onClick={() => onUpdateMinutes(player.id, (player.targetMinutes ?? 0) + 1)} aria-label={`Aggiungi un minuto a ${player.lastName}`}
                           className="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-200 cursor-pointer"
                         >
                           <Plus className="w-3 h-3" />
@@ -261,7 +263,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                       }}
                     >
                       <input
-                        type="range"
+                        type="range" aria-label={`Minuti di ${player.lastName}`}
                         min={0}
                         max={40}
                         value={player.targetMinutes ?? 0}
@@ -329,7 +331,7 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                 <div className="flex flex-col items-center justify-between gap-3 py-3 flex-1">
                   <div className="text-xs text-slate-500 text-center">
                     Slot vuoto
-                    <div className="text-[10px] text-slate-600 mt-0.5">
+                    <div className="text-[11px] text-slate-600 mt-0.5">
                       Trascina qui o seleziona
                     </div>
                   </div>

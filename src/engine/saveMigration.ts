@@ -20,8 +20,10 @@ import { GRE_A2_REAL_BIRTHDATES_BY_NAME } from '../data/greA2RealRosters';
 import { TUR_TBL_REAL_BIRTHDATES_BY_NAME } from '../data/turTblRealRosters';
 import { LBA_REAL_BIRTHDATES_BY_NAME } from '../data/lbaRealRosters';
 import { SERIE_B_REAL_BIRTHDATES_BY_NAME } from '../data/serieBRealRosters';
+import { SERIE_B2_REAL_BIRTHDATES_BY_NAME } from '../data/serieB2RealRosters';
 
 const REAL_BIRTHDATES_BY_NAME: Record<string, string> = {
+  ...SERIE_B2_REAL_BIRTHDATES_BY_NAME,
   ...SERIE_B_REAL_BIRTHDATES_BY_NAME,
   ...A2_REAL_BIRTHDATES_BY_NAME,
   ...LBA_REAL_BIRTHDATES_BY_NAME,
@@ -50,25 +52,43 @@ import {
   Tactics,
   TacticsPreset,
 } from '../types';
+import { getLeagueConfig, isSerieB2League, SERIE_B2_LEAGUE_IDS } from '../data/teams';
+import type { LeagueId } from '../types';
+
+function normalizeLegacyLeagueId(raw?: string): LeagueId | undefined {
+  if (!raw) return undefined;
+  if (raw === 'ITA_B_INT') return 'ITA_B2_A';
+  return raw as LeagueId;
+}
 import {
   computeAgeFromBirthDate,
+  getNationalCupWeekDates,
   getRoundDate,
   getSeasonAgeReferenceDate,
+  shiftDatePastCupWeek,
 } from './calendarUtils';
 import { createEmptySeasonStats, filterRealCareerHistory } from './careerStatsUtils';
+import { createInitialEuroCompetitions } from './competitionsEngine';
 import {
-  createInitialCoppaItalia,
-  createInitialEuroCompetitions,
-} from './competitionsEngine';
+  createInitialNationalCups,
+  syncLegacyCoppaItalia,
+} from './nationalCupEngine';
 import { migrateCustomPlay } from './customPlayEngine';
+import {
+  computeSeasonCoachRecordsFromSave,
+  createCoachStint,
+} from './coachHistoryEngine';
 import { createDefaultManagerProfile, getTeamBoardObjective } from './managerEngine';
+import { initYouthLeague } from './youthLeagueEngine';
 import {
   autoBalanceRotationMinutes,
+  autoFixRosterLineup,
   getNaturalizedNationalityForPlayer,
+  isPlayerForeignForLeague,
   normalizeTeamRotationSlots,
 } from './ratings';
 
-export const CURRENT_SAVE_VERSION = 2;
+export const CURRENT_SAVE_VERSION = 4;
 
 function normalizeSeasonPhase(raw: unknown): SeasonPhase {
   if (raw === 'offseason' || raw === 'regular' || raw === 'playoffs' || raw === 'finished') {
@@ -265,6 +285,40 @@ function migratePlayer(p: Player, idx: number, seasonYear: number): Player {
       p.lastName,
       p.naturalizedNationality
     ),
+    contractOption:
+      p.contractOption === 'none' ||
+      p.contractOption === 'player_option' ||
+      p.contractOption === 'team_option'
+        ? p.contractOption
+        : undefined,
+    promotionBonus:
+      typeof p.promotionBonus === 'number' &&
+      Number.isFinite(p.promotionBonus) &&
+      p.promotionBonus > 0
+        ? Math.round(p.promotionBonus)
+        : undefined,
+    titleBonus:
+      typeof p.titleBonus === 'number' &&
+      Number.isFinite(p.titleBonus) &&
+      p.titleBonus > 0
+        ? Math.round(p.titleBonus)
+        : undefined,
+    youthStats:
+      p.youthStats && typeof p.youthStats === 'object'
+        ? {
+            gamesPlayed: Number.isFinite(p.youthStats.gamesPlayed)
+              ? p.youthStats.gamesPlayed
+              : 0,
+            points: Number.isFinite(p.youthStats.points) ? p.youthStats.points : 0,
+            rebounds: Number.isFinite(p.youthStats.rebounds)
+              ? p.youthStats.rebounds
+              : 0,
+            assists: Number.isFinite(p.youthStats.assists) ? p.youthStats.assists : 0,
+            steals: Number.isFinite(p.youthStats.steals) ? p.youthStats.steals : 0,
+            blocks: Number.isFinite(p.youthStats.blocks) ? p.youthStats.blocks : 0,
+            pir: Number.isFinite(p.youthStats.pir) ? p.youthStats.pir : 0,
+          }
+        : undefined,
   };
 }
 
@@ -310,16 +364,52 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
   const currentRound = save.currentRound ?? 1;
   const legacySave = save as CareerSave & { updatedAt?: string };
 
+  const releasedB2Foreigners: Player[] = [];
   const migratedTeams = rawTeams.map((t) => {
-    const teamLocalNat = getLocalNationalityCodeForLeague(t.leagueId);
+    const normalizedLeagueId = normalizeLegacyLeagueId(t.leagueId) ?? ('ITA_LBA' as const);
+    const teamLocalNat = getLocalNationalityCodeForLeague(normalizedLeagueId);
     const applyTeamFormationCountry = (mp: Player): Player =>
       mp.isItalianFormation && !mp.formationCountry
         ? { ...mp, formationCountry: teamLocalNat }
         : mp;
 
-    const migratedRoster = (t.roster ?? []).map((p, idx) =>
+    let migratedRoster = (t.roster ?? []).map((p, idx) =>
       applyTeamFormationCountry(migratePlayer(p, idx, seasonYear))
     );
+    const isCpuB2Team =
+      t.id !== save.userTeamId && isSerieB2League(normalizedLeagueId);
+    let b2Cleaned = false;
+    if (
+      isCpuB2Team &&
+      migratedRoster.some((p) => isPlayerForeignForLeague(p, normalizedLeagueId))
+    ) {
+      const localsOnly = migratedRoster.filter(
+        (p) => !isPlayerForeignForLeague(p, normalizedLeagueId)
+      );
+      if (localsOnly.length >= 7) {
+        const illegalForeigners = migratedRoster.filter((p) =>
+          isPlayerForeignForLeague(p, normalizedLeagueId)
+        );
+        for (const fp of illegalForeigners) {
+          releasedB2Foreigners.push({
+            ...fp,
+            rosterSlot: 'reserve',
+            starterSlot: undefined,
+            targetMinutes: 0,
+            benchOrder: undefined,
+          });
+        }
+        migratedRoster = autoBalanceRotationMinutes(
+          autoFixRosterLineup(localsOnly, normalizedLeagueId)
+        );
+        b2Cleaned = true;
+      } else {
+        migratedRoster = autoBalanceRotationMinutes(
+          autoFixRosterLineup(migratedRoster, normalizedLeagueId)
+        );
+        b2Cleaned = true;
+      }
+    }
     const needsMinutesInit = migratedRoster.every((p) => p.targetMinutes === undefined);
 
     const existingYouth = t.youthRoster;
@@ -342,9 +432,9 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
     const migratedTac = migrateTactics(t.tactics);
     return {
       ...t,
-      leagueId: t.leagueId ?? ('ITA_LBA' as const),
+      leagueId: normalizedLeagueId,
       lbaRosterFormat:
-        t.lbaRosterFormat ?? ((t.leagueId ?? 'ITA_LBA') === 'ITA_LBA' ? '6+6' : undefined),
+        t.lbaRosterFormat ?? (normalizedLeagueId === 'ITA_LBA' ? '6+6' : undefined),
       cash: getTeamCash(t),
       chemistry: t.chemistry ?? 68,
       tactics: migratedTac,
@@ -353,12 +443,12 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
         generateOpponentCoachForTeam({
           teamId: t.id,
           prestige: t.prestige ?? 65,
-          leagueId: t.leagueId ?? 'ITA_LBA',
+          leagueId: normalizedLeagueId,
           tactics: migratedTac,
         }),
       facilities: normalizeClubFacilities(
         t.facilities,
-        t.leagueId ?? 'ITA_LBA',
+        normalizedLeagueId,
         t.prestige
       ),
       training: t.training ?? { focus: 'Tattica Pre-Partita' as const, intensity: 'Moderata' as const },
@@ -377,9 +467,31 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
           createStaffMember('scout', Math.round(50 + t.prestige * 0.35)),
       },
       roster: normalizeTeamRotationSlots(
-        needsMinutesInit ? autoBalanceRotationMinutes(migratedRoster) : migratedRoster
+        !b2Cleaned && needsMinutesInit
+          ? autoBalanceRotationMinutes(migratedRoster)
+          : migratedRoster
       ),
       youthRoster,
+      localSponsors: Array.isArray(t.localSponsors) ? t.localSponsors : undefined,
+      lineupStats: Array.isArray(t.lineupStats) ? t.lineupStats : undefined,
+      financialLedger: Array.isArray(t.financialLedger) ? t.financialLedger : undefined,
+      rotationPresets: Array.isArray(t.rotationPresets)
+        ? t.rotationPresets.map((rp) => (rp && typeof rp === 'object' ? rp : null))
+        : undefined,
+      clubHistory:
+        t.clubHistory && typeof t.clubHistory === 'object'
+          ? {
+              ...t.clubHistory,
+              retiredJerseys: Array.isArray(t.clubHistory.retiredJerseys)
+                ? t.clubHistory.retiredJerseys
+                : [],
+              allTimeLeaders:
+                t.clubHistory.allTimeLeaders &&
+                typeof t.clubHistory.allTimeLeaders === 'object'
+                  ? t.clubHistory.allTimeLeaders
+                  : {},
+            }
+          : undefined,
     };
   });
 
@@ -387,11 +499,137 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
     save.managerProfile ?? createDefaultManagerProfile(save.managerName || 'Coach');
   const migratedUserTeam =
     migratedTeams.find((t) => t.id === save.userTeamId) ?? migratedTeams[0];
+  const userLeagueTotalRounds = getLeagueConfig(
+    (isObserverMode ? undefined : migratedUserTeam?.leagueId) ?? 'ITA_LBA'
+  ).totalRounds;
+  const cupWeekStart = getNationalCupWeekDates(
+    seasonYear,
+    userLeagueTotalRounds
+  ).cupWeekStart;
+  const resolvedCurrentDate =
+    save.currentDate ??
+    getRoundDate(seasonYear, currentRound, userLeagueTotalRounds);
+
+  const migratedNationalCups = (() => {
+    const defaults = createInitialNationalCups(seasonYear);
+    const merged = save.nationalCups
+      ? { ...defaults, ...save.nationalCups }
+      : defaults;
+    if (save.coppaItalia?.started && !merged.ITA_LBA_CUP.started) {
+      merged.ITA_LBA_CUP = {
+        ...merged.ITA_LBA_CUP,
+        started: save.coppaItalia.started,
+        finished: save.coppaItalia.finished,
+        matches: Array.isArray(save.coppaItalia.matches)
+          ? save.coppaItalia.matches
+          : [],
+        winnerId: save.coppaItalia.winnerId,
+        winnerName: save.coppaItalia.winnerName,
+      };
+    }
+    if (merged.ITA_B_INT_CUP) {
+      merged.ITA_B_INT_CUP = {
+        ...merged.ITA_B_INT_CUP,
+        leagueIds: [...SERIE_B2_LEAGUE_IDS],
+      };
+    }
+    return merged;
+  })();
+
+  const hasValidEuro =
+    Boolean(save.euroLeagues) &&
+    (save.euroLeagues?.EL?.standings?.length ?? 0) === 20 &&
+    (save.euroLeagues?.EC?.standings?.length ?? 0) === 32 &&
+    Boolean(save.euroLeagues?.EL?.matches?.[0]?.date) &&
+    Boolean(save.euroLeagues?.EC?.matches?.[0]?.date);
+
+  const migratedEuroLeagues = (() => {
+    if (!hasValidEuro || !save.euroLeagues) {
+      return createInitialEuroCompetitions(migratedTeams, seasonYear, cupWeekStart);
+    }
+    const existing = save.euroLeagues;
+    if (!existing.EL.cupBreakMonday && resolvedCurrentDate < cupWeekStart) {
+      return {
+        EL: {
+          ...existing.EL,
+          cupBreakMonday: cupWeekStart,
+          matches: (existing.EL.matches ?? []).map((m) =>
+            !m.played && m.date
+              ? { ...m, date: shiftDatePastCupWeek(m.date, cupWeekStart) }
+              : m
+          ),
+        },
+        EC: {
+          ...existing.EC,
+          cupBreakMonday: cupWeekStart,
+          matches: (existing.EC.matches ?? []).map((m) =>
+            !m.played && m.date
+              ? { ...m, date: shiftDatePastCupWeek(m.date, cupWeekStart) }
+              : m
+          ),
+        },
+      };
+    }
+    return existing;
+  })();
+
   const migratedPersonalPlaybook = Array.isArray(baseManager.personalPlaybook)
     ? baseManager.personalPlaybook
         .filter((cp): cp is CustomPlay => Boolean(cp && typeof cp === 'object'))
         .map((cp, idx) => migrateCustomPlay(cp, idx, true))
     : [...(migratedUserTeam?.tactics.customPlays ?? [])];
+
+  const migratedCareerHistory = (() => {
+    if (isObserverMode || !migratedUserTeam) {
+      return Array.isArray(baseManager.careerHistory) ? baseManager.careerHistory : [];
+    }
+    const computed = computeSeasonCoachRecordsFromSave({
+      teamId: migratedUserTeam.id,
+      schedule: save.schedule ?? [],
+      playoffs: save.playoffs ?? [],
+      lbaPlayout: save.lbaPlayout,
+      nationalCups: migratedNationalCups,
+      euroLeagues: migratedEuroLeagues,
+    });
+
+    if (Array.isArray(baseManager.careerHistory) && baseManager.careerHistory.length > 0) {
+      return baseManager.careerHistory.map((st) => {
+        const needsBackfill =
+          st.teamId === migratedUserTeam.id &&
+          st.seasonYear === seasonYear &&
+          st.outcome === 'in_corso' &&
+          !st.regularRecord &&
+          !st.playoffRecord &&
+          !st.nationalCupRecord &&
+          !st.euroCupRecord;
+        if (!needsBackfill) return st;
+        return {
+          ...st,
+          wins: Math.max(st.wins, computed.totalWins),
+          losses: Math.max(st.losses, computed.totalLosses),
+          regularRecord: computed.regularRecord,
+          playoffRecord: computed.playoffRecord,
+          nationalCupRecord: computed.nationalCupRecord,
+          euroCupRecord: computed.euroCupRecord,
+          ...(computed.euroCupName ? { euroCupName: computed.euroCupName } : {}),
+        };
+      });
+    }
+
+    return [
+      createCoachStint({
+        team: migratedUserTeam,
+        seasonYear,
+        wins: computed.totalWins,
+        losses: computed.totalLosses,
+        regularRecord: computed.regularRecord,
+        playoffRecord: computed.playoffRecord,
+        nationalCupRecord: computed.nationalCupRecord,
+        euroCupRecord: computed.euroCupRecord,
+        euroCupName: computed.euroCupName,
+      }),
+    ];
+  })();
 
   const migratedProfile = {
     ...baseManager,
@@ -407,6 +645,7 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
     careerLosses: baseManager.careerLosses ?? 0,
     trophiesWon: baseManager.trophiesWon ?? 0,
     personalPlaybook: migratedPersonalPlaybook,
+    careerHistory: migratedCareerHistory,
   };
 
   return {
@@ -418,17 +657,28 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
     managerName: save.managerName?.trim() || 'Coach',
     observerMode: isObserverMode,
     userTeamId: isObserverMode ? '' : userTeam?.id ?? save.userTeamId ?? '',
+    unemployedCoach: save.unemployedCoach ?? false,
+    jobApplicationCooldowns:
+      save.jobApplicationCooldowns && typeof save.jobApplicationCooldowns === 'object'
+        ? { ...save.jobApplicationCooldowns }
+        : undefined,
     phase: normalizeSeasonPhase(save.phase),
     managerProfile: migratedProfile,
     allowFiring: save.allowFiring ?? save.managerProfile?.allowFiring ?? true,
     boardObjective: save.boardObjective ?? getTeamBoardObjective(userTeam?.prestige ?? 72),
     boardConfidence: save.boardConfidence ?? 75,
-    currentDate: save.currentDate ?? getRoundDate(seasonYear, currentRound),
+    currentDate: resolvedCurrentDate,
     ignoreFastSimAlerts: save.ignoreFastSimAlerts ?? false,
     staffMarket: save.staffMarket ?? generateStaffMarket(4),
-    freeAgents: (save.freeAgents ?? []).map((p, idx) =>
-      migratePlayer(p, idx, seasonYear)
-    ),
+    freeAgents: (() => {
+      const baseFreeAgents = (save.freeAgents ?? []).map((p, idx) =>
+        migratePlayer(p, idx, seasonYear)
+      );
+      if (releasedB2Foreigners.length === 0) return baseFreeAgents;
+      const existingIds = new Set(baseFreeAgents.map((p) => p.id));
+      const extras = releasedB2Foreigners.filter((p) => !existingIds.has(p.id));
+      return [...baseFreeAgents, ...extras];
+    })(),
     scoutedPlayerIds: save.scoutedPlayerIds ?? [],
     shortlistPlayerIds: save.shortlistPlayerIds ?? [],
     activeScouting: save.activeScouting ?? [],
@@ -441,26 +691,45 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
       initialBuyoutAmount: o.initialBuyoutAmount ?? o.buyoutAmount,
       negotiationRounds: o.negotiationRounds ?? 0,
     })),
+    incomingTradeProposals: Array.isArray(save.incomingTradeProposals)
+      ? save.incomingTradeProposals
+      : [],
+    youthLeague:
+      save.youthLeague && Array.isArray(save.youthLeague.standings) && save.youthLeague.standings.length > 0
+        ? {
+            ...save.youthLeague,
+            standings: save.youthLeague.standings.map((r) => ({
+              ...r,
+              leagueId: normalizeLegacyLeagueId(r.leagueId) ?? r.leagueId,
+            })),
+            recentMatches: Array.isArray(save.youthLeague.recentMatches)
+              ? save.youthLeague.recentMatches
+              : [],
+          }
+        : initYouthLeague(
+            migratedTeams,
+            normalizeLegacyLeagueId(userTeam?.leagueId) ?? 'ITA_LBA',
+            seasonYear,
+            userTeam?.id
+          ),
     pendingFreeAgentOffers: Array.isArray(save.pendingFreeAgentOffers)
-      ? save.pendingFreeAgentOffers
+      ? save.pendingFreeAgentOffers.map((o) => ({
+          ...o,
+          rivalOffers: Array.isArray(o.rivalOffers) ? o.rivalOffers : [],
+          daysRemaining: Math.max(0, o.daysRemaining ?? 1),
+        }))
       : [],
     recentFreeAgentOutcomes: Array.isArray(save.recentFreeAgentOutcomes)
       ? save.recentFreeAgentOutcomes
       : [],
     playoffs: (save.playoffs ?? []).map(normalizePlayoffSeries),
     lbaPlayout: save.lbaPlayout ? normalizePlayoffSeries(save.lbaPlayout) : undefined,
-    coppaItalia: save.coppaItalia ?? createInitialCoppaItalia(seasonYear),
-    euroLeagues:
-      save.euroLeagues &&
-      (save.euroLeagues.EL?.standings?.length ?? 0) === 20 &&
-      (save.euroLeagues.EC?.standings?.length ?? 0) === 32 &&
-      Boolean(save.euroLeagues.EL?.matches?.[0]?.date) &&
-      Boolean(save.euroLeagues.EC?.matches?.[0]?.date)
-        ? save.euroLeagues
-        : createInitialEuroCompetitions(migratedTeams, seasonYear),
+    nationalCups: migratedNationalCups,
+    coppaItalia: syncLegacyCoppaItalia(migratedNationalCups, seasonYear),
+    euroLeagues: migratedEuroLeagues,
     schedule: (save.schedule ?? []).map((g) => ({
       ...g,
-      leagueId: g.leagueId ?? 'ITA_LBA',
+      leagueId: normalizeLegacyLeagueId(g.leagueId) ?? 'ITA_LBA',
     })),
     friendlies: save.friendlies ?? [],
     news: save.news ?? [],

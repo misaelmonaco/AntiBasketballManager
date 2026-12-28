@@ -16,7 +16,7 @@ import {
   getPotentialEstimate,
 } from './playerProgressionEngine';
 import { LEAGUES } from '../data/teams';
-import { migrateCareerSave } from './saveMigration';
+import { CURRENT_SAVE_VERSION, migrateCareerSave } from './saveMigration';
 import { computeStandings, createLbaPlayoutSeries, createPlayoffQuarterfinals } from './seasonEngine';
 import { computeSeasonMovements } from './seasonTransition';
 import {
@@ -286,29 +286,29 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
     expect(afterU19.attributes.threePoint).toBeGreaterThan(u19.attributes.threePoint);
   });
 
-  it('rispetta la gerarchia italiana: B2 (top 2 dirette), B-A/B-B (PO 1-8 + 18ª giù), A2 (1ª + PO 2-9, 19ª-20ª giù) e LBA (16ª + Playout 14ª vs 15ª)', () => {
-    const bInt = LEAGUES.find((l) => l.id === 'ITA_B_INT')!;
+  it('rispetta la gerarchia italiana: B2 (3 Conference / 6 gironi, PO Bo3, 4 promosse), B-A/B-B (PO 1-8 + ultime 2 giù), A2 (1ª + PO 2-9, 19ª-20ª giù) e LBA (16ª + Playout 14ª vs 15ª)', () => {
+    const b2A = LEAGUES.find((l) => l.id === 'ITA_B2_A')!;
     const bA = LEAGUES.find((l) => l.id === 'ITA_B')!;
     const bB = LEAGUES.find((l) => l.id === 'ITA_B2')!;
 
-    expect(bInt.name).toBe('Serie B2');
-    expect(bInt.shortName).toBe('B2');
-    expect(bInt.playoffTeams).toBe(0);
-    expect(bInt.directPromotionSpots).toBe(2);
-    expect(bInt.relegationSpots).toBe(0);
+    expect(b2A.name).toBe('Serie B2 (Nord • Gir. A)');
+    expect(b2A.shortName).toBe('B2-A');
+    expect(b2A.playoffTeams).toBe(8);
+    expect(b2A.teamsCount).toBe(15);
+    expect(b2A.relegationSpots).toBe(0);
 
     expect(bA.playoffTeams).toBe(8);
     expect(bA.promotionSpots).toBe(1);
-    expect(bA.relegationSpots).toBe(1);
+    expect(bA.relegationSpots).toBe(2);
     expect(bB.playoffTeams).toBe(8);
     expect(bB.promotionSpots).toBe(1);
-    expect(bB.relegationSpots).toBe(1);
+    expect(bB.relegationSpots).toBe(2);
 
     const lbaStandings = computeStandings(
       lbaTeams,
       generateSchedule(lbaTeams, lbaTeams[0].id)
     );
-    expect(createPlayoffQuarterfinals(lbaStandings, 'ITA_B_INT')).toEqual([]);
+    expect(createPlayoffQuarterfinals(lbaStandings, 'ITA_B2_A')).toEqual([]);
 
     const playout = createLbaPlayoutSeries(lbaStandings);
     expect(playout).toBeDefined();
@@ -330,8 +330,8 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
 
     expect(movements.promotedToA2).toHaveLength(2);
     expect(movements.relegatedFromA2).toHaveLength(2);
-    expect(movements.promotedToB).toHaveLength(2);
-    expect(movements.relegatedFromB).toHaveLength(2);
+    expect(movements.promotedToB).toHaveLength(4);
+    expect(movements.relegatedFromB).toHaveLength(4);
   });
 
   it('generateYouthIntakePlayers genera 2 nuovi giovani tra 17 e 18 anni per la nuova stagione', () => {
@@ -470,7 +470,7 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
     };
 
     const migrated = migrateCareerSave(legacyRaw as unknown as Parameters<typeof migrateCareerSave>[0]);
-    expect(migrated.version).toBe(2);
+    expect(migrated.version).toBe(CURRENT_SAVE_VERSION);
     expect(migrated.incomingOffers[0].offerType).toBe('buyout');
     expect(migrated.teams[0].roster[0].onLoanList).toBe(false);
     expect(migrated.lbaPlayout).toBeUndefined();

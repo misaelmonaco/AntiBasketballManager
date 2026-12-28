@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CustomPlay, PlayPoint, Position } from '../../types';
 import {
   ALL_ROLES,
-  drawFibaHalfCourtFloor,
+  ROLE_NUMBERS,
+  computeManDefenders,
   evaluateCustomPlayBallAt,
   getBallCarrierAtStep,
   getEffectivePasses,
@@ -12,18 +13,33 @@ import {
 import { clamp01, easeInOutCubic, lerp } from '../../engine/courtPlaybook';
 import {
   drawArrow,
+  drawDefenderToken,
+  drawDribblePath,
   drawHudPill,
   drawPlayBasketball,
   drawRoleToken,
   drawScreenSymbol,
   drawStyledPass,
 } from './customPlayCanvasDraw';
+import {
+  BOARD_H,
+  BOARD_PAD,
+  BOARD_W,
+  BoardTheme,
+  createHalfCourtProjection,
+  drawHalfCourt,
+} from './halfCourtRenderer';
+
+const projection = createHalfCourtProjection(BOARD_W, BOARD_H, BOARD_PAD);
+const GRAB_RADIUS = 28;
 
 interface CustomPlayCanvasProps {
   play: CustomPlay;
   stepIndex: number;
-  theme: 'parquet' | 'tactical';
+  theme: BoardTheme;
   previewing: boolean;
+  previewSpeed: number;
+  showDefenders: boolean;
   onChangePosition: (stepIndex: number, role: Position, pt: PlayPoint) => void;
 }
 
@@ -32,14 +48,13 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
   stepIndex,
   theme,
   previewing,
+  previewSpeed,
+  showDefenders,
   onChangePosition,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [dragRole, setDragRole] = useState<Position | null>(null);
-  const mapperRef = useRef<{
-    toPx: (pt: PlayPoint) => { px: number; py: number };
-    fromPx: (px: number, py: number) => PlayPoint;
-  } | null>(null);
+  // Durante il trascinamento la posizione resta locale: lo schema si salva solo al rilascio
+  const [drag, setDrag] = useState<{ role: Position; pt: PlayPoint; moved: boolean } | null>(null);
 
   const steps = getEffectiveSteps(play);
   const safeStepIdx = Math.min(Math.max(0, stepIndex), steps.length - 1);
@@ -52,7 +67,7 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
     const effectiveScreens = getEffectiveScreens(play);
     const segCount = Math.max(1, effectiveSteps.length - 1);
     const MOVE_END = 0.78;
-    const cycleDuration = Math.max(2900, 1300 + segCount * 950);
+    const cycleDuration = Math.max(2900, 1300 + segCount * 950) / previewSpeed;
 
     const render = (now: number) => {
       const canvas = canvasRef.current;
@@ -60,13 +75,28 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      const w = canvas.width;
-      const h = canvas.height;
-      const { hoopPx, toPx, fromPx } = drawFibaHalfCourtFloor(ctx, w, h, 20, theme);
-      mapperRef.current = { toPx, fromPx };
+      const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+      const targetW = Math.round(BOARD_W * dpr);
+      const targetH = Math.round(BOARD_H * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const { hoopPx, toPx } = drawHalfCourt(ctx, BOARD_W, BOARD_H, BOARD_PAD, theme);
 
       const getRolePos = (sIdx: number, r: Position): PlayPoint =>
-        effectiveSteps[sIdx]?.positions[r] ?? { x: 75, y: 50 };
+        drag && drag.role === r && sIdx === safeStepIdx
+          ? drag.pt
+          : effectiveSteps[sIdx]?.positions[r] ?? { x: 75, y: 50 };
+      const drawDefenders = (pos: Record<Position, PlayPoint>, ballHandler: Position) => {
+        if (!showDefenders) return;
+        const defenders = computeManDefenders(pos, ballHandler);
+        for (const r of ALL_ROLES) {
+          const { px, py } = toPx(defenders[r]);
+          drawDefenderToken(ctx, px, py, ROLE_NUMBERS[r]);
+        }
+      };
 
       if (previewing) {
         const rawLoop = ((now - startMs) % cycleDuration) / cycleDuration;
@@ -133,6 +163,7 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
           ctx.restore();
         }
 
+        drawDefenders(currPos, getBallCarrierAtStep(play, activeSeg));
         for (const r of ALL_ROLES) {
           const { px, py } = toPx(currPos[r]);
           drawRoleToken(ctx, r, px, py, {
@@ -148,6 +179,10 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
             ? 'ANTEPRIMA · TIRO!'
             : `ANTEPRIMA · FASE ${activeSeg + 1}/${effectiveSteps.length}`
         );
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
+        ctx.fillRect(BOARD_PAD, BOARD_H - 12, BOARD_W - BOARD_PAD * 2, 4);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(BOARD_PAD, BOARD_H - 12, (BOARD_W - BOARD_PAD * 2) * rawLoop, 4);
 
         rafId = requestAnimationFrame(render);
         return;
@@ -167,7 +202,13 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
           }
         }
 
-        const activeColor = safeStepIdx === effectiveSteps.length - 1 ? '#fb923c' : '#38bdf8';
+        const activeColor =
+          theme === 'parquet'
+            ? '#0c2a4d'
+            : safeStepIdx === effectiveSteps.length - 1
+            ? '#fb923c'
+            : '#38bdf8';
+        const ballCarrier = getBallCarrierAtStep(play, safeStepIdx - 1);
         for (const r of ALL_ROLES) {
           const pPrev = toPx(getRolePos(safeStepIdx - 1, r));
           const pCurr = toPx(getRolePos(safeStepIdx, r));
@@ -175,7 +216,8 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
           ctx.arc(pPrev.px, pPrev.py, 9, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(148, 163, 184, 0.25)';
           ctx.fill();
-          drawArrow(ctx, pPrev.px, pPrev.py, pCurr.px, pCurr.py, activeColor);
+          const drawPath = r === ballCarrier ? drawDribblePath : drawArrow;
+          drawPath(ctx, pPrev.px, pPrev.py, pCurr.px, pCurr.py, activeColor);
         }
 
         let stepPassLocalIdx = 0;
@@ -211,11 +253,14 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
       }
 
       const activeCarrier = getBallCarrierAtStep(play, safeStepIdx);
+      const shownPositions = {} as Record<Position, PlayPoint>;
+      for (const r of ALL_ROLES) shownPositions[r] = getRolePos(safeStepIdx, r);
+      drawDefenders(shownPositions, activeCarrier);
       for (const r of ALL_ROLES) {
         const { px, py } = toPx(getRolePos(safeStepIdx, r));
         drawRoleToken(ctx, r, px, py, {
           radius: 14.5,
-          isDragged: dragRole === r,
+          isDragged: drag?.role === r,
           isShooter: r === play.shooterRole && isLastStep,
           isCarrier: r === activeCarrier,
           showLabel: true,
@@ -227,20 +272,20 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
 
     rafId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(rafId);
-  }, [play, safeStepIdx, theme, previewing, dragRole]);
+  }, [play, safeStepIdx, theme, previewing, previewSpeed, showDefenders, drag]);
 
   const getPointerCoords = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
     return {
-      px: (e.clientX - rect.left) * (canvas.width / rect.width),
-      py: (e.clientY - rect.top) * (canvas.height / rect.height),
+      px: (e.clientX - rect.left) * (BOARD_W / rect.width),
+      py: (e.clientY - rect.top) * (BOARD_H / rect.height),
     };
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (previewing || !mapperRef.current) return;
+    if (previewing) return;
     const pt = getPointerCoords(e);
     if (!pt) return;
 
@@ -248,9 +293,9 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
     if (!currentPositions) return;
 
     let closest: Position | null = null;
-    let bestDist = 26;
+    let bestDist = GRAB_RADIUS;
     for (const r of ALL_ROLES) {
-      const rp = mapperRef.current.toPx(currentPositions[r]);
+      const rp = projection.toPx(currentPositions[r]);
       const d = Math.hypot(rp.px - pt.px, rp.py - pt.py);
       if (d < bestDist) {
         bestDist = d;
@@ -259,39 +304,45 @@ export const CustomPlayCanvas: React.FC<CustomPlayCanvasProps> = ({
     }
     if (closest) {
       e.currentTarget.setPointerCapture(e.pointerId);
-      setDragRole(closest);
+      setDrag({ role: closest, pt: currentPositions[closest], moved: false });
     }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!dragRole || previewing || !mapperRef.current) return;
+    if (!drag || previewing) return;
     const pt = getPointerCoords(e);
     if (!pt) return;
-    onChangePosition(safeStepIdx, dragRole, mapperRef.current.fromPx(pt.px, pt.py));
+    setDrag({ role: drag.role, pt: projection.fromPx(pt.px, pt.py), moved: true });
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (dragRole) {
+    if (drag) {
+      if (drag.moved && e.type === 'pointerup') {
+        onChangePosition(safeStepIdx, drag.role, drag.pt);
+      }
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
       } catch {
         // Ignore if pointer capture already released
       }
-      setDragRole(null);
+      setDrag(null);
     }
   };
 
   return (
     <canvas
       ref={canvasRef}
-      width={540}
-      height={520}
+      width={BOARD_W}
+      height={BOARD_H}
+      role="img"
+      aria-label={`Lavagna dello schema ${play.name}, fase ${safeStepIdx + 1} di ${steps.length}`}
+      style={{ aspectRatio: `${BOARD_W} / ${BOARD_H}` }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`w-full max-w-[540px] h-auto rounded-2xl border border-slate-800 shadow-inner bg-slate-950 touch-none select-none ${
-        previewing ? 'cursor-default' : dragRole ? 'cursor-grabbing' : 'cursor-grab'
+      className={`w-full max-w-[620px] h-auto rounded-2xl border border-slate-800 shadow-inner bg-slate-950 touch-none select-none ${
+        previewing ? 'cursor-default' : drag ? 'cursor-grabbing' : 'cursor-grab'
       }`}
     />
   );

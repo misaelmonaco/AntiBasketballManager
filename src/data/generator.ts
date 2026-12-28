@@ -30,11 +30,14 @@ import {
 } from '../engine/calendarUtils';
 import { NCAA_PROSPECTS } from './ncaaFreeAgents';
 import { getLeagueConfig } from './teams';
+import { autoBalanceRotationMinutes } from '../engine/ratings';
 import {
+  CustomEditorDatabase,
   getEffectiveRosterTemplatesForTeam,
   getEffectiveTeamTemplates,
   loadEditorDatabase,
 } from '../services/editorDbService';
+import type { TeamTemplate } from './teams';
 
 const ITALIAN_FIRST_NAMES = [
   'Marco', 'Niccolò', 'Alessandro', 'Matteo', 'Simone', 'Lorenzo', 'Giordano', 'Davide',
@@ -751,6 +754,109 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
   });
 }
 
+function buildTeamFromTemplate(tpl: TeamTemplate, editorDb: CustomEditorDatabase): Team {
+  const salaryScale = tpl.budget / 3200000;
+  const customRoster = getEffectiveRosterTemplatesForTeam(tpl.id, editorDb);
+
+  // Se la rosa ha più di 12 giocatori (es. LBA/GBL reale), autoFixRosterLineup seleziona
+  // i migliori 12 attivi e il quintetto base posizionale PG-SG-SF-PF-C rispettando le quote.
+  const leagueFormationCountry = getLocalNationalityForLeague(tpl.leagueId);
+  const rawRoster = customRoster.map((spec) => ({
+    ...createPlayer({
+      position: spec.primaryPosition,
+      tier: spec.overall,
+      isItalian: spec.isItalianFormation,
+      rosterSlot: 'bench',
+      minutePriority: 'Media',
+      salaryScale: Math.max(0.02, Math.min(1.45, salaryScale)),
+      firstName: spec.firstName,
+      lastName: spec.lastName,
+      jerseyNumber: spec.jerseyNumber,
+      nationality: spec.nationality,
+      isItalianFormation: spec.isItalianFormation,
+      secondaryPosition: spec.secondaryPosition,
+      heightCm: spec.heightCm,
+      weightKg: spec.weightKg,
+      age: spec.age,
+      birthDate: spec.birthDate,
+      salary: spec.salary,
+      contractYears: spec.contractYears,
+      personality: spec.personality,
+      attributes: spec.attributes,
+      potential: spec.potential,
+    }),
+    formationCountry: spec.isItalianFormation ? leagueFormationCountry : undefined,
+  }));
+  const roster = autoFixRosterLineup(rawRoster, tpl.leagueId);
+
+  // Scala leggermente gli stipendi se il totale supera l'88% del budget iniziale
+  const totalWage = roster.reduce((s, p) => s + p.salary, 0);
+  const maxInitialWage = tpl.budget * 0.88;
+  if (totalWage > maxInitialWage) {
+    const ratio = maxInitialWage / totalWage;
+    const minFloor = tpl.budget < 200000 ? 1500 : tpl.budget < 600000 ? 10000 : 35000;
+    const step = tpl.budget < 200000 ? 500 : 5000;
+    roster.forEach((p) => {
+      p.salary = Math.max(minFloor, Math.round((p.salary * ratio) / step) * step);
+    });
+  }
+
+  const rosterWageBill = roster.reduce((s, p) => s + p.salary, 0);
+  const calibratedBudget = Math.max(
+    tpl.budget,
+    Math.round((rosterWageBill * 1.08) / 5000) * 5000
+  );
+
+  return {
+    id: tpl.id,
+    name: tpl.name,
+    shortName: tpl.shortName,
+    city: tpl.city,
+    arena: tpl.arena,
+    arenaCapacity: tpl.arenaCapacity,
+    primaryColor: tpl.primaryColor,
+    secondaryColor: tpl.secondaryColor,
+    leagueId: tpl.leagueId,
+    euroCup: tpl.euroCup,
+    budget: calibratedBudget,
+    cash: computeInitialClubCash(calibratedBudget, tpl.prestige, tpl.euroCup),
+    prestige: tpl.prestige,
+    headCoach: generateOpponentCoachForTeam({
+      teamId: tpl.id,
+      prestige: tpl.prestige,
+      leagueId: tpl.leagueId,
+      tactics: tpl.defaultTactics,
+    }),
+    facilities: normalizeClubFacilities(undefined, tpl.leagueId, tpl.prestige),
+    tactics: { ...tpl.defaultTactics },
+    roster,
+    youthRoster: generateYouthRoster(tpl.prestige, tpl.leagueId),
+    staff: {
+      assistant_coach: createStaffMember('assistant_coach', Math.round(45 + tpl.prestige * 0.4)),
+      fitness_coach: createStaffMember('fitness_coach', Math.round(44 + tpl.prestige * 0.4)),
+      scout_director: createStaffMember('scout_director', Math.round(44 + tpl.prestige * 0.4)),
+      scout: createStaffMember('scout', Math.round(44 + tpl.prestige * 0.4)),
+    },
+    training: {
+      focus: 'Tattica Pre-Partita',
+      intensity: 'Moderata',
+    },
+    chemistry: randInt(64, 76),
+  };
+}
+
+export function generateSingleTeamById(teamId: string): Team | null {
+  const editorDb = loadEditorDatabase();
+  const effectiveTemplates = getEffectiveTeamTemplates(editorDb);
+  const tpl = effectiveTemplates.find((t) => t.id === teamId);
+  if (!tpl) return null;
+  const team = buildTeamFromTemplate(tpl, editorDb);
+  return {
+    ...team,
+    roster: autoBalanceRotationMinutes(team.roster),
+  };
+}
+
 export function generateLeagueTeams(): Team[] {
   const editorDb = loadEditorDatabase();
   const effectiveTemplates = getEffectiveTeamTemplates(editorDb);
@@ -760,96 +866,7 @@ export function generateLeagueTeams(): Team[] {
     registerUsedPlayerNames(customRoster);
   }
 
-  return effectiveTemplates.map((tpl) => {
-    const salaryScale = tpl.budget / 3200000;
-    const customRoster = getEffectiveRosterTemplatesForTeam(tpl.id, editorDb);
-
-    // Se la rosa ha più di 12 giocatori (es. LBA/GBL reale), autoFixRosterLineup seleziona
-    // i migliori 12 attivi e il quintetto base posizionale PG-SG-SF-PF-C rispettando le quote.
-    const leagueFormationCountry = getLocalNationalityForLeague(tpl.leagueId);
-    const rawRoster = customRoster.map((spec) => ({
-      ...createPlayer({
-        position: spec.primaryPosition,
-        tier: spec.overall,
-        isItalian: spec.isItalianFormation,
-        rosterSlot: 'bench',
-        minutePriority: 'Media',
-        salaryScale: Math.max(0.02, Math.min(1.45, salaryScale)),
-        firstName: spec.firstName,
-        lastName: spec.lastName,
-        jerseyNumber: spec.jerseyNumber,
-        nationality: spec.nationality,
-        isItalianFormation: spec.isItalianFormation,
-        secondaryPosition: spec.secondaryPosition,
-        heightCm: spec.heightCm,
-        weightKg: spec.weightKg,
-        age: spec.age,
-        birthDate: spec.birthDate,
-        salary: spec.salary,
-        contractYears: spec.contractYears,
-        personality: spec.personality,
-        attributes: spec.attributes,
-        potential: spec.potential,
-      }),
-      formationCountry: spec.isItalianFormation ? leagueFormationCountry : undefined,
-    }));
-    const roster = autoFixRosterLineup(rawRoster, tpl.leagueId);
-
-    // Scala leggermente gli stipendi se il totale supera l'88% del budget iniziale
-    const totalWage = roster.reduce((s, p) => s + p.salary, 0);
-    const maxInitialWage = tpl.budget * 0.88;
-    if (totalWage > maxInitialWage) {
-      const ratio = maxInitialWage / totalWage;
-      const minFloor = tpl.budget < 200000 ? 1500 : tpl.budget < 600000 ? 10000 : 35000;
-      const step = tpl.budget < 200000 ? 500 : 5000;
-      roster.forEach((p) => {
-        p.salary = Math.max(minFloor, Math.round((p.salary * ratio) / step) * step);
-      });
-    }
-
-    const rosterWageBill = roster.reduce((s, p) => s + p.salary, 0);
-    const calibratedBudget = Math.max(
-      tpl.budget,
-      Math.round((rosterWageBill * 1.08) / 5000) * 5000
-    );
-
-    return {
-      id: tpl.id,
-      name: tpl.name,
-      shortName: tpl.shortName,
-      city: tpl.city,
-      arena: tpl.arena,
-      arenaCapacity: tpl.arenaCapacity,
-      primaryColor: tpl.primaryColor,
-      secondaryColor: tpl.secondaryColor,
-      leagueId: tpl.leagueId,
-      euroCup: tpl.euroCup,
-      budget: calibratedBudget,
-      cash: computeInitialClubCash(calibratedBudget, tpl.prestige, tpl.euroCup),
-      prestige: tpl.prestige,
-      headCoach: generateOpponentCoachForTeam({
-        teamId: tpl.id,
-        prestige: tpl.prestige,
-        leagueId: tpl.leagueId,
-        tactics: tpl.defaultTactics,
-      }),
-      facilities: normalizeClubFacilities(undefined, tpl.leagueId, tpl.prestige),
-      tactics: { ...tpl.defaultTactics },
-      roster,
-      youthRoster: generateYouthRoster(tpl.prestige, tpl.leagueId),
-      staff: {
-        assistant_coach: createStaffMember('assistant_coach', Math.round(45 + tpl.prestige * 0.4)),
-        fitness_coach: createStaffMember('fitness_coach', Math.round(44 + tpl.prestige * 0.4)),
-        scout_director: createStaffMember('scout_director', Math.round(44 + tpl.prestige * 0.4)),
-        scout: createStaffMember('scout', Math.round(44 + tpl.prestige * 0.4)),
-      },
-      training: {
-        focus: 'Tattica Pre-Partita',
-        intensity: 'Moderata',
-      },
-      chemistry: randInt(64, 76),
-    };
-  });
+  return effectiveTemplates.map((tpl) => buildTeamFromTemplate(tpl, editorDb));
 }
 
 const OTHER_FOREIGN_NATS: Exclude<Nationality, 'ITA' | 'USA'>[] = [

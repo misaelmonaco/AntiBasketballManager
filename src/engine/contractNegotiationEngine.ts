@@ -1,5 +1,6 @@
 import { getLeagueConfig } from '../data/teams';
 import {
+  ContractOptionType,
   ContractRole,
   Player,
   PlayerPersonality,
@@ -262,6 +263,10 @@ export function evaluateDynamicContractProposal(params: {
   coachReputation?: number;
   coachYouthDev?: number;
   sixMonthExitClause?: boolean;
+  contractOption?: ContractOptionType;
+  promotionBonus?: number;
+  titleBonus?: number;
+  isMidSeasonExtension?: boolean;
 }): DynamicContractEvaluation {
   const {
     player,
@@ -277,6 +282,10 @@ export function evaluateDynamicContractProposal(params: {
     coachReputation,
     coachYouthDev,
     sixMonthExitClause = false,
+    contractOption = 'none',
+    promotionBonus = 0,
+    titleBonus = 0,
+    isMidSeasonExtension = false,
   } = params;
 
   const pMeta =
@@ -361,8 +370,22 @@ export function evaluateDynamicContractProposal(params: {
       : -0.06
     : 0;
 
+  const optionMod =
+    contractYears >= 2
+      ? contractOption === 'player_option'
+        ? player.personality === 'Giovane ambizioso' ||
+          player.personality === 'Mercenario'
+          ? -0.07
+          : -0.05
+        : contractOption === 'team_option'
+        ? 0.04
+        : 0
+      : 0;
+
   const loyaltyMod =
-    isRenewal && player.morale >= 70 ? -pMeta.loyaltyDiscount : 0;
+    isRenewal && player.morale >= 70
+      ? -pMeta.loyaltyDiscount - (isMidSeasonExtension ? 0.02 : 0)
+      : 0;
 
   const baseAnchor = isRenewal ? player.salary * 1.04 : player.salary * 0.96;
   const stepUnit = player.salary < 25000 ? 1000 : 5000;
@@ -371,15 +394,29 @@ export function evaluateDynamicContractProposal(params: {
   const rawRequired =
     baseAnchor *
     roleSalaryFactor *
-    (1 + pMeta.salaryMod + projectSalaryMod + durationMod + exitClauseMod + loyaltyMod);
+    (1 +
+      pMeta.salaryMod +
+      projectSalaryMod +
+      durationMod +
+      exitClauseMod +
+      optionMod +
+      loyaltyMod);
 
   const minAcceptableSalary = Math.max(
     minFloor,
     Math.round(rawRequired / stepUnit) * stepUnit
   );
 
-  // Bonus alla firma ammortizzato nella valutazione economica del giocatore (pesa al 75% sul 1° anno)
-  const effectiveOfferValue = offeredSalary + Math.round(signingBonus * 0.75);
+  // Bonus alla firma + incentivi promozione/titolo pesano nella valutazione economica del giocatore
+  const promoWeight =
+    goal === 'salto_categoria' || player.personality === 'Mercenario' ? 0.45 : 0.35;
+  const titleWeight =
+    goal === 'vincere_titolo' || player.personality === 'Leader' ? 0.45 : 0.32;
+  const effectiveOfferValue =
+    offeredSalary +
+    Math.round(signingBonus * 0.75) +
+    Math.round(Math.max(0, promotionBonus) * promoWeight) +
+    Math.round(Math.max(0, titleBonus) * titleWeight);
 
   const roleTooLow = ROLE_RANK[promisedRole] < ROLE_RANK[minRole];
   const offerRatio = effectiveOfferValue / Math.max(1, minAcceptableSalary);

@@ -2,16 +2,14 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   AlertTriangle,
-  GraduationCap,
   ListOrdered,
   ArrowLeftRight,
-  BarChart3,
-  Repeat2,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import {
   calculateWageBill,
   getLocalNationalityCodeForLeague,
+  isContractExpiring,
   isPlayerLocalForLeague,
   validateRoster6Plus6,
 } from '../engine/ratings';
@@ -21,6 +19,8 @@ import { PageHeader } from './PageHeader';
 import { PlayerCompareModal } from './PlayerCompareModal';
 import { nextSortState, SortDir } from './SortableHeader';
 import { RosterSortKey, RosterYouthTable } from './roster/RosterYouthTable';
+import { YouthLoanModal } from './roster/YouthLoanModal';
+import { YouthLeaguePanel } from './roster/YouthLeaguePanel';
 import { RosterStatsTable } from './roster/RosterStatsTable';
 import { OutgoingLoanEntry, RosterLoansPanel } from './roster/RosterLoansPanel';
 import { RosterConfirmCutModal, RosterPlayerQuickModal } from './roster/RosterModals';
@@ -38,7 +38,6 @@ const ROSTER_DESC_KEYS: readonly RosterSortKey[] = [
   'condition',
   'morale',
   'salary',
-  'contract',
 ];
 
 export const RosterView: React.FC = () => {
@@ -51,6 +50,7 @@ export const RosterView: React.FC = () => {
     callUpYouthItalianPlayer,
     promoteYouthPlayer,
     demoteToYouthRoster,
+    loanOutYouthPlayer,
     togglePlayerTransferList,
     exerciseLoanBuyout,
     setUserLbaRosterFormat,
@@ -59,7 +59,7 @@ export const RosterView: React.FC = () => {
   } = useGameStore();
 
   const [squadView, setSquadView] = useState<'first' | 'youth' | 'loans' | 'stats'>('first');
-  const [filter, setFilter] = useState<'all' | 'active' | 'ita' | 'foreign'>('all');
+  const [filter, setFilter] = useState<'all' | 'active' | 'ita' | 'foreign' | 'expiring'>('all');
   const [roleFilter, setRoleFilter] = useState<'ALL' | Position>('ALL');
   const [groupByRole, setGroupByRole] = useState<boolean>(false);
   const [sortKey, setSortKey] = useState<RosterSortKey>('slot');
@@ -69,6 +69,7 @@ export const RosterView: React.FC = () => {
   const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
   const [confirmCut, setConfirmCut] = useState<Player | null>(null);
   const [renewTarget, setRenewTarget] = useState<Player | null>(null);
+  const [loanYouthTarget, setLoanYouthTarget] = useState<Player | null>(null);
   const [compareOpen, setCompareOpen] = useState(false);
 
   const handleSort = (clicked: RosterSortKey) => {
@@ -99,6 +100,10 @@ export const RosterView: React.FC = () => {
   const totalLoansCount = incomingLoans.length + outgoingLoans.length;
   const lbaFormat = userTeam.lbaRosterFormat ?? '6+6';
   const validation = validateRoster6Plus6(userTeam.roster, userTeam.leagueId, lbaFormat);
+
+  const expiringCount = userTeam.roster.filter(isContractExpiring).length;
+  const localCode = getLocalNationalityCodeForLeague(userTeam.leagueId);
+  const localLabel = localCode === 'ITA' ? 'Formazione ITA' : `Locali (${localCode})`;
 
   const comparePlayers = (
     a: Player,
@@ -152,6 +157,7 @@ export const RosterView: React.FC = () => {
   const baseFirstTeam = userTeam.roster
     .filter((p) => {
       if (filter === 'active') return p.rosterSlot !== 'reserve';
+      if (filter === 'expiring') return isContractExpiring(p);
       if (filter === 'ita') return isPlayerLocalForLeague(p, userTeam.leagueId);
       if (filter === 'foreign') return !isPlayerLocalForLeague(p, userTeam.leagueId);
       return true;
@@ -174,11 +180,10 @@ export const RosterView: React.FC = () => {
   const roleCountsSource = squadView === 'youth' ? sortedYouth : baseFirstTeam;
 
   return (
-    <div className="p-6 space-y-5 overflow-y-auto h-full">
+    <div className="p-6 space-y-3 overflow-y-auto h-full">
       <PageHeader
         eyebrow="Gestione Squadra"
         title="Roster & Convocazioni"
-        subtitle={`Gestione rosa completa (${userTeam.roster.length} giocatori sotto contratto) e selezione dei convocati A Referto`}
         right={
           <>
             <button
@@ -188,103 +193,34 @@ export const RosterView: React.FC = () => {
               <ArrowLeftRight className="w-3.5 h-3.5 text-orange-400" />
               Confronta
             </button>
-            {userTeam.leagueId === 'ITA_LBA' && squadView === 'first' && (
-              <div className="fm-tabs">
-                <span className="text-[11px] font-bold text-slate-400 px-2">LBA:</span>
-                {(['6+6', '5+5'] as const).map((fmt) => (
-                  <button
-                    key={fmt}
-                    onClick={() => setUserLbaRosterFormat(fmt)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                      lbaFormat === fmt
-                        ? 'bg-sky-500 text-slate-950'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {fmt} ({fmt === '5+5' ? '10' : '12'})
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="fm-tabs">
-              <button
-                onClick={() => setSquadView('first')}
-                className={`fm-tab ${squadView === 'first' ? 'fm-tab-active' : ''}`}
-              >
-                Prima Squadra ({userTeam.roster.length})
-              </button>
-              <button
-                onClick={() => setSquadView('youth')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  squadView === 'youth'
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                Giovanili U19 ({youthRoster.length})
-              </button>
-              <button
-                onClick={() => setSquadView('loans')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  squadView === 'loans'
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <Repeat2 className="w-3.5 h-3.5" />
-                Prestiti ({totalLoansCount})
-              </button>
-              <button
-                onClick={() => setSquadView('stats')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  squadView === 'stats'
-                    ? 'bg-sky-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <BarChart3 className="w-3.5 h-3.5" />
-                Statistiche Stagionali
-              </button>
+            <div className="fm-tabs" role="tablist" aria-label="Sezioni Roster">
+              {(
+                [
+                  ['first', `Prima Squadra (${userTeam.roster.length})`],
+                  ['youth', `Giovanili U19 (${youthRoster.length})`],
+                  ['loans', `Prestiti (${totalLoansCount})`],
+                  ['stats', 'Statistiche'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={squadView === id}
+                  onClick={() => setSquadView(id)}
+                  className={`fm-tab ${squadView === id ? 'fm-tab-active' : ''}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-
-            {squadView === 'first' && (
-              <div className="fm-tabs">
-                {(
-                  [
-                    ['all', `Tutti (${userTeam.roster.length})`],
-                    ['active', `A Referto (${validation.activeCount})`],
-                    [
-                      'ita',
-                      (() => {
-                        const nat = getLocalNationalityCodeForLeague(userTeam.leagueId);
-                        return nat === 'ITA' ? 'Formazione ITA' : `Locali (${nat})`;
-                      })(),
-                    ],
-                    ['foreign', 'Stranieri'],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => setFilter(key)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                      filter === key
-                        ? 'bg-slate-700 text-white'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
           </>
         }
       />
 
       {/* 6+6 Compliance Bar */}
       <div
-        className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-4 ${
+        className={`px-4 py-2.5 rounded-2xl border flex flex-wrap items-center justify-between gap-x-4 gap-y-2 ${
           validation.valid
             ? 'bg-emerald-950/25 border-emerald-800/50'
             : 'bg-red-950/30 border-red-800/60'
@@ -307,14 +243,16 @@ export const RosterView: React.FC = () => {
             {validation.warnings.length > 0 && (
               <div className="text-xs text-amber-300 mt-0.5">{validation.warnings[0]}</div>
             )}
-            <div className="text-xs text-slate-400 mt-0.5">
-              Titolari: <b>{validation.startersCount}/5</b> • Panchina:{' '}
-              <b>{validation.benchCount}/7</b> • A referto: <b>{validation.activeCount}/12</b>
-            </div>
+            {!validation.valid && (
+              <div className="text-xs text-slate-400 mt-0.5">
+                Titolari: <b>{validation.startersCount}/5</b> • Panchina:{' '}
+                <b>{validation.benchCount}/7</b>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           {validation.injuryExemption && (
             <button
               onClick={() => {
@@ -330,7 +268,7 @@ export const RosterView: React.FC = () => {
             </button>
           )}
           <span
-            className={`px-3 py-1.5 rounded-lg border ${
+            className={`px-2.5 py-1 rounded-lg border ${
               validation.activeCount === 12
                 ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
                 : 'bg-red-500/15 border-red-500/30 text-red-300'
@@ -340,7 +278,7 @@ export const RosterView: React.FC = () => {
           </span>
           {validation.minIta > 0 && (
             <span
-              className={`px-3 py-1.5 rounded-lg border ${
+              className={`px-2.5 py-1 rounded-lg border ${
                 validation.itaCount >= validation.minIta
                   ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
                   : 'bg-red-500/15 border-red-500/30 text-red-300'
@@ -350,7 +288,7 @@ export const RosterView: React.FC = () => {
             </span>
           )}
           <span
-            className={`px-3 py-1.5 rounded-lg border ${
+            className={`px-2.5 py-1 rounded-lg border ${
               validation.foreignCount <= validation.maxForeign
                 ? 'bg-sky-500/15 border-sky-500/30 text-sky-300'
                 : 'bg-red-500/15 border-red-500/30 text-red-300'
@@ -358,12 +296,32 @@ export const RosterView: React.FC = () => {
           >
             Stranieri: {validation.foreignCount}/{validation.maxForeign} max.
           </span>
+          {userTeam.leagueId === 'ITA_LBA' && squadView === 'first' && (
+            <div className="fm-tabs" role="group" aria-label="Formato referto LBA">
+              {(['6+6', '5+5'] as const).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  aria-pressed={lbaFormat === fmt}
+                  title={`Formato ${fmt}: ${fmt === '5+5' ? '10' : '12'} giocatori`}
+                  onClick={() => setUserLbaRosterFormat(fmt)}
+                  className={`px-2 py-0.5 rounded-md cursor-pointer transition-colors ${
+                    lbaFormat === fmt
+                      ? 'bg-slate-700 text-white'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {fmt}
+                </button>
+              ))}
+            </div>
+          )}
           <button
             onClick={() => setActiveTab('rotations')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-extrabold cursor-pointer transition-colors"
           >
             <ListOrdered className="w-3.5 h-3.5" />
-            Vai a Rotazioni →
+            Rotazioni
           </button>
         </div>
       </div>
@@ -378,46 +336,84 @@ export const RosterView: React.FC = () => {
             setGroupByRole((v) => !v);
             if (roleFilter !== 'ALL') setRoleFilter('ALL');
           }}
-        />
+        >
+          {squadView === 'first' && (
+            <div className="fm-tabs" role="group" aria-label="Filtra la rosa">
+              {(
+                [
+                  ['all', 'Tutti'],
+                  ['active', `A referto (${validation.activeCount})`],
+                  ['ita', localLabel],
+                  ['foreign', 'Stranieri'],
+                  ['expiring', `In scadenza (${expiringCount})`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    filter === key
+                      ? 'bg-slate-700 text-white'
+                      : key === 'expiring' && expiringCount > 0
+                      ? 'text-amber-300 hover:text-amber-200'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </RosterRoleFilterBar>
       )}
 
       {squadView === 'youth' ? (
-        groupByRole && roleFilter === 'ALL' ? (
-          <div className="space-y-4">
-            {ROSTER_POSITIONS.map((pos) => {
-              const groupPlayers = filteredYouth.filter((p) => p.primaryPosition === pos);
-              if (groupPlayers.length === 0) return null;
-              return (
-                <div key={pos} className="space-y-2">
-                  <div className="flex items-center justify-between px-1">
-                    <span className="text-xs font-semibold text-emerald-400">
-                      {ROSTER_POS_LABELS[pos]} • {groupPlayers.length}
-                    </span>
-                  </div>
-                  <RosterYouthTable
-                    sortedYouth={groupPlayers}
-                    youthSortKey={youthSortKey}
-                    youthSortDir={youthSortDir}
-                    onSort={handleYouthSort}
-                    onCallUpYouth={callUpYouthItalianPlayer}
-                    onPromoteYouth={promoteYouthPlayer}
-                    onOpenProfile={openPlayerProfile}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <RosterYouthTable
-            sortedYouth={filteredYouth}
-            youthSortKey={youthSortKey}
-            youthSortDir={youthSortDir}
-            onSort={handleYouthSort}
-            onCallUpYouth={callUpYouthItalianPlayer}
-            onPromoteYouth={promoteYouthPlayer}
-            onOpenProfile={openPlayerProfile}
+        <div className="space-y-4">
+          <YouthLeaguePanel
+            youthLeague={career.youthLeague}
+            userTeamId={userTeam.id}
           />
-        )
+          {groupByRole && roleFilter === 'ALL' ? (
+            <div className="space-y-4">
+              {ROSTER_POSITIONS.map((pos) => {
+                const groupPlayers = filteredYouth.filter((p) => p.primaryPosition === pos);
+                if (groupPlayers.length === 0) return null;
+                return (
+                  <div key={pos} className="space-y-2">
+                    <div className="flex items-center justify-between px-1">
+                      <span className="text-xs font-semibold text-emerald-400">
+                        {ROSTER_POS_LABELS[pos]} • {groupPlayers.length}
+                      </span>
+                    </div>
+                    <RosterYouthTable
+                      sortedYouth={groupPlayers}
+                      youthSortKey={youthSortKey}
+                      youthSortDir={youthSortDir}
+                      onSort={handleYouthSort}
+                      onCallUpYouth={callUpYouthItalianPlayer}
+                      onPromoteYouth={promoteYouthPlayer}
+                      onLoanYouth={setLoanYouthTarget}
+                      onOpenProfile={openPlayerProfile}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <RosterYouthTable
+              sortedYouth={filteredYouth}
+              youthSortKey={youthSortKey}
+              youthSortDir={youthSortDir}
+              onSort={handleYouthSort}
+              onCallUpYouth={callUpYouthItalianPlayer}
+              onPromoteYouth={promoteYouthPlayer}
+              onLoanYouth={setLoanYouthTarget}
+              onOpenProfile={openPlayerProfile}
+            />
+          )}
+        </div>
       ) : squadView === 'loans' ? (
         <RosterLoansPanel
           incomingLoans={incomingLoans}
@@ -458,6 +454,10 @@ export const RosterView: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="fm-card rounded-2xl p-8 text-center text-sm text-slate-400">
+          Nessun giocatore corrisponde ai filtri scelti.
         </div>
       ) : (
         <RosterFirstTeamTable
@@ -506,14 +506,15 @@ export const RosterView: React.FC = () => {
           }
           isScouted={true}
           onClose={() => setRenewTarget(null)}
-          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause) =>
+          onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             renewPlayerContract(
               renewTarget.id,
               salary,
               years,
               role,
               signingBonus,
-              sixMonthExitClause
+              sixMonthExitClause,
+              clauses
             )
           }
         />
@@ -523,6 +524,16 @@ export const RosterView: React.FC = () => {
         <PlayerCompareModal
           players={userTeam.roster}
           onClose={() => setCompareOpen(false)}
+        />
+      )}
+
+      {loanYouthTarget && (
+        <YouthLoanModal
+          player={loanYouthTarget}
+          userTeam={userTeam}
+          allTeams={career.teams}
+          onConfirmLoan={loanOutYouthPlayer}
+          onClose={() => setLoanYouthTarget(null)}
         />
       )}
     </div>
