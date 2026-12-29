@@ -1,4 +1,10 @@
 import {
+  NAME_POOLS,
+  pickPlayerName,
+  registerUsedPlayerNames,
+  resetUsedPlayerNames,
+} from './playerNames';
+import {
   pickArchetype,
   rollFreeAgentKind,
   rollYouthGap,
@@ -46,195 +52,9 @@ import {
 } from '../services/editorDbService';
 import type { TeamTemplate } from './teams';
 
-const ITALIAN_FIRST_NAMES = [
-  'Marco', 'Niccolò', 'Alessandro', 'Matteo', 'Simone', 'Lorenzo', 'Giordano', 'Davide',
-  'Federico', 'Stefano', 'Riccardo', 'Gabriele', 'Tommaso', 'Luca', 'Michele', 'Andrea',
-  'Amedeo', 'Diego', 'Leonardo', 'Guglielmo', 'Pietro', 'Filippo', 'Emanuele', 'Sasha',
-  'Giacomo', 'Edoardo', 'Francesco', 'Antonio', 'Giovanni', 'Samuele', 'Mattia', 'Daniele',
-  'Alberto', 'Enrico', 'Paolo', 'Fabio', 'Valerio', 'Christian', 'Mirko', 'Jacopo',
-  'Nicola', 'Alessio', 'Ettore', 'Claudio', 'Giulio', 'Raffaele', 'Salvatore', 'Vincenzo',
-  'Cesare', 'Ruggero', 'Damiano', 'Flavio', 'Manuel', 'Ivan', 'Tiziano', 'Corrado',
-  'bruno', 'Carlo', 'Elia', 'Gennaro', 'Massimo', 'Sergio', 'Umberto', 'Vittorio',
-].map((n) => n.charAt(0).toUpperCase() + n.slice(1));
-
-const ITALIAN_LAST_NAMES = [
-  'Bellini', 'Moretti', 'Conti', 'Ferraro', 'Maresca', 'Caruso', 'Visconti', 'Alviti',
-  'Baldasso', 'Severini', 'Cappelletti', 'Zanelli', 'Casarin', 'Rossato', 'Marchetti',
-  'Lombardi', 'Rinaldi', 'Galli', 'Barbieri', 'Fontana', 'Santoro', 'Mariani', 'Colombo',
-  'Esposito', 'Riccardi', 'Bianchi', 'Romano', 'Greco', 'Bruno', 'Gallo', 'De Luca',
-  'Mancini', 'Costa', 'Giordano', 'Rizzo', 'Longo', 'Leone', 'Martinelli', 'Vitale',
-  'Serra', 'Coppola', 'De Santis', 'D’Angelo', 'Marino', 'Amato', 'Silvestri', 'Fabbri',
-  'Sartori', 'Pellegrini', 'Palumbo', 'Sorrentino', 'Farina', 'Monti', 'Ferri', 'Bianco',
-  'Neri', 'Grassi', 'Carbone', 'Giuliani', 'Benedetti', 'Barone', 'Rossetti', 'Caputo',
-  'Valentini', 'Messina', 'Sala', 'Gatti', 'Orlando', 'Piras', 'Donati', 'Cattaneo',
-  'Pagano', 'Ruggiero', 'Testa', 'Bernardi', 'Fiore', 'Basile', 'Sanna', 'Palmieri',
-  'De Angelis', 'Mazza', 'Villa', 'Ferretti', 'Riva', 'Piazza', 'Guerra', 'bellomo',
-].map((n) => n.charAt(0).toUpperCase() + n.slice(1));
-
-const FOREIGN_POOLS: Partial<Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }>> = {
-  USA: {
-    first: [
-      'Marcus', 'Devon', 'Keenan', 'Jordan', 'Jalen', 'Darius', 'Isaiah', 'Bryce',
-      'Kaleb', 'Tyler', 'Caleb', 'Malik', 'Trevon', 'Kameron', 'Devin', 'Xavier',
-      'Quentin', 'Kendall', 'Trey', 'Brandon', 'Austin', 'Grant', 'Spencer', 'Jared',
-      'Nolan', 'Wesley', 'Trevor', 'Derrick', 'Corey', 'Lamar',
-    ],
-    last: [
-      'Shields', 'Evans', 'Howard', 'Thompson', 'Taylor', 'Brooks', 'Tucker', 'Mitchell',
-      'Jenkins', 'Crawford', 'Reynolds', 'Patterson', 'Coleman', 'Simmons', 'Foster',
-      'Bryant', 'Griffin', 'Hayes', 'Wallace', 'Barnes', 'Henderson', 'Russell', 'Powell',
-      'Sanders', 'Price', 'Bennett', 'Wood', 'Watson', 'Morgan', 'Cooper',
-    ],
-  },
-  SRB: {
-    first: ['Miloš', 'Nikola', 'Nemanja', 'Bogdan', 'Stefan', 'Marko', 'Aleksa', 'Ognjen', 'Vasilije', 'Uroš', 'Filip', 'Dušan', 'Luka', 'Branko'],
-    last: ['Kovačević', 'Petrović', 'Jovanović', 'Stojanović', 'Ilić', 'Marković', 'Nikolić', 'Đorđević', 'Popović', 'Stanković', 'Pavlović', 'Mitrović', 'Todorović', 'Radić'],
-  },
-  ESP: {
-    first: [
-      'Sergio', 'Álex', 'Darío', 'Alberto', 'Jaime', 'Santi', 'Willy', 'Pablo', 'Carlos', 'Oriol',
-      'Ferran', 'Marc', 'Iker', 'Víctor', 'Juancho', 'Rudy', 'Ricky', 'Usman', 'Xabi', 'Joel',
-    ],
-    last: [
-      'Martínez', 'López', 'Sánchez', 'Gómez', 'Ruiz', 'Díaz', 'Moreno', 'Alonso', 'Torres', 'Vázquez',
-      'Navarro', 'Romero', 'Serrano', 'Molina', 'Fernández', 'González', 'Jiménez', 'Rubio', 'Garuba', 'Pradilla',
-    ],
-  },
-  LTU: {
-    first: ['Rokas', 'Marius', 'Ignas', 'Donatas', 'Lukas', 'Edgaras', 'Mindaugas', 'Tadas', 'Gytis', 'Dovydas', 'Arnas', 'Paulius', 'Martynas', 'Jonas'],
-    last: ['Kazlauskas', 'Jankauskas', 'Petrauskas', 'Stankevičius', 'Vasiliauskas', 'Butkus', 'Kavaliauskas', 'Žukauskas', 'Urbonas', 'Šimkus', 'Kairys', 'Normantas'],
-  },
-  FRA: {
-    first: [
-      'Élie', 'Nando', 'Isaïa', 'Mathias', 'Guerschon', 'Evan', 'Théo', 'Sylvain', 'Bastien', 'Killian',
-      'Hugo', 'Clément', 'Lucas', 'Antoine', 'Nicolas', 'Rudy', 'Bilal', 'Zaccharie', 'Nolan', 'Matthew',
-    ],
-    last: [
-      'Morel', 'Laurent', 'Simon', 'Michel', 'Lefebvre', 'Leroy', 'Roux', 'David', 'Bertrand', 'Fournier',
-      'Girard', 'Bonnet', 'Dupont', 'Lambert', 'Mercier', 'Blanc', 'Garnier', 'Faure', 'Andre', 'Perrin',
-    ],
-  },
-  GER: {
-    first: [
-      'Maodo', 'Andreas', 'Johannes', 'Isaac', 'Moritz', 'Niels', 'Justus', 'Lukas', 'Jonas', 'Tim',
-      'David', 'Philipp', 'Leon', 'Jan', 'Dennis', 'Franz', 'Oscar', 'Christian', 'Daniel', 'Malte',
-    ],
-    last: [
-      'Weber', 'Wagner', 'Becker', 'Schäfer', 'Koch', 'Richter', 'Klein', 'Wolf', 'Schröder', 'Neumann',
-      'Schwarz', 'Braun', 'Zimmermann', 'Krüger', 'Hoffmann', 'Hartmann', 'Lange', 'Schmitt', 'Werner', 'Krause',
-    ],
-  },
-  ARG: {
-    first: ['Facundo', 'Gabriel', 'Nicolás', 'Luca', 'Leandro', 'Patricio', 'Mateo', 'Tomás', 'Santiago', 'Agustín', 'Franco', 'Juan'],
-    last: ['González', 'Rodríguez', 'Fernández', 'Pérez', 'Gutiérrez', 'Sosa', 'Álvarez', 'Acosta', 'Benítez', 'Medina', 'Castro', 'Herrera'],
-  },
-  GRE: {
-    first: [
-      'Kostas', 'Nikos', 'Georgios', 'Ioannis', 'Dimitris', 'Vasilis', 'Panagiotis', 'Giannis', 'Alexandros', 'Michalis',
-      'Christos', 'Lefteris', 'Kostantinos', 'Thanasis', 'Evangelos', 'Andreas', 'Spyridon', 'Antonios', 'Petros', 'Stavros',
-    ],
-    last: [
-      'Papadopoulos', 'Georgiou', 'Oikonomou', 'Vasileiou', 'Nikolaou', 'Pappas', 'Athanasiou', 'Karagiannis', 'Dimitriou', 'Theodorou',
-      'Larentzakis', 'Mantzoukas', 'Sloukas', 'Calathes', 'Papanikolaou', 'Mitoglou', 'Papagiannis', 'Printezis', 'Spanoulis', 'Diamantidis',
-    ],
-  },
-  SLO: {
-    first: ['Klemen', 'Jaka', 'Aleksej', 'Zoran', 'Gregor', 'Žiga', 'Rok', 'Miha', 'Luka', 'Nejc', 'Jan', 'Matic'],
-    last: ['Kovač', 'Horvat', 'Krajnc', 'Zupančič', 'Potočnik', 'Mlakar', 'Vidmar', 'Kos', 'Golob', 'Turk', 'Kralj', 'Božič'],
-  },
-  CRO: {
-    first: ['Mario', 'Dario', 'Ivica', 'Roko', 'Toni', 'Luka', 'Mateo', 'Lovro', 'Filip', 'Josip', 'Ivan', 'Borna'],
-    last: ['Babić', 'Kovačić', 'Vuković', 'Knežević', 'Matić', 'Božić', 'Jurić', 'Tomić', 'Barišić', 'Perković', 'Šimić', 'Pavlović'],
-  },
-  LAT: {
-    first: ['Artūrs', 'Rihards', 'Rolands', 'Dāvis', 'Kristers', 'Andrejs', 'Jānis', 'Mārtiņš', 'Edgars', 'Kārlis', 'Toms', 'Roberts'],
-    last: ['Bērziņš', 'Kalniņš', 'Ozoliņš', 'Jansons', 'Ozols', 'Liepiņš', 'Krūmiņš', 'Balodis', 'Eglītis', 'Zariņš', 'Vītols', 'Kļaviņš'],
-  },
-  TUR: {
-    first: [
-      'Alperen', 'Furkan', 'Cedi', 'Sertaç', 'Melih', 'Onuralp', 'Kenan', 'Yigit', 'Emre', 'Kerem',
-      'Burak', 'Doğuş', 'Ercan', 'Tarık', 'Şehmus', 'Tolga', 'Can', 'Buğrahan', 'Sadık', 'Berk',
-    ],
-    last: [
-      'Yılmaz', 'Kaya', 'Demir', 'Şahin', 'Çelik', 'Yıldız', 'Aydın', 'Öztürk', 'Arslan', 'Doğan',
-      'Kılıç', 'Aslan', 'Koç', 'Yüksel', 'Erdoğan', 'Aksoy', 'Güneş', 'Karahan', 'Tuncer', 'Osmani',
-    ],
-  },
-  CAN: {
-    first: ['Shai', 'Jamal', 'Andrew', 'Luguentz', 'Dwight', 'Kelly', 'Nickeil', 'Oshae', 'Dylan', 'Liam', 'Ryan', 'Noah'],
-    last: ['Murray', 'Barrett', 'Brooks', 'Alexander', 'Powell', 'Joseph', 'Nembhard', 'Boucher', 'Clarke', 'Wiggins', 'Campbell', 'Stewart'],
-  },
-  AUS: {
-    first: ['Josh', 'Patty', 'Joe', 'Matthew', 'Dante', 'Jock', 'Matisse', 'Xavier', 'Lachlan', 'Will', 'Sam', 'Jack'],
-    last: ['Giddey', 'Ingles', 'Mills', 'Green', 'Exum', 'Landale', 'White', 'Cooks', 'Kay', 'Goulding', 'McVeigh', 'Travers'],
-  },
-  BRA: {
-    first: ['Bruno', 'Yago', 'Raul', 'Marcelinho', 'Gui', 'Lucas', 'Georginho', 'Leonardo', 'Rafael', 'Gabriel', 'Matheus', 'Caio'],
-    last: ['Silva', 'Santos', 'Oliveira', 'Souza', 'Pereira', 'Costa', 'Rodrigues', 'Almeida', 'Nascimento', 'Lima', 'Araújo', 'Ferreira'],
-  },
-  BIH: {
-    first: ['Džanan', 'Jusuf', 'Edin', 'Kenan', 'Amar', 'Adin', 'Emir', 'Tarik', 'Haris', 'Mirza'],
-    last: ['Hodžić', 'Kovačević', 'Hadžić', 'Begić', 'Delić', 'Mujić', 'Karić', 'Halilović', 'Šehić', 'Avdić'],
-  },
-  MNE: {
-    first: ['Nikola', 'Bojan', 'Marko', 'Petar', 'Vladimir', 'Nemanja', 'Igor', 'Luka', 'Stefan', 'Miloš'],
-    last: ['Popović', 'Vukčević', 'Radović', 'Ivanović', 'Đukanović', 'Kovačević', 'Bajić', 'Milošević', 'Šehović', 'Nikolić'],
-  },
-};
-
 const FOREIGN_NATIONALITIES: Exclude<Nationality, 'ITA'>[] = [
   'USA', 'USA', 'USA', 'USA', 'SRB', 'FRA', 'ESP', 'LTU', 'GER', 'ARG', 'GRE', 'SLO', 'CRO', 'LAT', 'TUR', 'CAN', 'AUS', 'BRA', 'BIH', 'MNE',
 ];
-
-const usedGeneratedFullNames = new Set<string>();
-
-function normalizeFullNameKey(firstName: string, lastName: string): string {
-  return `${firstName.trim().toLowerCase()} ${lastName.trim().toLowerCase()}`;
-}
-
-export function resetUsedPlayerNames(): void {
-  usedGeneratedFullNames.clear();
-}
-
-export function registerUsedPlayerNames(
-  players: ReadonlyArray<{ firstName: string; lastName: string }>
-): void {
-  for (const p of players) {
-    if (p.firstName && p.lastName) {
-      usedGeneratedFullNames.add(normalizeFullNameKey(p.firstName, p.lastName));
-    }
-  }
-}
-
-function pickUniqueFullName(firstPool: string[], lastPool: string[]): { firstName: string; lastName: string } {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const firstName = pick(firstPool);
-    const lastName = pick(lastPool);
-    const key = normalizeFullNameKey(firstName, lastName);
-    if (!usedGeneratedFullNames.has(key)) {
-      usedGeneratedFullNames.add(key);
-      return { firstName, lastName };
-    }
-  }
-
-  // Fallback deterministico: cerca la prima combinazione non ancora usata
-  const shuffledFirst = [...firstPool].sort(() => Math.random() - 0.5);
-  const shuffledLast = [...lastPool].sort(() => Math.random() - 0.5);
-  for (const firstName of shuffledFirst) {
-    for (const lastName of shuffledLast) {
-      const key = normalizeFullNameKey(firstName, lastName);
-      if (!usedGeneratedFullNames.has(key)) {
-        usedGeneratedFullNames.add(key);
-        return { firstName, lastName };
-      }
-    }
-  }
-
-  const firstName = pick(firstPool);
-  const lastName = pick(lastPool);
-  usedGeneratedFullNames.add(normalizeFullNameKey(firstName, lastName));
-  return { firstName, lastName };
-}
 
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -428,16 +248,9 @@ export function createPlayer(params: {
   if (params.firstName && params.lastName) {
     firstName = params.firstName;
     lastName = params.lastName;
-    usedGeneratedFullNames.add(normalizeFullNameKey(firstName, lastName));
-  } else if (nationality === 'ITA') {
-    const picked = pickUniqueFullName(ITALIAN_FIRST_NAMES, ITALIAN_LAST_NAMES);
-    firstName = picked.firstName;
-    lastName = picked.lastName;
+    registerUsedPlayerNames([{ firstName, lastName }]);
   } else {
-    const pool = FOREIGN_POOLS[nationality] ?? FOREIGN_POOLS.USA!;
-    const picked = pickUniqueFullName(pool.first, pool.last);
-    firstName = picked.firstName;
-    lastName = picked.lastName;
+    ({ firstName, lastName } = pickPlayerName(nationality));
   }
 
   const generatedAttrs = params.specialist
@@ -620,8 +433,8 @@ export function createStaffMember(role: StaffRole, targetRating: number): StaffM
   const salary = Math.round((25000 + Math.pow(Math.max(1, rating - 50), 1.65) * 320) / 2500) * 2500;
   return {
     id: nextId('stf'),
-    firstName: pick(ITALIAN_FIRST_NAMES),
-    lastName: pick(ITALIAN_LAST_NAMES),
+    firstName: pick(NAME_POOLS.ITA.first),
+    lastName: pick(NAME_POOLS.ITA.last),
     role,
     rating,
     salary,

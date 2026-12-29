@@ -1,3 +1,4 @@
+import { pickPlayerName, trackCareerNames } from '../../data/playerNames';
 import { Player, RosterSlot } from '../../types';
 import {
   AssistantRotationDepth,
@@ -556,26 +557,8 @@ export function createRosterSlice(
       const userTeam = career.teams.find((t) => t.id === career.userTeamId);
       if (!userTeam) return;
 
-      const firstNames = [
-        'Matteo',
-        'Lorenzo',
-        'Tommaso',
-        'Riccardo',
-        'Gabriele',
-        'Samuele',
-        'Filippo',
-      ];
-      const lastNames = [
-        'Moretti',
-        'Conti',
-        'Rinaldi',
-        'Ferrari',
-        'Esposito',
-        'Galli',
-        'Lombardi',
-      ];
-      const fn = firstNames[Math.floor(Math.random() * firstNames.length)];
-      const ln = lastNames[Math.floor(Math.random() * lastNames.length)];
+      trackCareerNames(career);
+      const { firstName, lastName } = pickPlayerName('ITA');
       const positions = ['PG', 'SG', 'SF', 'PF', 'C'] as const;
       const pos = positions[Math.floor(Math.random() * positions.length)];
       const activeCount = userTeam.roster.filter((p) => p.rosterSlot !== 'reserve').length;
@@ -583,8 +566,8 @@ export function createRosterSlice(
 
       const youthPlayer: Player = {
         id: `u19_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-        firstName: fn,
-        lastName: ln,
+        firstName,
+        lastName,
         jerseyNumber: 70 + Math.floor(Math.random() * 29),
         age: 18,
         birthDate: `12/03/${career.seasonYear - 18}`,
@@ -672,7 +655,7 @@ export function createRosterSlice(
 
       set({
         career: { ...career, teams },
-        toast: `Aggregato dalle giovanili U19: ${fn} ${ln} (${pos}, ITA).`,
+        toast: `Aggregato dalle giovanili U19: ${firstName} ${lastName} (${pos}, ITA).`,
       });
     },
 

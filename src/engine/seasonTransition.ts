@@ -1,8 +1,8 @@
 import {
   generateNcaaFreeAgents,
   generateSchedule,
-  registerUsedPlayerNames,
 } from '../data/generator';
+import { trackCareerNames } from '../data/playerNames';
 import { getLeagueConfig } from '../data/teams';
 import { CareerSave, LeagueId } from '../types';
 import { getNationalCupWeekDates, getOffseasonStartDate } from './calendarUtils';
@@ -63,10 +63,7 @@ export function advanceCareerToNextSeason(
   movements: SeasonMovementSummary;
   releasedUserPlayers: string[];
 } {
-  registerUsedPlayerNames([
-    ...career.teams.flatMap((t) => [...t.roster, ...(t.youthRoster ?? [])]),
-    ...career.freeAgents,
-  ]);
+  trackCareerNames(career);
 
   // 1. Chiusura della stagione finita
   const ctx = createSeasonContext(career, options);

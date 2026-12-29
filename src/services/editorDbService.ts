@@ -1,4 +1,5 @@
 import { ALL_TEAM_TEMPLATES, getLeagueConfig, isSerieB2League, TeamTemplate } from '../data/teams';
+import { NAME_POOLS, pickPlayerName } from '../data/playerNames';
 import { LBA_REAL_ROSTERS } from '../data/lbaRealRosters';
 import { A2_REAL_ROSTERS } from '../data/a2RealRosters';
 import { SERIE_B_REAL_ROSTERS } from '../data/serieBRealRosters';
@@ -188,65 +189,6 @@ export function createDefaultCustomTeamTemplate(leagueId: LeagueId): TeamTemplat
   };
 }
 
-// Pool deterministici per generare roster di base coerenti per l'Editor
-const ITA_FIRST = [
-  'Marco', 'Niccolò', 'Alessandro', 'Matteo', 'Simone', 'Lorenzo', 'Giordano', 'Davide',
-  'Federico', 'Stefano', 'Riccardo', 'Gabriele', 'Tommaso', 'Luca', 'Michele', 'Andrea',
-  'Amedeo', 'Diego', 'Leonardo', 'Pietro', 'Filippo', 'Emanuele', 'Giulio', 'Giacomo',
-];
-const ITA_LAST = [
-  'Bellini', 'Tonut', 'Melli', 'Fontecchio', 'Spissu', 'Pajola', 'Polonara', 'Ricci',
-  'Mannion', 'Flaccadori', 'Bortolani', 'Tessitori', 'Della Valle', 'Petrucelli', 'Rossato',
-  'Severini', 'Cappelletti', 'Zanelli', 'Casarin', 'Spagnolo', 'Procida', 'Maresca',
-  'Ferraro', 'Conti', 'Moretti', 'Baldasso', 'Visconti', 'Alviti', 'Caruso', 'Ruzzier',
-];
-const FOR_POOLS: Partial<Record<Exclude<Nationality, 'ITA'>, { first: string[]; last: string[] }>> = {
-  USA: {
-    first: ['Marcus', 'Shabazz', 'Devon', 'Keenan', 'Jordan', 'Jalen', 'Darius', 'Isaiah', 'Bryce', 'Kaleb', 'Tyler', 'Grant'],
-    last: ['Shields', 'Napier', 'Hall', 'Evans', 'Loyd', 'Howard', 'Thompson', 'Taylor', 'Brooks', 'Tucker', 'Williams', 'Jones'],
-  },
-  SRB: {
-    first: ['Miloš', 'Nikola', 'Nemanja', 'Bogdan', 'Stefan', 'Marko', 'Aleksa', 'Ognjen'],
-    last: ['Teodosić', 'Nedović', 'Gudurić', 'Jović', 'Avramović', 'Dobrić', 'Petrušev', 'Marinković'],
-  },
-  ESP: {
-    first: ['Sergio', 'Álex', 'Darío', 'Alberto', 'Juancho', 'Jaime', 'Santi', 'Willy'],
-    last: ['Llull', 'Abrines', 'Brizuela', 'Abalde', 'Fernández', 'Pradilla', 'Parra', 'Garuba'],
-  },
-  LTU: {
-    first: ['Rokas', 'Marius', 'Ignas', 'Donatas', 'Lukas', 'Edgaras'],
-    last: ['Jokubaitis', 'Grigonis', 'Brazdeikis', 'Motiejūnas', 'Lekavičius', 'Ulanovas'],
-  },
-  FRA: {
-    first: ['Élie', 'Nando', 'Isaïa', 'Mathias', 'Guerschon', 'Evan', 'Théo'],
-    last: ['Okobo', 'De Colo', 'Cordinier', 'Lessort', 'Yabusele', 'Fournier', 'Maledon'],
-  },
-  GER: {
-    first: ['Maodo', 'Andreas', 'Johannes', 'Isaac', 'Moritz', 'Niels'],
-    last: ['Lô', 'Obst', 'Voigtmann', 'Bonga', 'Thiemann', 'Giffey'],
-  },
-  ARG: {
-    first: ['Facundo', 'Gabriel', 'Nicolás', 'Luca', 'Leandro', 'Patricio'],
-    last: ['Campazzo', 'Deck', 'Laprovíttola', 'Vildoza', 'Bolmaro', 'Garino'],
-  },
-  GRE: {
-    first: ['Kostas', 'Nick', 'Tyler', 'Georgios', 'Ioannis', 'Dinos'],
-    last: ['Sloukas', 'Calathes', 'Dorsey', 'Papagiannis', 'Papapetrou', 'Mitoglou'],
-  },
-  SLO: {
-    first: ['Klemen', 'Jaka', 'Aleksej', 'Mike', 'Zoran', 'Gregor'],
-    last: ['Prepelič', 'Blažič', 'Nikolić', 'Tobey', 'Dragić', 'Hrovat'],
-  },
-  CRO: {
-    first: ['Mario', 'Dario', 'Ivica', 'Roko', 'Toni', 'Luka'],
-    last: ['Hezonja', 'Šarić', 'Zubac', 'Prkačin', 'Perković', 'Božić'],
-  },
-  LAT: {
-    first: ['Artūrs', 'Rihards', 'Rolands', 'Dāvis', 'Kristers', 'Andrejs'],
-    last: ['Žagars', 'Lomažs', 'Šmits', 'Bertāns', 'Zoriks', 'Gražulis'],
-  },
-};
-
 const FOR_NATS: Exclude<Nationality, 'ITA'>[] = [
   'USA', 'USA', 'USA', 'SRB', 'FRA', 'ESP', 'LTU', 'GER', 'ARG', 'GRE', 'SLO', 'CRO', 'LAT',
 ];
@@ -309,12 +251,14 @@ export function getDefaultRosterTemplatesForTeam(
     { pos: 'PF', isIta: !foreignSlots.has(11), ovrOffset: -4, jersey: 44 },
   ];
 
+  // Scelta fissa per ogni club, così il roster di partenza è sempre lo stesso
+  const { ITA: ita } = NAME_POOLS;
   return specs.map((spec, idx) => {
     const h = hashString(`${tpl.id}_${idx}`);
     if (spec.isIta) {
       return {
-        firstName: ITA_FIRST[(baseSeed + h + idx * 3) % ITA_FIRST.length],
-        lastName: ITA_LAST[(baseSeed + (h >>> 4) + idx * 5) % ITA_LAST.length],
+        firstName: ita.first[(baseSeed + h + idx * 3) % ita.first.length],
+        lastName: ita.last[(baseSeed + (h >>> 4) + idx * 5) % ita.last.length],
         jerseyNumber: spec.jersey,
         primaryPosition: spec.pos,
         nationality: 'ITA',
@@ -323,7 +267,7 @@ export function getDefaultRosterTemplatesForTeam(
       };
     }
     const nat = tpl.leagueId === 'ITA_A2' ? 'USA' : FOR_NATS[(h + idx) % FOR_NATS.length];
-    const pool = FOR_POOLS[nat] ?? FOR_POOLS.USA!;
+    const pool = NAME_POOLS[nat];
     return {
       firstName: pool.first[(h + idx * 2) % pool.first.length],
       lastName: pool.last[((h >>> 3) + idx * 7) % pool.last.length],
@@ -377,15 +321,7 @@ export function createRandomCustomPlayerTemplate(): CustomPlayerTemplate {
   const isItalianFormation =
     nationality === 'ITA' ? true : Math.random() < 0.12;
 
-  const natPool = nationality === 'ITA' ? null : (FOR_POOLS[nationality] ?? FOR_POOLS.USA!);
-  const firstName =
-    nationality === 'ITA'
-      ? ITA_FIRST[Math.floor(Math.random() * ITA_FIRST.length)]
-      : natPool!.first[Math.floor(Math.random() * natPool!.first.length)];
-  const lastName =
-    nationality === 'ITA'
-      ? ITA_LAST[Math.floor(Math.random() * ITA_LAST.length)]
-      : natPool!.last[Math.floor(Math.random() * natPool!.last.length)];
+  const { firstName, lastName } = pickPlayerName(nationality);
 
   const posIdx = Math.floor(Math.random() * ALL_POSITIONS.length);
   const primaryPosition = ALL_POSITIONS[posIdx];
