@@ -532,10 +532,16 @@ export function validateRoster6Plus6(
   ).length;
 
   const injuryExemption = healthyItaInClub < minIta && injuredItaInClub > 0;
+  // Gli stranieri oltre il limite non possono coprire il posto di un locale infortunato
+  const healthyForeignInClub = healthyInClub.filter((p) =>
+    isPlayerForeignForLeague(p, leagueId)
+  ).length;
+  const eligibleInClub =
+    healthyInClub.length - Math.max(0, healthyForeignInClub - maxForeign);
   const minRequiredActive =
     leagueId === 'ITA_LBA' || !leagueId
-      ? Math.max(minActive, Math.min(maxActive, healthyInClub.length))
-      : Math.min(minActive, healthyInClub.length);
+      ? Math.min(maxActive, Math.max(injuryExemption ? 0 : minActive, eligibleInClub))
+      : Math.min(minActive, eligibleInClub);
 
   const errors: string[] = [];
   const warnings: string[] = [];

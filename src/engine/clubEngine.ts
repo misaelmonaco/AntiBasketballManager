@@ -161,7 +161,11 @@ export function applyWeeklyTrainingAndRecovery(
       }
 
       const nextOverall = calculateOverall(attr, player.primaryPosition);
-      const moraleDelta = training.focus === 'Scarico / Riposo' ? 2 : 0;
+      // Ogni settimana gli umori estremi si attenuano verso la normalità
+      const morale = player.morale ?? 78;
+      const moraleDrift = morale < 60 ? Math.ceil((60 - morale) * 0.12) : 0;
+      const moraleDelta =
+        (training.focus === 'Scarico / Riposo' ? 2 : 0) + moraleDrift;
 
       return {
         ...player,
@@ -170,7 +174,7 @@ export function applyWeeklyTrainingAndRecovery(
         injuryDescription,
         attributes: attr,
         overall: nextOverall,
-        morale: clamp((player.morale ?? 78) + moraleDelta, 1, 100),
+        morale: clamp(morale + moraleDelta, 1, 100),
       };
     });
 

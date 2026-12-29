@@ -521,6 +521,8 @@ export interface Team {
   youthRoster?: Player[];
   staff: Record<StaffRole, StaffMember | null>;
   training: TrainingPlan;
+  /** Giocatore di un altro club che questa squadra CPU sta seguendo (alimenta le voci di mercato) */
+  marketTargetId?: string;
   /** Chimica di spogliatoio 0-100 */
   chemistry: number;
   /** Record storici di franchigia, leader all-time e maglie ritirate */

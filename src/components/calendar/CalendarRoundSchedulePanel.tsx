@@ -69,7 +69,7 @@ export const CalendarRoundSchedulePanel: React.FC<CalendarRoundSchedulePanelProp
                 <span className="truncate">{home.name}</span>
               </div>
 
-              <div className="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 font-extrabold text-sm text-orange-400">
+              <div className="shrink-0 whitespace-nowrap px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 font-extrabold text-sm text-orange-400">
                 {g.played ? `${g.homeScore} - ${g.awayScore}` : 'VS'}
               </div>
 

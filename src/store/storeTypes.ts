@@ -313,6 +313,7 @@ export interface GameStore {
     ok: boolean;
     message: string;
   };
+  expandArena: () => { ok: boolean; message: string };
   updateTicketPricing: (
     ticketPrice: number,
     pricingStrategy: TicketPricingStrategy

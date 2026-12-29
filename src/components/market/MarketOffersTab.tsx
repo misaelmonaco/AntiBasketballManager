@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, ArrowLeftRight, Check, Handshake, MessageSquare, Tag, X } from 'lucide-react';
+import { AlertTriangle, Check, Handshake, MessageSquare, X } from 'lucide-react';
 import { IncomingTradeProposal, Player, TransferOffer } from '../../types';
 import { formatEuro } from '../../engine/ratings';
 import { getPlayerBuyoutClause } from '../../engine/scoutingEngine';
+import { MARKET_SECONDARY_BUTTON, MarketPlayerName } from './MarketTableCells';
 
 export interface BuyoutCounterFeedback {
   status: 'accepted' | 'countered' | 'final_offer' | 'withdrawn' | 'error';
@@ -23,6 +24,7 @@ interface MarketOffersTabProps {
   onToggleTransferList: (playerId: string) => void;
   onToggleLoanList: (playerId: string) => void;
   onExerciseLoanBuyout: (playerId: string) => void;
+  onOpenProfile: (playerId: string) => void;
 }
 
 function roundToFiveK(amount: number, minAmount: number): number {
@@ -56,6 +58,28 @@ function getRiskAssessment(
   };
 }
 
+const ListToggle: React.FC<{
+  label: string;
+  playerName: string;
+  active: boolean;
+  onToggle: () => void;
+}> = ({ label, playerName, active, onToggle }) => (
+  <button
+    type="button"
+    aria-pressed={active}
+    aria-label={`${label}: ${playerName}`}
+    onClick={onToggle}
+    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border font-semibold cursor-pointer ${
+      active
+        ? 'bg-orange-500/15 border-orange-500/50 text-orange-300'
+        : 'bg-slate-800 border-transparent hover:bg-slate-700 text-slate-300'
+    }`}
+  >
+    {active && <Check className="w-3.5 h-3.5" />}
+    {label}
+  </button>
+);
+
 /**
  * Scheda Offerte & Lista Trasferimenti: consente di accettare, rifiutare
  * o contrattare al rialzo le offerte di buyout ricevute per i propri giocatori.
@@ -70,6 +94,7 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
   onToggleTransferList,
   onToggleLoanList,
   onExerciseLoanBuyout,
+  onOpenProfile,
 }) => {
   const [negotiatingOfferId, setNegotiatingOfferId] = useState<string | null>(null);
   const [counterAmount, setCounterAmount] = useState<number>(0);
@@ -114,33 +139,28 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
     setCounterAmount(roundToFiveK(nextBase * 1.1, nextBase + 5000));
   };
 
+  // Ordine stabile: la riga non si sposta mentre si clicca
+  const sortedRoster = [...roster].sort((a, b) => b.overall - a.overall);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {incomingTradeProposals.length > 0 && onRespondTradeProposal && (
-        <div className="fm-card rounded-2xl p-6 space-y-3 border border-amber-500/35">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <ArrowLeftRight className="w-4 h-4 text-amber-400" />
-              Proposte di Scambio Ricevute ({incomingTradeProposals.length})
-            </h2>
-            <span className="text-xs text-amber-300/90">
-              Trade Deadline / Mercato Invernale
-            </span>
-          </div>
+        <div className="fm-card rounded-2xl p-5 space-y-3">
+          <h2 className="text-base font-bold text-white">
+            Scambi proposti ({incomingTradeProposals.length})
+          </h2>
           <div className="space-y-2.5">
             {incomingTradeProposals.map((tp) => (
               <div
                 key={tp.id}
-                className="p-4 rounded-xl bg-slate-950/85 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3"
+                className="fm-subcard rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 font-extrabold">
-                      {tp.fromTeamName}
-                    </span>
+                  <div className="text-sm font-bold text-white">
+                    {tp.fromTeamName}
                     {tp.isDeadlineOffer && (
-                      <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold uppercase">
-                        Deadline Day
+                      <span className="ml-2 text-xs font-semibold text-rose-300">
+                        Ultimo giorno di mercato
                       </span>
                     )}
                   </div>
@@ -155,13 +175,13 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-slate-400">{tp.reason}</div>
+                  <div className="text-xs text-slate-400">{tp.reason}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => onRespondTradeProposal(tp.id, false)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+                    className={MARKET_SECONDARY_BUTTON}
                   >
                     Rifiuta
                   </button>
@@ -171,7 +191,7 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                     className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    Accetta Scambio
+                    Accetta scambio
                   </button>
                 </div>
               </div>
@@ -180,15 +200,15 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
         </div>
       )}
 
-      <div className="fm-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="fm-card rounded-2xl p-5 space-y-4">
+        <div>
           <h2 className="text-base font-bold text-white">
-            Offerte Ricevute (Buyout & Prestiti)
+            Offerte ricevute ({incomingOffers.length})
           </h2>
           {incomingOffers.length > 0 && (
-            <span className="text-xs text-slate-400">
-              Accetta, rifiuta o contratta le offerte di buyout (max 3 round) oppure approva le richieste di prestito
-            </span>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Sulle offerte di acquisto puoi rilanciare fino a 3 volte.
+            </p>
           )}
         </div>
 
@@ -210,8 +230,8 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
         )}
 
         {incomingOffers.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-sm">
-            Nessuna offerta ricevuta al momento. Metti un giocatore sul mercato qui sotto per attirare offerte!
+          <div className="py-4 text-center text-slate-400 text-xs">
+            Nessuna offerta. Metti in vendita un giocatore qui sotto per riceverne.
           </div>
         ) : (
           <div className="space-y-3">
@@ -231,7 +251,7 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
               return (
                 <div
                   key={off.id}
-                  className={`p-4 rounded-xl bg-slate-950/80 border transition space-y-3 ${
+                  className={`p-4 rounded-xl bg-slate-950/60 border transition space-y-3 ${
                     isNegotiating
                       ? 'border-amber-500/55 ring-1 ring-amber-500/20'
                       : off.isFinalOffer
@@ -247,55 +267,45 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                           <span className="text-orange-400">{off.playerName}</span>
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full border text-[10px] font-bold uppercase ${
-                            off.offerType === 'loan'
-                              ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
-                              : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                          className={`text-xs font-semibold ${
+                            off.offerType === 'loan' ? 'text-sky-300' : 'text-emerald-300'
                           }`}
                         >
-                          {off.offerType === 'loan' ? 'Prestito' : 'Buyout'}
+                          {off.offerType === 'loan'
+                            ? 'Prestito'
+                            : off.isFinalOffer
+                            ? 'Acquisto, offerta definitiva'
+                            : roundsUsed > 0
+                            ? `Acquisto, trattativa ${roundsUsed}/3`
+                            : 'Acquisto'}
                         </span>
-                        {off.reason && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-semibold">
-                            {off.reason}
-                          </span>
-                        )}
-                        {roundsUsed > 0 && !off.isFinalOffer && off.offerType !== 'loan' && (
-                          <span className="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-bold">
-                            Trattativa {roundsUsed}/3
-                          </span>
-                        )}
-                        {off.isFinalOffer && off.offerType !== 'loan' && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
-                            Offerta Definitiva
-                          </span>
-                        )}
                       </div>
 
                       <div className="text-xs text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {off.offerType === 'loan' ? (
                           <span>
-                            Proposta Prestito Stagionale • Copertura ingaggio{' '}
+                            Prestito stagionale • paga{' '}
                             <span className="text-sky-300 font-extrabold">
                               {off.loanSalarySharePct ?? 75}%
-                            </span>
+                            </span>{' '}
+                            dello stipendio
                           </span>
                         ) : (
                           <span>
-                            Offerta Buyout:{' '}
+                            Offre{' '}
                             <span className="text-emerald-400 font-extrabold">
                               {formatEuro(off.buyoutAmount)}
                             </span>
                           </span>
                         )}
                         {off.offerType !== 'loan' && gainedDelta > 0 && (
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                          <span className="text-emerald-300">
                             +{formatEuro(gainedDelta)} da {formatEuro(initialAmount)}
                           </span>
                         )}
                         {player && clause !== null && off.offerType !== 'loan' && (
                           <span>
-                            • [{player.primaryPosition}] OVR {player.overall} • Clausola{' '}
+                            • {player.primaryPosition}, OVR {player.overall} • Clausola{' '}
                             <span className="text-slate-200 font-semibold">
                               {formatEuro(clause)}
                             </span>
@@ -303,11 +313,14 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                         )}
                         {player && off.offerType === 'loan' && (
                           <span>
-                            • [{player.primaryPosition}] OVR {player.overall} • Età {player.age}
+                            • {player.primaryPosition}, OVR {player.overall} • {player.age} anni
                           </span>
                         )}
                         <span>• Giornata {off.round}</span>
                       </div>
+                      {off.reason && (
+                        <div className="text-xs text-slate-400">{off.reason}</div>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -317,7 +330,7 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                         className="flex items-center gap-1 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        {off.offerType === 'loan' ? 'Accetta Prestito' : 'Accetta e Incassa'}
+                        {off.offerType === 'loan' ? 'Accetta prestito' : 'Accetta e incassa'}
                       </button>
 
                       {off.offerType !== 'loan' && (
@@ -385,8 +398,8 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1">
-                          Rilanci rapidi:
+                        <span className="text-xs text-slate-400 mr-1">
+                          Rilancia di
                         </span>
                         {[
                           { label: '+10%', mult: 1.1 },
@@ -479,7 +492,7 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
                           onClick={() => handleSubmitCounter(off)}
                           className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-extrabold cursor-pointer"
                         >
-                          Invia Controproposta ({formatEuro(counterAmount)})
+                          Invia controproposta ({formatEuro(counterAmount)})
                         </button>
                       </div>
                     </div>
@@ -491,102 +504,88 @@ export const MarketOffersTab: React.FC<MarketOffersTabProps> = ({
         )}
       </div>
 
-      <div className="fm-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="fm-card rounded-2xl overflow-hidden">
+        <div className="p-5 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Tag className="w-4 h-4 text-amber-400" />
-              Lista Trasferimenti & Lista Prestiti
-            </h2>
+            <h2 className="text-base font-bold text-white">I tuoi giocatori</h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Metti i tuoi giocatori sul mercato per ricevere offerte di buyout oppure in Lista Prestiti per cederli temporaneamente. I giocatori già in prestito non sono cedibili.
+              Mettili in vendita o disponibili al prestito per ricevere offerte.
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs font-bold">
-            <span className="text-amber-300">
-              {roster.filter((p) => p.onTransferList).length} sul mercato
-            </span>
-            <span className="text-sky-300">
-              {roster.filter((p) => p.onLoanList).length} in lista prestiti
-            </span>
-          </div>
+          <span className="text-xs text-slate-400">
+            <b className="text-white">{roster.filter((p) => p.onTransferList).length}</b> in vendita •{' '}
+            <b className="text-white">{roster.filter((p) => p.onLoanList).length}</b> per il prestito
+          </span>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-          {[...roster]
-            .sort(
-              (a, b) =>
-                Number(Boolean(b.onTransferList || b.onLoanList)) -
-                  Number(Boolean(a.onTransferList || a.onLoanList)) ||
-                b.overall - a.overall
-            )
-            .map((p) => {
-              const isLoanedIn = Boolean(p.loanedFromTeamId);
-              return (
-                <div
-                  key={p.id}
-                  className={`p-3 rounded-xl border flex items-center justify-between gap-3 ${
-                    isLoanedIn
-                      ? 'bg-slate-900/50 border-slate-800/80 opacity-80'
-                      : p.onTransferList
-                      ? 'bg-amber-500/10 border-amber-500/40'
-                      : p.onLoanList
-                      ? 'bg-sky-500/10 border-sky-500/40'
-                      : 'fm-subcard'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-white truncate">
-                      {p.firstName[0]}. {p.lastName}
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs text-left">
+            <thead className="fm-table-head whitespace-nowrap">
+              <tr>
+                <th className="py-3 px-5">Giocatore</th>
+                <th className="py-3 px-2">Ruolo</th>
+                <th className="py-3 px-2">Età</th>
+                <th className="py-3 px-2 text-center">OVR</th>
+                <th className="py-3 px-3 text-right">Stipendio</th>
+                <th className="py-3 px-3 text-right">Clausola</th>
+                <th className="py-3 px-5 text-right">Disponibile per</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {sortedRoster.map((p) => (
+                <tr key={p.id} className="hover:bg-slate-800/40">
+                  <td className="py-2.5 px-5">
+                    <MarketPlayerName player={p} onOpenProfile={onOpenProfile} />
+                  </td>
+                  <td className="py-2.5 px-2 font-semibold text-slate-200">{p.primaryPosition}</td>
+                  <td className="py-2.5 px-2 tabular-nums text-slate-300">{p.age}</td>
+                  <td className="py-2.5 px-2 text-center font-extrabold tabular-nums text-orange-400">
+                    {p.overall}
+                  </td>
+                  <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-slate-300">
+                    {formatEuro(p.salary)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-slate-300">
+                    {p.loanedFromTeamId ? '—' : formatEuro(getPlayerBuyoutClause(p))}
+                  </td>
+                  <td className="py-2.5 px-5">
+                    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+                      {p.loanedFromTeamId ? (
+                        <>
+                          <span className="text-slate-400">
+                            In prestito da {p.loanedFromTeamName ?? 'un altro club'}
+                          </span>
+                          {p.loanBuyoutOption ? (
+                            <button
+                              type="button"
+                              onClick={() => onExerciseLoanBuyout(p.id)}
+                              className="fm-btn-primary px-3 py-1.5 rounded-lg cursor-pointer"
+                            >
+                              Riscatta ({formatEuro(p.loanBuyoutOption)})
+                            </button>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          <ListToggle
+                            label="Vendita"
+                            playerName={`${p.firstName} ${p.lastName}`}
+                            active={Boolean(p.onTransferList)}
+                            onToggle={() => onToggleTransferList(p.id)}
+                          />
+                          <ListToggle
+                            label="Prestito"
+                            playerName={`${p.firstName} ${p.lastName}`}
+                            active={Boolean(p.onLoanList)}
+                            onToggle={() => onToggleLoanList(p.id)}
+                          />
+                        </>
+                      )}
                     </div>
-                    <div className="text-[11px] text-slate-400">
-                      {p.primaryPosition} • OVR {p.overall} •{' '}
-                      {isLoanedIn
-                        ? `In prestito (${p.loanedFromTeamName ?? 'Altro club'})`
-                        : `Buyout ${formatEuro(getPlayerBuyoutClause(p))}`}
-                    </div>
-                  </div>
-                  {isLoanedIn ? (
-                    p.loanBuyoutOption ? (
-                      <button
-                        type="button"
-                        onClick={() => onExerciseLoanBuyout(p.id)}
-                        className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-bold shrink-0 cursor-pointer"
-                      >
-                        Riscatta ({formatEuro(p.loanBuyoutOption)})
-                      </button>
-                    ) : (
-                      <span className="px-2 py-1 rounded-lg bg-slate-800 text-slate-400 text-[10px] font-bold shrink-0">
-                        In Prestito
-                      </span>
-                    )
-                  ) : (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        onClick={() => onToggleTransferList(p.id)}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          p.onTransferList
-                            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-                        }`}
-                      >
-                        {p.onTransferList ? 'Sul Mercato' : 'Cedi'}
-                      </button>
-                      <button
-                        onClick={() => onToggleLoanList(p.id)}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${
-                          p.onLoanList
-                            ? 'bg-sky-500 text-slate-950 hover:bg-sky-400'
-                            : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
-                        }`}
-                      >
-                        {p.onLoanList ? 'In Prestito' : 'Prestito'}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

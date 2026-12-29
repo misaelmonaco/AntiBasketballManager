@@ -10,6 +10,7 @@ import {
   Team,
 } from '../types';
 import { buildGameSummaryBox } from './gameSummary';
+import { stripMatchDetails } from './saveCompaction';
 import { simulateFullMatch } from './matchSimulator';
 import {
   applyMatchStatsToTeams,
@@ -50,13 +51,44 @@ export function computePostseasonStandings(
   );
 }
 
-export function markGamePlayed(game: ScheduledGame, result: MatchState): ScheduledGame {
+/**
+ * Partite di campionato da disputare insieme alla giornata `round` dell'utente. I campionati
+ * con più giornate del suo recuperano in proporzione, così finiscono tutti insieme.
+ */
+export function getGamesDueForRound(
+  schedule: ScheduledGame[],
+  round: number,
+  userTotalRounds: number
+): ScheduledGame[] {
+  const totalByLeague = new Map<string, number>();
+  for (const g of schedule) {
+    const lid = g.leagueId ?? 'ITA_LBA';
+    totalByLeague.set(lid, Math.max(totalByLeague.get(lid) ?? 0, g.round));
+  }
+  return schedule.filter((g) => {
+    if (g.played) return false;
+    const total = totalByLeague.get(g.leagueId ?? 'ITA_LBA')!;
+    const due =
+      total > userTotalRounds ? Math.ceil((round * total) / userTotalRounds) : round;
+    return g.round <= due;
+  });
+}
+
+/** `detailLeagueId`: solo per quel campionato si conservano cronaca e mappa tiri. */
+export function markGamePlayed(
+  game: ScheduledGame,
+  result: MatchState,
+  detailLeagueId?: string
+): ScheduledGame {
+  const summary = buildGameSummaryBox(result);
+  const keepDetails =
+    !detailLeagueId || (game.leagueId ?? 'ITA_LBA') === detailLeagueId;
   return {
     ...game,
     played: true,
     homeScore: result.home.score,
     awayScore: result.away.score,
-    summary: buildGameSummaryBox(result),
+    summary: keepDetails ? summary : stripMatchDetails(summary),
   };
 }
 

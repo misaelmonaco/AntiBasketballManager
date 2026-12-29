@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Clock,
   Plus,
-  Search,
   Star,
   Trash2,
   UserCheck,
@@ -14,6 +13,7 @@ import { SCOUT_ATTR_LABELS } from '../../engine/scoutingEngine';
 import { useGameStore } from '../../store/gameStore';
 import { Position, ScoutAttributeCriterion, ScoutAttrKey } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
+import { MARKET_FIELD } from './MarketTableCells';
 
 const ATTR_KEYS = Object.keys(SCOUT_ATTR_LABELS) as ScoutAttrKey[];
 
@@ -63,24 +63,19 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
   };
 
   return (
-    <div className="fm-card rounded-2xl p-5 space-y-4 border border-emerald-500/25">
+    <div className="fm-card rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 flex items-center gap-1.5">
-            <Search className="w-3.5 h-3.5" />
-            Incarico Osservatore per Attributi
-          </div>
-          <h2 className="text-base font-bold text-white mt-0.5">
-            Ricerca Mirata Giocatori
+          <h2 className="text-base font-bold text-white">
+            Cerca per caratteristiche
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Imposta i parametri tecnici da seguire: l’Osservatore cercherà in Europa e tra gli
-            svincolati i profili più affini.
+            Scegli cosa ti serve: l’osservatore cerca i profili più adatti tra i club e gli svincolati.
           </p>
         </div>
 
         {scoutMember ? (
-          <div className="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs flex items-center gap-2">
+          <div className="text-xs flex items-center gap-2">
             <UserCheck className="w-4 h-4 text-emerald-400" />
             <span className="text-slate-300">
               Osservatore:{' '}
@@ -96,24 +91,25 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
             onClick={() => setActiveTab('staff')}
             className="px-3 py-1.5 rounded-xl bg-red-950/50 hover:bg-red-900/50 border border-red-700/60 text-xs font-bold text-red-200 cursor-pointer"
           >
-            Nessun Osservatore — Assumilo in Staff
+            Nessun osservatore: assumilo nello Staff
           </button>
         )}
       </div>
 
       {/* Configurazione Ricerca */}
-      <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-3">
+      <div className="fm-subcard rounded-xl p-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
+            <label className="block text-xs text-slate-400 mb-1">
               Ruolo
             </label>
             <select
+              aria-label="Ruolo"
               value={position}
               onChange={(e) => setPosition(e.target.value as Position | 'ALL')}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+              className={`${MARKET_FIELD} w-full`}
             >
-              <option value="ALL">Tutti i Ruoli</option>
+              <option value="ALL">Tutti i ruoli</option>
               <option value="PG">Playmaker (PG)</option>
               <option value="SG">Guardia (SG)</option>
               <option value="SF">Ala Piccola (SF)</option>
@@ -123,60 +119,63 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              Bacino
+            <label className="block text-xs text-slate-400 mb-1">
+              Dove cercare
             </label>
             <select
+              aria-label="Dove cercare"
               value={pool}
               onChange={(e) =>
                 setPool(e.target.value as 'ALL' | 'FREE_AGENTS' | 'LOCAL_ONLY')
               }
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+              className={`${MARKET_FIELD} w-full`}
             >
-              <option value="ALL">Tutte le Leghe &amp; Free Agent</option>
-              <option value="FREE_AGENTS">Solo Free Agent</option>
+              <option value="ALL">Tutti i club e gli svincolati</option>
+              <option value="FREE_AGENTS">Solo svincolati</option>
               <option value="LOCAL_ONLY">
                 {localNat === 'ITA'
-                  ? 'Solo Formazione ITA'
+                  ? 'Solo formazione italiana'
                   : `Solo Formazione Locale (${localNat})`}
               </option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              Età Massima
+            <label className="block text-xs text-slate-400 mb-1">
+              Età massima
             </label>
             <select
+              aria-label="Età massima"
               value={maxAge ?? ''}
               onChange={(e) =>
                 setMaxAge(e.target.value ? Number(e.target.value) : null)
               }
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+              className={`${MARKET_FIELD} w-full`}
             >
-              <option value="">Qualsiasi Età</option>
-              <option value="22">Under 22 (≤22)</option>
+              <option value="">Qualsiasi età</option>
+              <option value="22">Massimo 22 anni</option>
               <option value="26">Massimo 26 anni</option>
               <option value="30">Massimo 30 anni</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              Ingaggio Massimo
+            <label className="block text-xs text-slate-400 mb-1">
+              Stipendio massimo
             </label>
             <select
+              aria-label="Stipendio massimo"
               value={maxSalary ?? ''}
               onChange={(e) =>
                 setMaxSalary(e.target.value ? Number(e.target.value) : null)
               }
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white"
+              className={`${MARKET_FIELD} w-full`}
             >
-              <option value="">Qualsiasi Ingaggio</option>
-              <option value="150000">≤ €150.000</option>
-              <option value="350000">≤ €350.000</option>
-              <option value="750000">≤ €750.000</option>
-              <option value="1500000">≤ €1.500.000</option>
+              <option value="">Qualsiasi stipendio</option>
+              <option value="150000">Fino a 150.000 €</option>
+              <option value="350000">Fino a 350.000 €</option>
+              <option value="750000">Fino a 750.000 €</option>
+              <option value="1500000">Fino a 1.500.000 €</option>
             </select>
           </div>
         </div>
@@ -185,16 +184,16 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-slate-400">
-              Attributi Prioritari da Cercare ({criteria.length}/3)
+              Attributi richiesti ({criteria.length}/3)
             </span>
             {criteria.length < 3 && (
               <button
                 type="button"
                 onClick={handleAddCriterion}
-                className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-bold text-orange-400 hover:text-orange-300 flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Aggiungi Attributo
+                Aggiungi attributo
               </button>
             )}
           </div>
@@ -203,9 +202,10 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
             {criteria.map((c, idx) => (
               <div
                 key={idx}
-                className="flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700/80"
+                className="flex items-center gap-2 p-1.5 pl-3 rounded-xl bg-slate-950 border border-slate-700"
               >
                 <select
+                  aria-label="Attributo"
                   value={c.attribute}
                   onChange={(e) => {
                     const next = [...criteria];
@@ -221,6 +221,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                   ))}
                 </select>
                 <select
+                  aria-label="Valore minimo"
                   value={c.minValue}
                   onChange={(e) => {
                     const next = [...criteria];
@@ -238,6 +239,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                 {criteria.length > 1 && (
                   <button
                     type="button"
+                    aria-label="Togli attributo"
                     onClick={() => setCriteria(criteria.filter((_, i) => i !== idx))}
                     className="p-1 text-slate-400 hover:text-red-400 cursor-pointer"
                   >
@@ -254,10 +256,10 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
             type="button"
             disabled={!scoutMember}
             onClick={handleStart}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-extrabold text-xs cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 font-extrabold text-xs cursor-pointer"
           >
             <Binoculars className="w-4 h-4" />
-            Avvia Ricerca Osservatore
+            Avvia ricerca
           </button>
         </div>
       </div>
@@ -268,7 +270,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
           {searches.map((s) => (
             <div
               key={s.id}
-              className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 space-y-2.5"
+              className="fm-subcard rounded-xl p-4 space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs">
@@ -296,7 +298,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                         onClick={() => advanceScoutingDays(s.daysRemaining)}
                         className="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-[11px] font-bold text-sky-200 cursor-pointer"
                       >
-                        Completa Ora
+                        Completa ora
                       </button>
                     </>
                   ) : (
@@ -322,7 +324,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                     return (
                       <div
                         key={r.playerId}
-                        className="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2"
+                        className="p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
@@ -338,7 +340,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                               isItalianFormation={r.isItalianFormation}
                               nationality={r.nationality}
                             />
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold">
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
                               {r.matchScore}%
                             </span>
                           </div>
@@ -346,14 +348,15 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
                             {r.position} • {r.age}a • {r.teamName} • OVR {r.estimatedOvr} •{' '}
                             {formatEuro(r.salary)}
                           </div>
-                          <div className="text-[10px] text-amber-300/90 truncate mt-0.5">
+                          <div className="text-[11px] text-slate-300 truncate mt-0.5">
                             {r.matchedSummary}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => toggleShortlistPlayer(r.playerId)}
-                          title="Shortlist"
+                          aria-pressed={inShortlist}
+                          aria-label={`Segui ${r.playerName}`}
                           className={`p-1.5 rounded-lg border shrink-0 cursor-pointer ${
                             inShortlist
                               ? 'bg-amber-500/20 border-amber-400 text-amber-300'

@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Binoculars,
   Clock,
-  Globe2,
   Plus,
-  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { getLocalNationalityCodeForLeague } from '../../engine/ratings';
 import { useGameStore } from '../../store/gameStore';
 import { LeagueDropdown } from '../LeagueDropdown';
+import { MARKET_FIELD, MARKET_SECONDARY_BUTTON } from './MarketTableCells';
 import { ScoutAttributeSearchPanel } from './ScoutAttributeSearchPanel';
 import {
   CompetitionScoutFocus,
@@ -19,11 +17,30 @@ import {
 } from '../../types';
 
 const BASE_FOCUS_OPTIONS: { value: CompetitionScoutFocus; label: string }[] = [
-  { value: 'all', label: 'Migliori profili assoluti' },
-  { value: 'u23', label: 'Talenti Under 23' },
-  { value: 'ita', label: 'Formazione Italiana (ITA)' },
-  { value: 'bargain', label: 'Occasioni & Scadenze (1a)' },
+  { value: 'all', label: 'I migliori' },
+  { value: 'u23', label: 'Giovani fino a 23 anni' },
+  { value: 'ita', label: 'Formazione italiana' },
+  { value: 'bargain', label: 'Occasioni e contratti in scadenza' },
 ];
+
+const MAX_COMPETITIONS = 3;
+const formatDays = (days: number) => (days === 1 ? '1 giorno' : `${days} giorni`);
+
+const ProgressLine: React.FC<{ done: number; total: number; label: string }> = ({
+  done,
+  total,
+  label,
+}) => (
+  <div className="flex items-center gap-3">
+    <div className="h-1.5 flex-1 rounded-full bg-slate-800 overflow-hidden">
+      <div
+        className="h-full rounded-full bg-orange-500 transition-all"
+        style={{ width: `${Math.max(4, (done / Math.max(1, total)) * 100)}%` }}
+      />
+    </div>
+    <span className="text-xs text-slate-300 tabular-nums shrink-0">{label}</span>
+  </div>
+);
 
 interface MarketScoutingTabProps {
   activeScouting: ScoutingAssignment[];
@@ -48,7 +65,7 @@ export const MarketScoutingTab: React.FC<MarketScoutingTabProps> = ({
   const localNat = getLocalNationalityCodeForLeague(userLeagueId);
   const focusOptions = BASE_FOCUS_OPTIONS.map((opt) =>
     opt.value === 'ita' && localNat !== 'ITA'
-      ? { ...opt, label: `Formazione Locale (${localNat})` }
+      ? { ...opt, label: `Formazione locale (${localNat})` }
       : opt
   );
 
@@ -61,214 +78,137 @@ export const MarketScoutingTab: React.FC<MarketScoutingTabProps> = ({
     activeScouting.length > 0 || competitionScouting.length > 0;
 
   return (
-    <div className="space-y-5">
-      {/* 0. Incarico Osservatore Mirato per Attributi */}
-      <ScoutAttributeSearchPanel />
-
-      {/* 1. Rete Osservatori su Intere Competizioni */}
-      <div className="fm-card rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+        <section className="fm-card rounded-2xl p-5 space-y-4">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 flex items-center gap-1.5">
-              <Globe2 className="w-3.5 h-3.5" />
-              Rete Osservatori Permanente
-            </div>
-            <h2 className="text-base font-bold text-white mt-0.5">
-              Copertura Competizioni ({competitionScouting.length}/3 slot attivi)
+            <h2 className="text-base font-bold text-white">
+              Campionati seguiti ({competitionScouting.length}/{MAX_COMPETITIONS})
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Assegna i tuoi osservatori a interi campionati o al pool svincolati per ricevere ciclicamente nuovi report completi.
+              Un osservatore fisso ti porta nuovi giocatori a ogni ciclo.
             </p>
           </div>
-          <button
-            onClick={() => onAdvanceDays(3)}
-            disabled={!canAdvance}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-slate-950 font-bold text-xs cursor-pointer"
-          >
-            <Clock className="w-4 h-4" />
-            Avanza 3 Giorni Scouting
-          </button>
-        </div>
 
-        {/* Assignment Builder */}
-        <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div className="sm:col-span-5">
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              Competizione / Bacino da Monitorare
-            </label>
-            <LeagueDropdown<CompetitionScoutTarget>
-              value={selectedTarget}
-              onChange={setSelectedTarget}
-              fullWidth
-              extraOptions={[
-                {
-                  value: 'FREE_AGENTS',
-                  label: 'Mercato Svincolati (Free Agents)',
-                  position: 'bottom',
-                },
-              ]}
-              ariaLabel="Competizione da monitorare"
-            />
-          </div>
+          <ul className="space-y-2">
+            {competitionScouting.map((asg) => (
+              <li key={asg.id} className="fm-subcard rounded-xl p-3.5 space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-white">{asg.targetLabel}</div>
+                    <div className="text-xs text-slate-400">
+                      {focusOptions.find((f) => f.value === asg.focus)?.label ?? asg.focus} •{' '}
+                      {asg.discoveredCount} trovati
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveCompetition(asg.id)}
+                    aria-label={`Smetti di seguire ${asg.targetLabel}`}
+                    title="Smetti di seguire"
+                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-red-300 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <ProgressLine
+                  done={asg.cycleDays - asg.daysRemaining}
+                  total={asg.cycleDays}
+                  label={`Prossimo report tra ${formatDays(asg.daysRemaining)}`}
+                />
+                {(asg.lastDiscoveredNames?.length ?? 0) > 0 && (
+                  <div className="text-[11px] text-slate-400">
+                    Ultimi: {asg.lastDiscoveredNames!.join(', ')}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
 
-          <div className="sm:col-span-4">
-            <label className="block text-[11px] font-semibold text-slate-400 mb-1">
-              Mandato Tecnico Scout
-            </label>
-            <select
-              value={selectedFocus}
-              onChange={(e) =>
-                setSelectedFocus(e.target.value as CompetitionScoutFocus)
-              }
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-orange-500"
-            >
-              {focusOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {competitionScouting.length < MAX_COMPETITIONS && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex-1 min-w-[180px]">
+                <LeagueDropdown<CompetitionScoutTarget>
+                  value={selectedTarget}
+                  onChange={setSelectedTarget}
+                  fullWidth
+                  extraOptions={[
+                    { value: 'FREE_AGENTS', label: 'Svincolati', position: 'bottom' },
+                  ]}
+                  ariaLabel="Campionato da seguire"
+                />
+              </div>
+              <select
+                value={selectedFocus}
+                onChange={(e) => setSelectedFocus(e.target.value as CompetitionScoutFocus)}
+                aria-label="Chi cercare"
+                className={`${MARKET_FIELD} flex-1 min-w-[160px]`}
+              >
+                {focusOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => onAssignCompetition(selectedTarget, selectedFocus)}
+                className="fm-btn-primary h-9 inline-flex items-center gap-1.5 px-4 rounded-xl text-xs cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Segui
+              </button>
+            </div>
+          )}
+        </section>
 
-          <div className="sm:col-span-3">
+        <section className="fm-card rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-white">
+                Giocatori in osservazione ({activeScouting.length}/5)
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                A fine lavoro vedi i valori esatti nella scheda Osservati.
+              </p>
+            </div>
             <button
               type="button"
-              disabled={competitionScouting.length >= 3}
-              onClick={() => onAssignCompetition(selectedTarget, selectedFocus)}
-              className="w-full flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 font-extrabold text-xs cursor-pointer"
+              onClick={() => onAdvanceDays(3)}
+              disabled={!canAdvance}
+              title="Fa avanzare di 3 giorni tutti gli incarichi degli osservatori"
+              className={`${MARKET_SECONDARY_BUTTON} inline-flex items-center gap-1.5`}
             >
-              <Plus className="w-4 h-4" />
-              Assegna Osservatore
+              <Clock className="w-3.5 h-3.5" />
+              Avanza di 3 giorni
             </button>
           </div>
-        </div>
 
-        {/* Active Competition Assignments */}
-        {competitionScouting.length === 0 ? (
-          <div className="py-6 text-center text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">
-            Nessun campionato presidiato. Assegna fino a 3 competizioni per scoprire automaticamente talenti durante la stagione!
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {competitionScouting.map((asg) => {
-              const pct = Math.round(
-                ((asg.cycleDays - asg.daysRemaining) /
-                  Math.max(1, asg.cycleDays)) *
-                  100
-              );
-              const focusLabel =
-                focusOptions.find((f) => f.value === asg.focus)?.label ??
-                asg.focus;
-              return (
-                <div
-                  key={asg.id}
-                  className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between gap-3"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="text-xs font-extrabold text-white">
-                          {asg.targetLabel}
-                        </div>
-                        <div className="text-[11px] text-orange-300 font-semibold mt-0.5">
-                          {focusLabel}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onRemoveCompetition(asg.id)}
-                        title="Revoca incarico"
-                        className="p-1.5 rounded-lg bg-slate-900 hover:bg-red-950/60 text-slate-400 hover:text-red-300 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="mt-3">
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                        <span>Prossimo report ciclo</span>
-                        <span className="font-mono font-bold text-sky-400">
-                          -{asg.daysRemaining}g
-                        </span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                        <div
-                          className="h-full bg-orange-500 transition-all"
-                          style={{ width: `${Math.max(15, pct)}%` }}
-                        />
-                      </div>
-                    </div>
+          {activeScouting.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-400">
+              Nessuno in osservazione. Scegli &quot;Osserva&quot; dal menu di un giocatore.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {activeScouting.map((s) => (
+                <li key={s.playerId} className="fm-subcard rounded-xl p-3.5 space-y-2">
+                  <div className="text-sm font-bold text-white">
+                    {s.playerName}{' '}
+                    <span className="text-xs font-normal text-slate-400">{s.originLabel}</span>
                   </div>
-
-                  <div className="pt-2 border-t border-slate-800/80 space-y-1">
-                    <div className="text-[10.5px] text-emerald-300 font-bold flex items-center gap-1">
-                      <Sparkles className="w-3 h-3" />
-                      {asg.discoveredCount} profili scoperti
-                    </div>
-                    {asg.lastDiscoveredNames &&
-                      asg.lastDiscoveredNames.length > 0 && (
-                        <div className="text-[10px] text-slate-400 truncate">
-                          Ultimi: {asg.lastDiscoveredNames.join(' • ')}
-                        </div>
-                      )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                  <ProgressLine
+                    done={s.totalDays - s.daysRemaining}
+                    total={s.totalDays}
+                    label={`Pronto tra ${formatDays(s.daysRemaining)}`}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      {/* 2. Osservazioni Individuali Mirate */}
-      <div className="fm-card rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <Binoculars className="w-4 h-4 text-sky-400" />
-            Dossier Individuali Mirati ({activeScouting.length}/5)
-          </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Osservazioni dirette avviate sui singoli giocatori dai tabelloni Mercato, Free Agent o Ricerca.
-          </p>
-        </div>
-
-        {activeScouting.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-xs">
-            Nessun dossier individuale in coda. Clicca &quot;Osserva&quot; su un singolo giocatore per sbloccarne tutti gli attributi esatti.
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {activeScouting.map((s) => {
-              const pct = Math.round(
-                ((s.totalDays - s.daysRemaining) / s.totalDays) * 100
-              );
-              return (
-                <div
-                  key={s.playerId}
-                  className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between gap-4"
-                >
-                  <div className="flex-1">
-                    <div className="font-bold text-white text-sm">
-                      {s.playerName}{' '}
-                      <span className="text-xs text-slate-400 font-normal">
-                        ({s.originLabel})
-                      </span>
-                    </div>
-                    <div className="h-2 rounded-full bg-slate-800 mt-2 overflow-hidden">
-                      <div
-                        className="h-full bg-sky-500 transition-all"
-                        style={{ width: `${Math.max(12, pct)}%` }}
-                      />
-                    </div>
-                  </div>
-                  <span className="text-xs font-bold font-mono text-sky-400 shrink-0">
-                    -{s.daysRemaining} giorni
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <ScoutAttributeSearchPanel />
     </div>
   );
 };

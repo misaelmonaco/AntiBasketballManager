@@ -1,6 +1,7 @@
 import {
   applyCashExpense,
   FACILITY_DEFINITIONS,
+  getArenaExpansionOffer,
   getFacilityUpgradeCost,
   getTeamCash,
   getTicketPriceBoundsForLeague,
@@ -25,6 +26,7 @@ import { GameStore, StoreGet, StoreSet } from '../storeTypes';
 
 type ClubSliceKeys =
   | 'upgradeFacility'
+  | 'expandArena'
   | 'updateTicketPricing'
   | 'renameClubArena'
   | 'updateClubIdentity'
@@ -117,6 +119,52 @@ export function createClubSlice(
         career: { ...career, teams },
         toast: msg,
       });
+      return { ok: true, message: msg };
+    },
+
+    expandArena: () => {
+      const { career } = get();
+      if (!career) return { ok: false, message: 'Nessuna carriera attiva.' };
+      const userTeam = career.teams.find((t) => t.id === career.userTeamId);
+      if (!userTeam) return { ok: false, message: 'Squadra non trovata.' };
+
+      const offer = getArenaExpansionOffer(
+        userTeam,
+        computeCoachTreeBonuses(career.managerProfile).facilityDiscountPct
+      );
+      if (!offer) {
+        return { ok: false, message: 'Il palazzetto è già adeguato alla categoria.' };
+      }
+      const curCash = getTeamCash(userTeam);
+      if (curCash < offer.cost) {
+        const msg = `Cassa insufficiente: servono ${formatEuro(offer.cost)}, disponibili ${formatEuro(curCash)}.`;
+        set({ toast: msg });
+        return { ok: false, message: msg };
+      }
+
+      const nextCash = curCash - offer.cost;
+      const teams = career.teams.map((t) =>
+        t.id !== userTeam.id
+          ? t
+          : {
+              ...t,
+              cash: nextCash,
+              arenaCapacity: offer.newCapacity,
+              financialLedger: appendTeamLedgerEntry(
+                t,
+                {
+                  date: career.currentDate ?? `${career.seasonYear}-10-01`,
+                  seasonYear: career.seasonYear,
+                  category: 'facility',
+                  label: `Ampliamento ${t.arena} a ${offer.newCapacity.toLocaleString('it-IT')} posti`,
+                  amount: -offer.cost,
+                },
+                nextCash
+              ),
+            }
+      );
+      const msg = `${userTeam.arena} ampliato a ${offer.newCapacity.toLocaleString('it-IT')} posti (-${formatEuro(offer.cost)})!`;
+      set({ career: { ...career, teams }, toast: msg });
       return { ok: true, message: msg };
     },
 

@@ -203,28 +203,32 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
             >
               Tabellino & Statistiche
             </button>
-            <button
-              type="button"
-              onClick={() => setModalTab('pbp')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                modalTab === 'pbp'
-                  ? 'bg-orange-500 text-slate-950 border-orange-400'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-              }`}
-            >
-              Play-by-Play Marcatori ({scoringPlays.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setModalTab('shotchart')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                modalTab === 'shotchart'
-                  ? 'bg-orange-500 text-slate-950 border-orange-400'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-              }`}
-            >
-              Shot Chart Mappa Tiri ({shotLog.length})
-            </button>
+            {scoringPlays.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setModalTab('pbp')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                  modalTab === 'pbp'
+                    ? 'bg-orange-500 text-slate-950 border-orange-400'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
+                }`}
+              >
+                Play-by-Play Marcatori ({scoringPlays.length})
+              </button>
+            )}
+            {shotLog.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setModalTab('shotchart')}
+                className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
+                  modalTab === 'shotchart'
+                    ? 'bg-orange-500 text-slate-950 border-orange-400'
+                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
+                }`}
+              >
+                Shot Chart Mappa Tiri ({shotLog.length})
+              </button>
+            )}
           </div>
 
           {modalTab === 'shotchart' ? (

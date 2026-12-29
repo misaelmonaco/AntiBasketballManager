@@ -29,6 +29,7 @@ import { getNationalCupWeekDates, getOffseasonStartDate } from './calendarUtils'
 import {
   createInitialEuroCompetitions,
   finalizeEuroCompetitionsIfNeeded,
+  reassignItalianEuroCupSpots,
 } from './competitionsEngine';
 import {
   createInitialNationalCups,
@@ -62,9 +63,14 @@ import {
   applySeasonAgeAndDevelopment,
   buildOffseasonProgressionReportMessage,
 } from './playerProgressionEngine';
+import { getClubLadder, getPlayerMobility, getSummerTurnoverTarget } from './clubIdentityEngine';
+import { trimFreeAgentPool } from './freeAgentPoolEngine';
+import { computeNextSeasonPrestige } from './clubPrestigeEngine';
 import {
   computeInitialClubCash,
+  getArenaExpansionOffer,
   getTeamCash,
+  rescaleTicketPriceForLeague,
 } from './facilitiesEngine';
 import { updateClubHistoryAtSeasonEnd } from './clubHistoryEngine';
 import { initYouthLeague, resetYouthStatsForNewSeason } from './youthLeagueEngine';
@@ -575,6 +581,9 @@ export function advanceCareerToNextSeason(
   };
 
   const finalRankByTeam = new Map<string, { rank: number; total: number }>();
+  const expectedRankByTeam = new Map<string, number>();
+  // Solo il campionato dell'utente ha un campione da playoff: altrove vale il primo posto
+  const leagueChampionIds = new Set<string>();
   for (const leagueMeta of LEAGUES) {
     if (leagueMeta.id === 'EUR_REST') continue;
     const lTeams = career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueMeta.id);
@@ -583,6 +592,12 @@ export function advanceCareerToNextSeason(
       lTeams,
       career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueMeta.id)
     );
+    [...lTeams]
+      .sort((a, b) => b.prestige - a.prestige)
+      .forEach((t, idx) => expectedRankByTeam.set(t.id, idx + 1));
+    const championId =
+      lTeams.find((t) => t.id === career.championTeamId)?.id ?? st[0]?.teamId;
+    if (championId) leagueChampionIds.add(championId);
     st.forEach((row, idx) => {
       finalRankByTeam.set(row.teamId, { rank: idx + 1, total: st.length });
       const club = lTeams.find((t) => t.id === row.teamId);
@@ -663,10 +678,20 @@ export function advanceCareerToNextSeason(
       teamName: team.name,
       league: prevLeagueName,
     };
-    const nextPrestige = Math.max(
-      35,
-      Math.min(98, team.prestige + (isPromoted ? 5 : isRelegated ? -4 : 0))
-    );
+    const nextPrestige = computeNextSeasonPrestige({
+      prestige: team.prestige,
+      isPromoted,
+      isRelegated,
+      finalRank: finalRankByTeam.get(team.id)?.rank,
+      totalTeams: finalRankByTeam.get(team.id)?.total,
+      expectedRank: expectedRankByTeam.get(team.id),
+      wonLeague: leagueChampionIds.has(team.id),
+      nationalCupsWon: Object.values(preFinalizedCups.nationalCups).filter(
+        (cup) => cup?.winnerId === team.id
+      ).length,
+      wonEuroLeague: preFinalizedEuro.EL.championTeamId === team.id,
+      wonEuroCup: preFinalizedEuro.EC.championTeamId === team.id,
+    });
     const baseNextBudget = computeNextSeasonBudget(
       team,
       nextLeagueId,
@@ -710,7 +735,7 @@ export function advanceCareerToNextSeason(
       ) * 1000
     );
 
-    // Calcola prima chi si ritira, così il target di ricambio estivo (3-4 uscite CPU) è preciso
+    // Calcola prima chi si ritira, così il target di ricambio estivo delle CPU è preciso
     const retiringIds = new Set<string>();
     for (const p of team.roster) {
       if (!p.loanedFromTeamId && shouldPlayerRetire(p)) {
@@ -719,7 +744,7 @@ export function advanceCareerToNextSeason(
     }
 
     // Gestione contratti: i giocatori con 2-3 anni restano sotto contratto;
-    // per le CPU i giocatori in scadenza (1 anno) generano un ricambio realistico di 3-4 elementi/estate
+    // per le CPU i giocatori in scadenza (1 anno) generano un ricambio di 3-7 elementi/estate secondo lo stile del club
     let keepIds: Set<string>;
     if (isUser) {
       if (options?.userRetainPlayerIds) {
@@ -734,13 +759,17 @@ export function advanceCareerToNextSeason(
         nextLbaFormat ?? '6+6'
       );
       const eligible = team.roster.filter((p) => !p.loanedFromTeamId && !retiringIds.has(p.id));
-      const expiring = eligible.filter((p) => p.contractYears <= 1);
-      const multiYear = eligible.filter((p) => p.contractYears > 1);
+      // Gli stranieri più girovaghi possono liberarsi anche con un altro anno di contratto
+      const canLeave = (p: Player) =>
+        p.contractYears <= 1 ||
+        (p.contractYears === 2 &&
+          !isPlayerLocalForLeague(p, nextLeagueId) &&
+          getPlayerMobility(p, nextLeagueId) >= 60);
+      const expiring = eligible.filter(canLeave);
+      const multiYear = eligible.filter((p) => !canLeave(p));
       const returningCount = (returningLoansByTeam.get(team.id) ?? []).length;
 
-      const baseTarget = isPromoted || isRelegated ? 4 : Math.random() < 0.45 ? 3 : 4;
-      const extraTrim = eligible.length > 12 ? 1 : 0;
-      const targetDepartures = Math.min(5, baseTarget + extraTrim);
+      const targetDepartures = getSummerTurnoverTarget(team, isPromoted || isRelegated);
       const maxSafeReleases = Math.max(0, eligible.length + returningCount - 7);
       const desiredReleases = Math.min(
         expiring.length,
@@ -748,28 +777,19 @@ export function advanceCareerToNextSeason(
         Math.max(0, targetDepartures - retiringIds.size)
       );
 
+      const ladder = getClubLadder({ leagueId: nextLeagueId, prestige: nextPrestige });
       const scoredExpiring = expiring
         .map((p) => {
           const isForeign = isPlayerForeignForLeague(p, nextLeagueId);
-          let score = Math.random() * 24;
-          if (isForeign) score += 26;
-          if (p.personality === 'Mercenario') score += 18;
-          else if (p.personality === 'Giovane ambizioso') score += 10;
-          else if (p.personality === 'Fedele alla maglia') score -= 22;
-          else if (p.personality === 'Leader') score -= 12;
-
-          if (p.shortTermGoal === 'salto_categoria') score += 14;
-          else if (p.shortTermGoal === 'massimizzare_ingaggio') score += 12;
-          else if (p.shortTermGoal === 'vincere_titolo' && nextPrestige < 72) score += 8;
+          let score = Math.random() * 24 + getPlayerMobility(p, nextLeagueId);
+          if (p.shortTermGoal === 'vincere_titolo' && nextPrestige < 72) score += 8;
 
           if (p.age >= 32) score += 10;
           else if (p.age <= 22) score -= 10;
 
-          if (p.morale < 58) score += 16;
-          else if (p.morale >= 80) score -= 10;
-
-          if (p.overall < leagueCfg.avgOverall - 3) score += 14;
-          else if (p.overall >= leagueCfg.avgOverall + 6) score -= 10;
+          if (p.overall < ladder[10]) score += 14;
+          else if (p.overall > ladder[0] + 2) score += 18; // Troppo forte per la categoria
+          else if (p.overall >= ladder[2]) score -= 10;
 
           if (isPromoted && p.overall < leagueCfg.avgOverall - 6) score += 16;
 
@@ -835,7 +855,7 @@ export function advanceCareerToNextSeason(
         });
         continue; // Ritiro a fine carriera (35-38 anni)
       }
-      if (p.contractYears <= 1 && !keepIds.has(p.id)) {
+      if ((p.contractYears <= 1 || !isUser) && !keepIds.has(p.id)) {
         const released = resetPlayerForNewSeason(p, 1, archiveMeta, teamDevCtx);
         newlyFreeAgents.push({
           ...released,
@@ -1079,6 +1099,16 @@ export function advanceCareerToNextSeason(
     return {
       ...teamWithHistory,
       leagueId: nextLeagueId,
+      facilities: team.facilities?.ticketPrice
+        ? {
+            ...team.facilities,
+            ticketPrice: rescaleTicketPriceForLeague(
+              team.facilities.ticketPrice,
+              team.leagueId,
+              nextLeagueId
+            ),
+          }
+        : team.facilities,
       lbaRosterFormat: nextLbaFormat,
       prestige: nextPrestige,
       budget: nextBudget,
@@ -1088,6 +1118,7 @@ export function advanceCareerToNextSeason(
       financialLedger: nextLedger,
       roster: fixedRoster,
       youthRoster: [...agedYouth, ...returningYouthLoans, ...annualYouthIntake],
+      marketTargetId: undefined,
       chemistry: Math.round(70 + (team.chemistry - 70) * 0.4),
     };
   });
@@ -1171,8 +1202,8 @@ export function advanceCareerToNextSeason(
   );
   const currentFaCount =
     agedFA.length + newlyFreeAgents.length + ncaaGraduates.length + regenFreeAgents.length;
-  const extraFA =
-    currentFaCount < 110 ? generateFreeAgents(Math.max(25, 120 - currentFaCount)) : [];
+  // Ogni estate arrivano volti nuovi di ogni livello, non solo quando il mercato è vuoto
+  const extraFA = generateFreeAgents(Math.max(60, 120 - currentFaCount));
   const nextFreeAgents = [
     ...ncaaGraduates,
     ...regenFreeAgents,
@@ -1214,7 +1245,14 @@ export function advanceCareerToNextSeason(
   });
 
   const finalTeams = summerMarket.teams;
-  const finalFreeAgents = summerMarket.freeAgents.slice(0, 450);
+  const finalFreeAgents = trimFreeAgentPool(
+    summerMarket.freeAgents,
+    new Set([
+      ...(career.shortlistPlayerIds ?? []),
+      ...ncaaGraduates.map((p) => p.id),
+      ...(userTeam?.roster ?? []).map((p) => p.id),
+    ])
+  );
   const nextSchedule = generateSchedule(
     finalTeams,
     career.observerMode ? undefined : career.userTeamId
@@ -1523,15 +1561,36 @@ export function advanceCareerToNextSeason(
       })
     : baseExpProfile;
 
+  // Piazzamento finale LBA (campione in testa) per assegnare i posti italiani in EuroCup
+  const lbaFinalOrder = career.teams
+    .filter((t) => (t.leagueId ?? 'ITA_LBA') === 'ITA_LBA')
+    .map((t) => t.id)
+    .sort((a, b) => {
+      if (a === career.championTeamId) return -1;
+      if (b === career.championTeamId) return 1;
+      return (finalRankByTeam.get(a)?.rank ?? 99) - (finalRankByTeam.get(b)?.rank ?? 99);
+    });
+  const teamsWithEuroPromo = shouldPromoteEcWinner
+    ? finalTeams.map((t) => {
+        if (t.id === ecChampId) return { ...t, euroCup: 'EL' as const };
+        if (t.id === elLastRow?.teamId) return { ...t, euroCup: 'EC' as const };
+        return t;
+      })
+    : finalTeams;
   const finalTeamsWithEuroPromo = resetYouthStatsForNewSeason(
-    shouldPromoteEcWinner
-      ? finalTeams.map((t) => {
-          if (t.id === ecChampId) return { ...t, euroCup: 'EL' as const };
-          if (t.id === elLastRow?.teamId) return { ...t, euroCup: 'EC' as const };
-          return t;
-        })
-      : finalTeams
+    reassignItalianEuroCupSpots(teamsWithEuroPromo, lbaFinalOrder)
   );
+  const nextUserEuroCup = finalTeamsWithEuroPromo.find(
+    (t) => t.id === career.userTeamId
+  )?.euroCup;
+  const europeNote =
+    nextUserEuroCup && nextUserEuroCup !== userTeam?.euroCup
+      ? `Traguardo europeo: la prossima stagione giocheremo in ${
+          nextUserEuroCup === 'EL' ? 'EuroLega' : 'EuroCup'
+        }!`
+      : userTeam?.euroCup && !nextUserEuroCup
+      ? 'Il piazzamento dello scorso campionato non è bastato: quest’anno non giocheremo le coppe europee.'
+      : undefined;
 
   const clauseNoteMessages =
     !career.observerMode && (userOptionEvents.length > 0 || userPaidClausesCash > 0)
@@ -1582,6 +1641,26 @@ export function advanceCareerToNextSeason(
         ]
       : [];
 
+  const clubNotes: string[] = [];
+  if (europeNote) clubNotes.push(europeNote);
+  if (userTeam && nextUserTeam.prestige !== userTeam.prestige) {
+    clubNotes.push(
+      `Dopo la scorsa stagione il prestigio del club ${
+        nextUserTeam.prestige > userTeam.prestige ? 'sale' : 'scende'
+      } da ${userTeam.prestige} a ${nextUserTeam.prestige}.`
+    );
+  }
+  const arenaOffer = getArenaExpansionOffer(nextUserTeam);
+  if (promotedIds.has(career.userTeamId) && arenaOffer) {
+    clubNotes.push(
+      `${nextUserTeam.arena} ha ${arenaOffer.currentCapacity.toLocaleString(
+        'it-IT'
+      )} posti, pochi per la nuova categoria: in Club & Strutture puoi ampliarlo fino a ${arenaOffer.newCapacity.toLocaleString(
+        'it-IT'
+      )}.`
+    );
+  }
+
   const nextBoardObjective = getTeamBoardObjective(nextUserTeam.prestige);
   const newSeasonBoardMsg = createNewSeasonBoardMessage({
     team: nextUserTeam,
@@ -1592,6 +1671,7 @@ export function advanceCareerToNextSeason(
     date: nextStartDate,
     promoted: promotedIds.has(career.userTeamId),
     relegated: relegatedIds.has(career.userTeamId),
+    clubNotes,
   });
 
   const nextCareer: CareerSave = {

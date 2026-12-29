@@ -111,6 +111,40 @@ describe('Motore partita: bilanciamento tattico', () => {
   });
 });
 
+describe('Motore partita: punteggi realistici', () => {
+  const averagePoints = (patch: Partial<Tactics>, games = 120): number => {
+    let points = 0;
+    for (let i = 0; i < games; i++) {
+      const [home, away] = [lba[i % lba.length], lba[(i + 1) % lba.length]].map((t) => ({
+        ...t,
+        tactics: { ...t.tactics, ...patch },
+      }));
+      const res = simulateFullMatch('pts', 1, home, away);
+      for (const side of [res.home, res.away]) {
+        points += side.quarterScores.slice(0, 4).reduce((sum, q) => sum + q, 0);
+      }
+    }
+    return points / (games * 2);
+  };
+
+  it('le scelte veloci non si sommano fino a punteggi fuori scala', () => {
+    const fastest = averagePoints({
+      pace: 'Run & Gun',
+      defense: 'Pressing',
+      offensiveFocus: 'Transizione',
+      offensiveAggression: 'Tiro rapido',
+    });
+    expect(fastest).toBeGreaterThan(82);
+    expect(fastest).toBeLessThan(98);
+  });
+
+  it('il ritmo controllato abbassa il punteggio restando credibile', () => {
+    const slow = averagePoints({ pace: 'Controllo' });
+    expect(slow).toBeGreaterThan(63);
+    expect(slow).toBeLessThan(79);
+  });
+});
+
 describe('Giornata condivisa tra partita live e calendario', () => {
   it('aggiorna la serie e proclama la vincitrice al numero di gare necessario', () => {
     const result = simulateFullMatch('po', 31, lba[0], lba[1], true);

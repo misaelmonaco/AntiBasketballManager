@@ -1,6 +1,7 @@
 import { BaseDirectory, exists, mkdir, readDir, readFile, readTextFile, remove, writeTextFile } from '@tauri-apps/plugin-fs';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { CareerSave, SaveSlotMeta } from '../types';
+import { packSaveData, unpackSaveData } from '../engine/saveCompaction';
 import { migrateCareerSave } from '../engine/saveMigration';
 
 const SAVES_DIR = 'saves';
@@ -123,8 +124,10 @@ export function isTauriRuntime(): boolean {
 export function parseAndMigrateCareerSave(raw: unknown): CareerSave | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const candidate = raw as Partial<CareerSave>;
-  if (!Array.isArray(candidate.teams) || candidate.teams.length === 0) return null;
-  return migrateCareerSave(candidate as CareerSave);
+  if (!candidate.teams) return null;
+  const unpacked = unpackSaveData(candidate) as Partial<CareerSave>;
+  if (!Array.isArray(unpacked.teams) || unpacked.teams.length === 0) return null;
+  return migrateCareerSave(unpacked as CareerSave);
 }
 
 function toMeta(saveData: CareerSave): SaveSlotMeta {
@@ -232,7 +235,7 @@ export async function saveCareerToSlot(career: CareerSave): Promise<void> {
 
   await ensureSavesDir();
   const fileName = `${SAVES_DIR}/${payload.slotId}.json`;
-  await writeTextFile(fileName, JSON.stringify(payload, null, 2), {
+  await writeTextFile(fileName, JSON.stringify(packSaveData(payload)), {
     baseDir: BaseDirectory.AppLocalData,
   });
 }
@@ -295,7 +298,7 @@ export async function exportCareerToFileDialog(career: CareerSave): Promise<bool
     filters: [{ name: 'Salvataggio Basket Manager', extensions: ['json'] }],
   });
   if (!targetPath) return false;
-  await writeTextFile(targetPath, JSON.stringify(migrated, null, 2));
+  await writeTextFile(targetPath, JSON.stringify(packSaveData(migrated)));
   return true;
 }
 

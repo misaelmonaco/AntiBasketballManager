@@ -1,235 +1,153 @@
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowLeftRight,
-  Clock,
-  Eye,
-  Flame,
-  Newspaper,
-  Search,
-  Tag,
-} from 'lucide-react';
+import { buildBuyoutTargets, BuyoutTarget } from '../../engine/buyoutMarketEngine';
 import { MarketRumorItem, MarketRumorType } from '../../engine/marketRumorsEngine';
-import { formatEuro } from '../../engine/ratings';
 import { Player } from '../../types';
-import { ClubBadge } from '../ClubBadge';
-import { CountryFlag, FormationBadge } from '../CountryFlag';
+import {
+  MarketClause,
+  MarketOverall,
+  MarketPlayerAction,
+  MarketPlayerName,
+  MarketPricingContext,
+  MarketRowActions,
+} from './MarketTableCells';
 
 interface MarketRumorsTabProps {
   rumors: MarketRumorItem[];
-  scoutedSet: Set<string>;
+  pricing: MarketPricingContext;
   activeScoutSet: Set<string>;
+  shortlistIds: string[];
   onOpenProfile: (playerId: string) => void;
+  onInspectPlayer: (player: Player, originLabel: string) => void;
   onStartScouting: (playerId: string, playerName: string, originLabel: string) => void;
-  onOpenBuyout: (
-    player: Player,
-    fromTeamId: string,
-    fromTeamName: string,
-    buyoutCost: number
-  ) => void;
-  onOpenTrade: (player: Player, fromTeamId: string, fromTeamName: string) => void;
+  onToggleShortlist: (playerId: string) => void;
+  onOpenBuyout: MarketPlayerAction;
+  onOpenTrade: MarketPlayerAction;
+  onOpenLoan: MarketPlayerAction;
 }
 
-const TYPE_META: Record<
-  MarketRumorType,
-  { label: string; badgeClass: string; icon: React.ComponentType<{ className?: string }> }
-> = {
-  unhappy: {
-    label: 'Scontento',
-    badgeClass: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
-    icon: Flame,
-  },
-  transfer_listed: {
-    label: 'Sul Mercato / Esubero',
-    badgeClass: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
-    icon: Tag,
-  },
-  expiring: {
-    label: 'In Scadenza',
-    badgeClass: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
-    icon: Clock,
-  },
+const TYPE_META: Record<MarketRumorType, { label: string; filterLabel: string; className: string }> = {
+  linked: { label: 'Seguito', filterLabel: 'Seguiti', className: 'text-emerald-300' },
+  unhappy: { label: 'Scontento', filterLabel: 'Scontenti', className: 'text-rose-300' },
+  transfer_listed: { label: 'In uscita', filterLabel: 'In uscita', className: 'text-amber-300' },
+  expiring: { label: 'In scadenza', filterLabel: 'In scadenza', className: 'text-sky-300' },
 };
+const TYPES: MarketRumorType[] = ['linked', 'unhappy', 'transfer_listed', 'expiring'];
 
 export const MarketRumorsTab: React.FC<MarketRumorsTabProps> = ({
   rumors,
-  scoutedSet,
+  pricing,
   activeScoutSet,
+  shortlistIds,
   onOpenProfile,
+  onInspectPlayer,
   onStartScouting,
+  onToggleShortlist,
   onOpenBuyout,
   onOpenTrade,
+  onOpenLoan,
 }) => {
   const [filterType, setFilterType] = useState<'all' | MarketRumorType>('all');
 
-  const filtered = useMemo(
-    () =>
-      filterType === 'all' ? rumors : rumors.filter((r) => r.type === filterType),
-    [rumors, filterType]
-  );
+  const rows = useMemo(() => {
+    const teamIds = new Set(rumors.map((r) => r.team.id));
+    const targets = new Map<string, BuyoutTarget>(
+      buildBuyoutTargets({
+        ...pricing,
+        teams: pricing.teams.filter((t) => teamIds.has(t.id)),
+      }).map((t) => [t.player.id, t])
+    );
+    return rumors.flatMap((rumor) => {
+      const target = targets.get(rumor.player.id);
+      return target ? [{ rumor, target }] : [];
+    });
+  }, [rumors, pricing]);
+  const shown =
+    filterType === 'all' ? rows : rows.filter(({ rumor }) => rumor.type === filterType);
 
   return (
     <div className="space-y-4">
       <div className="fm-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-orange-500/15 border border-orange-500/35 flex items-center justify-center text-orange-400">
-            <Newspaper className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="text-sm font-extrabold text-white">
-              Voci di Mercato &amp; Occasioni ({filtered.length})
-            </div>
-            <div className="text-[11px] text-slate-400">
-              Indiscrezioni su giocatori scontenti, contratti in scadenza e club bisognosi di alleggerire il monte ingaggi
-            </div>
-          </div>
-        </div>
-
-        <div className="fm-tabs">
-          {(
-            [
-              ['all', `Tutte (${rumors.length})`],
-              ['unhappy', 'Scontenti'],
-              ['transfer_listed', 'In Uscita'],
-              ['expiring', 'In Scadenza'],
-            ] as const
-          ).map(([id, label]) => (
+        <p className="text-xs text-slate-400">
+          Giocatori che potrebbero cambiare squadra. Le voci cambiano con il passare delle giornate.
+        </p>
+        <div className="fm-tabs" role="group" aria-label="Tipo di voce">
+          {(['all', ...TYPES] as const).map((id) => (
             <button
               key={id}
               type="button"
+              aria-pressed={filterType === id}
               onClick={() => setFilterType(id)}
               className={`fm-tab ${filterType === id ? 'fm-tab-active' : ''}`}
             >
-              {label}
+              {id === 'all' ? 'Tutte' : TYPE_META[id].filterLabel} (
+              {id === 'all' ? rows.length : rows.filter((r) => r.rumor.type === id).length})
             </button>
           ))}
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="fm-card rounded-2xl p-10 text-center text-xs text-slate-400">
-          Nessuna indiscrezione attiva per questo filtro. Avanza di qualche giornata per aggiornare le voci di mercato.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
-          {filtered.map((r) => {
-            const meta = TYPE_META[r.type];
-            const Icon = meta.icon;
-            const isScouted = scoutedSet.has(r.player.id);
-            const isScouting = activeScoutSet.has(r.player.id);
-
-            return (
-              <div
-                key={r.id}
-                className="fm-card rounded-2xl p-4 flex flex-col justify-between gap-3 border border-white/10 hover:border-orange-500/35 transition-colors"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <ClubBadge
-                        shortName={r.team.shortName}
-                        primaryColor={r.team.primaryColor}
-                        secondaryColor={r.team.secondaryColor}
-                        size="sm"
-                      />
-                      <div className="min-w-0">
-                        <div className="text-xs font-extrabold text-white truncate">
-                          {r.headline}
-                        </div>
-                        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
-                          <CountryFlag nationality={r.player.nationality} size="sm" />
-                          <FormationBadge
-                            isItalianFormation={r.player.isItalianFormation}
-                            formationCountry={r.player.formationCountry}
-                            nationality={r.player.nationality}
-                            naturalizedNationality={r.player.naturalizedNationality}
-                          />
-                          <span className="font-mono font-bold text-orange-300">
-                            {r.player.primaryPosition}
-                          </span>
-                          <span>•</span>
-                          <span>{r.player.age}a</span>
-                          <span>•</span>
-                          <span className="font-bold text-emerald-300">
-                            OVR {isScouted ? r.player.overall : `~${Math.max(45, r.player.overall - 3)}-${Math.min(95, r.player.overall + 3)}`}
-                          </span>
-                          <span>•</span>
-                          <span>{r.leagueShort}</span>
-                        </div>
-                      </div>
+      <div className="fm-card rounded-2xl overflow-x-auto">
+        {shown.length === 0 ? (
+          <p className="p-8 text-center text-xs text-slate-400">
+            Nessuna voce di questo tipo al momento.
+          </p>
+        ) : (
+          <table className="w-full text-xs text-left">
+            <thead className="fm-table-head whitespace-nowrap">
+              <tr>
+                <th className="py-3 px-4">Giocatore</th>
+                <th className="py-3 px-2">Voce</th>
+                <th className="py-3 px-2">Ruolo</th>
+                <th className="py-3 px-2">Età</th>
+                <th className="py-3 px-2 text-center">OVR</th>
+                <th className="py-3 px-3 text-right">Clausola</th>
+                <th className="py-3 px-4 text-right">Azioni</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-800/60">
+              {shown.map(({ rumor, target }) => (
+                <tr key={rumor.id} className="hover:bg-slate-800/40">
+                  <td className="py-3 px-4">
+                    <MarketPlayerName player={target.player} onOpenProfile={onOpenProfile} />
+                    <div className="mt-0.5 text-[11px] text-slate-400">
+                      {rumor.team.name} • {rumor.leagueShort}
                     </div>
-
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-extrabold shrink-0 ${meta.badgeClass}`}
-                    >
-                      <Icon className="w-3 h-3" />
-                      {meta.label}
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-slate-300 leading-relaxed">{r.detail}</p>
-                </div>
-
-                <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[11px] text-slate-400">
-                    Buyout stimato:{' '}
-                    <span className="font-mono font-bold text-amber-300">
-                      {formatEuro(r.buyoutEstimate)}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProfile(r.player.id)}
-                      className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
-                      title="Apri scheda giocatore"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-
-                    {!isScouted && (
-                      <button
-                        type="button"
-                        disabled={isScouting}
-                        onClick={() =>
-                          onStartScouting(
-                            r.player.id,
-                            `${r.player.firstName} ${r.player.lastName}`,
-                            r.team.name
-                          )
-                        }
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 disabled:opacity-50 border border-sky-500/35 text-sky-300 text-[11px] font-bold cursor-pointer"
-                      >
-                        <Search className="w-3 h-3" />
-                        {isScouting ? 'In osservazione' : 'Osserva'}
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => onOpenTrade(r.player, r.team.id, r.team.name)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-slate-200 text-[11px] font-bold cursor-pointer"
-                    >
-                      <ArrowLeftRight className="w-3 h-3 text-sky-400" />
-                      Scambio
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onOpenBuyout(r.player, r.team.id, r.team.name, r.buyoutEstimate)
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 text-[11px] font-extrabold cursor-pointer"
-                    >
-                      Tratta / Buyout
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                  </td>
+                  <td className="py-3 px-2 min-w-[240px]">
+                    <div className={`font-bold ${TYPE_META[rumor.type].className}`}>
+                      {TYPE_META[rumor.type].label}
+                    </div>
+                    <div className="text-slate-300 leading-snug">{rumor.detail}</div>
+                  </td>
+                  <td className="py-3 px-2 font-semibold text-slate-200">
+                    {target.player.primaryPosition}
+                  </td>
+                  <td className="py-3 px-2 tabular-nums text-slate-300">{target.player.age}</td>
+                  <td className="py-3 px-2 text-center whitespace-nowrap">
+                    <MarketOverall target={target} scoutRating={pricing.scoutRating} />
+                  </td>
+                  <td className="py-3 px-3 text-right whitespace-nowrap">
+                    <MarketClause target={target} />
+                  </td>
+                  <td className="py-3 px-4">
+                    <MarketRowActions
+                      target={target}
+                      isScouting={activeScoutSet.has(target.player.id)}
+                      isShortlisted={shortlistIds.includes(target.player.id)}
+                      onToggleShortlist={onToggleShortlist}
+                      onInspectPlayer={onInspectPlayer}
+                      onStartScouting={onStartScouting}
+                      onOpenBuyout={onOpenBuyout}
+                      onOpenTrade={onOpenTrade}
+                      onOpenLoan={onOpenLoan}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 };

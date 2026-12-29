@@ -17,6 +17,7 @@ import {
 import {
   autoBalanceRotationMinutes,
   autoFixRosterLineup,
+  calculateOverall,
   calculateWageBill,
 } from './ratings';
 
@@ -84,6 +85,44 @@ export interface RoadToGloryClubConfig {
   youthRoster: Player[];
 }
 
+/**
+ * Applica una modifica del wizard tenendo coerenti i dati collegati:
+ * data di nascita con l'età, overall e ruolo secondario con il ruolo principale.
+ */
+export function applyRoadToGloryPlayerEdit(
+  player: Player,
+  patch: Partial<Player>,
+  seasonYear = 2026
+): Player {
+  const next = { ...player, ...patch };
+  if (patch.age !== undefined && patch.age !== player.age) {
+    next.birthDate = `${player.birthDate.slice(0, 6)}${seasonYear - patch.age}`;
+  }
+  if (patch.primaryPosition && patch.primaryPosition !== player.primaryPosition) {
+    next.overall = calculateOverall(player.attributes, patch.primaryPosition);
+    next.potential = Math.max(next.overall, player.potential ?? 0);
+    if (next.secondaryPosition === patch.primaryPosition) {
+      next.secondaryPosition = player.primaryPosition;
+    }
+  }
+  return next;
+}
+
+/** Completa i nomi lasciati vuoti e assegna un numero libero alle maglie duplicate. */
+function sanitizeCustomPlayers(players: Player[], usedNumbers: Set<number>): Player[] {
+  return players.map((p) => {
+    let jerseyNumber = p.jerseyNumber;
+    while (usedNumbers.has(jerseyNumber)) jerseyNumber = (jerseyNumber + 1) % 100;
+    usedNumbers.add(jerseyNumber);
+    return {
+      ...p,
+      jerseyNumber,
+      firstName: p.firstName.trim() || 'Nuovo',
+      lastName: p.lastName.trim() || `Giocatore ${jerseyNumber}`,
+    };
+  });
+}
+
 const STARTER_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
 const BENCH_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C', 'SG', 'PF'];
 
@@ -109,8 +148,12 @@ export function generateRoadToGloryStarterRoster(
     return n;
   };
 
+  // La Start-up punta davvero sui giovani: 19-25 anni
+  const pickAge = () =>
+    profile.id === 'startup' ? 19 + Math.floor(Math.random() * 7) : undefined;
+
   const roster: Player[] = [];
-  const salaryScale = 0.095; // Stipendi realistici da Serie B2 (~10k-28k €)
+  const salaryScale = 0.095; // In linea con gli ingaggi dei club reali di Serie B2
 
   STARTER_POSITIONS.forEach((pos, idx) => {
     const isForeign = profile.foreignSlots === 1 && idx === 1;
@@ -122,6 +165,7 @@ export function generateRoadToGloryStarterRoster(
       rosterSlot: 'starter',
       minutePriority: idx < 2 ? 'Alta' : 'Media',
       salaryScale,
+      age: pickAge(),
     });
     roster.push({
       ...p,
@@ -141,6 +185,7 @@ export function generateRoadToGloryStarterRoster(
       rosterSlot: 'bench',
       minutePriority: idx < 3 ? 'Media' : 'Bassa',
       salaryScale: salaryScale * 0.8,
+      age: pickAge(),
     });
     roster.push({
       ...p,
@@ -220,8 +265,12 @@ export function buildCustomRoadToGloryTeam(params: {
       ? templateB2Team.leagueId
       : 'ITA_B2_A';
 
+  const usedNumbers = new Set<number>();
   const fixedRoster = autoBalanceRotationMinutes(
-    autoFixRosterLineup(config.roster, targetLeagueId)
+    autoFixRosterLineup(
+      sanitizeCustomPlayers(config.roster, usedNumbers),
+      targetLeagueId
+    )
   );
   const wageBill = calculateWageBill(fixedRoster);
   const finalBudget = Math.max(
@@ -257,7 +306,7 @@ export function buildCustomRoadToGloryTeam(params: {
     localSponsors: [],
     tactics: tactics ? { ...tactics } : { ...templateB2Team.tactics },
     roster: fixedRoster,
-    youthRoster: config.youthRoster,
+    youthRoster: sanitizeCustomPlayers(config.youthRoster, usedNumbers),
     chemistry: 72,
   };
 }

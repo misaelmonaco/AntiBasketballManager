@@ -1,24 +1,22 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeftRight, Binoculars, Eye, Handshake, Star } from 'lucide-react';
 import {
-  BuyoutAffordability,
   BuyoutFilters,
   BuyoutSortKey,
   buildBuyoutTargets,
   filterBuyoutTargets,
   sortBuyoutTargets,
 } from '../../engine/buyoutMarketEngine';
-import {
-  getEffectivePotential,
-  getPotentialEstimate,
-} from '../../engine/playerProgressionEngine';
 import { formatEuro } from '../../engine/ratings';
 import { LeagueId, Player, Team } from '../../types';
-import { CountryFlag, FormationBadge } from '../CountryFlag';
 import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
-import { RowActionsMenu } from '../RowActionsMenu';
 import { nextSortState, SortableTh, SortDir } from '../SortableHeader';
 import { MarketRivalsFilters } from './MarketRivalsFilters';
+import {
+  MarketClause,
+  MarketOverall,
+  MarketPlayerName,
+  MarketRowActions,
+} from './MarketTableCells';
 
 export interface MarketRivalsState {
   filters: BuyoutFilters;
@@ -66,46 +64,6 @@ interface MarketRivalsTabProps {
 
 const PAGE_SIZE = 40;
 const DESC_KEYS: readonly BuyoutSortKey[] = ['overall', 'salary', 'price'];
-
-const compactEuro = (value: number) =>
-  value >= 1_000_000
-    ? `${(value / 1_000_000).toFixed(2).replace('.', ',')} mln €`
-    : `${Math.max(1, Math.round(value / 1000))}k €`;
-
-function describeAffordability(
-  affordability: BuyoutAffordability,
-  isScouted: boolean
-): { label: string; detail: string; className: string } {
-  const basis = isScouted ? 'lo stipendio attuale' : 'lo stipendio stimato';
-  switch (affordability.status) {
-    case 'ok':
-      return {
-        label: 'Alla tua portata',
-        detail: `Coperto considerando ${basis}. Il giocatore può chiedere di più in trattativa.`,
-        className: 'text-emerald-400',
-      };
-    case 'wage':
-      return {
-        label: `Ingaggio: −${compactEuro(affordability.missing)}`,
-        detail: `Con ${basis} superi lo spazio salariale di ${formatEuro(affordability.missing)}.`,
-        className: 'text-rose-300',
-      };
-    case 'funds':
-      return {
-        label: `Mancano ${compactEuro(affordability.missing)}`,
-        detail: `Cassa e margine ingaggi non coprono la clausola: mancano ${formatEuro(
-          affordability.missing
-        )} (con ${basis}).`,
-        className: 'text-rose-300',
-      };
-    case 'locked':
-      return {
-        label: 'Non cedibile',
-        detail: 'Il club ha il roster al minimo e non può liberare altri giocatori.',
-        className: 'text-slate-400',
-      };
-  }
-}
 
 export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
   teams,
@@ -224,36 +182,12 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
-            {shown.map(({ player: p, team, price, isScouted, overall, salary, affordability }) => {
-              const fullName = `${p.firstName} ${p.lastName}`;
-              const isScouting = activeScoutSet.has(p.id);
-              const isShortlisted = shortlistIds.includes(p.id);
-              const isOnLoan = Boolean(p.loanedFromTeamId);
-              const isAffordable = affordability.status === 'ok';
-              const verdict = describeAffordability(affordability, isScouted);
-              const truePotential = getEffectivePotential(p);
-              const potential = isScouted
-                ? { min: truePotential, max: truePotential }
-                : getPotentialEstimate(p, scoutRating);
+            {shown.map((target) => {
+              const { player: p, team, isScouted, salary } = target;
               return (
                 <tr key={p.id} className="hover:bg-slate-800/40">
                   <td className="py-2.5 px-4">
-                    <div className="flex items-center gap-2 whitespace-nowrap">
-                      <CountryFlag nationality={p.nationality} size="sm" />
-                      <button
-                        type="button"
-                        onClick={() => onOpenProfile(p.id)}
-                        className="font-bold text-slate-100 hover:text-orange-400 hover:underline text-left cursor-pointer"
-                      >
-                        {fullName}
-                      </button>
-                      <FormationBadge
-                        isItalianFormation={p.isItalianFormation}
-                        formationCountry={p.formationCountry}
-                        nationality={p.nationality}
-                        naturalizedNationality={p.naturalizedNationality}
-                      />
-                    </div>
+                    <MarketPlayerName player={p} onOpenProfile={onOpenProfile} />
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
                       <PlayerTraitBadges
                         player={p}
@@ -269,17 +203,7 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
                   </td>
                   <td className="py-2.5 px-2 tabular-nums text-slate-300">{p.age}</td>
                   <td className="py-2.5 px-2 text-center whitespace-nowrap">
-                    <div className="font-extrabold tabular-nums text-orange-400">
-                      {isScouted ? overall.min : `${overall.min}-${overall.max}`}
-                    </div>
-                    {potential.max > p.overall && (
-                      <div className="text-[11px] tabular-nums text-sky-300/90">
-                        POT{' '}
-                        {potential.min === potential.max
-                          ? potential.max
-                          : `${potential.min}-${potential.max}`}
-                      </div>
-                    )}
+                    <MarketOverall target={target} scoutRating={scoutRating} />
                   </td>
                   <td className="py-2.5 px-2 text-center whitespace-nowrap">
                     <ScoutScorePill player={p} isScouted={isScouted} scoutRating={scoutRating} />
@@ -290,85 +214,20 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
                       : `${Math.round(salary.min / 1000)}-${Math.round(salary.max / 1000)}k €`}
                   </td>
                   <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                    <div
-                      className={`font-bold tabular-nums ${
-                        isAffordable ? 'text-white' : 'text-slate-400'
-                      }`}
-                    >
-                      {formatEuro(price)}
-                    </div>
-                    <div className={`text-[11px] ${verdict.className}`} title={verdict.detail}>
-                      {verdict.label}
-                    </div>
+                    <MarketClause target={target} />
                   </td>
                   <td className="py-2.5 px-4">
-                    <div className="flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onToggleShortlist(p.id)}
-                        aria-pressed={isShortlisted}
-                        aria-label={`Segui ${fullName}`}
-                        title={
-                          isShortlisted
-                            ? 'Rimuovi dalla lista di monitoraggio'
-                            : 'Aggiungi alla lista di monitoraggio'
-                        }
-                        className={`p-2 rounded-lg border cursor-pointer ${
-                          isShortlisted
-                            ? 'bg-amber-500/20 text-amber-400 border-amber-500/40'
-                            : 'bg-slate-800 border-transparent hover:bg-slate-700 text-slate-400'
-                        }`}
-                      >
-                        <Star className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onOpenBuyout(p, team.id, team.name)}
-                        disabled={affordability.status === 'locked'}
-                        title={verdict.detail}
-                        className={`px-3 py-1.5 rounded-lg border font-bold cursor-pointer disabled:opacity-40 disabled:cursor-default ${
-                          isAffordable
-                            ? 'bg-orange-500/15 border-orange-500/50 text-orange-300 hover:bg-orange-500 hover:text-slate-950'
-                            : 'bg-slate-800 border-slate-700 text-slate-400 enabled:hover:text-white'
-                        }`}
-                      >
-                        Buyout
-                      </button>
-                      <RowActionsMenu
-                        label={`Altre azioni per ${fullName}`}
-                        actions={[
-                          {
-                            label: 'Valutazione rapida',
-                            icon: <Eye className="w-3.5 h-3.5 text-slate-400" />,
-                            onSelect: () => onInspectPlayer(p, team.name),
-                          },
-                          {
-                            label: isScouted
-                              ? 'Già osservato'
-                              : isScouting
-                              ? 'Osservazione in corso'
-                              : 'Osserva',
-                            icon: <Binoculars className="w-3.5 h-3.5 text-sky-300" />,
-                            disabled: isScouted || isScouting,
-                            onSelect: () => onStartScouting(p.id, fullName, team.shortName),
-                          },
-                          {
-                            label: 'Proponi scambio',
-                            icon: <ArrowLeftRight className="w-3.5 h-3.5 text-orange-300" />,
-                            disabled: isOnLoan,
-                            hint: 'È in prestito da un altro club',
-                            onSelect: () => onOpenTrade(p, team.id, team.name),
-                          },
-                          {
-                            label: 'Chiedi in prestito',
-                            icon: <Handshake className="w-3.5 h-3.5 text-emerald-300" />,
-                            disabled: isOnLoan,
-                            hint: 'È in prestito da un altro club',
-                            onSelect: () => onOpenLoan(p, team.id, team.name),
-                          },
-                        ]}
-                      />
-                    </div>
+                    <MarketRowActions
+                      target={target}
+                      isScouting={activeScoutSet.has(p.id)}
+                      isShortlisted={shortlistIds.includes(p.id)}
+                      onToggleShortlist={onToggleShortlist}
+                      onInspectPlayer={onInspectPlayer}
+                      onStartScouting={onStartScouting}
+                      onOpenBuyout={onOpenBuyout}
+                      onOpenTrade={onOpenTrade}
+                      onOpenLoan={onOpenLoan}
+                    />
                   </td>
                 </tr>
               );

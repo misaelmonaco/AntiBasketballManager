@@ -183,6 +183,22 @@ export function getTicketPriceBoundsForLeague(leagueId?: LeagueId): {
   }
 }
 
+/** Adegua il prezzo del biglietto quando un club cambia categoria, mantenendo la politica scelta. */
+export function rescaleTicketPriceForLeague(
+  ticketPrice: number,
+  fromLeagueId: LeagueId | undefined,
+  toLeagueId: LeagueId | undefined
+): number {
+  const from = getTicketPriceBoundsForLeague(fromLeagueId);
+  const to = getTicketPriceBoundsForLeague(toLeagueId);
+  if (from.reference === to.reference) return ticketPrice;
+  return clamp(
+    Math.round((ticketPrice * to.reference) / from.reference),
+    to.min,
+    to.max
+  );
+}
+
 export function getLeagueCostMultiplier(leagueId?: LeagueId): number {
   switch (leagueId ?? 'ITA_LBA') {
     case 'ITA_LBA':
@@ -319,6 +335,43 @@ export function getFacilityUpgradeCost(
   const raw = def.baseCostLba * currentLevel * mult;
   const step = raw < 40_000 ? 1_000 : 5_000;
   return Math.max(5_000, Math.round(raw / step) * step);
+}
+
+/** Posti tipici e costo per nuovo posto nelle categorie italiane. */
+function getArenaStandard(
+  leagueId?: LeagueId
+): { seats: number; costPerSeat: number } | undefined {
+  const id = leagueId ?? 'ITA_LBA';
+  if (id === 'ITA_LBA') return { seats: 4600, costPerSeat: 300 };
+  if (id === 'ITA_A2') return { seats: 3250, costPerSeat: 150 };
+  if (id === 'ITA_B' || id === 'ITA_B2') return { seats: 1900, costPerSeat: 80 };
+  if (id.startsWith('ITA_B2_')) return { seats: 1250, costPerSeat: 60 };
+  return undefined;
+}
+
+export interface ArenaExpansionOffer {
+  currentCapacity: number;
+  newCapacity: number;
+  cost: number;
+}
+
+/**
+ * Ampliamento straordinario per i club con un palazzetto sotto lo standard della categoria,
+ * tipicamente dopo una promozione. I livelli già acquistati restano validi.
+ */
+export function getArenaExpansionOffer(
+  team: Pick<Team, 'arenaCapacity' | 'leagueId' | 'facilities'>,
+  discountPct = 0
+): ArenaExpansionOffer | undefined {
+  const standard = getArenaStandard(team.leagueId);
+  if (!standard) return undefined;
+  const level = clamp(team.facilities?.arenaLevel ?? 1, 1, 5);
+  const newCapacity = Math.round((standard.seats * Math.pow(1.12, level - 1)) / 50) * 50;
+  const addedSeats = newCapacity - team.arenaCapacity;
+  if (addedSeats < 100) return undefined;
+  const cost =
+    Math.round((addedSeats * standard.costPerSeat * (1 - discountPct / 100)) / 1000) * 1000;
+  return { currentCapacity: team.arenaCapacity, newCapacity, cost };
 }
 
 export function getTrainingFacilityMultiplier(team: Team): number {

@@ -25,6 +25,7 @@ import { MarketRumorsTab } from './market/MarketRumorsTab';
 import { MarketScoutedTab, ScoutedPlayerEntry } from './market/MarketScoutedTab';
 import { MarketScoutingTab } from './market/MarketScoutingTab';
 import { MarketInspectPlayerModal } from './market/MarketInspectPlayerModal';
+import { MarketPricingContext } from './market/MarketTableCells';
 
 export const MarketView: React.FC = () => {
   const {
@@ -44,6 +45,7 @@ export const MarketView: React.FC = () => {
     togglePlayerTransferList,
     togglePlayerLoanList,
     openPlayerProfile,
+    setActiveTab,
   } = useGameStore();
 
   const [marketTab, setMarketTab] = useState<'rivals' | 'rumors' | 'scouting' | 'scouted' | 'offers'>(
@@ -88,8 +90,9 @@ export const MarketView: React.FC = () => {
         userTeam,
         seasonYear: career.seasonYear,
         currentRound: career.currentRound,
+        phase: career.phase,
       }),
-    [career.teams, userTeam, career.seasonYear, career.currentRound]
+    [career.teams, userTeam, career.seasonYear, career.currentRound, career.phase]
   );
   const allRivalTeams = career.teams.filter((t) => t.id !== userTeam.id);
   const freeCap = userTeam.budget - calculateWageBill(userTeam.roster);
@@ -120,6 +123,23 @@ export const MarketView: React.FC = () => {
     career.seasonYear
   );
   const deadlineIso = getTradeDeadlineDate(career.seasonYear);
+
+  const pricing: MarketPricingContext = {
+    teams: career.teams,
+    userTeamId: userTeam.id,
+    scoutedIds: career.scoutedPlayerIds,
+    scoutRating,
+    discountPct: buyoutDiscountPct,
+    freeCap,
+    cash,
+  };
+  const openLoan = (player: Player, fromTeamId: string, fromTeamName: string) => {
+    setLoanFeedback(null);
+    setLoanSharePct(75);
+    setLoanModal({ player, fromTeamId, fromTeamName });
+  };
+  const openTrade = (player: Player, fromTeamId: string, fromTeamName: string) =>
+    setTradeTarget({ player, fromTeamId, fromTeamName });
 
   const scoutedEntries: ScoutedPlayerEntry[] = [];
   const seenScoutedIds = new Set<string>();
@@ -265,14 +285,8 @@ export const MarketView: React.FC = () => {
           }
           onStartScouting={startScoutingPlayer}
           onToggleShortlist={toggleShortlistPlayer}
-          onOpenTrade={(player, fromTeamId, fromTeamName) =>
-            setTradeTarget({ player, fromTeamId, fromTeamName })
-          }
-          onOpenLoan={(player, fromTeamId, fromTeamName) => {
-            setLoanFeedback(null);
-            setLoanSharePct(75);
-            setLoanModal({ player, fromTeamId, fromTeamName });
-          }}
+          onOpenTrade={openTrade}
+          onOpenLoan={openLoan}
           onOpenBuyout={openBuyout}
         />
       )}
@@ -280,14 +294,18 @@ export const MarketView: React.FC = () => {
       {marketTab === 'rumors' && (
         <MarketRumorsTab
           rumors={rumors}
-          scoutedSet={scoutedSet}
+          pricing={pricing}
           activeScoutSet={activeScoutSet}
+          shortlistIds={career.shortlistPlayerIds ?? []}
           onOpenProfile={openPlayerProfile}
-          onStartScouting={startScoutingPlayer}
-          onOpenBuyout={openBuyout}
-          onOpenTrade={(player, fromTeamId, fromTeamName) =>
-            setTradeTarget({ player, fromTeamId, fromTeamName })
+          onInspectPlayer={(player, originLabel) =>
+            setInspectPlayer({ player, originLabel })
           }
+          onStartScouting={startScoutingPlayer}
+          onToggleShortlist={toggleShortlistPlayer}
+          onOpenBuyout={openBuyout}
+          onOpenTrade={openTrade}
+          onOpenLoan={openLoan}
         />
       )}
 
@@ -304,6 +322,10 @@ export const MarketView: React.FC = () => {
       {marketTab === 'scouted' && (
         <MarketScoutedTab
           entries={scoutedEntries}
+          pricing={pricing}
+          activeScoutSet={activeScoutSet}
+          onStartScouting={startScoutingPlayer}
+          onOpenFreeAgents={() => setActiveTab('free_agents')}
           shortlistIds={career.shortlistPlayerIds ?? []}
           onOpenProfile={openPlayerProfile}
           onInspectPlayer={(player, originLabel) =>
@@ -311,14 +333,8 @@ export const MarketView: React.FC = () => {
           }
           onToggleShortlist={toggleShortlistPlayer}
           onOpenBuyout={openBuyout}
-          onOpenLoan={(player, fromTeamId, fromTeamName) => {
-            setLoanFeedback(null);
-            setLoanSharePct(75);
-            setLoanModal({ player, fromTeamId, fromTeamName });
-          }}
-          onOpenTrade={(player, fromTeamId, fromTeamName) =>
-            setTradeTarget({ player, fromTeamId, fromTeamName })
-          }
+          onOpenLoan={openLoan}
+          onOpenTrade={openTrade}
         />
       )}
 
@@ -327,6 +343,7 @@ export const MarketView: React.FC = () => {
           incomingOffers={career.incomingOffers}
           incomingTradeProposals={incomingTradeProposals}
           roster={userTeam.roster}
+          onOpenProfile={openPlayerProfile}
           onRespondOffer={respondToIncomingOffer}
           onCounterOffer={counterIncomingOffer}
           onRespondTradeProposal={respondToIncomingTradeProposal}

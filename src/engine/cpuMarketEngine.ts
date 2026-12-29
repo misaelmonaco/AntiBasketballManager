@@ -20,6 +20,13 @@ import {
   isPlayerLocalForLeague,
   validateRoster6Plus6,
 } from './ratings';
+import {
+  createClubFitScorer,
+  getClubMaxOverall,
+  getPlayerMobility,
+  isRosterBelowLevel,
+} from './clubIdentityEngine';
+import { runCpuTransferMarket } from './cpuTransferEngine';
 import { getPlayerBuyoutClause } from './scoutingEngine';
 
 const ALL_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -107,6 +114,25 @@ function createEmergencyLeagueItalian(
     salary: affordableSalary,
     buyoutClause: Math.round(affordableSalary * 0.65),
   };
+}
+
+/** Indice del giocatore preferito dal club tra quelli ammessi, -1 se nessuno va bene. */
+function findBestIndex(
+  pool: Player[],
+  score: (player: Player) => number,
+  isAllowed: (player: Player) => boolean
+): number {
+  let bestIdx = -1;
+  let bestScore = -Infinity;
+  pool.forEach((player, idx) => {
+    if (!isAllowed(player)) return;
+    const value = score(player);
+    if (value > bestScore) {
+      bestScore = value;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
 }
 
 function dedupePlayersById(players: Player[]): Player[] {
@@ -466,15 +492,15 @@ export function runCpuSummerMarket(params: {
     return { ...team, roster };
   });
 
-  // 1e. Buyout estivi tra club CPU (12-20 operazioni mirate):
+  // 1e. Buyout estivi tra club CPU (28-40 operazioni mirate):
   // club prestigiosi pagano la clausola per prelevare stelle/giovani esplosi da club di fascia inferiore
   const teamMapForBuyouts = new Map<string, Team>(adjustedTeams.map((t) => [t.id, t]));
   const sellerPoachedIds = new Set<string>();
-  const targetBuyouts = 12 + Math.floor(Math.random() * 9); // 12..20 buyout estivi in Europa
+  const targetBuyouts = 28 + Math.floor(Math.random() * 13); // 28..40 buyout estivi in Europa
   const potentialBuyers = adjustedTeams
     .filter((t) => t.id !== userTeamId && !relegatedIds.has(t.id) && t.prestige >= 70)
     .sort((a, b) => b.prestige * 10000 + b.budget - (a.prestige * 10000 + a.budget))
-    .slice(0, 55);
+    .slice(0, 90);
 
   let buyoutsCompleted = 0;
   for (const rawBuyer of potentialBuyers) {
@@ -502,6 +528,7 @@ export function runCpuSummerMarket(params: {
       (buyer.roster.length >= buyerProfile.targetRosterSize - 1 &&
         buyerCurLocal < buyerProfile.minIta);
 
+    const buyerFit = createClubFitScorer(buyer, buyer.roster);
     let bestMatch: {
       seller: Team;
       player: Player;
@@ -529,11 +556,19 @@ export function runCpuSummerMarket(params: {
         if (buyer.roster.some((rp) => rp.id === p.id)) continue;
         if (p.age > 31) continue;
         if (p.overall < buyerProfile.leagueCfg.avgOverall + 1) continue;
-        if (p.overall > buyerProfile.leagueCfg.avgOverall + 11) continue;
+        if (p.overall > getClubMaxOverall(buyer)) continue;
         if (buyerMustLocal && !isPlayerLocalForLeague(p, buyerLeague)) continue;
         if (
           isPlayerLocalForLeague(p, sellerLeague) &&
           sellerLocalCount <= sellerProfile.minIta
+        ) {
+          continue;
+        }
+
+        // Le bandiere lasciano il club solo per un salto netto
+        if (
+          p.personality === 'Fedele alla maglia' &&
+          buyer.prestige < candidateSeller.prestige + 15
         ) {
           continue;
         }
@@ -546,10 +581,7 @@ export function runCpuSummerMarket(params: {
         if (capImpact > buyerFreeCap) continue;
 
         const score =
-          p.overall * 2 +
-          (p.age <= 26 ? 6 : 0) +
-          (p.shortTermGoal === 'salto_categoria' ? 5 : 0) +
-          Math.random() * 6;
+          buyerFit(p) * 2 + getPlayerMobility(p, sellerLeague) * 0.3 + Math.random() * 6;
         if (!bestMatch || score > bestMatch.score) {
           bestMatch = {
             seller: candidateSeller,
@@ -637,7 +669,7 @@ export function runCpuSummerMarket(params: {
     let roster = [...team.roster];
     const openSlotsNeeded = Math.max(0, profile.targetRosterSize - roster.length);
     const maxSignings = Math.min(
-      6,
+      7,
       Math.max(
         openSlotsNeeded,
         isPromoted && leagueId === 'ITA_LBA'
@@ -655,16 +687,10 @@ export function runCpuSummerMarket(params: {
     let signingsDone = 0;
 
     const minFreeCapForVoluntary = leagueId === 'ITA_LBA' ? 15000 : 5000;
-    const posCounts = () => {
-      const m = new Map<Position, number>();
-      for (const rp of roster) {
-        m.set(rp.primaryPosition, (m.get(rp.primaryPosition) ?? 0) + 1);
-      }
-      return m;
-    };
 
     while (signingsDone < maxSignings && (roster.length < profile.targetRosterSize || isPromoted || signingsDone < 3)) {
       if (roster.length >= 13 && !isPromoted) break;
+      if (roster.length >= profile.targetRosterSize && !isRosterBelowLevel(team, roster)) break;
       const freeCap = team.budget - calculateWageBill(roster);
 
       const curIta = roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
@@ -692,8 +718,8 @@ export function runCpuSummerMarket(params: {
 
       const effectiveCap = replaceable ? freeCap + replaceable.salary : freeCap;
       if (effectiveCap <= minFreeCapForVoluntary) break;
-      const maxRealisticOvr = profile.leagueCfg.avgOverall + (isPromoted ? 8 : 11);
-      const counts = posCounts();
+      const maxRealisticOvr = getClubMaxOverall(team);
+      const fit = createClubFitScorer(team, roster);
 
       let candidateIdx = -1;
       let bestScore = -Infinity;
@@ -714,8 +740,7 @@ export function runCpuSummerMarket(params: {
         if (fa.overall > maxRealisticOvr) continue;
         if (replaceable && fa.overall < replaceable.overall + 1) continue;
 
-        let score = fa.overall;
-        if ((counts.get(fa.primaryPosition) ?? 0) < 2) score += 4;
+        let score = fit(fa);
         if (
           isPromoted &&
           !faIsLocal &&
@@ -885,13 +910,20 @@ export function runCpuOffseasonWave(params: {
       continue;
     }
 
+    if (replaceable && !isRosterBelowLevel(team, roster)) {
+      updatedMap.set(team.id, team);
+      continue;
+    }
+
     const effectiveCap = replaceable ? freeCap + replaceable.salary : freeCap;
-    const idx = pool.findIndex((fa) => {
+    const maxOverall = getClubMaxOverall(team);
+    const fit = createClubFitScorer(team, roster);
+    const idx = findBestIndex(pool, fit, (fa) => {
       if (fa.injuryWeeks > 0) return false;
       if (roster.some((rp) => rp.id === fa.id)) return false;
       if (mustSignLocal && !isPlayerLocalForLeague(fa, leagueId)) return false;
       if (fa.salary > effectiveCap) return false;
-      if (fa.overall > profile.leagueCfg.avgOverall + 12) return false;
+      if (fa.overall > maxOverall) return false;
       if (replaceable && fa.overall < replaceable.overall + 2) return false;
       return fa.overall >= profile.leagueCfg.avgOverall - 3;
     });
@@ -946,7 +978,8 @@ export function runCpuOffseasonWave(params: {
 
 /**
  * Operazioni di mercato CPU durante la stagione:
- * le squadre AI con infortuni, roster corto o spazio salariale firmano Free Agent compatibili con i limiti lega.
+ * le squadre AI con infortuni, roster corto o spazio salariale firmano Free Agent compatibili con i limiti lega,
+ * poi i club CPU comprano, prestano e scambiano giocatori tra loro.
  */
 export function runCpuInSeasonMarket(
   teams: Team[],
@@ -956,9 +989,14 @@ export function runCpuInSeasonMarket(
 ): { teams: Team[]; freeAgents: Player[]; news: NewsItem[] } {
   const pool = dedupePlayersById(freeAgents).sort((a, b) => b.overall - a.overall);
   const news: NewsItem[] = [];
+  const userLeagueId = teams.find((t) => t.id === userTeamId)?.leagueId;
+  let distantNews = 0;
   let signingsThisRound = 0;
+  // Al massimo un rinforzo volontario per lega a giornata: nessun campionato consuma tutti i posti
+  const upgradedLeagues = new Set<LeagueId>();
+  const updatedById = new Map<string, Team>();
 
-  const updatedTeams = teams.map((team) => {
+  const signForTeam = (team: Team): Team => {
     if (team.id === userTeamId) return team;
 
     const leagueId: LeagueId = team.leagueId ?? 'ITA_LBA';
@@ -976,11 +1014,15 @@ export function runCpuInSeasonMarket(
     const needsDepth = healthyCount < 11;
     const wantsUpgrade =
       team.roster.length < 14 &&
+      isRosterBelowLevel(team, team.roster) &&
       round % 2 === 0 &&
       freeCap > 45000 &&
       Math.random() < 0.35;
 
-    if (!needsCompliance && ((!needsDepth && !wantsUpgrade) || signingsThisRound >= 4)) {
+    if (!needsCompliance && ((!needsDepth && !wantsUpgrade) ||
+        signingsThisRound >= 8 ||
+        upgradedLeagues.has(leagueId))
+    ) {
       return team;
     }
 
@@ -989,9 +1031,14 @@ export function runCpuInSeasonMarket(
     const needItaOnly = curIta < minIta || healthyIta < minIta || curForeign >= maxForeign;
 
     // A stagione in corso i FA accettano fino al 35% di sconto pur di rientrare in campo
-    let idx = pool.findIndex(
+    const maxRealisticOvr = getClubMaxOverall(team);
+    let idx = findBestIndex(
+      pool,
+      createClubFitScorer(team, team.roster),
       (fa) =>
         !team.roster.some((rp) => rp.id === fa.id) &&
+        fa.injuryWeeks === 0 &&
+        fa.overall <= maxRealisticOvr &&
         (!needItaOnly || isPlayerLocalForLeague(fa, leagueId)) &&
         Math.round(fa.salary * 0.65) <= freeCap
     );
@@ -1023,6 +1070,7 @@ export function runCpuInSeasonMarket(
     }
 
     signingsThisRound++;
+    if (!needsCompliance) upgradedLeagues.add(leagueId);
 
     const nextRoster = autoBalanceRotationMinutes(
       autoFixRosterLineup(
@@ -1040,6 +1088,9 @@ export function runCpuInSeasonMarket(
       )
     );
 
+    // Fuori dalla lega dell'utente bastano poche notizie: il registro ne conserva solo 40
+    if (leagueId !== userLeagueId && ++distantNews > 2) return { ...team, roster: nextRoster };
+
     news.push({
       id: `news_cpu_sign_${team.id}_${round}_${signed.id}`,
       round,
@@ -1049,9 +1100,21 @@ export function runCpuInSeasonMarket(
     });
 
     return { ...team, roster: nextRoster };
-  });
+  };
 
-  return { teams: updatedTeams, freeAgents: pool, news };
+  for (const team of [...teams].sort(() => Math.random() - 0.5)) {
+    updatedById.set(team.id, signForTeam(team));
+  }
+
+  const transfers = runCpuTransferMarket(
+    teams.map((t) => updatedById.get(t.id) ?? t),
+    userTeamId,
+    round
+  );
+
+  pushUniqueToPool(pool, transfers.released);
+
+  return { teams: transfers.teams, freeAgents: pool, news: [...transfers.news, ...news] };
 }
 
 /**

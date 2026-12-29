@@ -1,4 +1,10 @@
 import {
+  pickArchetype,
+  rollFreeAgentKind,
+  rollYouthGap,
+  rollYouthTierShift,
+} from './playerProfiles';
+import {
   LeagueId,
   MinutePriority,
   Nationality,
@@ -379,6 +385,15 @@ function generateAttributes(pos: Position, targetTier: number): PlayerAttributes
   return adaptAttributesToOverall(base, pos, targetTier);
 }
 
+function generateSpecialistAttributes(pos: Position, targetTier: number): PlayerAttributes {
+  const attrs = generateAttributes(pos, targetTier);
+  for (const [key, shift] of Object.entries(pickArchetype(pos))) {
+    const attr = key as keyof PlayerAttributes;
+    attrs[attr] = clampAttr(attrs[attr] + shift);
+  }
+  return adaptAttributesToOverall(attrs, pos, targetTier);
+}
+
 export function createPlayer(params: {
   position: Position;
   tier: number;
@@ -401,6 +416,8 @@ export function createPlayer(params: {
   personality?: PlayerPersonality;
   attributes?: Partial<PlayerAttributes>;
   potential?: number;
+  /** Giocatore inventato con una specialità marcata (mai per i roster reali) */
+  specialist?: boolean;
 }): Player {
   const nationality: Nationality =
     params.nationality ?? (params.isItalian ? 'ITA' : pick(FOREIGN_NATIONALITIES));
@@ -422,7 +439,9 @@ export function createPlayer(params: {
     lastName = picked.lastName;
   }
 
-  const generatedAttrs = generateAttributes(params.position, params.tier);
+  const generatedAttrs = params.specialist
+    ? generateSpecialistAttributes(params.position, params.tier)
+    : generateAttributes(params.position, params.tier);
   const attributes: PlayerAttributes = params.attributes
     ? {
         threePoint: clampAttr(params.attributes.threePoint ?? generatedAttrs.threePoint),
@@ -648,6 +667,12 @@ function pickYouthNationality(leagueId: LeagueId | undefined, isLocal: boolean):
   return pick(foreignPool.length > 0 ? foreignPool : FOREIGN_NATIONALITIES);
 }
 
+/** Nei campionati minori anche il vivaio parte più in basso, altrimenti la categoria si gonfia di anno in anno. */
+function youthTierLeagueOffset(leagueId?: LeagueId): number {
+  const avg = getLeagueConfig(leagueId ?? 'ITA_LBA').avgOverall;
+  return Math.max(0, Math.round((72 - avg) * 0.55));
+}
+
 export function generateYouthIntakePlayers(
   prestige: number,
   count = 2,
@@ -667,7 +692,12 @@ export function generateYouthIntakePlayers(
     const nationality = pickYouthNationality(leagueId, isLocal);
     const age = randInt(17, 18);
     const tier = Math.round(
-      52 + prestige * 0.1 + (youthLevel - 1) * 1.5 + randInt(-2, 4)
+      52 +
+        prestige * 0.1 +
+        (youthLevel - 1) * 1.5 +
+        1 +
+        rollYouthTierShift() -
+        youthTierLeagueOffset(leagueId)
     );
     const p = createPlayer({
       position,
@@ -677,15 +707,12 @@ export function generateYouthIntakePlayers(
       isItalianFormation: isLocal,
       rosterSlot: 'reserve',
       minutePriority: 'Bassa',
+      specialist: Math.random() < 0.6,
     });
     const salary = randInt(18, 26) * 1000;
     const youthUpsideBonus =
       (prestige >= 78 ? 3 : prestige >= 62 ? 2 : 1) + (youthLevel >= 4 ? 1 : 0);
-    const potential = generateInitialPotential({
-      age,
-      overall: p.overall,
-      youthUpsideBonus,
-    });
+    const potential = Math.min(95, p.overall + rollYouthGap() + youthUpsideBonus);
     result.push({
       ...p,
       id: `u19_${seasonYear}_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
@@ -719,7 +746,13 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
 
   return specs.map(({ position, isLocal }, idx) => {
     const nationality = pickYouthNationality(leagueId, isLocal);
-    const tier = Math.round(53 + prestige * 0.1 + (idx === 0 || !isLocal ? 4 : randInt(-2, 5)));
+    const tier = Math.round(
+      53 +
+        prestige * 0.1 +
+        (idx === 0 || !isLocal ? 3 : 1) +
+        rollYouthTierShift() -
+        youthTierLeagueOffset(leagueId)
+    );
     const p = createPlayer({
       position,
       tier,
@@ -728,15 +761,12 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
       isItalianFormation: isLocal,
       rosterSlot: 'reserve',
       minutePriority: 'Bassa',
+      specialist: Math.random() < 0.6,
     });
     const age = randInt(17, 19);
     const salary = randInt(18, 28) * 1000;
     const youthUpsideBonus = prestige >= 78 ? 3 : prestige >= 62 ? 2 : 1;
-    const potential = generateInitialPotential({
-      age,
-      overall: p.overall,
-      youthUpsideBonus,
-    });
+    const potential = Math.min(95, p.overall + rollYouthGap() + youthUpsideBonus);
     return {
       ...p,
       id: `u19_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
@@ -902,6 +932,71 @@ function inferGeneratedFreeAgentLeague(
   return ['ITA_LBA', 'ESP_ACB', 'FRA_LNB', 'GRE_GBL'][idx % 4];
 }
 
+/** Svincolato con una storia propria: veterano in calo, scommessa, fisico fragile o talento raro. */
+function createVariedFreeAgent(params: {
+  position: Position;
+  tier: number;
+  isItalian: boolean;
+  nationality: Nationality;
+}): Player {
+  const kind = rollFreeAgentKind();
+  const age =
+    kind === 'veteran'
+      ? randInt(32, 35)
+      : kind === 'gamble'
+      ? randInt(19, 23)
+      : kind === 'gem'
+      ? randInt(18, 20)
+      : randInt(22, 31);
+  const tier = kind === 'gem' ? Math.min(68, params.tier) : params.tier;
+  const player = createPlayer({
+    ...params,
+    tier,
+    age,
+    isItalianFormation: params.isItalian,
+    rosterSlot: 'bench',
+    minutePriority: 'Media',
+    salaryScale: tier < 54 ? 0.1 : tier < 65 ? 0.32 : 0.85,
+    specialist: Math.random() < 0.6,
+  });
+  const withSalary = (factor: number): Pick<Player, 'salary' | 'buyoutClause'> => {
+    const salary = Math.max(1500, Math.round((player.salary * factor) / 500) * 500);
+    return { salary, buyoutClause: Math.round(salary * player.contractYears * 0.65) };
+  };
+
+  if (kind === 'veteran') {
+    // Esperienza e mano restano, le gambe no: costa poco ma calerà in fretta
+    const { attributes } = player;
+    const aged = adaptAttributesToOverall(
+      {
+        ...attributes,
+        basketballIQ: clampAttr(attributes.basketballIQ + 12),
+        freeThrow: clampAttr(attributes.freeThrow + 6),
+        athleticism: clampAttr(attributes.athleticism - 12),
+        stamina: clampAttr(attributes.stamina - 12),
+      },
+      player.primaryPosition,
+      tier
+    );
+    const overall = calculateOverall(aged, player.primaryPosition);
+    return { ...player, ...withSalary(0.75), attributes: aged, overall, potential: overall };
+  }
+  if (kind === 'gamble') {
+    return {
+      ...player,
+      ...withSalary(0.85),
+      potential: Math.min(92, player.overall + randInt(0, 16)),
+    };
+  }
+  if (kind === 'fragile') {
+    return { ...player, ...withSalary(0.65), injuryProneness: randInt(78, 95) };
+  }
+  if (kind === 'gem') {
+    return { ...player, potential: Math.min(95, Math.max(84, player.overall + randInt(18, 26))) };
+  }
+  return player;
+}
+
 export function generateFreeAgents(count = 140): Player[] {
   const positions: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
   const list: Player[] = [];
@@ -933,18 +1028,8 @@ export function generateFreeAgents(count = 140): Player[] {
         : ratio < 0.72
         ? randInt(57, 68)
         : randInt(68, 79);
-    const scale = tier < 54 ? 0.1 : tier < 65 ? 0.32 : 0.85;
     list.push({
-      ...createPlayer({
-        position: pos,
-        tier,
-        isItalian,
-        nationality,
-        isItalianFormation: isItalian,
-        rosterSlot: 'bench',
-        minutePriority: 'Media',
-        salaryScale: scale,
-      }),
+      ...createVariedFreeAgent({ position: pos, tier, isItalian, nationality }),
       lastLeague: inferGeneratedFreeAgentLeague(tier, isItalian, i),
     });
   }
@@ -1247,6 +1332,7 @@ export function createRegenFromRetiredPlayer(
     rosterSlot: isYouth ? 'reserve' : 'bench',
     minutePriority: isYouth ? 'Bassa' : 'Media',
     salaryScale: isYouth ? 0.08 : 0.16,
+    specialist: Math.random() < 0.6,
   });
 
   const salary = randInt(18, 34) * 1000;

@@ -9,9 +9,11 @@ import {
 } from 'lucide-react';
 import {
   computeArenaMatchdayEconomics,
+  getArenaExpansionOffer,
   getTeamCash,
   normalizeClubFacilities,
 } from '../engine/facilitiesEngine';
+import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
 import { calculateWageBill, formatEuro } from '../engine/ratings';
 import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
@@ -28,6 +30,7 @@ export const FacilitiesView: React.FC = () => {
   const {
     career,
     upgradeFacility,
+    expandArena,
     updateTicketPricing,
     renameClubArena,
     updateClubIdentity,
@@ -49,6 +52,10 @@ export const FacilitiesView: React.FC = () => {
   const wageBill = calculateWageBill(userTeam.roster);
   const freeCap = userTeam.budget - wageBill;
   const clubCash = getTeamCash(userTeam);
+  const arenaOffer = getArenaExpansionOffer(
+    userTeam,
+    computeCoachTreeBonuses(career.managerProfile).facilityDiscountPct
+  );
 
   const standings = computeStandings(
     career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
@@ -202,6 +209,42 @@ export const FacilitiesView: React.FC = () => {
         career={career}
         onRetireJersey={retireClubJersey}
       />
+
+      {arenaOffer && (
+        <div className="fm-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-500/35">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 text-orange-400 bg-orange-500/15 border-orange-500/30">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-white">
+                Amplia il palazzetto a {arenaOffer.newCapacity.toLocaleString('it-IT')} posti
+              </h3>
+              <p className="text-xs text-slate-400">
+                Oggi ne ha {arenaOffer.currentCapacity.toLocaleString('it-IT')}, sotto la media
+                della categoria. Si paga dalla Cassa e più posti portano più incassi.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              className={`font-mono text-sm font-extrabold ${
+                clubCash >= arenaOffer.cost ? 'text-white' : 'text-red-400'
+              }`}
+            >
+              {formatEuro(arenaOffer.cost)}
+            </span>
+            <button
+              type="button"
+              disabled={clubCash < arenaOffer.cost}
+              onClick={expandArena}
+              className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
+            >
+              {clubCash >= arenaOffer.cost ? 'Amplia' : 'Cassa insufficiente'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 5 Infrastructures Grid */}
       <div className="space-y-2.5">

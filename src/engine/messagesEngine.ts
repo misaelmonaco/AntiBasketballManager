@@ -124,6 +124,8 @@ export function createNewSeasonBoardMessage(params: {
   date: string;
   promoted: boolean;
   relegated: boolean;
+  /** Novità sul club da mostrare in apertura (coppe europee, prestigio, palazzetto) */
+  clubNotes?: string[];
 }): InboxMessage {
   const {
     team,
@@ -134,6 +136,7 @@ export function createNewSeasonBoardMessage(params: {
     date,
     promoted,
     relegated,
+    clubNotes = [],
   } = params;
   const seasonLabel = `${seasonYear}/${String(seasonYear + 1).slice(-2)}`;
   const opening = promoted
@@ -148,7 +151,7 @@ export function createNewSeasonBoardMessage(params: {
     senderName: `Presidenza ${team.name}`,
     senderRole: 'Dirigenza',
     subject: `Stagione ${seasonLabel} — Obiettivi, Budget e Rosa di ${team.name}`,
-    body: `Gentile Coach ${managerName},\n\n${opening}\n\n• Obiettivo stagionale: ${boardObjective}\n${formatTeamFinancesBlock(team)}\n• Regolamento rosa: ${formatLimitsSummary(team)}\n\nGiocatori chiave sotto contratto:\n${formatKeyPlayersBlock(team)}\n\nUsa l'offseason per completare la rosa, gestire i rinnovi e preparare la squadra al meglio. Buon lavoro!`,
+    body: `Gentile Coach ${managerName},\n\n${opening}${clubNotes.map((note) => `\n\n${note}`).join('')}\n\n• Obiettivo stagionale: ${boardObjective}\n${formatTeamFinancesBlock(team)}\n• Regolamento rosa: ${formatLimitsSummary(team)}\n\nGiocatori chiave sotto contratto:\n${formatKeyPlayersBlock(team)}\n\nUsa l'offseason per completare la rosa, gestire i rinnovi e preparare la squadra al meglio. Buon lavoro!`,
     date,
     round: 1,
     read: false,

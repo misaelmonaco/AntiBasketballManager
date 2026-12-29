@@ -5,6 +5,7 @@ import { BuyoutFilters } from '../../engine/buyoutMarketEngine';
 import { formatEuro } from '../../engine/ratings';
 import { LeagueId, Position, Team } from '../../types';
 import { LeagueDropdown } from '../LeagueDropdown';
+import { MARKET_FIELD as FIELD } from './MarketTableCells';
 
 interface MarketRivalsFiltersProps {
   rivalTeams: Team[];
@@ -16,8 +17,6 @@ interface MarketRivalsFiltersProps {
   onReset: () => void;
 }
 
-const FIELD =
-  'h-9 px-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-semibold text-white focus:outline-none focus:border-orange-500';
 const OVERALL_STEPS = [60, 65, 70, 75, 80];
 const PRICE_STEPS = [50_000, 100_000, 250_000, 500_000, 1_000_000];
 

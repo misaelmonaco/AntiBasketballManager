@@ -4,6 +4,7 @@ import { isSerieB2League } from '../data/teams';
 import { getEffectiveTeamTemplates } from '../services/editorDbService';
 import { useGameStore } from '../store/gameStore';
 import {
+  applyRoadToGloryPlayerEdit,
   generateRoadToGloryStarterRoster,
   ROAD_TO_GLORY_PROFILES,
   RoadToGloryClubConfig,
@@ -76,7 +77,9 @@ export const RoadToGloryWizard: React.FC<Props> = ({ onBack }) => {
   const updateFirstTeamPlayer = (playerId: string, patch: Partial<Player>) => {
     setRosterState((prev) => ({
       ...prev,
-      roster: prev.roster.map((p) => (p.id === playerId ? { ...p, ...patch } : p)),
+      roster: prev.roster.map((p) => 
+        p.id === playerId ? applyRoadToGloryPlayerEdit(p, patch) : p
+      ),
     }));
   };
 
@@ -84,7 +87,7 @@ export const RoadToGloryWizard: React.FC<Props> = ({ onBack }) => {
     setRosterState((prev) => ({
       ...prev,
       youthRoster: prev.youthRoster.map((p) =>
-        p.id === playerId ? { ...p, ...patch } : p
+        p.id === playerId ? applyRoadToGloryPlayerEdit(p, patch) : p
       ),
     }));
   };

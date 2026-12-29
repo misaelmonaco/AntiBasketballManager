@@ -80,12 +80,20 @@ export const NO_CLUTCH: ClutchSettings = {
 
 // --- Tabelle tattiche -------------------------------------------------------
 
-const PACE_DURATION: Record<PaceType, number> = {
-  Controllo: 19.2,
-  Lento: 17.5,
-  Bilanciato: 14.8,
-  'Ritmo Alto': 13.5,
-  'Run & Gun': 12.4,
+/** Durata media (secondi) di un possesso con tutte le scelte neutre. */
+const NEUTRAL_DURATION = 14.8;
+/**
+ * Quanto l'insieme delle scelte tattiche può accorciare o allungare un possesso. Senza limite gli
+ * effetti si sommano (Run & Gun + Pressing + Tiro rapido) fino a 140 possessi e 200 punti.
+ */
+const MAX_TEMPO_SPEEDUP = 1.7;
+const MAX_TEMPO_SLOWDOWN = 3;
+/** Secondi in più o in meno rispetto al possesso neutro */
+const PACE_DURATION: Partial<Record<PaceType, number>> = {
+  Controllo: 2.2,
+  Lento: 1.2,
+  'Ritmo Alto': -0.8,
+  'Run & Gun': -1.5,
 };
 const PACE_DRAIN: Record<PaceType, number> = {
   Controllo: 0.33,
@@ -229,16 +237,25 @@ export function computeFatigueDrain(ctx: PossessionContext): number {
 
 // --- Durata del possesso ----------------------------------------------------
 
-/** Durata media (secondi) del possesso in base a ritmo, focus, difesa ed eventuale schema. */
-export function computeBaseDuration(ctx: PossessionContext): number {
+/** Somma le scelte di ritmo con effetto decrescente: ognuna conta, ma il totale resta realistico. */
+function computeTempoShift(ctx: PossessionContext): number {
   const off = ctx.offTeam.tactics;
   const def = ctx.defTeam.tactics;
-  return (
-    (PACE_DURATION[off.pace] ?? 14.8) +
+  const shift =
+    mod(PACE_DURATION, off.pace) +
     mod(FOCUS_DURATION, off.offensiveFocus) +
     mod(AGGRESSION_DURATION, off.offensiveAggression) +
     mod(DEFENSE_DURATION, def.defense) +
-    (def.opponentFocus === 'Ferma Transizione' ? 1.0 : 0) +
+    (def.opponentFocus === 'Ferma Transizione' ? 1.0 : 0);
+  const limit = shift < 0 ? MAX_TEMPO_SPEEDUP : MAX_TEMPO_SLOWDOWN;
+  return limit * Math.tanh(shift / limit);
+}
+
+/** Durata media (secondi) del possesso in base a ritmo, focus, difesa ed eventuale schema. */
+export function computeBaseDuration(ctx: PossessionContext): number {
+  return (
+    NEUTRAL_DURATION +
+    computeTempoShift(ctx) +
     (ctx.playAnalysis ? ctx.playAnalysis.extraDurationSec * 0.45 : 0) +
     (ctx.usingClutchClock ? 4.8 : 0) -
     (ctx.clutchDeficit >= 3 ? 5 : 0) -

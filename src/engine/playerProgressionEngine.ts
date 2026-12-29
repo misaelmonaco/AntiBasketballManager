@@ -263,10 +263,10 @@ export function applySeasonAgeAndDevelopment(ctx: SeasonDevelopmentContext): {
     const loanDevBoost = Boolean(player.loanedFromTeamId) && gp >= 12 && avgMin >= 12 ? 1 : 0;
     if (gap > 0) {
       const rawGain =
-        (0.8 + gap * 0.28) * minFactor * facFactor * persFactor +
+        (0.45 + gap * 0.2) * minFactor * facFactor * persFactor +
         (rng() * 1.1 - 0.35) +
         loanDevBoost;
-      targetOvrGain = clamp(Math.round(rawGain), 1, Math.min(5, gap + loanDevBoost));
+      targetOvrGain = clamp(Math.round(rawGain), 0, Math.min(5, gap + loanDevBoost));
     } else if (avgMin >= 20 && avgPir >= 14 && rng() < 0.35) {
       // Raro breakout oltre il potenziale previsto
       targetOvrGain = 1;
@@ -293,7 +293,7 @@ export function applySeasonAgeAndDevelopment(ctx: SeasonDevelopmentContext): {
     let targetOvrGain = 0;
     if (gap > 0) {
       targetOvrGain = clamp(
-        Math.round((0.5 + gap * 0.3) * minFactor * facFactor + (rng() * 0.8 - 0.3)),
+        Math.round((0.25 + gap * 0.2) * minFactor * facFactor + (rng() * 0.8 - 0.3)),
         0,
         Math.min(2, gap)
       );
@@ -319,6 +319,12 @@ export function applySeasonAgeAndDevelopment(ctx: SeasonDevelopmentContext): {
     const physDrop = Math.round((1 + rng() * 1.4) * medMitigation);
     attr.athleticism = clamp(attr.athleticism - physDrop, 35, 97);
     attr.stamina = clamp(attr.stamina - Math.max(0, physDrop - (rng() < 0.4 ? 1 : 0)), 35, 97);
+    // Il fisico cala un po' ovunque: circa mezzo punto di Overall a stagione
+    const wearDrops = Math.round((2 + (player.age - 30) * 2 + rng() * 4) * medMitigation);
+    for (let i = 0; i < wearDrops; i++) {
+      const key = PHYSICAL_DECLINE_ATTRS[Math.floor(rng() * PHYSICAL_DECLINE_ATTRS.length)];
+      attr[key] = clamp(attr[key] - 1, 32, 97);
+    }
     if (rng() < 0.65) {
       attr.basketballIQ = clamp(attr.basketballIQ + 1, 35, 98);
     }
@@ -338,7 +344,7 @@ export function applySeasonAgeAndDevelopment(ctx: SeasonDevelopmentContext): {
         ? Math.max(0.4, 1 - veteranDeclineReductionPct / 100)
         : 1;
     const baseDrops = Math.round(
-      (6 + yearsOver32 * 5.2 + rng() * 4) * medMitigation * vetTreeFactor
+      (11 + yearsOver32 * 6.5 + rng() * 5) * medMitigation * vetTreeFactor
     );
 
     for (let i = 0; i < baseDrops; i++) {

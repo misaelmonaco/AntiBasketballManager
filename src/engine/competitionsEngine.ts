@@ -392,6 +392,40 @@ function makeKoMatch(
   };
 }
 
+/**
+ * Riassegna i posti EuroCup dei club italiani in base al piazzamento in LBA.
+ * Il numero di posti italiani non cambia; le licenze EuroLega non vengono toccate.
+ */
+export function reassignItalianEuroCupSpots(
+  teams: Team[],
+  lbaFinalOrder: string[]
+): Team[] {
+  const isItalian = (t: Team) => (t.leagueId ?? 'ITA_LBA').startsWith('ITA_');
+  const spots = teams.filter((t) => t.euroCup === 'EC' && isItalian(t)).length;
+  if (spots === 0) return teams;
+
+  const byId = new Map(teams.map((t) => [t.id, t]));
+  const qualified = lbaFinalOrder
+    .filter((id) => {
+      const team = byId.get(id);
+      return (
+        team !== undefined &&
+        (team.leagueId ?? 'ITA_LBA') === 'ITA_LBA' &&
+        team.euroCup !== 'EL'
+      );
+    })
+    .slice(0, spots);
+  if (qualified.length < spots) return teams;
+
+  const qualifiedIds = new Set(qualified);
+  return teams.map((t) => {
+    if (qualifiedIds.has(t.id)) {
+      return t.euroCup === 'EC' ? t : { ...t, euroCup: 'EC' as const };
+    }
+    return t.euroCup === 'EC' && isItalian(t) ? { ...t, euroCup: undefined } : t;
+  });
+}
+
 export function createInitialEuroCompetitions(
   teams: Team[],
   seasonYear = 2026,

@@ -3,8 +3,10 @@ import {
   closeRegularSeason,
   computePostseasonStandings,
   createIncomingOfferNews,
+  getGamesDueForRound,
   markGamePlayed,
 } from '../../engine/seasonRoundEngine';
+import { getDetailLeagueId } from '../../engine/saveCompaction';
 import {
   FastSimAlert,
   FastSimMatchSummary,
@@ -703,16 +705,14 @@ export function createCalendarAdvanceSlice(
 
         if (career.phase === 'regular') {
           const round = career.currentRound;
-          const roundGames = updatedSchedule.filter(
-            (g) => g.round === round && !g.played
-          );
+          const roundGames = getGamesDueForRound(updatedSchedule, round, totalRounds);
           const teamMap = new Map(updatedTeams.map((t) => [t.id, t]));
           const simResults = new Map<string, MatchState>();
 
           for (const g of roundGames) {
             const ht = teamMap.get(g.homeTeamId)!;
             const at = teamMap.get(g.awayTeamId)!;
-            const res = simulateFullMatch(g.id, round, ht, at, false);
+            const res = simulateFullMatch(g.id, g.round, ht, at, false);
             simResults.set(g.id, res);
             updatedTeams = applyMatchStatsToTeams(updatedTeams, res);
             const treeBonusesMorale = computeCoachTreeBonuses(career.managerProfile);
@@ -770,7 +770,11 @@ export function createCalendarAdvanceSlice(
           updatedSchedule = updatedSchedule.map((g) => {
             const res = simResults.get(g.id);
             if (!res) return g;
-            return markGamePlayed(g, res);
+            return markGamePlayed(
+              g,
+              res,
+              getDetailLeagueId(career.teams, career.userTeamId, isObserver)
+            );
           });
 
           const playedRoundGames = updatedSchedule.filter((g) => g.round === round);
@@ -1204,6 +1208,17 @@ export function createCalendarAdvanceSlice(
             ) {
               continue;
             }
+            // Come nella partita dal vivo: anche l'Europa muove morale e intesa
+            const treeBonusesEuro = computeCoachTreeBonuses(career.managerProfile);
+            updatedTeams = updateMoraleAndChemistryAfterMatch(
+              updatedTeams,
+              em,
+              nextUserTeamId,
+              career.managerProfile?.attributes.lockerRoom ?? 10,
+              career.managerProfile?.reputation ?? 60,
+              treeBonusesEuro.moraleLossReductionPct,
+              treeBonusesEuro.chemistryStabilityPct
+            );
             const wonEm =
               em.home.teamId === nextUserTeamId
                 ? em.home.score > em.away.score

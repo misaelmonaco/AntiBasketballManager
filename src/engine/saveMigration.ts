@@ -79,6 +79,7 @@ import {
   createCoachStint,
 } from './coachHistoryEngine';
 import { createDefaultManagerProfile, getTeamBoardObjective } from './managerEngine';
+import { compactCareerMatchDetails } from './saveCompaction';
 import { initYouthLeague } from './youthLeagueEngine';
 import {
   autoBalanceRotationMinutes,
@@ -354,7 +355,8 @@ function migrateAwardRecord(rec: SeasonAwardRecord): SeasonAwardRecord {
 /**
  * Garantisce la piena retrocompatibilità dei salvataggi JSON provenienti da versioni precedenti.
  */
-export function migrateCareerSave(save: CareerSave): CareerSave {
+export function migrateCareerSave(rawSave: CareerSave): CareerSave {
+  const save = compactCareerMatchDetails(rawSave);
   const rawTeams = save.teams ?? [];
   const isObserverMode = Boolean(save.observerMode);
   const userTeam = isObserverMode
@@ -451,6 +453,7 @@ export function migrateCareerSave(save: CareerSave): CareerSave {
         normalizedLeagueId,
         t.prestige
       ),
+      marketTargetId: typeof t.marketTargetId === 'string' ? t.marketTargetId : undefined,
       training: t.training ?? { focus: 'Tattica Pre-Partita' as const, intensity: 'Moderata' as const },
       staff: {
         assistant_coach:

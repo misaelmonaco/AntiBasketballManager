@@ -3,8 +3,10 @@ import {
   closeRegularSeason,
   computePostseasonStandings,
   createIncomingOfferNews,
+  getGamesDueForRound,
   markGamePlayed,
 } from '../../engine/seasonRoundEngine';
+import { getDetailLeagueId } from '../../engine/saveCompaction';
 import { CustomPlayUsageStats, MatchState, Team } from '../../types';
 import { addDays, daysBetween, getRoundDate } from '../../engine/calendarUtils';
 import { computeAssistantTactics } from '../../engine/assistantCoachTactics';
@@ -402,11 +404,11 @@ export function createLiveMatchSlice(
     },
 
     simulateLiveMatchToEnd: () => {
-      const { liveMatch, career } = get();
+      const { liveMatch, career, autoSubUser } = get();
       if (!liveMatch || !career || liveMatch.finished) return;
       const homeTeam = career.teams.find((t) => t.id === liveMatch.home.teamId)!;
       const awayTeam = career.teams.find((t) => t.id === liveMatch.away.teamId)!;
-      const benchControl = getUserBenchControl(homeTeam.id === career.userTeamId, true);
+      const benchControl = getUserBenchControl(homeTeam.id === career.userTeamId, autoSubUser);
       let safety = 0;
       while (!liveMatch.finished && safety < 500) {
         simulateNextPossession(liveMatch, homeTeam, awayTeam, ...benchControl);
@@ -770,8 +772,9 @@ export function createLiveMatchSlice(
 
       if (!liveMatch.isPlayoff) {
         const round = liveMatch.round;
-        const otherGames = career.schedule.filter(
-          (g) => g.round === round && !g.played && g.id !== liveMatch.gameId
+        const totalRounds = getUserLeagueTotalRounds(updatedTeams, career.userTeamId);
+        const otherGames = getGamesDueForRound(career.schedule, round, totalRounds).filter(
+          (g) => g.id !== liveMatch.gameId
         );
 
         const simResults = new Map<string, MatchState>();
@@ -780,7 +783,7 @@ export function createLiveMatchSlice(
         for (const g of otherGames) {
           const ht = teamMap.get(g.homeTeamId)!;
           const at = teamMap.get(g.awayTeamId)!;
-          const res = simulateFullMatch(g.id, round, ht, at, false);
+          const res = simulateFullMatch(g.id, g.round, ht, at, false);
           simResults.set(g.id, res);
           updatedTeams = applyMatchStatsToTeams(updatedTeams, res);
           updatedTeams = updateMoraleAndChemistryAfterMatch(updatedTeams, res);
@@ -807,7 +810,11 @@ export function createLiveMatchSlice(
         let updatedSchedule = career.schedule.map((g) => {
           const res = simResults.get(g.id);
           if (!res) return g;
-          return markGamePlayed(g, res);
+          return markGamePlayed(
+            g,
+            res,
+            getDetailLeagueId(career.teams, career.userTeamId, career.observerMode)
+          );
         });
 
         const roundGames = updatedSchedule.filter((g) => g.round === round);
@@ -820,7 +827,6 @@ export function createLiveMatchSlice(
         let nextRound = round + 1;
         let playoffs = career.playoffs;
         let lbaPlayout = career.lbaPlayout;
-        const totalRounds = getUserLeagueTotalRounds(updatedTeams, career.userTeamId);
         const userLeagueId =
           updatedTeams.find((t) => t.id === career.userTeamId)?.leagueId ?? 'ITA_LBA';
 
@@ -1131,8 +1137,19 @@ export function createLiveMatchSlice(
             s.id
           );
           updatedTeams = applyMatchStatsToTeams(updatedTeams, res);
+          updatedTeams = updateMoraleAndChemistryAfterMatch(updatedTeams, res);
           return appendGameToSeries(s, res, gameId, career.currentDate);
         };
+        const treeBonusesPo = computeCoachTreeBonuses(career.managerProfile);
+        updatedTeams = updateMoraleAndChemistryAfterMatch(
+          updatedTeams,
+          liveMatch,
+          career.userTeamId,
+          career.managerProfile?.attributes.lockerRoom ?? 10,
+          career.managerProfile?.reputation ?? 60,
+          treeBonusesPo.moraleLossReductionPct,
+          treeBonusesPo.chemistryStabilityPct
+        );
 
         let updatedPlayoffs = career.playoffs.map(stepSeriesWithLiveOrSim);
         const updatedLbaPlayout = career.lbaPlayout
@@ -1153,6 +1170,17 @@ export function createLiveMatchSlice(
         const nextPlayoffDate =
           targetPoDate > currentPoDate ? targetPoDate : addDays(currentPoDate, 3);
         const elapsedPoDays = Math.max(1, daysBetween(currentPoDate, nextPlayoffDate));
+        if (liveMatch.home.teamId === career.userTeamId) {
+          updatedTeams = creditUserHomeMatchdayRevenue({
+            teams: updatedTeams,
+            schedule: career.schedule,
+            userTeamId: career.userTeamId,
+            date: currentPoDate,
+            seasonYear: career.seasonYear,
+          });
+        }
+        let nextEuroPo = career.euroLeagues;
+        const userEuroResultsPo: boolean[] = [];
         const dailyTrainPoNews: typeof career.news = [];
         const dailyTrainPoMessages: NonNullable<typeof career.messages> = [];
         for (let d = 1; d <= elapsedPoDays; d++) {
@@ -1165,6 +1193,25 @@ export function createLiveMatchSlice(
             managerYouthDev: career.managerProfile?.attributes.youthDev ?? 10,
           });
           updatedTeams = dailyTrainPo.teams;
+          if (nextEuroPo) {
+            // Le fasi finali europee proseguono anche nei giorni tra una gara e l'altra
+            const euroStep = simulateEuroMatchesForDate(
+              nextEuroPo,
+              updatedTeams,
+              stepDate,
+              career.seasonYear
+            );
+            nextEuroPo = euroStep.euroLeagues;
+            updatedTeams = euroStep.teams;
+            dailyTrainPoNews.unshift(...euroStep.news);
+            for (const em of euroStep.matchStates) {
+              const isHome = em.home.teamId === career.userTeamId;
+              if (!isHome && em.away.teamId !== career.userTeamId) continue;
+              userEuroResultsPo.push(
+                isHome ? em.home.score > em.away.score : em.away.score > em.home.score
+              );
+            }
+          }
           if (dailyTrainPo.news.length > 0) dailyTrainPoNews.push(...dailyTrainPo.news);
           if (dailyTrainPo.messages.length > 0) {
             dailyTrainPoMessages.push(...dailyTrainPo.messages);
@@ -1191,13 +1238,28 @@ export function createLiveMatchSlice(
           wonTrophy: wonChampionship,
         });
         const poClubForHistory = updatedTeams.find((t) => t.id === career.userTeamId);
-        const nextProfPo = recordMatchResultInCoachHistory(
+        let nextProfPo = recordMatchResultInCoachHistory(
           xpOutcomePo.profile,
           poClubForHistory,
           career.seasonYear,
           userWonPo,
           'playoff'
         );
+        for (const wonEm of userEuroResultsPo) {
+          nextProfPo = recordMatchResultInCoachHistory(
+            awardManagerExperience({
+              profile: nextProfPo ?? xpOutcomePo.profile,
+              xpGain: wonEm ? COACH_XP_SOURCES.regularWin + 12 : 12,
+              wonGame: wonEm,
+              lostGame: !wonEm,
+            }).profile,
+            poClubForHistory,
+            career.seasonYear,
+            wonEm,
+            'euro_cup',
+            poClubForHistory?.euroCup === 'EL' ? 'EuroLega' : 'EuroCup'
+          );
+        }
 
         set({
           career: {
@@ -1206,6 +1268,7 @@ export function createLiveMatchSlice(
             teams: updatedTeams,
             playoffs: updatedPlayoffs,
             lbaPlayout: updatedLbaPlayout,
+            euroLeagues: nextEuroPo,
             phase: postSeasonFinished ? 'finished' : 'playoffs',
             championTeamId: advanced.championTeamId,
             currentRound: career.currentRound + 1,
