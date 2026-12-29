@@ -1,3 +1,4 @@
+import { SeasonRecap } from '../engine/seasonRecap';
 import {
   ActiveChatModalState,
   CareerSave,
@@ -16,7 +17,6 @@ import {
   IndividualTrainingDuration,
   IndividualTrainingFocus,
   LbaRosterFormat,
-  LeagueId,
   LocalSponsorDeal,
   ManagerProfile,
   MatchState,
@@ -71,21 +71,6 @@ export interface StepDayResult {
   phaseChangedTo?: SeasonPhase;
 }
 
-export interface SeasonRecapModalData {
-  seasonLabel: string;
-  nextSeasonLabel: string;
-  leagueName: string;
-  userLeagueId: LeagueId;
-  championTeamName: string;
-  mvpName: string;
-  bestYoungName: string;
-  sixthManName: string;
-  coachOfTheYearName: string;
-  releasedUserPlayers: string[];
-  promoted: boolean;
-  relegated: boolean;
-}
-
 export interface GameStore {
   screen: ScreenMode;
   activeTab: DashboardTab;
@@ -97,7 +82,7 @@ export interface GameStore {
   inspectedPlayerId: string | null;
   inspectedTeamId: string | null;
   fastSimTarget: FastSimTarget | null;
-  seasonRecapModalData: SeasonRecapModalData | null;
+  seasonRecapModalData: SeasonRecap | null;
   endOfSeasonContractsModalOpen: boolean;
   rosterComplianceModalOpen: boolean;
   preMatchModalOpen: boolean;

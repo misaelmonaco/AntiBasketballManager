@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { BarChart3, X } from 'lucide-react';
-import { CompactPlayerBoxScore, ScheduledGame, Team } from '../../types';
+import { ScheduledGame, Team } from '../../types';
 import { formatItalianDate } from '../../engine/calendarUtils';
 import { ScoringPlayTimeline } from '../match/ScoringPlayTimeline';
 import { ShotChartCourt } from '../ShotChartCourt';
+import { BoxScoreHeader } from './BoxScoreHeader';
+import { BoxScoreTabs } from './BoxScoreTabs';
+import { BoxScoreTable } from './BoxScoreTable';
 
 interface MatchBoxScoreModalProps {
   game: ScheduledGame;
@@ -12,45 +15,6 @@ interface MatchBoxScoreModalProps {
   awayTeam: Team;
   onClose: () => void;
   onOpenPlayerProfile?: (playerId: string) => void;
-}
-
-function sumTeamStats(players: CompactPlayerBoxScore[]) {
-  return players.reduce(
-    (acc, p) => ({
-      minutes: acc.minutes + p.minutes,
-      points: acc.points + p.points,
-      rebounds: acc.rebounds + p.rebounds,
-      assists: acc.assists + p.assists,
-      steals: acc.steals + p.steals,
-      blocks: acc.blocks + p.blocks,
-      turnovers: acc.turnovers + p.turnovers,
-      fouls: acc.fouls + p.fouls,
-      fgm: acc.fgm + p.fgm,
-      fga: acc.fga + p.fga,
-      tpm: acc.tpm + p.tpm,
-      tpa: acc.tpa + p.tpa,
-      ftm: acc.ftm + p.ftm,
-      fta: acc.fta + p.fta,
-      pir: acc.pir + p.pir,
-    }),
-    {
-      minutes: 0,
-      points: 0,
-      rebounds: 0,
-      assists: 0,
-      steals: 0,
-      blocks: 0,
-      turnovers: 0,
-      fouls: 0,
-      fgm: 0,
-      fga: 0,
-      tpm: 0,
-      tpa: 0,
-      ftm: 0,
-      fta: 0,
-      pir: 0,
-    }
-  );
 }
 
 export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
@@ -74,7 +38,6 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
   const activePlayers = [...(activeSide === 'home' ? homePlayers : awayPlayers)].sort(
     (a, b) => Number(b.isStarter) - Number(a.isStarter) || b.points - a.points || b.minutes - a.minutes
   );
-  const totals = sumTeamStats(activePlayers);
 
   const homeQuarters = summary?.homeQuarterScores ?? [];
   const awayQuarters = summary?.awayQuarterScores ?? [];
@@ -113,123 +76,22 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Scoreboard + Quarter Breakdown */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center bg-slate-950/70 border border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between lg:col-span-2 gap-4">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <span
-                  className="w-3 h-8 rounded-full shrink-0"
-                  style={{ backgroundColor: homeTeam.primaryColor }}
-                />
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-400 uppercase font-bold">Casa</div>
-                  <div className="text-base font-extrabold text-white truncate">{homeTeam.name}</div>
-                </div>
-              </div>
-
-              <div className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-center shrink-0">
-                <div className="text-2xl font-black text-orange-400 font-mono">
-                  {game.homeScore ?? 0} - {game.awayScore ?? 0}
-                </div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                  Finale
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 min-w-0 flex-1 text-right">
-                <div className="min-w-0">
-                  <div className="text-xs text-slate-400 uppercase font-bold">Ospite</div>
-                  <div className="text-base font-extrabold text-white truncate">{awayTeam.name}</div>
-                </div>
-                <span
-                  className="w-3 h-8 rounded-full shrink-0"
-                  style={{ backgroundColor: awayTeam.primaryColor }}
-                />
-              </div>
-            </div>
-
-            {quarterCount > 0 && (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-center border-collapse">
-                  <thead>
-                    <tr className="text-slate-400 border-b border-slate-800">
-                      <th className="py-1 text-left font-bold">Sq.</th>
-                      {Array.from({ length: quarterCount }, (_, i) => (
-                        <th key={i} className="py-1 px-1.5 font-bold">
-                          {i < 4 ? `Q${i + 1}` : `OT${i - 3}`}
-                        </th>
-                      ))}
-                      <th className="py-1 pl-2 font-extrabold text-orange-400">TOT</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="border-b border-slate-800/60 text-slate-200">
-                      <td className="py-1 text-left font-bold">{homeTeam.shortName}</td>
-                      {Array.from({ length: quarterCount }, (_, i) => (
-                        <td key={i} className="py-1 px-1.5 font-mono">
-                          {homeQuarters[i] ?? 0}
-                        </td>
-                      ))}
-                      <td className="py-1 pl-2 font-mono font-extrabold text-white">
-                        {game.homeScore ?? 0}
-                      </td>
-                    </tr>
-                    <tr className="text-slate-200">
-                      <td className="py-1 text-left font-bold">{awayTeam.shortName}</td>
-                      {Array.from({ length: quarterCount }, (_, i) => (
-                        <td key={i} className="py-1 px-1.5 font-mono">
-                          {awayQuarters[i] ?? 0}
-                        </td>
-                      ))}
-                      <td className="py-1 pl-2 font-mono font-extrabold text-white">
-                        {game.awayScore ?? 0}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+          <BoxScoreHeader
+            homeTeam={homeTeam}
+            game={game}
+            awayTeam={awayTeam}
+            quarterCount={quarterCount}
+            homeQuarters={homeQuarters}
+            awayQuarters={awayQuarters}
+          />
 
           {/* Modal View Tabs */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
-            <button
-              type="button"
-              onClick={() => setModalTab('boxscore')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                modalTab === 'boxscore'
-                  ? 'bg-orange-500 text-slate-950 border-orange-400'
-                  : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-              }`}
-            >
-              Tabellino & Statistiche
-            </button>
-            {scoringPlays.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setModalTab('pbp')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                  modalTab === 'pbp'
-                    ? 'bg-orange-500 text-slate-950 border-orange-400'
-                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-                }`}
-              >
-                Play-by-Play Marcatori ({scoringPlays.length})
-              </button>
-            )}
-            {shotLog.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setModalTab('shotchart')}
-                className={`px-4 py-2 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
-                  modalTab === 'shotchart'
-                    ? 'bg-orange-500 text-slate-950 border-orange-400'
-                    : 'bg-slate-950 text-slate-300 border-slate-800 hover:bg-slate-800'
-                }`}
-              >
-                Shot Chart Mappa Tiri ({shotLog.length})
-              </button>
-            )}
-          </div>
+          <BoxScoreTabs
+            setModalTab={setModalTab}
+            modalTab={modalTab}
+            scoringPlays={scoringPlays}
+            shotLog={shotLog}
+          />
 
           {modalTab === 'shotchart' ? (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -366,97 +228,11 @@ export const MatchBoxScoreModal: React.FC<MatchBoxScoreModalProps> = ({
                   </div>
 
                   {/* Box Score Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70">
-                    <table className="w-full text-xs text-right border-collapse">
-                      <thead>
-                        <tr className="bg-slate-950 text-slate-400 border-b border-slate-800 text-[11px] uppercase">
-                          <th className="py-2.5 px-3 text-left">Giocatore ({activeTeam.shortName})</th>
-                          <th className="py-2.5 px-2 text-center">Pos</th>
-                          <th className="py-2.5 px-2">MIN</th>
-                          <th className="py-2.5 px-2 text-orange-400">PTS</th>
-                          <th className="py-2.5 px-2">REB</th>
-                          <th className="py-2.5 px-2">AST</th>
-                          <th className="py-2.5 px-2">STL</th>
-                          <th className="py-2.5 px-2">BLK</th>
-                          <th className="py-2.5 px-2">TO</th>
-                          <th className="py-2.5 px-2">PF</th>
-                          <th className="py-2.5 px-2">FG</th>
-                          <th className="py-2.5 px-2">3PT</th>
-                          <th className="py-2.5 px-2">FT</th>
-                          <th className="py-2.5 px-3 text-emerald-400">PIR</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activePlayers.map((p) => (
-                          <tr
-                            key={p.playerId}
-                            className="border-b border-slate-800/60 hover:bg-slate-900/70 text-slate-200"
-                          >
-                            <td className="py-2 px-3 text-left font-semibold">
-                              <div className="flex items-center gap-1.5">
-                                {p.isStarter && (
-                                  <span className="text-[9px] font-extrabold px-1 py-0.5 rounded bg-orange-500/20 text-orange-300">
-                                    5
-                                  </span>
-                                )}
-                                {onOpenPlayerProfile ? (
-                                  <button
-                                    onClick={() => onOpenPlayerProfile(p.playerId)}
-                                    className="hover:text-orange-400 hover:underline text-left cursor-pointer"
-                                  >
-                                    {p.name}
-                                  </button>
-                                ) : (
-                                  <span>{p.name}</span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-2 px-2 text-center text-slate-400 font-bold">{p.position}</td>
-                            <td className="py-2 px-2 font-mono">{p.minutes}'</td>
-                            <td className="py-2 px-2 font-mono font-extrabold text-white">{p.points}</td>
-                            <td className="py-2 px-2 font-mono">{p.rebounds}</td>
-                            <td className="py-2 px-2 font-mono">{p.assists}</td>
-                            <td className="py-2 px-2 font-mono">{p.steals}</td>
-                            <td className="py-2 px-2 font-mono">{p.blocks}</td>
-                            <td className="py-2 px-2 font-mono text-slate-400">{p.turnovers}</td>
-                            <td className="py-2 px-2 font-mono text-slate-400">{p.fouls}</td>
-                            <td className="py-2 px-2 font-mono">
-                              {p.fgm}/{p.fga}
-                            </td>
-                            <td className="py-2 px-2 font-mono">
-                              {p.tpm}/{p.tpa}
-                            </td>
-                            <td className="py-2 px-2 font-mono">
-                              {p.ftm}/{p.fta}
-                            </td>
-                            <td className="py-2 px-3 font-mono font-bold text-emerald-400">{p.pir}</td>
-                          </tr>
-                        ))}
-                        <tr className="bg-slate-900 font-extrabold text-white border-t border-slate-700">
-                          <td className="py-2.5 px-3 text-left">TOTALI SQUADRA</td>
-                          <td className="py-2.5 px-2 text-center">—</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.minutes}'</td>
-                          <td className="py-2.5 px-2 font-mono text-orange-400">{totals.points}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.rebounds}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.assists}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.steals}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.blocks}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.turnovers}</td>
-                          <td className="py-2.5 px-2 font-mono">{totals.fouls}</td>
-                          <td className="py-2.5 px-2 font-mono">
-                            {totals.fgm}/{totals.fga}
-                          </td>
-                          <td className="py-2.5 px-2 font-mono">
-                            {totals.tpm}/{totals.tpa}
-                          </td>
-                          <td className="py-2.5 px-2 font-mono">
-                            {totals.ftm}/{totals.fta}
-                          </td>
-                          <td className="py-2.5 px-3 font-mono text-emerald-400">{totals.pir}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
+                  <BoxScoreTable
+                    activeTeam={activeTeam}
+                    activePlayers={activePlayers}
+                    onOpenPlayerProfile={onOpenPlayerProfile}
+                  />
                 </div>
               )}
             </>

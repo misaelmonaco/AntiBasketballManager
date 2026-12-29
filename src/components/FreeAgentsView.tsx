@@ -1,47 +1,19 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Handshake,
-  Binoculars,
-  Eye,
-  Star,
-} from 'lucide-react';
-import { getLeagueConfig, LEAGUES } from '../data/teams';
-import { getPlayerLastLeague, getPlayerPreviousLeagues } from '../engine/careerStatsUtils';
+import { getLeagueConfig } from '../data/teams';
+import { getPlayerPreviousLeagues } from '../engine/careerStatsUtils';
 import { useGameStore } from '../store/gameStore';
 import { formatItalianDate, getMarketOpenDate } from '../engine/calendarUtils';
-import {
-  getEffectivePotential,
-  getPotentialEstimate,
-} from '../engine/playerProgressionEngine';
-import {
-  calculateWageBill,
-  formatEuro,
-  isPlayerLocalForLeague,
-} from '../engine/ratings';
+import { calculateWageBill, formatEuro, isPlayerLocalForLeague } from '../engine/ratings';
 import { getAttributeEstimate, getSalaryEstimate } from '../engine/scoutingEngine';
 import { LeagueId, Player, Position } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
-import { CountryFlag, FormationBadge } from './CountryFlag';
-import {
-  AgeFilter,
-  FreeAgentsFiltersBar,
-  LeagueOriginFilter,
-} from './market/FreeAgentsFiltersBar';
+import { AgeFilter, FreeAgentsFiltersBar, LeagueOriginFilter } from './market/FreeAgentsFiltersBar';
 import { PendingFreeAgencyPanel } from './market/PendingFreeAgencyPanel';
 import { computePendingCapHold } from '../engine/freeAgencyEngine';
 import { PageHeader } from './PageHeader';
-import { PlayerTraitBadges, ScoutScorePill } from './PlayerTraitBadges';
-import { nextSortState, SortableTh, SortDir } from './SortableHeader';
-
-type FASortKey =
-  | 'name'
-  | 'nationality'
-  | 'position'
-  | 'age'
-  | 'overall'
-  | 'threePoint'
-  | 'defense'
-  | 'salary';
+import { nextSortState, SortDir } from './SortableHeader';
+import { FASortKey, FreeAgentsTableHead } from './market/FreeAgentsTableHead';
+import { FreeAgentRow } from './market/FreeAgentRow';
 
 const POS_ORDER: Record<Position, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 const DEFAULT_DESC_KEYS: readonly FASortKey[] = ['overall', 'threePoint', 'defense', 'salary'];
@@ -315,80 +287,7 @@ export const FreeAgentsView: React.FC = () => {
       <div className="fm-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="fm-table-head">
-              <tr>
-                <SortableTh
-                  label="Giocatore"
-                  sortKey="name"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  className="py-3 px-4"
-                />
-                <SortableTh
-                  label="Naz"
-                  sortKey="nationality"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  className="py-3 px-2"
-                />
-                <SortableTh
-                  label="Ruolo"
-                  sortKey="position"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  className="py-3 px-2"
-                />
-                <SortableTh
-                  label="Età"
-                  sortKey="age"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  align="center"
-                  className="py-3 px-2"
-                />
-                <SortableTh
-                  label="OVR"
-                  sortKey="overall"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  align="center"
-                  className="py-3 px-2"
-                />
-                <th className="py-3 px-2 text-center">Val. Scout</th>
-                <SortableTh
-                  label="3PT"
-                  sortKey="threePoint"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  align="center"
-                  className="py-3 px-2"
-                />
-                <SortableTh
-                  label="DIF"
-                  sortKey="defense"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  align="center"
-                  className="py-3 px-2"
-                />
-                <SortableTh
-                  label="Richiesta (Stima)"
-                  sortKey="salary"
-                  activeKey={sortKey}
-                  sortDir={sortDir}
-                  onSort={handleSort}
-                  className="py-3 px-3"
-                />
-                <th className="py-3 px-4 text-right">Azioni</th>
-              </tr>
-            </thead>
+            <FreeAgentsTableHead sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} />
             <tbody className="divide-y divide-slate-800/60">
               {filteredAndSortedFA.length === 0 ? (
                 <tr>
@@ -404,166 +303,24 @@ export const FreeAgentsView: React.FC = () => {
                     (p.attributes.perimeterDef + p.attributes.postDef) / 2
                   );
                   return (
-                    <tr key={p.id} className="hover:bg-slate-800/40">
-                      <td className="py-3 px-4">
-                        <div className="font-bold text-slate-100 flex items-center gap-2">
-                          <button
-                            onClick={() => openPlayerProfile(p.id)}
-                            className="hover:text-orange-400 hover:underline text-left cursor-pointer"
-                          >
-                            {p.firstName} {p.lastName}
-                          </button>
-                          {isScouted && (
-                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">
-                              Osservato
-                            </span>
-                          )}
-                          {(() => {
-                            const lastLg = getPlayerLastLeague(p);
-                            if (!lastLg) return null;
-                            const label =
-                              lastLg === 'NCAA'
-                                ? 'NCAA'
-                                : `Ex ${
-                                    LEAGUES.find((l) => l.id === lastLg)?.shortName ?? lastLg
-                                  }`;
-                            return (
-                              <span className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-slate-300 text-[10px] font-medium">
-                                {label}
-                              </span>
-                            );
-                          })()}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] text-slate-500">{p.personality}</span>
-                          <PlayerTraitBadges
-                            player={p}
-                            isScouted={isScouted}
-                            scoutRating={scoutRating}
-                            compact
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3 px-2">
-                        <div className="flex items-center gap-1.5">
-                          <CountryFlag nationality={p.nationality} size="sm" />
-                          <FormationBadge
-                            isItalianFormation={p.isItalianFormation}
-                            formationCountry={p.formationCountry}
-                            nationality={p.nationality}
-                            naturalizedNationality={p.naturalizedNationality}
-                          />
-                        </div>
-                      </td>
-                      <td className="py-3 px-2 font-semibold text-slate-200">
-                        {p.primaryPosition}
-                      </td>
-                      <td className="py-3 px-2 text-center text-slate-300 font-semibold">
-                        {p.age}
-                      </td>
-                      <td className="py-3 px-2 text-center">
-                        <div className="inline-flex flex-col items-center gap-0.5">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded font-extrabold ${
-                              isScouted
-                                ? 'bg-slate-800 text-orange-400'
-                                : 'bg-slate-950 text-slate-300 border border-slate-800'
-                            }`}
-                          >
-                            {formatEst(p.overall, p.id, 'ovr', isScouted)}
-                          </span>
-                          {(() => {
-                            const truePot = getEffectivePotential(p);
-                            if (isScouted) {
-                              return truePot > p.overall ? (
-                                <span className="font-mono text-[9.5px] font-bold text-sky-300">
-                                  POT {truePot}
-                                </span>
-                              ) : null;
-                            }
-                            const est = getPotentialEstimate(p, scoutRating);
-                            return est.max > p.overall ? (
-                              <span className="font-mono text-[9.5px] text-sky-300/80">
-                                POT {est.min}-{est.max}
-                              </span>
-                            ) : null;
-                          })()}
-                        </div>
-                      </td>
-                      <td className="py-3 px-2 text-center">
-                        <ScoutScorePill
-                          player={p}
-                          isScouted={isScouted}
-                          scoutRating={scoutRating}
-                          userTactics={userTeam?.tactics}
-                        />
-                      </td>
-                      <td className="py-3 px-2 text-center text-slate-300">
-                        {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}
-                      </td>
-                      <td className="py-3 px-2 text-center text-slate-300">
-                        {formatEst(avgDef, p.id, 'def', isScouted)}
-                      </td>
-                      <td className="py-3 px-3 font-semibold text-emerald-400">
-                        {formatSalaryCell(p, isScouted)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => toggleShortlistPlayer(p.id)}
-                            title="Aggiungi/Rimuovi dalla Lista di Monitoraggio"
-                            className={`p-1.5 rounded-lg cursor-pointer ${
-                              shortlistIds.includes(p.id)
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
-                                : 'bg-slate-800 hover:bg-slate-700 text-slate-400'
-                            }`}
-                          >
-                            <Star className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => openPlayerProfile(p.id)}
-                            title="Report Scout"
-                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          {!isScouted && (
-                            <button
-                              onClick={() =>
-                                startScoutingPlayer(
-                                  p.id,
-                                  `${p.firstName} ${p.lastName}`,
-                                  'Free Agent'
-                                )
-                              }
-                              disabled={isScouting}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-sky-300 font-semibold cursor-pointer"
-                            >
-                              <Binoculars className="w-3.5 h-3.5" />
-                              {isScouting ? 'In corso' : 'Osserva'}
-                            </button>
-                          )}
-                          {!isObserver && (() => {
-                            const activeBid = pendingByPlayerId.get(p.id);
-                            return (
-                              <button
-                                onClick={() => setNegotiationPlayer(p)}
-                                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
-                                  activeBid
-                                    ? 'bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200'
-                                    : 'bg-orange-500 hover:bg-orange-400 text-slate-950'
-                                }`}
-                              >
-                                <Handshake className="w-3.5 h-3.5" />
-                                {activeBid
-                                  ? `Rilancia (${activeBid.daysRemaining}g)`
-                                  : 'Offri'}
-                              </button>
-                            );
-                          })()}
-                        </div>
-                      </td>
-                    </tr>
+                    <FreeAgentRow
+                      key={p.id}
+                      p={p}
+                      openPlayerProfile={openPlayerProfile}
+                      isScouted={isScouted}
+                      scoutRating={scoutRating}
+                      formatEst={formatEst}
+                      userTeam={userTeam}
+                      avgDef={avgDef}
+                      formatSalaryCell={formatSalaryCell}
+                      toggleShortlistPlayer={toggleShortlistPlayer}
+                      shortlistIds={shortlistIds}
+                      startScoutingPlayer={startScoutingPlayer}
+                      isScouting={isScouting}
+                      isObserver={isObserver}
+                      pendingByPlayerId={pendingByPlayerId}
+                      setNegotiationPlayer={setNegotiationPlayer}
+                    />
                   );
                 })
               )}

@@ -1,12 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { BookOpen, GitBranch, History, Sliders, UserCog, X } from 'lucide-react';
 import {
+  adjustManagerAttribute,
   createDefaultManagerProfile,
   getAutoAllocatedAttributes,
   getTotalAttributePool,
   MANAGER_BACKGROUNDS,
 } from '../engine/managerEngine';
-import { isTauriRuntime, pickManagerPhotoDialog } from '../services/saveService';
 import { useGameStore } from '../store/gameStore';
 import {
   ManagerAttributes,
@@ -20,6 +20,7 @@ import { CoachAttributesTab } from './coach/CoachAttributesTab';
 import { CoachCareerHistoryTab } from './coach/CoachCareerHistoryTab';
 import { CoachPlaybookTab } from './coach/CoachPlaybookTab';
 import { CoachPreviewSidebar } from './coach/CoachPreviewSidebar';
+import { useManagerPhotoUpload } from './coach/useManagerPhotoUpload';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
 
 export const CoachProfileModal: React.FC = () => {
@@ -54,7 +55,8 @@ export const CoachProfileModal: React.FC = () => {
   );
   const [applyPhilTactics, setApplyPhilTactics] = useState<boolean>(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { fileInputRef, handleUploadPhoto, handleBrowserFileChange } =
+    useManagerPhotoUpload(setAvatar);
 
   React.useEffect(() => {
     if (!coachCardModalOpen || !career) return;
@@ -83,40 +85,11 @@ export const CoachProfileModal: React.FC = () => {
     MANAGER_BACKGROUNDS[1];
   const personalPlays = baseProfile.personalPlaybook ?? userTeam?.tactics.customPlays ?? [];
 
-  const adjustAttr = (key: keyof ManagerAttributes, delta: number) => {
-    const cur = attributes[key];
-    const next = cur + delta;
-    if (next < 1 || next > 20) return;
-    if (delta > 0 && remainingPoints <= 0) return;
-    setAttributes({ ...attributes, [key]: next });
-  };
+  const adjustAttr = (key: keyof ManagerAttributes, delta: number) =>
+    setAttributes(adjustManagerAttribute(attributes, key, delta, remainingPoints));
 
   const handleAutoAllocate = () => {
     setAttributes(getAutoAllocatedAttributes(philosophy, totalPool));
-  };
-
-  const handleUploadPhoto = async () => {
-    if (isTauriRuntime()) {
-      const dataUrl = await pickManagerPhotoDialog();
-      if (dataUrl) {
-        setAvatar((prev) => ({ ...prev, customPhotoDataUrl: dataUrl }));
-      }
-      return;
-    }
-    fileInputRef.current?.click();
-  };
-
-  const handleBrowserFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatar((prev) => ({ ...prev, customPhotoDataUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
   };
 
   const handleSave = () => {

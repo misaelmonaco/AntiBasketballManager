@@ -1,42 +1,40 @@
 import React, { useState } from 'react';
 import {
-  LayoutDashboard,
-  Mail,
-  MessageSquare,
-  Star,
-  Users,
-  ListOrdered,
-  Dumbbell,
-  CalendarDays,
-  Trophy,
-  BarChart3,
-  GitBranch,
   Award,
-  Building2,
-  Coins,
-  Sliders,
-  UserCog,
+  BarChart3,
   Binoculars,
-  UserPlus,
-  Search,
-  Shield,
+  Building2,
+  CalendarDays,
   ChevronDown,
   ChevronRight,
-  Save,
-  LogOut,
-  Download,
-  X,
-  Eye,
-  Briefcase,
+  Coins,
+  Dumbbell,
+  GitBranch,
   Globe2,
+  LayoutDashboard,
+  ListOrdered,
+  Mail,
+  MessageSquare,
+  Search,
+  Shield,
+  Sliders,
+  Star,
+  Trophy,
   type LucideIcon,
+  UserCog,
+  UserPlus,
+  Users,
 } from 'lucide-react';
 import { DashboardTab, useGameStore } from '../store/gameStore';
-import { exportCareerToFileDialog, isTauriRuntime } from '../services/saveService';
-import { ClubBadge } from './ClubBadge';
-import { LeaguePillSelector } from './LeaguePillSelector';
+import { exportCareerToFileDialog } from '../services/saveService';
 import { LEAGUES } from '../data/teams';
 import { LeagueId } from '../types';
+import { SidebarObserverCard } from './sidebar/SidebarObserverCard';
+import { SidebarClubCard } from './sidebar/SidebarClubCard';
+import { SidebarSaveDock } from './sidebar/SidebarSaveDock';
+import { ResignDialog } from './sidebar/ResignDialog';
+import { SaveCareerDialog } from './sidebar/SaveCareerDialog';
+import { TakeoverDialog } from './sidebar/TakeoverDialog';
 
 interface SidebarItem {
   key: string;
@@ -184,71 +182,19 @@ export const Sidebar: React.FC = () => {
       <div className="overflow-y-auto flex-1 p-4">
         {/* Club Identity Card or Observer Card */}
         {isObserver ? (
-          <div className="relative overflow-hidden rounded-xl p-3 bg-[#151922] border border-purple-500/30 space-y-2.5">
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-purple-400" />
-            <div className="flex items-center gap-2.5 pl-1">
-              <div className="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/35 flex items-center justify-center text-purple-300 shrink-0">
-                <Eye className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="font-display text-xs font-semibold text-[#eef0f5] truncate">
-                  {isUnemployedCoach ? 'Coach Svincolato' : 'Modalità Simulazione'}
-                </div>
-                <div className="text-[11px] text-[#7a8296] truncate mt-0.5">
-                  {isUnemployedCoach
-                    ? `Rep. ${career?.managerProfile?.reputation ?? 58} • Lv. ${career?.managerProfile?.level ?? 1}`
-                    : `${LEAGUES.length} Leghe • ${career?.teams.length ?? 0} Club`}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (isUnemployedCoach) {
-                  setActiveTab('opponents');
-                } else {
-                  setTakeoverModalOpen(true);
-                }
-              }}
-              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-300 text-[11px] font-bold transition-colors cursor-pointer"
-            >
-              <Briefcase className="w-3.5 h-3.5" />
-              {isUnemployedCoach ? 'Cerca Panchina' : 'Prendi una panchina'}
-            </button>
-          </div>
+          <SidebarObserverCard
+            isUnemployedCoach={isUnemployedCoach}
+            career={career}
+            setActiveTab={setActiveTab}
+            setTakeoverModalOpen={setTakeoverModalOpen}
+          />
         ) : (
           userTeam && (
-            <div className="relative overflow-hidden rounded-xl p-3 bg-[#151922] border border-[rgba(238,240,245,0.08)] space-y-2.5">
-              <div
-                className="pointer-events-none absolute inset-y-0 left-0 w-0.5"
-                style={{ backgroundColor: userTeam.primaryColor }}
-              />
-              <div className="flex items-center gap-3 pl-1">
-                <ClubBadge
-                  shortName={userTeam.shortName}
-                  primaryColor={userTeam.primaryColor}
-                  secondaryColor={userTeam.secondaryColor}
-                  size="sm"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="font-display text-xs font-semibold text-[#eef0f5] truncate">
-                    {userTeam.name}
-                  </div>
-                  <div className="text-[11px] text-[#7a8296] truncate mt-0.5">
-                    {leagueLabel}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setConfirmResignOpen(true)}
-                className="w-full flex items-center justify-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/70 hover:bg-rose-950/50 border border-white/[0.06] hover:border-rose-500/30 text-[10.5px] font-semibold text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
-                title="Dimettiti e passa in Modalità Osservatore per candidarti ad altre panchine"
-              >
-                <Eye className="w-3 h-3" />
-                Dimettiti (Osservatore)
-              </button>
-            </div>
+            <SidebarClubCard
+              userTeam={userTeam}
+              leagueLabel={leagueLabel}
+              setConfirmResignOpen={setConfirmResignOpen}
+            />
           )
         )}
 
@@ -317,36 +263,11 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Bottom Save / Export / Exit Dock */}
-      <div className="p-2.5 border-t border-white/[0.08] bg-[#050811]/95 space-y-1.5 relative z-10">
-        <button
-          onClick={() => setConfirmSaveOpen(true)}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 text-xs font-bold transition-all cursor-pointer"
-        >
-          <Save className="w-3.5 h-3.5 text-emerald-400" />
-          Salva Carriera
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          {isTauriRuntime() && (
-            <button
-              onClick={handleExport}
-              title="Esporta salvataggio su file .JSON"
-              className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/[0.08] text-slate-300 text-[11px] font-semibold transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-sky-400" />
-              <span>.JSON</span>
-            </button>
-          )}
-
-          <button
-            onClick={exitToMenu}
-            className="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/60 hover:bg-red-950/60 border border-white/[0.06] hover:border-red-500/30 text-slate-400 hover:text-red-300 text-[11px] font-semibold transition-all cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>Menu Principale</span>
-          </button>
-        </div>
-      </div>
+      <SidebarSaveDock
+        setConfirmSaveOpen={setConfirmSaveOpen}
+        handleExport={handleExport}
+        exitToMenu={exitToMenu}
+      />
 
       {/* Modale conferma dimissioni */}
       {confirmResignOpen && userTeam && (
@@ -354,92 +275,23 @@ export const Sidebar: React.FC = () => {
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setConfirmResignOpen(false)}
         >
-          <div
-            className="fm-modal rounded-2xl max-w-md w-full p-6 space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">
-                Conferma Dimissioni
-              </h3>
-              <button
-                type="button"
-                onClick={() => setConfirmResignOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Vuoi rassegnare le dimissioni dalla panchina di{' '}
-              <span className="font-bold text-orange-400">{userTeam.name}</span>?
-            </p>
-            <ul className="text-[11px] text-slate-400 space-y-1.5 list-disc pl-4">
-              <li>Il club tornerà subito sotto controllo della CPU mantenendo roster e classifica.</li>
-              <li>Conserverai livello, reputazione, abilità e storico carriera del tuo coach.</li>
-              <li>
-                Passerai in <strong className="text-slate-200">Modalità Osservatore</strong> e potrai
-                candidarti ad altre panchine dalla sezione <strong className="text-slate-200">Squadre &amp; Roster</strong>.
-              </li>
-            </ul>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmResignOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
-              >
-                Annulla
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmResignOpen(false);
-                  resignToObserver();
-                }}
-                className="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-black shadow-lg shadow-rose-500/20 cursor-pointer"
-              >
-                Dimettiti Ora
-              </button>
-            </div>
-          </div>
+          <ResignDialog
+            setConfirmResignOpen={setConfirmResignOpen}
+            userTeam={userTeam}
+            resignToObserver={resignToObserver}
+          />
         </div>
       )}
 
       {/* Modale conferma salvataggio */}
       {confirmSaveOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="fm-modal rounded-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">Conferma Salvataggio</h3>
-              <button
-                onClick={() => setConfirmSaveOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Vuoi salvare i progressi attuali della carriera nello slot di{' '}
-              <span className="font-bold text-orange-400">
-                {isObserver ? 'Modalità Simulazione' : userTeam?.name}
-              </span>
-              ?
-            </p>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                onClick={() => setConfirmSaveOpen(false)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer"
-              >
-                Annulla
-              </button>
-              <button
-                onClick={handleConfirmSave}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black shadow-lg shadow-emerald-500/20 cursor-pointer"
-              >
-                Salva Ora
-              </button>
-            </div>
-          </div>
+          <SaveCareerDialog
+            setConfirmSaveOpen={setConfirmSaveOpen}
+            isObserver={isObserver}
+            userTeam={userTeam}
+            handleConfirmSave={handleConfirmSave}
+          />
         </div>
       )}
 
@@ -448,63 +300,13 @@ export const Sidebar: React.FC = () => {
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setTakeoverModalOpen(false)}
         >
-          <div
-            className="fm-modal rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="font-display text-base font-bold text-white">
-                  Prendi una panchina
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Scegli un club per passare dalla Modalità Simulazione alla guida diretta.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setTakeoverModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="px-5 py-3 border-b border-white/10">
-              <LeaguePillSelector
-                activeLeague={takeoverLeagueId}
-                onSelectLeague={setTakeoverLeagueId}
-                compact
-              />
-            </div>
-            <div className="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {career.teams
-                .filter((t) => (t.leagueId ?? 'ITA_LBA') === takeoverLeagueId)
-                .map((team) => (
-                  <button
-                    key={team.id}
-                    type="button"
-                    onClick={() => {
-                      setTakeoverModalOpen(false);
-                      takeOverTeamFromObserver(team.id);
-                    }}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-slate-900/90 hover:bg-orange-500/15 border border-white/10 hover:border-orange-400/50 text-left transition-colors cursor-pointer"
-                  >
-                    <ClubBadge
-                      shortName={team.shortName}
-                      primaryColor={team.primaryColor}
-                      secondaryColor={team.secondaryColor}
-                      size="sm"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-bold text-white truncate">{team.name}</div>
-                      <div className="text-[11px] text-slate-400 truncate">
-                        {team.city} • Prestigio {team.prestige}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-            </div>
-          </div>
+          <TakeoverDialog
+            setTakeoverModalOpen={setTakeoverModalOpen}
+            takeoverLeagueId={takeoverLeagueId}
+            setTakeoverLeagueId={setTakeoverLeagueId}
+            career={career}
+            takeOverTeamFromObserver={takeOverTeamFromObserver}
+          />
         </div>
       )}
     </aside>

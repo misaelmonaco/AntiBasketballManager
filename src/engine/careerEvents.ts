@@ -16,10 +16,10 @@ import {
   getMaxClubPrestigeForCoach,
   getTeamBoardObjective,
   updateBoardConfidence,
-} from '../engine/managerEngine';
-import { calculateWageBill } from '../engine/ratings';
-import { computeStandings } from '../engine/seasonEngine';
-import { buildGameSummaryBox } from '../engine/gameSummary';
+} from './managerEngine';
+import { calculateWageBill } from './ratings';
+import { computeStandings } from './seasonEngine';
+import { buildGameSummaryBox } from './gameSummary';
 
 const EURO_CROSS_LEAGUES: LeagueId[] = [
   'ITA_LBA',

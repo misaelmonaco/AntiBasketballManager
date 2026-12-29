@@ -8,24 +8,24 @@ import {
   ScoutingAssignment,
   Team,
 } from '../types';
-import { maybeGenerateSeasonalDilemma } from '../engine/dilemmaEventsEngine';
+import { maybeGenerateSeasonalDilemma } from './dilemmaEventsEngine';
 import {
   computeArenaMatchdayEconomics,
   getHomeGameCashCredit,
   getTeamCash,
   normalizeClubFacilities,
-} from '../engine/facilitiesEngine';
+} from './facilitiesEngine';
 import {
   createCompetitionScoutingReportMessage,
   createScoutingCompletedMessage,
-} from '../engine/messagesEngine';
+} from './messagesEngine';
 import {
   advanceCompetitionScoutingAssignments,
   advanceScoutAttributeSearches,
   SCOUT_ATTR_LABELS,
-} from '../engine/scoutingEngine';
-import { appendTeamLedgerEntry } from '../engine/financialLedgerEngine';
-import { computeStandings } from '../engine/seasonEngine';
+} from './scoutingEngine';
+import { appendTeamLedgerEntry } from './financialLedgerEngine';
+import { computeLeagueStandings, computeStandings } from './seasonEngine';
 
 export interface DailyScoutingStepResult {
   remainingScouting: ScoutingAssignment[];
@@ -271,10 +271,7 @@ export function creditUserHomeMatchdayRevenue(params: {
   if (!userTeam) return teams;
 
   const leagueId = userTeam.leagueId ?? 'ITA_LBA';
-  const leagueStandings = computeStandings(
-    teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
-    schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
-  );
+  const leagueStandings = computeLeagueStandings(teams, schedule, leagueId);
   const econ = computeArenaMatchdayEconomics({
     team: userTeam,
     standings: leagueStandings,

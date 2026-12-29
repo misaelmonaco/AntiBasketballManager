@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateLeagueTeams } from '../data/generator';
-import { creditUserHomeMatchdayRevenue } from '../store/progressionHelpers';
+import { creditUserHomeMatchdayRevenue } from './dailyProgression';
 import {
   computeArenaMatchdayEconomics,
   getFacilityUpgradeCost,

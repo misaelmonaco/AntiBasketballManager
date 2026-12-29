@@ -312,6 +312,14 @@ export function getLeagueConfig(leagueId?: LeagueId): LeagueConfig {
   return LEAGUES.find((l) => l.id === leagueId) ?? LEAGUES[0];
 }
 
+/** Nome dei playoff da mostrare: lo Scudetto è solo in LBA, la Serie B2 li gioca per conference. */
+export function getPlayoffName(leagueId?: LeagueId): string {
+  const league = getLeagueConfig(leagueId);
+  if (league.id === 'ITA_LBA') return 'Playoff Scudetto';
+  const conference = getSerieB2ConferenceForLeague(league.id);
+  return conference ? `Playoff Serie B2 (${conference.label})` : `Playoff ${league.name}`;
+}
+
 export interface RawTeamSeed {
   id?: string;
   shortName?: string;

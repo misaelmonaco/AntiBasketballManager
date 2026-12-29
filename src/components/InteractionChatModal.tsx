@@ -15,7 +15,7 @@ import {
   getChatTopicsForChannel,
   resolveChatInteraction,
 } from '../engine/interactionChatEngine';
-import { computeStandings } from '../engine/seasonEngine';
+import { computeLeagueStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { ChatChannel, ChatTone } from '../types';
 import { ChatSidebarPanel } from './chat/ChatSidebarPanel';
@@ -130,10 +130,7 @@ export const InteractionChatModal: React.FC = () => {
     }
 
     const leagueId = userTeam.leagueId ?? 'ITA_LBA';
-    const standings = computeStandings(
-      career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
-      career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
-    );
+    const standings = computeLeagueStandings(career.teams, career.schedule, leagueId);
     const userRank = Math.max(
       1,
       standings.findIndex((s) => s.teamId === userTeam.id) + 1

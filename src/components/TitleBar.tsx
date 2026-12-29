@@ -3,7 +3,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Minus, Square, X, Trophy, Radio } from 'lucide-react';
 import { isTauriRuntime } from '../services/saveService';
 import { useGameStore } from '../store/gameStore';
-import { getLeagueConfig } from '../data/teams';
+import { getLeagueConfig, getPlayoffName } from '../data/teams';
 
 export const TitleBar: React.FC = () => {
   const career = useGameStore((s) => s.career);
@@ -62,7 +62,7 @@ export const TitleBar: React.FC = () => {
                 : career?.phase === 'regular'
                 ? `Giornata ${career.currentRound}/${totalRounds}`
                 : career?.phase === 'playoffs'
-                ? 'Playoff Scudetto'
+                ? getPlayoffName(userTeam.leagueId)
                 : 'Stagione Conclusa'}
             </span>
           </div>

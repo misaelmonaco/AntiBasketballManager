@@ -24,6 +24,7 @@ import {
   adaptAttributesToOverall,
   autoFixRosterLineup,
   calculateOverall,
+  getLocalNationalityCodeForLeague,
   getNaturalizedNationalityForPlayer,
 } from '../engine/ratings';
 import { computeInitialClubCash, normalizeClubFacilities } from '../engine/facilitiesEngine';
@@ -639,29 +640,8 @@ export function generateStaffMarket(countPerRole = 4): StaffMember[] {
   return list.sort((a, b) => b.rating - a.rating);
 }
 
-export function getLocalNationalityForLeague(leagueId?: LeagueId): Nationality {
-  switch (leagueId) {
-    case 'GRE_GBL':
-    case 'GRE_A2':
-      return 'GRE';
-    case 'FRA_LNB':
-    case 'FRA_PROB':
-      return 'FRA';
-    case 'TUR_BSL':
-    case 'TUR_TBL':
-      return 'TUR';
-    case 'ESP_ACB':
-    case 'ESP_FEB1':
-      return 'ESP';
-    case 'GER_BBL':
-      return 'GER';
-    default:
-      return 'ITA';
-  }
-}
-
 function pickYouthNationality(leagueId: LeagueId | undefined, isLocal: boolean): Nationality {
-  const localNat = getLocalNationalityForLeague(leagueId);
+  const localNat = getLocalNationalityCodeForLeague(leagueId);
   if (isLocal) return localNat;
   const foreignPool = FOREIGN_NATIONALITIES.filter((n) => n !== localNat);
   return pick(foreignPool.length > 0 ? foreignPool : FOREIGN_NATIONALITIES);
@@ -718,7 +698,7 @@ export function generateYouthIntakePlayers(
       id: `u19_${seasonYear}_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       age,
       potential,
-      formationCountry: isLocal ? getLocalNationalityForLeague(leagueId) : undefined,
+      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId) : undefined,
       birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${seasonYear - age}`,
       salary,
       contractYears: 2,
@@ -772,7 +752,7 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
       id: `u19_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       age,
       potential,
-      formationCountry: isLocal ? getLocalNationalityForLeague(leagueId) : undefined,
+      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId) : undefined,
       birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${2026 - age}`,
       salary,
       contractYears: 2,
@@ -790,7 +770,7 @@ function buildTeamFromTemplate(tpl: TeamTemplate, editorDb: CustomEditorDatabase
 
   // Se la rosa ha più di 12 giocatori (es. LBA/GBL reale), autoFixRosterLineup seleziona
   // i migliori 12 attivi e il quintetto base posizionale PG-SG-SF-PF-C rispettando le quote.
-  const leagueFormationCountry = getLocalNationalityForLeague(tpl.leagueId);
+  const leagueFormationCountry = getLocalNationalityCodeForLeague(tpl.leagueId);
   const rawRoster = customRoster.map((spec) => ({
     ...createPlayer({
       position: spec.primaryPosition,

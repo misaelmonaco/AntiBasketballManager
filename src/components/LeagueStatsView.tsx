@@ -1,44 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Award, BarChart3, Flame, Layers, Shield, Target, Users } from 'lucide-react';
 import { LEAGUES } from '../data/teams';
-import {
-  getLocalFilterLabelForLeague,
-  isPlayerLocalForLeague,
-} from '../engine/ratings';
+import { isPlayerLocalForLeague } from '../engine/ratings';
 import { getCombinedSeasonStats } from '../engine/careerStatsUtils';
 import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Position, Team } from '../types';
-import { ClubBadge } from './ClubBadge';
 import { LeagueDropdown } from './LeagueDropdown';
-import {
-  LeagueTeamRankingsPanel,
-  TeamSortMetric,
-} from './calendar/LeagueTeamRankingsPanel';
-import { CountryFlag, FormationBadge } from './CountryFlag';
+import { LeagueTeamRankingsPanel, TeamSortMetric } from './calendar/LeagueTeamRankingsPanel';
 import { PageHeader } from './PageHeader';
 import { LineupStatsPanel } from './stats/LineupStatsPanel';
-
-type PlayerStatCategory =
-  | 'ppg'
-  | 'rpg'
-  | 'apg'
-  | 'pir'
-  | 'spg'
-  | 'bpg'
-  | 'tpPct'
-  | 'fgPct';
-
-const STAT_CATS: { id: PlayerStatCategory; label: string; short: string }[] = [
-  { id: 'ppg', label: 'Punti (PPG)', short: 'PPG' },
-  { id: 'pir', label: 'Valutazione MVP (PIR)', short: 'PIR' },
-  { id: 'rpg', label: 'Rimbalzi (RPG)', short: 'RPG' },
-  { id: 'apg', label: 'Assist (APG)', short: 'APG' },
-  { id: 'spg', label: 'Recuperi (SPG)', short: 'SPG' },
-  { id: 'bpg', label: 'Stoppate (BPG)', short: 'BPG' },
-  { id: 'tpPct', label: 'Tiro da 3 (3P%)', short: '3P%' },
-  { id: 'fgPct', label: 'Dal Campo (FG%)', short: 'FG%' },
-];
+import { LeaderPodium } from './stats/LeaderPodium';
+import { LeagueStatsFilters, PlayerStatCategory } from './stats/LeagueStatsFilters';
+import { LeagueLeaderRow } from './stats/LeagueLeaderRow';
 
 export const LeagueStatsView: React.FC = () => {
   const { career, openPlayerProfile, openTeamProfile } = useGameStore();
@@ -265,108 +239,18 @@ export const LeagueStatsView: React.FC = () => {
       ) : mode === 'players' ? (
         <>
           {/* Top 4 Hero Podium Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            {podium.map((card) => {
-              const Icon = card.icon;
-              const r = card.row;
-              if (!r) return null;
-              return (
-                <div
-                  key={card.title}
-                  onClick={() => openPlayerProfile(r.player.id)}
-                  className="fm-card-interactive rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3 relative overflow-hidden"
-                >
-                  <div
-                    className="pointer-events-none absolute right-0 top-0 bottom-0 w-20 opacity-15"
-                    style={{
-                      clipPath: 'polygon(35% 0, 100% 0, 100% 100%, 0% 100%)',
-                      backgroundColor: r.team.primaryColor,
-                    }}
-                  />
-                  <div className="min-w-0 relative z-10">
-                    <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                      <Icon className={`w-3.5 h-3.5 ${card.accent}`} />
-                      <span>{card.title}</span>
-                    </div>
-                    <div className="font-display text-sm font-bold text-white truncate mt-1">
-                      {r.player.firstName} {r.player.lastName}
-                    </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5">
-                      <ClubBadge
-                        shortName={r.team.shortName}
-                        primaryColor={r.team.primaryColor}
-                        secondaryColor={r.team.secondaryColor}
-                        size="xs"
-                      />
-                      <span className="truncate">{r.team.shortName}</span>
-                      <span>•</span>
-                      <span className="font-mono">{r.player.primaryPosition}</span>
-                    </div>
-                  </div>
-                  <div className="text-right relative z-10 shrink-0">
-                    <div className={`font-broadcast text-3xl font-black leading-none ${card.accent}`}>
-                      {r[card.valKey].toFixed(1)}
-                    </div>
-                    <div className="text-[10px] font-mono font-bold text-slate-500 mt-0.5">
-                      {card.unit}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <LeaderPodium podium={podium} openPlayerProfile={openPlayerProfile} />
 
           {/* Filters Bar */}
-          <div className="fm-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {STAT_CATS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setStatCat(c.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    statCat === c.id
-                      ? 'fm-btn-primary'
-                      : 'bg-slate-950/80 border border-white/10 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {c.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="fm-tabs">
-                {(['ALL', 'PG', 'SG', 'SF', 'PF', 'C'] as const).map((pos) => (
-                  <button
-                    key={pos}
-                    type="button"
-                    onClick={() => setPosFilter(pos)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
-                      posFilter === pos
-                        ? 'bg-slate-700 text-white'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {pos === 'ALL' ? 'Tutti Ruoli' : pos}
-                  </button>
-                ))}
-              </div>
-
-              <select
-                value={eligFilter}
-                onChange={(e) =>
-                  setEligFilter(e.target.value as 'all' | 'ita' | 'foreign' | 'u22')
-                }
-                className="px-3 py-1.5 rounded-xl bg-slate-950 border border-white/10 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                <option value="all">Tutti i giocatori</option>
-                <option value="ita">{getLocalFilterLabelForLeague(selectedLeagueId)}</option>
-                <option value="foreign">Solo Stranieri</option>
-                <option value="u22">Solo Under 22</option>
-              </select>
-            </div>
-          </div>
+          <LeagueStatsFilters
+            setStatCat={setStatCat}
+            statCat={statCat}
+            setPosFilter={setPosFilter}
+            posFilter={posFilter}
+            eligFilter={eligFilter}
+            setEligFilter={setEligFilter}
+            selectedLeagueId={selectedLeagueId}
+          />
 
           {/* Leaders Table */}
           <div className="fm-card rounded-2xl overflow-hidden">
@@ -394,132 +278,15 @@ export const LeagueStatsView: React.FC = () => {
                   {filteredLeaders.map((row, idx) => {
                     const isUserClub = row.team.id === career.userTeamId;
                     return (
-                      <tr
+                      <LeagueLeaderRow
                         key={row.player.id}
-                        className={
-                          isUserClub
-                            ? 'bg-orange-500/12 hover:bg-orange-500/18'
-                            : 'hover:bg-white/[0.03]'
-                        }
-                      >
-                        <td className="py-2.5 px-4 font-mono font-bold text-slate-400">
-                          {idx + 1}
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <div className="flex items-center gap-2">
-                            <CountryFlag nationality={row.player.nationality} size="sm" />
-                            <button
-                              type="button"
-                              onClick={() => openPlayerProfile(row.player.id)}
-                              className="font-bold text-white hover:text-orange-400 transition-colors cursor-pointer text-left"
-                            >
-                              {row.player.firstName} {row.player.lastName}
-                            </button>
-                            <FormationBadge
-                              isItalianFormation={row.player.isItalianFormation}
-                              formationCountry={row.player.formationCountry}
-                              nationality={row.player.nationality}
-                              naturalizedNationality={row.player.naturalizedNationality}
-                            />
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3">
-                          <button
-                            type="button"
-                            onClick={() => openTeamProfile(row.team.id)}
-                            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white font-semibold cursor-pointer"
-                          >
-                            <ClubBadge
-                              shortName={row.team.shortName}
-                              primaryColor={row.team.primaryColor}
-                              secondaryColor={row.team.secondaryColor}
-                              size="xs"
-                            />
-                            <span>{row.team.shortName}</span>
-                          </button>
-                        </td>
-                        <td className="py-2.5 px-2 text-center font-mono text-slate-300">
-                          {row.player.primaryPosition}
-                        </td>
-                        <td className="py-2.5 px-2 text-center font-mono text-slate-400">
-                          {row.gp}
-                        </td>
-                        <td className="py-2.5 px-2 text-center font-mono text-slate-400">
-                          {row.mpg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'ppg'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-200'
-                          }`}
-                        >
-                          {row.ppg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'rpg'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-200'
-                          }`}
-                        >
-                          {row.rpg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'apg'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-200'
-                          }`}
-                        >
-                          {row.apg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'spg'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-300'
-                          }`}
-                        >
-                          {row.spg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'bpg'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-300'
-                          }`}
-                        >
-                          {row.bpg.toFixed(1)}
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'fgPct'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-300'
-                          }`}
-                        >
-                          {row.fgPct.toFixed(1)}%
-                        </td>
-                        <td
-                          className={`py-2.5 px-2 text-center font-mono ${
-                            statCat === 'tpPct'
-                              ? 'font-extrabold text-orange-400'
-                              : 'text-slate-300'
-                          }`}
-                        >
-                          {row.tpPct.toFixed(1)}%
-                        </td>
-                        <td
-                          className={`py-2.5 px-3 text-center font-mono ${
-                            statCat === 'pir'
-                              ? 'font-extrabold text-amber-400'
-                              : 'text-emerald-300 font-semibold'
-                          }`}
-                        >
-                          {row.pir.toFixed(1)}
-                        </td>
-                      </tr>
+                        row={row}
+                        isUserClub={isUserClub}
+                        idx={idx}
+                        openPlayerProfile={openPlayerProfile}
+                        openTeamProfile={openTeamProfile}
+                        statCat={statCat}
+                      />
                     );
                   })}
                 </tbody>

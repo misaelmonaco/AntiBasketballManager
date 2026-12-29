@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, CheckCircle2, GripVertical } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { PlayerBoxScore, Position } from '../../types';
 import { ROLE_COLORS } from '../tactics/customPlayCanvasDraw';
+import { getStaminaTextClass, TimeoutLineupHeader } from './TimeoutLineupHeader';
+import { TimeoutCourtBackdrop } from './TimeoutCourtBackdrop';
+import { getStaminaBarClass, TimeoutBenchPanel } from './TimeoutBenchPanel';
 
 interface TimeoutSubstitutionsCardProps {
   userTeamShortName: string;
@@ -75,18 +78,6 @@ export function assignPlayersToCourtSlots(
 function getCompactSurname(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
   return parts.length > 1 ? parts.slice(1).join(' ') : fullName;
-}
-
-function getStaminaBarClass(staminaPct: number): string {
-  if (staminaPct >= 65) return 'bg-emerald-500';
-  if (staminaPct >= 40) return 'bg-amber-400';
-  return 'bg-red-500';
-}
-
-function getStaminaTextClass(staminaPct: number): string {
-  if (staminaPct >= 65) return 'text-emerald-300';
-  if (staminaPct >= 40) return 'text-amber-300';
-  return 'text-red-400';
 }
 
 function mapSlotsToIds(
@@ -213,153 +204,15 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
   return (
     <div className="fm-card rounded-2xl p-4 space-y-3">
       {/* Header card con metriche quintetto */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-sky-500/15 border border-sky-500/35 flex items-center justify-center">
-            <ArrowLeftRight className="w-3.5 h-3.5 text-sky-400" />
-          </div>
-          <div>
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
-              Lavagnetta Quintetto &amp; Cambi
-            </h3>
-            <p className="text-[10px] text-slate-400">
-              Clicca due giocatori (campo ↔ panchina) o trascina dalla panchina
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[10px] font-bold">
-          <span
-            className={`px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 tabular-nums ${getStaminaTextClass(
-              avgStamina
-            )}`}
-          >
-            Stamina {avgStamina}%
-          </span>
-          <span
-            className={`px-2 py-0.5 rounded-md border tabular-nums ${
-              teamFoulsThisQuarter >= 4
-                ? 'bg-red-500/15 border-red-500/40 text-red-300'
-                : 'bg-slate-950/80 border-slate-800 text-slate-300'
-            }`}
-          >
-            Falli {userTeamShortName} {Math.min(teamFoulsThisQuarter, 5)}/4
-            {teamFoulsThisQuarter >= 4 ? ' BONUS' : ''}
-          </span>
-        </div>
-      </div>
+      <TimeoutLineupHeader
+        avgStamina={avgStamina}
+        teamFoulsThisQuarter={teamFoulsThisQuarter}
+        userTeamShortName={userTeamShortName}
+      />
 
       {/* Lavagnetta metà campo SVG + 5 token interattivi */}
       <div className="relative w-full aspect-[16/10] min-h-[255px] rounded-xl overflow-hidden border border-slate-700/70 shadow-inner bg-slate-950 select-none">
-        <svg
-          viewBox="0 0 400 250"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full pointer-events-none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="timeoutCourtBg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f1b30" />
-              <stop offset="100%" stopColor="#070c18" />
-            </linearGradient>
-          </defs>
-
-          <rect x="0" y="0" width="400" height="250" fill="url(#timeoutCourtBg)" />
-
-          {/* Area pitturata calda */}
-          <rect
-            x="145"
-            y="10"
-            width="110"
-            height="108"
-            fill="rgba(245, 158, 11, 0.08)"
-            stroke="rgba(148, 163, 184, 0.35)"
-            strokeWidth="1.5"
-          />
-
-          {/* Perimetro campo */}
-          <rect
-            x="12"
-            y="10"
-            width="376"
-            height="232"
-            rx="4"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.4)"
-            strokeWidth="1.75"
-          />
-
-          {/* Arco da 3 punti */}
-          <line
-            x1="46"
-            y1="10"
-            x2="46"
-            y2="66"
-            stroke="rgba(148, 163, 184, 0.34)"
-            strokeWidth="1.5"
-          />
-          <line
-            x1="354"
-            y1="10"
-            x2="354"
-            y2="66"
-            stroke="rgba(148, 163, 184, 0.34)"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M 46 66 A 154 132 0 0 0 354 66"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.34)"
-            strokeWidth="1.5"
-          />
-
-          {/* Lunetta tiro libero */}
-          <path
-            d="M 164 118 A 36 36 0 0 0 236 118"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.35)"
-            strokeWidth="1.4"
-          />
-          <path
-            d="M 164 118 A 36 36 0 0 1 236 118"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.22)"
-            strokeDasharray="4 4"
-            strokeWidth="1.2"
-          />
-
-          {/* Tabellone, area ristretta e canestro */}
-          <line
-            x1="178"
-            y1="24"
-            x2="222"
-            y2="24"
-            stroke="rgba(226, 232, 240, 0.65)"
-            strokeWidth="2.5"
-          />
-          <path
-            d="M 176 33 A 24 24 0 0 0 224 33"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.32)"
-            strokeWidth="1.2"
-          />
-          <circle
-            cx="200"
-            cy="33"
-            r="5.5"
-            fill="none"
-            stroke="#f97316"
-            strokeWidth="2.2"
-          />
-
-          {/* Semicerchio metà campo in basso */}
-          <path
-            d="M 162 242 A 38 38 0 0 1 238 242"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.28)"
-            strokeWidth="1.4"
-          />
-        </svg>
+        <TimeoutCourtBackdrop />
 
         {COURT_SLOTS.map(({ pos, x, y }) => {
           const playerId = slotIds[pos];
@@ -551,141 +404,20 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
       ) : null}
 
       {/* Panchina integrata */}
-      <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-            Panchina disponibile ({userBenchPlayers.length})
-          </span>
-          {userFouledOutPlayers.length > 0 && (
-            <span className="text-[10px] font-bold text-red-400">
-              {userFouledOutPlayers.length} fuori per falli
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto pr-1">
-          {userBenchPlayers.map((p) => {
-            const stamPct = Math.round(p.stamina);
-            const isSelectedIn = subInId === p.playerId;
-            const sameRoleAsOut =
-              selectedOutPlayer !== null && selectedOutPlayer.position === p.position;
-            const isPrimaryOpt = goToPlayerId === p.playerId;
-            const isSecondaryOpt = secondaryOptionPlayerId === p.playerId;
-
-            return (
-              <button
-                key={p.playerId}
-                type="button"
-                draggable
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('text/plain', p.playerId);
-                  e.dataTransfer.effectAllowed = 'move';
-                  setDragBenchId(p.playerId);
-                  onSelectSubOut('');
-                  setSubInId('');
-                }}
-                onDragEnd={() => {
-                  setDragBenchId(null);
-                  setDragOverCourtId(null);
-                }}
-                onClick={() => {
-                  if (subOutId) {
-                    executeSwap(subOutId, p.playerId);
-                    return;
-                  }
-                  setSubInId(isSelectedIn ? '' : p.playerId);
-                }}
-                className={`group w-full text-left px-2.5 py-2 rounded-xl border text-[11px] transition cursor-pointer ${
-                  isSelectedIn
-                    ? 'bg-emerald-500/20 border-emerald-400 text-white ring-1 ring-emerald-400/50'
-                    : subOutId
-                    ? sameRoleAsOut
-                      ? 'bg-slate-900/95 border-amber-500/45 hover:border-emerald-400 hover:bg-emerald-500/15 text-slate-100'
-                      : 'bg-slate-900/80 border-slate-800 hover:border-emerald-400 hover:bg-emerald-500/15 text-slate-200'
-                    : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-600 text-slate-200'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <GripVertical className="w-3 h-3 text-slate-600 group-hover:text-slate-400 shrink-0" />
-                    <span
-                      className="px-1 py-[1px] rounded text-[9px] font-black text-slate-950 shrink-0"
-                      style={{ backgroundColor: ROLE_COLORS[p.position] }}
-                    >
-                      {p.position}
-                    </span>
-                    <span className="font-bold truncate text-slate-100">{p.name}</span>
-                  </div>
-                  <span className="text-[10px] font-bold text-slate-400 tabular-nums shrink-0">
-                    {p.points}p
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between gap-2 mt-1">
-                  <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                    <div className="h-1 flex-1 bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full ${getStaminaBarClass(stamPct)}`}
-                        style={{ width: `${stamPct}%` }}
-                      />
-                    </div>
-                    <span className={`text-[9px] font-bold tabular-nums ${getStaminaTextClass(stamPct)}`}>
-                      {stamPct}%
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1 shrink-0">
-                    {isPrimaryOpt && (
-                      <span className="px-1 rounded bg-emerald-500/20 text-[8px] font-black text-emerald-300">
-                        ★1
-                      </span>
-                    )}
-                    {isSecondaryOpt && (
-                      <span className="px-1 rounded bg-sky-500/20 text-[8px] font-black text-sky-300">
-                        #2
-                      </span>
-                    )}
-                    {sameRoleAsOut && (
-                      <span className="px-1 py-[1px] rounded bg-amber-500/20 border border-amber-500/35 text-[8px] font-bold text-amber-300">
-                        Stesso ruolo
-                      </span>
-                    )}
-                    <span
-                      className={`text-[9px] tabular-nums ${
-                        p.fouls >= 4 ? 'text-red-400 font-bold' : 'text-slate-400'
-                      }`}
-                    >
-                      {p.fouls}/5F
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-
-          {userFouledOutPlayers.map((p) => (
-            <div
-              key={p.playerId}
-              className="w-full px-2.5 py-2 rounded-xl border border-red-900/40 bg-red-950/15 opacity-55 text-[11px] text-slate-400 cursor-not-allowed"
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="px-1 rounded text-[9px] font-black bg-slate-700 text-slate-300 shrink-0">
-                    {p.position}
-                  </span>
-                  <span className="font-semibold truncate line-through">{p.name}</span>
-                </div>
-                <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black text-red-300 shrink-0">
-                  5F OUT
-                </span>
-              </div>
-              <div className="text-[9px] text-slate-500 mt-0.5 tabular-nums">
-                {p.points}p • Espulso per falli
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <TimeoutBenchPanel
+        userBenchPlayers={userBenchPlayers}
+        userFouledOutPlayers={userFouledOutPlayers}
+        subInId={subInId}
+        selectedOutPlayer={selectedOutPlayer}
+        goToPlayerId={goToPlayerId}
+        secondaryOptionPlayerId={secondaryOptionPlayerId}
+        setDragBenchId={setDragBenchId}
+        onSelectSubOut={onSelectSubOut}
+        setSubInId={setSubInId}
+        setDragOverCourtId={setDragOverCourtId}
+        subOutId={subOutId}
+        executeSwap={executeSwap}
+      />
     </div>
   );
 };

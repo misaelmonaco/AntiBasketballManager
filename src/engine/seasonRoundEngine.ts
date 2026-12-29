@@ -14,7 +14,7 @@ import { stripMatchDetails } from './saveCompaction';
 import { simulateFullMatch } from './matchSimulator';
 import {
   applyMatchStatsToTeams,
-  computeStandings,
+  computeLeagueStandings,
   createLbaPlayoutSeries,
   createPlayoffQuarterfinals,
   createSerieB2ConferencePlayoffs,
@@ -26,17 +26,6 @@ import {
  * calendario (`calendarAdvanceSlice`): devono dare lo stesso risultato in entrambi i percorsi.
  */
 
-function standingsForLeague(
-  teams: Team[],
-  schedule: ScheduledGame[],
-  leagueId: LeagueId
-): StandingRow[] {
-  return computeStandings(
-    teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
-    schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
-  );
-}
-
 /** Classifica valida per il tabellone playoff: in Serie B2 unisce i due gironi della Conference. */
 export function computePostseasonStandings(
   teams: Team[],
@@ -44,10 +33,10 @@ export function computePostseasonStandings(
   leagueId: LeagueId
 ): StandingRow[] {
   const conference = getSerieB2ConferenceForLeague(leagueId);
-  if (!conference) return standingsForLeague(teams, schedule, leagueId);
+  if (!conference) return computeLeagueStandings(teams, schedule, leagueId);
   return mergeConferenceStandings(
-    standingsForLeague(teams, schedule, conference.divisions[0]),
-    standingsForLeague(teams, schedule, conference.divisions[1])
+    computeLeagueStandings(teams, schedule, conference.divisions[0]),
+    computeLeagueStandings(teams, schedule, conference.divisions[1])
   );
 }
 
@@ -164,7 +153,7 @@ export function closeRegularSeason(params: {
 
   const conference = getSerieB2ConferenceForLeague(leagueId);
   if (!conference) {
-    const standings = standingsForLeague(teams, schedule, leagueId);
+    const standings = computeLeagueStandings(teams, schedule, leagueId);
     return {
       teams,
       schedule,
@@ -196,8 +185,8 @@ export function closeRegularSeason(params: {
     teams,
     schedule,
     playoffs: createSerieB2ConferencePlayoffs(
-      standingsForLeague(teams, schedule, conference.divisions[0]),
-      standingsForLeague(teams, schedule, conference.divisions[1])
+      computeLeagueStandings(teams, schedule, conference.divisions[0]),
+      computeLeagueStandings(teams, schedule, conference.divisions[1])
     ),
     lbaPlayout: undefined,
     news: {

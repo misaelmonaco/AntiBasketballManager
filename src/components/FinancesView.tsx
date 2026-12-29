@@ -25,7 +25,7 @@ import { projectSeasonCash } from '../engine/financialLedgerEngine';
 import { generateLocalSponsorOffers, MAX_LOCAL_SPONSORS } from '../engine/localSponsorsEngine';
 import { getTeamBoardObjective } from '../engine/managerEngine';
 import { calculateWageBill, formatEuro } from '../engine/ratings';
-import { computeStandings } from '../engine/seasonEngine';
+import { computeLeagueStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { PageHeader } from './PageHeader';
 
@@ -52,10 +52,7 @@ export const FinancesView: React.FC = () => {
     userTeam.prestige
   );
 
-  const standings = computeStandings(
-    career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
-    career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
-  );
+  const standings = computeLeagueStandings(career.teams, career.schedule, leagueId);
   const arenaEcon = computeArenaMatchdayEconomics({
     team: userTeam,
     standings,

@@ -5,7 +5,7 @@ import {
   generateLeagueTeams,
   generateSchedule,
 } from '../data/generator';
-import { createInitialCoppaItalia, createInitialEuroCompetitions } from './competitionsEngine';
+import { createInitialEuroCompetitions } from './competitionsEngine';
 import {
   getTradeDeadlineDate,
   isTradeWindowOpen,
@@ -63,7 +63,7 @@ function createMinimalCareer(): CareerSave {
     schedule,
     friendlies: [],
     playoffs: [],
-    coppaItalia: createInitialCoppaItalia(2026),
+    coppaItalia: { seasonYear: 2026, started: false, finished: false, matches: [] },
     euroLeagues: createInitialEuroCompetitions(teams, 2026),
     incomingOffers: [],
     incomingTradeProposals: [],

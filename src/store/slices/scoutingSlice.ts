@@ -5,7 +5,7 @@ import {
   getScoutingDurationDays,
 } from '../../engine/scoutingEngine';
 import { computeCoachTreeBonuses } from '../../engine/managerSkillTree';
-import { stepScoutingAssignments } from '../progressionHelpers';
+import { stepScoutingAssignments } from '../../engine/dailyProgression';
 import { GameStore, StoreGet, StoreSet } from '../storeTypes';
 
 type ScoutingSliceKeys =

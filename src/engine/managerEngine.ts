@@ -258,6 +258,18 @@ export function getTotalAttributePool(
   return 60 + (def?.bonusPoints ?? 0) + Math.max(0, earnedBonusPoints);
 }
 
+/** Sposta un attributo dell'allenatore; lo lascia invariato fuori da 1-20 o senza punti disponibili. */
+export function adjustManagerAttribute(
+  attributes: ManagerAttributes,
+  key: keyof ManagerAttributes,
+  delta: number,
+  remainingPoints: number
+): ManagerAttributes {
+  const next = attributes[key] + delta;
+  if (next < 1 || next > 20 || (delta > 0 && remainingPoints <= 0)) return attributes;
+  return { ...attributes, [key]: next };
+}
+
 export function getAutoAllocatedAttributes(
   philosophy: ManagerPhilosophy,
   totalPool: number

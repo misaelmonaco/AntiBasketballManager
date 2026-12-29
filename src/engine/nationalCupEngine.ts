@@ -21,7 +21,7 @@ import {
   snapToSunday,
 } from './calendarUtils';
 import { simulateFullMatch } from './matchSimulator';
-import { applyMatchStatsToTeams, computeStandings } from './seasonEngine';
+import { applyMatchStatsToTeams, computeLeagueStandings, computeStandings } from './seasonEngine';
 import { buildGameSummaryBox } from './gameSummary';
 
 export interface NationalCupDefinition {
@@ -440,10 +440,7 @@ export function initializeNationalCupsIfReady(params: {
       );
     } else {
       const lid = cup.leagueIds[0];
-      const top8 = computeStandings(
-        params.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === lid),
-        params.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === lid)
-      ).slice(0, 8);
+      const top8 = computeLeagueStandings(params.teams, params.schedule, lid).slice(0, 8);
       if (top8.length < 8) continue;
 
       const pairs: [number, number][] = [

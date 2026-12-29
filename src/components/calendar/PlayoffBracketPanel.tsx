@@ -1,10 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Crown, Trophy } from 'lucide-react';
-import {
-  getLeagueConfig,
-  getSerieB2ConferenceForLeague,
-  isSerieB2League,
-} from '../../data/teams';
+import { Crown, Trophy } from 'lucide-react';
+import { getLeagueConfig, getSerieB2ConferenceForLeague, isSerieB2League } from '../../data/teams';
 import {
   computeStandings,
   createPlayoffQuarterfinals,
@@ -14,6 +10,8 @@ import { useGameStore } from '../../store/gameStore';
 import { LeagueId, PlayoffSeries, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 import { PlayoffSeriesInspector } from './PlayoffSeriesInspector';
+import { PlayoffStatusBanner } from './PlayoffStatusBanner';
+import { PlayoffRulesNote } from './PlayoffRulesNote';
 
 interface PlayoffBracketPanelProps {
   leagueId?: LeagueId;
@@ -304,92 +302,24 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
   return (
     <div className="space-y-5">
       {/* Status / Projection Banner */}
-      <div className="fm-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
-            <Trophy className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-sm sm:text-base font-bold text-white">
-                {hasLivePlayoffs
-                  ? `Tabellone Ufficiale Playoff — ${leagueCfg.name}`
-                  : `Proiezione Playoff Live ("Se finisse oggi") — ${leagueCfg.name}`}
-              </span>
-              {!hasLivePlayoffs && (
-                <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[10px] font-extrabold uppercase">
-                  Simulazione Accoppiamenti
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {isB2Bracket
-                ? `${b2Conf?.label}: tabellone incrociato a 16 squadre (Ottavi → Quarti → Semifinali → Finale) al meglio delle 3 gare (1-1-1). La vincente sale in Serie B Nazionale; le 3 finaliste perdenti si giocano la 4ª promozione.`
-                : 'Formato serie al meglio delle 5 gare (sequenza casa/trasferta 2-2-1). Clicca su qualsiasi serie per esplorare gare, palazzetti e protagonisti.'}
-            </p>
-          </div>
-        </div>
-
-        {championTeam ? (
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/50">
-            <Crown className="w-4 h-4 text-amber-300" />
-            <span className="text-xs font-extrabold text-amber-200">
-              Campione: {championTeam.name}
-            </span>
-          </div>
-        ) : directPromotedTeam ? (
-          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs">
-            <Award className="w-4 h-4 text-emerald-400" />
-            <span className="text-emerald-200">
-              1ª Promozione Diretta: <b>{directPromotedTeam.name}</b>
-            </span>
-          </div>
-        ) : null}
-      </div>
+      <PlayoffStatusBanner
+        hasLivePlayoffs={hasLivePlayoffs}
+        leagueCfg={leagueCfg}
+        isB2Bracket={isB2Bracket}
+        b2Conf={b2Conf}
+        championTeam={championTeam}
+        directPromotedTeam={directPromotedTeam}
+      />
 
       {isB2Bracket && b2Conf ? (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-          <div className="xl:col-span-3 space-y-2.5">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400 px-1">
-              Ottavi di Finale (Bo3 • 1-1-1)
-            </div>
-            {ofSeries.map((ser, idx) =>
-              renderSeriesNode(
-                ser,
-                `Ottavo ${idx + 1}`,
-                'Seed Superiore',
-                'Seed Inferiore'
-              )
-            )}
-          </div>
-          <div className="xl:col-span-3 space-y-4">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-sky-400 px-1">
-              Quarti di Finale (Bo3)
-            </div>
-            {qfSeries.map((ser, idx) =>
-              renderSeriesNode(
-                ser,
-                `Quarto ${idx + 1}`,
-                `Vincente Ottavo ${idx * 2 + 1}`,
-                `Vincente Ottavo ${idx * 2 + 2}`
-              )
-            )}
-          </div>
-          <div className="xl:col-span-3 space-y-6">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-indigo-400 px-1">
-              Semifinali (Bo3)
-            </div>
-            {renderSeriesNode(sfSeries[0], 'Semifinale 1', 'Vincente Quarto 1', 'Vincente Quarto 2')}
-            {renderSeriesNode(sfSeries[1], 'Semifinale 2', 'Vincente Quarto 3', 'Vincente Quarto 4')}
-          </div>
-          <div className="xl:col-span-3 space-y-4">
-            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-400 px-1 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5" />
-              Finale {b2Conf.label}
-            </div>
-            {renderSeriesNode(finalSeries, 'Finale Conference', 'Vincente SF 1', 'Vincente SF 2')}
-          </div>
-        </div>
+        <PlayoffRulesNote
+          ofSeries={ofSeries}
+          renderSeriesNode={renderSeriesNode}
+          qfSeries={qfSeries}
+          sfSeries={sfSeries}
+          b2Conf={b2Conf}
+          finalSeries={finalSeries}
+        />
       ) : (
         <>
           {/* Visual 3-Column Bracket Tree: Quarti -> Semifinali -> Finale */}

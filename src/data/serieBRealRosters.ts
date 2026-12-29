@@ -5,6 +5,7 @@ import {
   parseBirthDateToItalian,
 } from '../engine/calendarUtils';
 import { Nationality, Position } from '../types';
+import { parseRosterPosition } from './rosterCsvParsing';
 import type { CustomPlayerTemplate } from '../services/editorDbService';
 
 const RAW_SERIE_B_PLAYERS_CSV = `teamId,teamName,leagueId,firstName,lastName,jerseyNumber,position,nationality,isItalianFormation,overall,birthDate
@@ -741,17 +742,6 @@ const COUNTRY_TO_NATIONALITY: Record<string, Nationality> = {
   est: 'LAT',
 };
 
-function parseSerieBPosition(rawPos: string): { primaryPosition: Position; secondaryPosition?: Position } {
-  const parts = rawPos
-    .trim()
-    .toUpperCase()
-    .split('/')
-    .map((p) => p.trim() as Position);
-  const primaryPosition = parts[0] || 'SF';
-  const secondaryPosition = parts[1] && parts[1] !== primaryPosition ? parts[1] : undefined;
-  return { primaryPosition, secondaryPosition };
-}
-
 function parseSerieBNationality(rawNat: string, isItalianFormation: boolean): Nationality {
   const segments = rawNat
     .trim()
@@ -815,7 +805,7 @@ function buildSerieBRealRosters(): Record<string, CustomPlayerTemplate[]> {
     const teamId = SERIE_B_TEAM_ALIASES[csvTeamCode] ?? SERIE_B_TEAM_NAME_ALIASES[csvTeamName];
     if (!teamId) continue;
 
-    const { primaryPosition, secondaryPosition } = parseSerieBPosition(rawPos);
+    const { primaryPosition, secondaryPosition } = parseRosterPosition(rawPos);
     const isItalianFormation = rawItaForm === 'true' || rawItaForm === '1' || rawItaForm === 'si';
     const nationality = parseSerieBNationality(rawNat, isItalianFormation);
     const jerseyNum = rawJersey ? Number(rawJersey) : undefined;

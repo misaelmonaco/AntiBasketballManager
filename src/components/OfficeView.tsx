@@ -20,7 +20,7 @@ import {
 import { formatItalianDate } from '../engine/calendarUtils';
 import { getNextUserEuroMatch } from '../engine/competitionsEngine';
 import { getNextUserNationalCupMatch } from '../engine/nationalCupEngine';
-import { computeStandings, getNextPlayoffGameTeams } from '../engine/seasonEngine';
+import { computeLeagueStandings, getNextPlayoffGameTeams } from '../engine/seasonEngine';
 import {
   OfficeManagerConfidenceBar,
   OfficeOffseasonBanner,
@@ -60,10 +60,7 @@ export const OfficeView: React.FC = () => {
   const wageBill = calculateWageBill(userTeam.roster);
   const freeCap = userTeam.budget - wageBill;
   const userLeagueId = userTeam.leagueId ?? 'ITA_LBA';
-  const standings = computeStandings(
-    career.teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === userLeagueId),
-    career.schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === userLeagueId)
-  );
+  const standings = computeLeagueStandings(career.teams, career.schedule, userLeagueId);
   const userRank = standings.findIndex((s) => s.teamId === userTeam.id) + 1;
 
   let nextOpponent = null as typeof userTeam | null;

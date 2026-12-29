@@ -10,6 +10,18 @@ import {
   Team,
 } from '../types';
 
+/** Classifica del girone o campionato indicato, a partire da tutte le squadre e partite. */
+export function computeLeagueStandings(
+  teams: Team[],
+  schedule: ScheduledGame[],
+  leagueId: LeagueId
+): StandingRow[] {
+  return computeStandings(
+    teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === leagueId),
+    schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === leagueId)
+  );
+}
+
 export function computeStandings(teams: Team[], schedule: ScheduledGame[]): StandingRow[] {
   const map = new Map<string, StandingRow>();
   for (const t of teams) {

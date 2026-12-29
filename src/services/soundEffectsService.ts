@@ -77,13 +77,6 @@ export function toggleSoundEnabled(): boolean {
   return next;
 }
 
-export function setSoundVolume(volume: number): void {
-  const clamped = Math.max(0, Math.min(1, volume));
-  cachedVolume = clamped;
-  writeStorage(SOUND_VOLUME_KEY, String(clamped));
-  notifySoundListeners();
-}
-
 export function subscribeSoundSettings(listener: SoundListener): () => void {
   listeners.add(listener);
   listener(getSoundSettings());

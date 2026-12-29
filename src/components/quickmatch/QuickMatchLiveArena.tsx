@@ -1,17 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft,
-  FastForward,
-  Pause,
-  Play,
-  RotateCcw,
-  SkipForward,
-  Timer,
-  Users,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
-import {
   applyTimeoutTactics,
   callTimeout,
   simulateNextPossession,
@@ -27,9 +15,8 @@ import {
   playTimeoutHorn,
   playWhistle,
   subscribeSoundSettings,
-  toggleSoundEnabled,
 } from '../../services/soundEffectsService';
-import type { ClutchSettings, MatchState, Nationality, Team } from '../../types';
+import { ClutchSettings, MatchState, Nationality, Team } from '../../types';
 import { BasketballCourtCanvas } from '../BasketballCourtCanvas';
 import { MatchBoxScoreTable } from '../match/MatchBoxScoreTable';
 import { MatchClutchControlBar } from '../match/MatchClutchControlBar';
@@ -38,6 +25,8 @@ import { MatchScoreboardHeader } from '../match/MatchScoreboardHeader';
 import { MatchSubstitutionsModal } from '../match/MatchSubstitutionsModal';
 import { MatchTeamShootingCard } from '../match/MatchTeamShootingCard';
 import { TimeoutModal } from '../TimeoutModal';
+import { QuickMatchFlowControls } from './QuickMatchFlowControls';
+import { QuickMatchBenchControls } from './QuickMatchBenchControls';
 
 export type QuickMatchControlSide = 'home' | 'away' | 'spectator';
 
@@ -279,158 +268,30 @@ export const QuickMatchLiveArena: React.FC<QuickMatchLiveArenaProps> = ({
 
       {/* Control Strip */}
       <div className="bg-[#090f1f]/95 border-b border-white/10 px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onBackToSetup}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Setup
-          </button>
+        <QuickMatchFlowControls
+          onBackToSetup={onBackToSetup}
+          match={match}
+          setPlaying={setPlaying}
+          playing={playing}
+          setSpeed={setSpeed}
+          speed={speed}
+          handleSimQuarter={handleSimQuarter}
+          handleSimToEnd={handleSimToEnd}
+          onRematch={onRematch}
+          onExitToMenu={onExitToMenu}
+        />
 
-          <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
-            Esibizione • Fuori Carriera
-          </span>
-
-          {!match.finished && (
-            <>
-              <button
-                type="button"
-                onClick={() => setPlaying((p) => !p)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg fm-btn-primary text-[11px] font-extrabold cursor-pointer"
-              >
-                {playing ? (
-                  <>
-                    <Pause className="w-3.5 h-3.5" />
-                    Pausa
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    Play
-                  </>
-                )}
-              </button>
-
-              <div className="inline-flex rounded-lg overflow-hidden border border-white/10 bg-slate-900">
-                {([1, 2, 5] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSpeed(s)}
-                    className={`px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer ${
-                      speed === s
-                        ? 'bg-orange-500 text-slate-950'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {s}x
-                  </button>
-                ))}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSimQuarter}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-slate-200 cursor-pointer"
-              >
-                <SkipForward className="w-3.5 h-3.5" />
-                Quarto
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSimToEnd}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-amber-300 cursor-pointer"
-              >
-                <FastForward className="w-3.5 h-3.5" />
-                Simula Finale
-              </button>
-            </>
-          )}
-
-          {match.finished && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onRematch}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg fm-btn-primary text-[11px] font-extrabold cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                Rivincita
-              </button>
-              <button
-                type="button"
-                onClick={onBackToSetup}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-white cursor-pointer"
-              >
-                Cambia Squadre / Rotazioni
-              </button>
-              <button
-                type="button"
-                onClick={onExitToMenu}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-300 hover:text-white cursor-pointer"
-              >
-                Torna al Menu
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {!isSpectator && !match.finished && (
-            <>
-              <button
-                type="button"
-                onClick={() => setAutoSubs((v) => !v)}
-                className={`px-2.5 py-1.5 rounded-lg border text-[10.5px] font-bold cursor-pointer ${
-                  autoSubs
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-400'
-                }`}
-              >
-                Auto-Cambi: {autoSubs ? 'ON' : 'OFF'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const firstOnCourt = managedState.players.find((p) => p.onCourt);
-                  setSubOutId(firstOnCourt?.playerId ?? '');
-                  setShowSubModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-slate-200 cursor-pointer"
-              >
-                <Users className="w-3.5 h-3.5 text-sky-400" />
-                Cambi
-              </button>
-
-              <button
-                type="button"
-                disabled={managedState.timeoutsRemaining <= 0}
-                onClick={handleOpenTimeout}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-40 border border-amber-500/40 text-[11px] font-bold text-amber-300 cursor-pointer"
-              >
-                <Timer className="w-3.5 h-3.5" />
-                Timeout ({managedState.timeoutsRemaining})
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => toggleSoundEnabled()}
-            className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
-            title={soundEnabled ? 'Disattiva audio' : 'Attiva audio'}
-          >
-            {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-            ) : (
-              <VolumeX className="w-3.5 h-3.5 text-slate-500" />
-            )}
-          </button>
-        </div>
+        <QuickMatchBenchControls
+          isSpectator={isSpectator}
+          match={match}
+          setAutoSubs={setAutoSubs}
+          autoSubs={autoSubs}
+          managedState={managedState}
+          setSubOutId={setSubOutId}
+          setShowSubModal={setShowSubModal}
+          handleOpenTimeout={handleOpenTimeout}
+          soundEnabled={soundEnabled}
+        />
       </div>
 
       {/* Clutch Bar when user coaches a side in Q4 / OT */}

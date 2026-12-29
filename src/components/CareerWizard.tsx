@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,7 @@ import { getEffectiveTeamTemplates } from '../services/editorDbService';
 import { formatEuro } from '../engine/ratings';
 import { ClubBadge } from './ClubBadge';
 import {
+  adjustManagerAttribute,
   DEFAULT_AVATAR,
   getAutoAllocatedAttributes,
   getTeamBoardObjective,
@@ -19,7 +20,6 @@ import {
   MANAGER_BACKGROUNDS,
   MANAGER_PHILOSOPHIES,
 } from '../engine/managerEngine';
-import { isTauriRuntime, pickManagerPhotoDialog } from '../services/saveService';
 import {
   ManagerAttributes,
   ManagerAvatarConfig,
@@ -30,6 +30,7 @@ import {
 } from '../types';
 import { COUNTRY_NAMES, CountryFlag } from './CountryFlag';
 import { ManagerAvatar } from './ManagerAvatar';
+import { useManagerPhotoUpload } from './coach/useManagerPhotoUpload';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
 import { WizardStepPhilosophy } from './wizard/WizardStepPhilosophy';
 import { WizardStepClub } from './wizard/WizardStepClub';
@@ -63,7 +64,8 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
   const [allowFiring, setAllowFiring] = useState<boolean>(true);
   const [slotName, setSlotName] = useState('Carriera Basket Italia 2026');
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { fileInputRef, handleUploadPhoto, handleBrowserFileChange } =
+    useManagerPhotoUpload(setAvatar);
 
   const totalPool = getTotalAttributePool(background);
   const usedPoints = useMemo(
@@ -92,36 +94,8 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
     setAttributes(getAutoAllocatedAttributes(philosophy, totalPool));
   };
 
-  const adjustAttr = (key: keyof ManagerAttributes, delta: number) => {
-    const cur = attributes[key];
-    const next = cur + delta;
-    if (next < 1 || next > 20) return;
-    if (delta > 0 && remainingPoints <= 0) return;
-    setAttributes({ ...attributes, [key]: next });
-  };
-
-  const handleUploadPhoto = async () => {
-    if (isTauriRuntime()) {
-      const dataUrl = await pickManagerPhotoDialog();
-      if (dataUrl) {
-        setAvatar((a) => ({ ...a, customPhotoDataUrl: dataUrl }));
-      }
-    } else {
-      fileInputRef.current?.click();
-    }
-  };
-
-  const handleBrowserFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatar((a) => ({ ...a, customPhotoDataUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-  };
+  const adjustAttr = (key: keyof ManagerAttributes, delta: number) =>
+    setAttributes(adjustManagerAttribute(attributes, key, delta, remainingPoints));
 
   const handleFinish = async () => {
     setBusy(true);

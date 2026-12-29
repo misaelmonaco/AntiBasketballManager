@@ -1,7 +1,6 @@
 import { getLeagueConfig } from '../data/teams';
 import {
   CareerSave,
-  CoppaItaliaState,
   EuroCompetitionState,
   EuroKnockoutMatch,
   EuroMatch,
@@ -1275,13 +1274,4 @@ export function finalizeEuroCompetitionsIfNeeded(
     guard += 1;
   }
   return state;
-}
-
-export function createInitialCoppaItalia(seasonYear: number): CoppaItaliaState {
-  return {
-    seasonYear,
-    started: false,
-    finished: false,
-    matches: [],
-  };
 }

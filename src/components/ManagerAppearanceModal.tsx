@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Save, X } from 'lucide-react';
 import { CareerSave, ManagerAvatarConfig, ManagerProfile, Nationality } from '../types';
 import {
@@ -6,10 +6,9 @@ import {
   getCoachPreset,
 } from '../engine/managerEngine';
 import {
-  isTauriRuntime,
-  pickManagerPhotoDialog,
   saveCareerToSlot,
 } from '../services/saveService';
+import { useManagerPhotoUpload } from './coach/useManagerPhotoUpload';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
 import { ManagerAvatar } from './ManagerAvatar';
 
@@ -38,31 +37,8 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
   const [nationality, setNationality] = useState<Nationality>(baseProfile.nationality);
   const [avatar, setAvatar] = useState<ManagerAvatarConfig>(baseProfile.avatar);
   const [saving, setSaving] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleUploadPhoto = async () => {
-    if (isTauriRuntime()) {
-      const dataUrl = await pickManagerPhotoDialog();
-      if (dataUrl) {
-        setAvatar((prev) => ({ ...prev, customPhotoDataUrl: dataUrl }));
-      }
-      return;
-    }
-    fileInputRef.current?.click();
-  };
-
-  const handleBrowserFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAvatar((prev) => ({ ...prev, customPhotoDataUrl: reader.result as string }));
-      }
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  };
+  const { fileInputRef, handleUploadPhoto, handleBrowserFileChange } =
+    useManagerPhotoUpload(setAvatar);
 
   const handleSave = async () => {
     setSaving(true);
