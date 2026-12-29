@@ -11,7 +11,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > prime se
   "currentDate": "2026-10-19",
   "currentRound": "6",
   "euroLeagues": "6a0ad12f-cfbd6829-3574438",
-  "freeAgents": "5870a473-d4360e2f-162457",
+  "freeAgents": "e73ee97d-5791975-162460",
   "ignoreFastSimAlerts": "false",
   "incomingOffers": "344e1830-752a3d4e-236",
   "incomingTradeProposals": "741638a5-59765d-2",
@@ -31,7 +31,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > prime se
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "aff3ebd4-a811823c-2430",
-  "teams": "c461b529-6d86ede3-22675008",
+  "teams": "ebca943d-74077099-22675441",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "d9f4fb32-d080a8ec-6935",
@@ -50,7 +50,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "currentDate": "2027-10-09",
   "currentRound": "4",
   "euroLeagues": "9cb68035-7659bc03-2766129",
-  "freeAgents": "59095117-c9090ac5-558370",
+  "freeAgents": "9fbc9547-ec4d3d5d-558435",
   "friendlies": "741638a5-59765d-2",
   "ignoreFastSimAlerts": "false",
   "incomingOffers": "e81494e0-5f4e0ee0-253",
@@ -73,7 +73,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "b2413cb1-3ea51f95-2422",
-  "teams": "a3d4f134-c952616-19874892",
+  "teams": "f6f897af-70dd826b-19875313",
   "userTeamId": "basket_7_laghi_gazzada",
   "version": "4",
   "youthLeague": "e1e9f418-9e100054-6969",
@@ -112,14 +112,14 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "b2413cb1-3ea51f95-2422",
-  "teams": "489c0711-678297a5-21445281",
+  "teams": "3d2f6c14-2ac872ec-21445714",
   "userTeamId": "basket_7_laghi_gazzada",
   "version": "4",
   "youthLeague": "2a3a5b31-eb5a3ed5-2808",
 }
 `;
 
-exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > riepilogo 1`] = `"10ec0fa6-87f34646-1111511"`;
+exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > riepilogo 1`] = `"7b08f428-4e4a2b5c-1111514"`;
 
 exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > stagione nuova 1`] = `
 {
@@ -133,7 +133,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "currentDate": "2027-07-01",
   "currentRound": "1",
   "euroLeagues": "1f6e7747-de1d1a93-151396",
-  "freeAgents": "ea5827d9-e1163d89-606861",
+  "freeAgents": "cceb82e5-7c5df587-606920",
   "friendlies": "741638a5-59765d-2",
   "ignoreFastSimAlerts": "false",
   "incomingOffers": "741638a5-59765d-2",
@@ -156,7 +156,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "b2413cb1-3ea51f95-2422",
-  "teams": "e99654df-ce9d2079-9694810",
+  "teams": "6932ff9a-d1735eae-9695127",
   "userTeamId": "basket_7_laghi_gazzada",
   "version": "4",
   "youthLeague": "dfb08d65-c5293bb1-2811",
@@ -175,7 +175,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "currentDate": "2027-10-09",
   "currentRound": "4",
   "euroLeagues": "5887cb0-5ab04578-2769720",
-  "freeAgents": "68ee27aa-65c05928-552527",
+  "freeAgents": "5fc97101-2d59f337-552581",
   "friendlies": "741638a5-59765d-2",
   "ignoreFastSimAlerts": "false",
   "incomingOffers": "526d4fb5-dc35c34f-832",
@@ -198,7 +198,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "5be5047a-d5e26f5a-2437",
-  "teams": "a591cf44-992f1ac-19898444",
+  "teams": "eb977538-192a8a92-19898863",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "33c9c6e2-d359c430-6926",
@@ -238,14 +238,14 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "5be5047a-d5e26f5a-2437",
-  "teams": "35db77db-5d9d0083-21301117",
+  "teams": "ec5f535d-1a1a7cf7-21301546",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "e9c74a0f-f52c88cb-2695",
 }
 `;
 
-exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > riepilogo 1`] = `"58e85129-b29c3f7f-1098727"`;
+exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > riepilogo 1`] = `"191054db-6d799669-1098731"`;
 
 exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > stagione nuova 1`] = `
 {
@@ -259,7 +259,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "currentDate": "2027-07-01",
   "currentRound": "1",
   "euroLeagues": "a89c9617-f6007401-151772",
-  "freeAgents": "3d465c87-a982d445-603256",
+  "freeAgents": "551a1dfa-85442214-603318",
   "friendlies": "741638a5-59765d-2",
   "ignoreFastSimAlerts": "false",
   "incomingOffers": "d3603df9-761efc0f-603",
@@ -282,7 +282,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "5be5047a-d5e26f5a-2437",
-  "teams": "3f064eca-645f5738-9718769",
+  "teams": "e55f8033-731a7dbf-9719079",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "f09f87b6-71747cc4-2695",

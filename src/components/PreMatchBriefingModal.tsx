@@ -317,6 +317,7 @@ export const PreMatchBriefingModal: React.FC = () => {
             managerProfile={career.managerProfile}
             userTeam={userTeam}
             opponent={opponent}
+            isHome={isHome}
             userFive={userFive}
             oppFive={oppFive}
             userStartOvr={userStartOvr}

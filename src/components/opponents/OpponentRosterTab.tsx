@@ -3,6 +3,7 @@ import { Binoculars, Eye, Star } from 'lucide-react';
 import { formatEuro } from '../../engine/ratings';
 import { getAttributeEstimate, getSalaryEstimate } from '../../engine/scoutingEngine';
 import { Player, Position, Team } from '../../types';
+import { PlayerJersey } from '../PlayerJersey';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 import { SortableTh, SortDir, nextSortState } from '../SortableHeader';
 
@@ -172,14 +173,14 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
         <table className="w-full text-xs text-left">
           <thead className="fm-table-head">
             <tr>
-              <SortableTh label="#" sortKey="jersey" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-              <SortableTh label="Giocatore" sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-3" />
-              <SortableTh label="Ruolo" sortKey="position" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-              <SortableTh label="Età" sortKey="age" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-              <SortableTh label="Altezza" sortKey="height" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-              <SortableTh label="Stato" sortKey="slot" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-1.5" />
-              <SortableTh label="OVR" sortKey="overall" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-              <SortableTh label="Ingaggio" sortKey="salary" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-3" />
+              <SortableTh label="#" sortKey="jersey" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 pl-2 pr-0" />
+              <SortableTh label="Giocatore" sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-1" />
+              <SortableTh label="Ruolo" sortKey="position" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+              <SortableTh label="Età" sortKey="age" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+              <SortableTh label="Altezza" sortKey="height" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+              <SortableTh label="Stato" sortKey="slot" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-1" />
+              <SortableTh label="OVR" sortKey="overall" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+              <SortableTh label="Ingaggio" sortKey="salary" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-1" />
               <th className="py-2.5 px-3 text-right">Azioni</th>
             </tr>
           </thead>
@@ -200,8 +201,8 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
 
                 return (
                   <tr key={p.id} className="hover:bg-slate-800/40 text-slate-200">
-                    <td className="py-2.5 px-1.5 text-center font-mono text-slate-400 tabular-nums">
-                      {p.jerseyNumber}
+                    <td className="py-1 pl-2 pr-0">
+                      <PlayerJersey player={p} team={team} />
                     </td>
                     <td className="py-2.5 px-1.5">
                       <div className="flex items-center gap-1.5 whitespace-nowrap">
@@ -209,7 +210,8 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenPlayerProfile(p.id)}
-                          className="font-bold text-white hover:text-orange-400 hover:underline text-left cursor-pointer"
+                          title={fullName}
+                          className="max-w-[145px] truncate font-bold text-white hover:text-orange-400 hover:underline text-left cursor-pointer"
                         >
                           {fullName}
                         </button>
@@ -226,24 +228,24 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
                         )}
                       </div>
                     </td>
-                    <td className="py-2.5 px-2 text-center">
+                    <td className="py-2.5 px-1 text-center">
                       <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-[11px] font-bold text-orange-300">
                         {p.primaryPosition}
                       </span>
                     </td>
-                    <td className="py-2.5 px-2 text-center tabular-nums">{p.age}</td>
-                    <td className="py-2.5 px-2 text-center whitespace-nowrap tabular-nums text-slate-300">
+                    <td className="py-2.5 px-1 text-center tabular-nums">{p.age}</td>
+                    <td className="py-2.5 px-1 text-center whitespace-nowrap tabular-nums text-slate-300">
                       {p.heightCm} cm
                     </td>
-                    <td className="py-2.5 px-2 text-[11px] text-slate-300">
+                    <td className="py-2.5 px-1 text-[11px] text-slate-300">
                       {group === 'youth' ? 'Giovanile' : SLOT_LABEL[p.rosterSlot]}
                     </td>
-                    <td className="py-2.5 px-2 text-center whitespace-nowrap font-black tabular-nums">
+                    <td className="py-2.5 px-1 text-center whitespace-nowrap font-black tabular-nums">
                       <span className={isScouted ? 'text-emerald-400' : 'text-amber-300'}>
                         {formatOvr(p)}
                       </span>
                     </td>
-                    <td className="py-2.5 px-2 whitespace-nowrap tabular-nums text-[11px]">
+                    <td className="py-2.5 px-1 whitespace-nowrap tabular-nums text-[11px]">
                       <div className="font-semibold text-slate-200">
                         {isScouted
                           ? formatEuro(p.salary)
@@ -254,7 +256,7 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
                       </div>
                     </td>
                     <td className="py-2.5 px-1.5">
-                      <div className="flex items-center justify-end gap-1.5">
+                      <div className="flex items-center justify-end gap-1">
                         <button
                           type="button"
                           onClick={() => onToggleShortlist(p.id)}

@@ -67,6 +67,7 @@ import { createScoutingSlice } from './slices/scoutingSlice';
 import { createClubSlice } from './slices/clubSlice';
 import { createInboxSlice } from './slices/inboxSlice';
 import { createLiveMatchSlice } from './slices/liveMatchSlice';
+import { withUniqueJerseys } from './uniqueJerseys';
 import { createCalendarAdvanceSlice } from './slices/calendarAdvanceSlice';
 
 export type {
@@ -139,7 +140,7 @@ function buildTeamsAfterClubSwitch(
   });
 }
 
-export const useGameStore = create<GameStore>((set, get) => ({
+export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
   screen: 'menu',
   activeTab: 'office',
   career: null,
@@ -1034,4 +1035,4 @@ export const useGameStore = create<GameStore>((set, get) => ({
   ...createInboxSlice(set, get),
   ...createLiveMatchSlice(set, get),
   ...createCalendarAdvanceSlice(set, get),
-}));
+})));

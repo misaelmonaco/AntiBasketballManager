@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { validateRoster6Plus6 } from './ratings';
 import { generateFreeAgents, generateLeagueTeams, generateSchedule } from '../data/generator';
 import { getLeagueConfig } from '../data/teams';
 import {
@@ -161,8 +162,10 @@ describe('Coppe Nazionali di Categoria — Sosta Settimanale & Final Eight LIVE'
       lbaTeams,
       schedule.filter((g) => (g.leagueId ?? 'ITA_LBA') === 'ITA_LBA')
     ).slice(0, 8);
-    // Prende come utente la testa di serie #1 (così gioca i Quarti in Final Eight)
-    const userTeamId = lbaTop8[0].teamId;
+    // Prende come utente la prima delle otto con il referto in regola (non tutti i roster reali lo sono col 6+6)
+    const userTeamId = lbaTop8.find(
+      (row) => validateRoster6Plus6(teamMap.get(row.teamId)!.roster, 'ITA_LBA').valid
+    )!.teamId;
     const lbaWeek = getNationalCupWeekDates(2026, 30);
 
     const initCups = initializeNationalCupsIfReady({

@@ -6,6 +6,7 @@ import {
   AssistantRotationDepth,
   computeAssistantRotation,
 } from './assistantRotationEngine';
+import { assignJerseyNumbers } from './jerseyNumbers';
 import { autoBalanceRotationMinutes } from './ratings';
 
 export interface QuickMatchTeamSummary {
@@ -34,10 +35,10 @@ export function buildQuickMatchTeam(teamId: string): Team {
     condition: 100,
   }));
 
-  return {
+  return assignJerseyNumbers({
     ...raw,
     roster: autoBalanceRotationMinutes(healthyRoster),
-  };
+  });
 }
 
 /**

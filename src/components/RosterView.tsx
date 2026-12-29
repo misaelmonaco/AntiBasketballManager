@@ -338,6 +338,7 @@ export const RosterView: React.FC = () => {
                 </div>
                 <RosterFirstTeamTable
                   players={groupPlayers}
+                  team={userTeam}
                   seasonYear={career.seasonYear}
                   sortKey={sortKey}
                   sortDir={sortDir}
@@ -363,6 +364,7 @@ export const RosterView: React.FC = () => {
       ) : (
         <RosterFirstTeamTable
           players={filtered}
+          team={userTeam}
           seasonYear={career.seasonYear}
           sortKey={sortKey}
           sortDir={sortDir}

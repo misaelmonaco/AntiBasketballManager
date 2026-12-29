@@ -1,9 +1,11 @@
 import React from 'react';
 import { ListOrdered, Sliders } from 'lucide-react';
+import { getMatchKits } from '../../engine/matchKits';
 import { ManagerProfile, Player, Position, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 import { CountryFlag } from '../CountryFlag';
 import { ManagerAvatar } from '../ManagerAvatar';
+import { PlayerJersey } from '../PlayerJersey';
 import { OpponentCoachCard } from '../opponents/OpponentCoachCard';
 
 const POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -13,6 +15,7 @@ interface PreMatchLineupsPanelProps {
   managerProfile?: ManagerProfile;
   userTeam: Team;
   opponent: Team;
+  isHome: boolean;
   userFive: Record<Position, Player | undefined>;
   oppFive: Record<Position, Player | undefined>;
   userStartOvr: number;
@@ -29,6 +32,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
   managerProfile,
   userTeam,
   opponent,
+  isHome,
   userFive,
   oppFive,
   userStartOvr,
@@ -39,6 +43,11 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
   onOpenRotations,
   onOpenTactics,
 }) => {
+  // Le stesse divise che si vedranno in campo
+  const kits = isHome ? getMatchKits(userTeam, opponent) : getMatchKits(opponent, userTeam);
+  const userKit = isHome ? kits.home : kits.away;
+  const opponentKit = isHome ? kits.away : kits.home;
+
   return (
     <div className="lg:col-span-7 p-5 lg:overflow-y-auto space-y-4">
       {/* Coaching Bench Matchup */}
@@ -129,8 +138,9 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
             >
               {/* User Starter */}
               {myP ? (
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                  <div className="min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <PlayerJersey player={myP} kit={userKit} />
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <CountryFlag nationality={myP.nationality} size="sm" />
                       <button
@@ -138,7 +148,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                         onClick={() => onOpenPlayerProfile(myP.id)}
                         className="text-xs font-bold text-white hover:text-orange-300 truncate cursor-pointer text-left"
                       >
-                        #{myP.jerseyNumber} {myP.firstName[0]}. {myP.lastName}
+                        {myP.firstName[0]}. {myP.lastName}
                       </button>
                     </div>
                     <div className="text-[11px] font-mono text-slate-400 mt-0.5">
@@ -179,18 +189,18 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
 
               {/* Opponent Starter */}
               {opP ? (
-                <div className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-8 py-1 rounded-lg bg-sky-500/20 border border-sky-500/35 font-mono text-xs font-extrabold text-sky-300 text-center shrink-0">
                     {opP.overall}
                   </span>
-                  <div className="min-w-0 text-right">
+                  <div className="min-w-0 flex-1 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       <button
                         type="button"
                         onClick={() => onOpenPlayerProfile(opP.id)}
                         className="text-xs font-bold text-white hover:text-sky-300 truncate cursor-pointer"
                       >
-                        {opP.firstName[0]}. {opP.lastName} #{opP.jerseyNumber}
+                        {opP.firstName[0]}. {opP.lastName}
                       </button>
                       <CountryFlag nationality={opP.nationality} size="sm" />
                     </div>
@@ -199,6 +209,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                       {opP.heightCm}cm
                     </div>
                   </div>
+                  <PlayerJersey player={opP} kit={opponentKit} />
                 </div>
               ) : (
                 <div className="text-xs text-slate-500 italic text-right">Slot vuoto</div>

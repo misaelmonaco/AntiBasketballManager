@@ -1,3 +1,9 @@
+import {
+  CREST_BALL_SEAMS,
+  CREST_OUTLINES,
+  CREST_PATTERN_PATHS,
+  getClubCrest,
+} from './clubCrest';
 import { DefenseType, MatchState, OffensivePlayId, PlayerBoxScore, Position } from '../types';
 import {
   ALL_ROLES,
@@ -945,44 +951,29 @@ function drawCenterCourtCrest(
   ctx.strokeStyle = secondaryColor;
   ctx.stroke();
 
-  // Inner heraldic shield
-  const sw = radius * 1.12;
-  const sh = radius * 1.28;
-  const sx = midX - sw / 2;
-  const sy = midY - sh / 2;
-
-  ctx.beginPath();
-  ctx.moveTo(midX, sy);
-  ctx.lineTo(sx + sw, sy + sh * 0.18);
-  ctx.lineTo(sx + sw * 0.92, sy + sh * 0.68);
-  ctx.quadraticCurveTo(midX, sy + sh * 1.04, midX, sy + sh);
-  ctx.quadraticCurveTo(midX, sy + sh * 1.04, sx + sw * 0.08, sy + sh * 0.68);
-  ctx.lineTo(sx, sy + sh * 0.18);
-  ctx.closePath();
-
-  const shieldGrad = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
-  shieldGrad.addColorStop(0, primaryColor);
-  shieldGrad.addColorStop(1, '#090f1d');
-  ctx.fillStyle = shieldGrad;
-  ctx.fill();
-
-  // Diagonal secondary sash clipped inside shield
+  // Stemma del club, lo stesso delle schermate
+  const { shape, pattern } = getClubCrest(shortName);
+  const outline = new Path2D(CREST_OUTLINES[shape]);
+  const scale = (radius * 1.36) / 72;
   ctx.save();
-  ctx.clip();
+  ctx.translate(midX - 32 * scale, midY - 36 * scale);
+  ctx.scale(scale, scale);
+  ctx.save();
+  ctx.clip(outline);
+  ctx.fillStyle = primaryColor;
+  ctx.fillRect(0, 0, 64, 72);
   ctx.fillStyle = secondaryColor;
-  ctx.globalAlpha = isParquet ? 0.36 : 0.22;
-  ctx.beginPath();
-  ctx.moveTo(sx - 4, sy + sh * 0.72);
-  ctx.lineTo(sx + sw + 4, sy + sh * 0.18);
-  ctx.lineTo(sx + sw + 4, sy + sh * 0.42);
-  ctx.lineTo(sx - 4, sy + sh * 0.96);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fill(new Path2D(CREST_PATTERN_PATHS[pattern]));
+  if (shape === 'pallone') {
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#0f172a';
+    ctx.stroke(new Path2D(CREST_BALL_SEAMS));
+  }
   ctx.restore();
-
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.stroke();
+  ctx.lineWidth = 1.6 / scale;
+  ctx.strokeStyle = '#0f172a';
+  ctx.stroke(outline);
+  ctx.restore();
 
   // Club shortName monogram at center court
   const label = (shortName || 'CLUB').slice(0, 4).toUpperCase();
@@ -990,8 +981,11 @@ function drawCenterCourtCrest(
   ctx.font = `900 ${Math.max(10, Math.round(radius * 0.48))}px "Barlow Condensed", "Space Grotesk", sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-  ctx.shadowBlur = 4;
+  // Contorno scuro: la sigla bianca si legge su qualsiasi colore
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#0f172a';
+  ctx.strokeText(label, midX, midY + 1);
   ctx.fillText(label, midX, midY + 1);
 
   ctx.restore();

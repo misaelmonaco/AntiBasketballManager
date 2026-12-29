@@ -8,6 +8,7 @@ import { getAttributeEstimate } from '../../engine/scoutingEngine';
 import { Player, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 import { COUNTRY_NAMES, CountryFlag, FormationBadge } from '../CountryFlag';
+import { PlayerJersey } from '../PlayerJersey';
 import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
 import { StarRating } from './PlayerSkillsGrid';
 
@@ -57,19 +58,7 @@ export const PlayerIdentityBanner: React.FC<PlayerIdentityBannerProps> = ({
       />
 
       <div className="relative z-10 flex items-center gap-4">
-        <div
-          className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-white/25 flex flex-col items-center justify-center shadow-xl relative shrink-0 overflow-hidden"
-          style={{
-            background: `linear-gradient(145deg, ${bannerPrimary}, #0f172a)`,
-          }}
-        >
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-white/70">
-            MAGLIA
-          </span>
-          <span className="font-broadcast text-3xl sm:text-4xl font-black text-white leading-none mt-0.5">
-            #{player.jerseyNumber}
-          </span>
-        </div>
+        <PlayerJersey player={player} team={ownerTeam} size="lg" />
 
         <div>
           <div className="flex flex-wrap items-center gap-2">

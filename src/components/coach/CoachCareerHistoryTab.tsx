@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, Calendar, ShieldAlert, TrendingUp, Trophy } from 'lucide-react';
 import { CoachCareerStintOutcome, ManagerProfile } from '../../types';
+import { useGameStore } from '../../store/gameStore';
 import { ClubBadge } from '../ClubBadge';
 
 interface CoachCareerHistoryTabProps {
@@ -44,6 +45,7 @@ const OUTCOME_BADGE: Record<
 export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
   profile,
 }) => {
+  const teams = useGameStore((s) => s.career?.teams);
   const history = [...(profile.careerHistory ?? [])].reverse();
   const sumWins = history.reduce((s, x) => s + x.wins, 0);
   const sumLosses = history.reduce((s, x) => s + x.losses, 0);
@@ -184,7 +186,9 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
                   <ClubBadge
                     shortName={stint.teamShort}
                     primaryColor={stint.primaryColor}
-                    secondaryColor="#fbbf24"
+                    secondaryColor={
+                      teams?.find((t) => t.id === stint.teamId)?.secondaryColor ?? '#fbbf24'
+                    }
                     size="md"
                   />
                   <div className="min-w-0">

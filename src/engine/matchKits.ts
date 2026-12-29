@@ -69,6 +69,11 @@ function buildKit(shirt: string, club: ClubColors): MatchKit {
   };
 }
 
+/** Prima divisa del club, con il numero sempre leggibile sul colore della maglia. */
+export function getClubKit(club: ClubColors): MatchKit {
+  return buildKit(club.primaryColor, club);
+}
+
 /** La squadra di casa tiene il primo colore; gli ospiti passano al secondo, poi al bianco o allo scuro. */
 export function getMatchKits(home: ClubColors, away: ClubColors): { home: MatchKit; away: MatchKit } {
   const homeShirt = home.primaryColor;

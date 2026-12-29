@@ -12,8 +12,9 @@ import {
   getPlayerCareerStage,
 } from '../../engine/playerProgressionEngine';
 import { formatEuro, isContractExpiring } from '../../engine/ratings';
-import { Player, Position } from '../../types';
+import { Player, Position, Team } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
+import { PlayerJersey } from '../PlayerJersey';
 import { RowActionsMenu } from '../RowActionsMenu';
 import { SortableTh, SortDir } from '../SortableHeader';
 import { RosterSortKey } from './RosterYouthTable';
@@ -37,6 +38,7 @@ function ovrBadgeClass(ovr: number): string {
 
 interface RosterFirstTeamTableProps {
   players: Player[];
+  team: Team;
   seasonYear: number;
   sortKey: RosterSortKey;
   sortDir: SortDir;
@@ -51,6 +53,7 @@ interface RosterFirstTeamTableProps {
 
 export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
   players,
+  team,
   seasonYear,
   sortKey,
   sortDir,
@@ -188,9 +191,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
                   </td>
                   <td className="py-2 px-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-slate-900 border border-white/10 font-mono text-[11px] font-bold text-slate-300 flex items-center justify-center shrink-0">
-                        #{p.jerseyNumber}
-                      </span>
+                      <PlayerJersey player={p} team={team} />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <button
