@@ -144,7 +144,7 @@ export const OfficeView: React.FC = () => {
             size="lg"
           />
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
               {leagueLabel} • Stagione {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)}
             </div>
             <h1 className="font-display text-2xl font-bold text-white tracking-tight">
@@ -407,10 +407,10 @@ export const OfficeView: React.FC = () => {
                 className="fm-subcard p-3.5 rounded-xl hover:border-white/20 transition-colors"
               >
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300">
                     {item.category}
                   </span>
-                  <span className="font-mono text-[10.5px] text-slate-500">
+                  <span className="font-mono text-[11px] text-slate-500">
                     Giornata {item.round}
                   </span>
                 </div>

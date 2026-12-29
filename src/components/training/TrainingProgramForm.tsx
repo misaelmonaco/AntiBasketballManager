@@ -64,7 +64,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Focus + Nuovo Ruolo */}
           <div className="lg:col-span-4 space-y-2">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
               1. Obiettivo Allenamento
             </div>
             <select
@@ -98,7 +98,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
 
             {draftFocus === 'Nuovo Ruolo' && canAddRole && (
               <div className="pt-1">
-                <label className="block text-[10px] font-bold text-sky-300 mb-1">
+                <label className="block text-[11px] font-bold text-sky-300 mb-1">
                   Seleziona 2° ruolo da aggiungere a {p.primaryPosition}:
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -123,7 +123,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
 
           {/* Durata */}
           <div className="lg:col-span-4 space-y-2">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
               2. Durata Ciclo
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -142,7 +142,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
                     }`}
                   >
                     <div className="text-[11px] font-extrabold">{meta.shortLabel}</div>
-                    <div className="text-[9px] text-slate-400 leading-tight mt-0.5">
+                    <div className="text-[11px] text-slate-400 leading-tight mt-0.5">
                       {dur === '1_week'
                         ? '1 Sett.'
                         : dur === '2_weeks'
@@ -154,7 +154,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
               })}
             </div>
 
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 pt-1">
               3. Intensità Esecuzione
             </div>
             <div className="grid grid-cols-3 gap-2">
@@ -173,7 +173,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
                     }`}
                   >
                     <div className="text-[11px] font-extrabold">{meta.label}</div>
-                    <div className="text-[9px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-400 mt-0.5">
                       {meta.efficacyMultiplier}x resa
                     </div>
                   </button>
@@ -191,7 +191,7 @@ export const TrainingProgramForm: React.FC<TrainingProgramFormProps> = ({
             <div className="text-xs text-slate-200 font-semibold">
               {previewOutcome.summaryText}
             </div>
-            <div className="flex flex-wrap gap-2 text-[10px] text-slate-400">
+            <div className="flex flex-wrap gap-2 text-[11px] text-slate-400">
               <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800">
                 Efficacia: <b className="text-white">{previewOutcome.efficacyMultiplier}x</b>
               </span>

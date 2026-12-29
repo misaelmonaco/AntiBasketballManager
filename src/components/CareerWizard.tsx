@@ -142,7 +142,7 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-300">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-300">
               Nuova Carriera • AntiBM Italia
             </div>
             <h2 className="font-display text-lg sm:text-xl font-bold text-white tracking-tight">
@@ -168,7 +168,7 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
                     : 'bg-slate-950/75 text-slate-400 border-white/10 hover:text-slate-200'
                 }`}
               >
-                <span className="w-4 h-4 rounded-full bg-black/25 flex items-center justify-center font-mono text-[10px] font-black">
+                <span className="w-4 h-4 rounded-full bg-black/25 flex items-center justify-center font-mono text-[11px] font-black">
                   {s.n}
                 </span>
                 <span className="hidden sm:inline">{s.label}</span>
@@ -231,10 +231,10 @@ export const CareerWizard: React.FC<CareerWizardProps> = ({ onCancel, onComplete
         <aside className="bg-slate-950/90 border-l border-slate-800 p-5 flex flex-col justify-between gap-4 overflow-y-auto">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
                 Tesserino Tecnico Live
               </div>
-              <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-400">
+              <span className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-400">
                 Rep. {selectedBg.reputation}
               </span>
             </div>

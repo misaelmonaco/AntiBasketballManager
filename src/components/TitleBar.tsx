@@ -43,7 +43,7 @@ export const TitleBar: React.FC = () => {
           <span className="font-display font-bold tracking-wider text-[11px] uppercase text-slate-100">
             ANTI<span className="text-orange-400">BM</span>
           </span>
-          <span className="px-1.5 py-[1px] rounded bg-orange-500/15 border border-orange-500/30 text-[9px] font-mono font-extrabold text-orange-300 leading-tight">
+          <span className="px-1.5 py-[1px] rounded bg-orange-500/15 border border-orange-500/30 text-[11px] font-mono font-extrabold text-orange-300 leading-tight">
             FM26 EDITION
           </span>
         </div>
@@ -94,7 +94,7 @@ export const TitleBar: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="hidden md:flex items-center gap-2 text-[10px] font-semibold text-slate-400">
+        <div className="hidden md:flex items-center gap-2 text-[11px] font-semibold text-slate-400">
           {screen === 'match' ? (
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/35 text-red-300 font-bold uppercase tracking-wider">
               <Radio className="w-3 h-3 animate-pulse" />

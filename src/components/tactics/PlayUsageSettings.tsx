@@ -12,7 +12,7 @@ export const PlayUsageSettings: React.FC<PlayUsageSettingsProps> = ({ activePlay
     <div className="fm-subcard rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 text-xs">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             Situazione:
           </span>
           <select
@@ -33,7 +33,7 @@ export const PlayUsageSettings: React.FC<PlayUsageSettingsProps> = ({ activePlay
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             Frequenza:
           </span>
           <div className="flex items-center bg-slate-950 p-0.5 rounded-lg border border-white/10">

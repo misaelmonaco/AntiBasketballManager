@@ -42,12 +42,12 @@ export function SerieBNazionaleGroup<T extends string>({
       >
         <span className="truncate">Serie B Nazionale</span>
         <span className="inline-flex items-center gap-1.5 shrink-0">
-          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-[9.5px] font-mono text-slate-300">
+          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">
             {leagues.length}{' '}
             {leagues.length === 1 ? 'girone' : 'gironi'}
           </span>
           {showMeta && (
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-slate-400">
               OVR {avg}
             </span>
           )}
@@ -79,7 +79,7 @@ export function SerieBNazionaleGroup<T extends string>({
               >
                 <span>Girone {letter}</span>
                 {count !== undefined && (
-                  <span className="text-[10px] font-mono opacity-75">
+                  <span className="text-[11px] font-mono opacity-75">
                     ({count})
                   </span>
                 )}

@@ -334,7 +334,7 @@ export const InteractionChatModal: React.FC = () => {
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                         Argomento
                       </label>
                       <select
@@ -352,7 +352,7 @@ export const InteractionChatModal: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                         Tono del Coach
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">

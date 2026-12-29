@@ -160,7 +160,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
         <div className="flex items-center gap-1.5 min-w-0">
           <span className="w-2 h-2 rounded-full bg-orange-400 shrink-0" />
           <span
-            className="px-1.5 py-0.5 rounded text-[10px] font-black shadow-sm shrink-0"
+            className="px-1.5 py-0.5 rounded text-[11px] font-black shadow-sm shrink-0"
             style={{
               backgroundColor: home.primaryColor,
               color: home.secondaryColor,
@@ -171,7 +171,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
           <span className="text-[11px] font-bold text-white truncate">{home.name}</span>
         </div>
 
-        <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
           <BarChart3 className="w-3.5 h-3.5 text-orange-400" />
           <span>Statistiche al Tiro</span>
         </div>
@@ -179,7 +179,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
         <div className="flex items-center gap-1.5 min-w-0 justify-end">
           <span className="text-[11px] font-bold text-white truncate">{away.name}</span>
           <span
-            className="px-1.5 py-0.5 rounded text-[10px] font-black shadow-sm shrink-0"
+            className="px-1.5 py-0.5 rounded text-[11px] font-black shadow-sm shrink-0"
             style={{
               backgroundColor: away.primaryColor,
               color: away.secondaryColor,
@@ -204,7 +204,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
               key={m.label}
               className="rounded-xl bg-slate-950/85 border border-slate-800/90 px-2 py-1.5 space-y-1"
             >
-              <div className="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 text-center truncate">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 text-center truncate">
                 {m.label}
               </div>
 
@@ -217,7 +217,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
                   >
                     {m.homeAtt > 0 ? `${m.homePct}%` : '-'}
                   </div>
-                  <div className="text-[10px] font-semibold text-slate-400">
+                  <div className="text-[11px] font-semibold text-slate-400">
                     {m.homeMade}/{m.homeAtt}
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
                   >
                     {m.awayAtt > 0 ? `${m.awayPct}%` : '-'}
                   </div>
-                  <div className="text-[10px] font-semibold text-slate-400">
+                  <div className="text-[11px] font-semibold text-slate-400">
                     {m.awayMade}/{m.awayAtt}
                   </div>
                 </div>
@@ -265,7 +265,7 @@ export const MatchTeamShootingCard: React.FC<MatchTeamShootingCardProps> = ({ ho
               <span className={`font-extrabold ${homeBetter ? 'text-orange-300' : 'text-slate-200'}`}>
                 {s.homeVal}
               </span>
-              <span className="text-[9px] font-bold uppercase tracking-wide text-slate-400 truncate">
+              <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
                 {s.label}
               </span>
               <span className={`font-extrabold ${awayBetter ? 'text-sky-300' : 'text-slate-200'}`}>

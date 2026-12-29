@@ -300,7 +300,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
 
       {/* Skills Index Gauge */}
       <div className="xl:col-span-2 fm-panel rounded-2xl p-4 flex flex-col items-center justify-center text-center">
-        <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
+        <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-slate-400">
           Indice Tecnico
         </div>
         <div className="font-broadcast text-5xl font-black text-transparent bg-clip-text bg-gradient-to-b from-orange-300 via-orange-400 to-amber-500 my-2 leading-none">
@@ -312,7 +312,7 @@ export const PlayerSkillsGrid: React.FC<PlayerSkillsGridProps> = ({
             style={{ width: `${isScouted ? skillsIndex : 50}%` }}
           />
         </div>
-        <div className="text-[10.5px] text-slate-400">
+        <div className="text-[11px] text-slate-400">
           {isScouted ? 'Media attributi chiave' : 'Invia osservatore'}
         </div>
       </div>

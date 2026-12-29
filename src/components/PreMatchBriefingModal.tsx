@@ -286,7 +286,7 @@ export const PreMatchBriefingModal: React.FC = () => {
                 <Swords className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-300">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-300">
                   <span>Briefing Pre-Partita • {label}</span>
                   <span>•</span>
                   <span className="inline-flex items-center gap-1 text-slate-300">

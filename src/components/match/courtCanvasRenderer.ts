@@ -8,6 +8,7 @@ import {
   quadBezier,
 } from '../../engine/courtPlaybook';
 import { CUSTOM_PLAY_MOVE_END } from '../../engine/customPlayEngine';
+import { LABEL_HEIGHT, placeNameLabels } from './courtLabels';
 
 export interface RecordedShot {
   x: number;
@@ -332,28 +333,62 @@ export function drawPlayerCircle(
     ctx.fillStyle =
       stamRatio >= 0.65 ? '#22c55e' : stamRatio >= 0.4 ? '#fbbf24' : '#ef4444';
     ctx.fillRect(px - barW / 2, py + 12, barW * stamRatio, 2.8);
+  }
+}
 
-    const label = getSurname(player.name);
-    ctx.font = '700 8.5px "Plus Jakarta Sans", Inter, sans-serif';
-    const tw = ctx.measureText(label).width + 8;
-    const pillX = px - tw / 2;
-    const pillY = py + 16;
+const LABEL_FONT = '700 8.5px "Plus Jakarta Sans", Inter, sans-serif';
+
+export interface CourtNameTag {
+  player: PlayerBoxScore;
+  pos: Vec2;
+  shirt: string;
+  isOffense: boolean;
+  isBallFocus: boolean;
+}
+
+/** Nomi dei giocatori sopra tutti i segnalini. Restituisce le posizioni usate, per il fotogramma dopo. */
+export function drawPlayerNames(
+  ctx: CanvasRenderingContext2D,
+  tags: CourtNameTag[],
+  bounds: { width: number; height: number },
+  previousSlots: ReadonlyMap<string, number>,
+  toPx: CourtToPxFn
+): Map<string, number> {
+  ctx.font = LABEL_FONT;
+  const byId = new Map(tags.map((tag) => [tag.player.playerId, tag]));
+  const anchors = tags.map(({ player, pos, isOffense, isBallFocus }) => ({
+    id: player.playerId,
+    ...toPx(pos),
+    width: ctx.measureText(getSurname(player.name)).width + 12,
+    optional: !isOffense && !isBallFocus,
+  }));
+  const labels = placeNameLabels(anchors, bounds, previousSlots);
+
+  for (const { id, x, y } of labels) {
+    const tag = byId.get(id)!;
+    const width = anchors.find((a) => a.id === id)!.width;
     ctx.beginPath();
     if (typeof ctx.roundRect === 'function') {
-      ctx.roundRect(pillX, pillY, tw, 11, 3.5);
+      ctx.roundRect(x, y, width, LABEL_HEIGHT, 3.5);
     } else {
-      ctx.rect(pillX, pillY, tw, 11);
+      ctx.rect(x, y, width, LABEL_HEIGHT);
     }
-    ctx.fillStyle = 'rgba(5, 8, 17, 0.84)';
+    ctx.fillStyle = 'rgba(5, 8, 17, 0.88)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
     ctx.lineWidth = 0.75;
     ctx.stroke();
 
+    // Bordo sinistro col colore della maglia
+    ctx.fillStyle = tag.shirt;
+    ctx.fillRect(x - 1, y, 3.5, LABEL_HEIGHT);
+
     ctx.fillStyle = '#f8fafc';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(label, px, pillY + 5.7);
+    ctx.fillText(getSurname(tag.player.name), x + 7.5, y + 5.9);
   }
+  return new Map(labels.map((l) => [l.id, l.slot]));
 }
 
 export function drawCourtBasketball(

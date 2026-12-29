@@ -91,22 +91,22 @@ export const PlayerContractSummaryGrid: React.FC<
           {hasClauses && (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {player.contractOption === 'player_option' && (
-                <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-bold">
                   Opzione Giocatore (PO)
                 </span>
               )}
               {player.contractOption === 'team_option' && (
-                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-bold">
                   Opzione Squadra (TO)
                 </span>
               )}
               {player.promotionBonus != null && player.promotionBonus > 0 && (
-                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold">
                   Bonus Promozione: {formatEuro(player.promotionBonus)}
                 </span>
               )}
               {player.titleBonus != null && player.titleBonus > 0 && (
-                <span className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/35 text-purple-300 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/35 text-purple-300 text-[11px] font-bold">
                   Bonus Titolo: {formatEuro(player.titleBonus)}
                 </span>
               )}

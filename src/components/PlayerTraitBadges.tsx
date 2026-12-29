@@ -58,7 +58,7 @@ export const PlayerTraitBadges: React.FC<{
             title={`${b.label}: ${b.description}`}
             className={`inline-flex items-center gap-1 rounded-md border font-extrabold uppercase tracking-tight ${
               TONE_CLASSES[b.tone]
-            } ${compact ? 'px-1.5 py-[1px] text-[9px]' : 'px-2 py-0.5 text-[10px]'}`}
+            } ${compact ? 'px-1.5 py-[1px] text-[11px]' : 'px-2 py-0.5 text-[11px]'}`}
           >
             <Icon className={compact ? 'w-2.5 h-2.5 shrink-0' : 'w-3 h-3 shrink-0'} />
             <span>{compact ? b.shortLabel : b.label}</span>
@@ -101,7 +101,7 @@ export const ScoutScorePill: React.FC<{
       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border font-mono text-[11px] font-extrabold ${gradeColor}`}
     >
       <span>{evalRes.isExact ? evalRes.score : `~${evalRes.score}`}</span>
-      <span className="text-[9.5px] opacity-80">{evalRes.grade}</span>
+      <span className="text-[11px] opacity-80">{evalRes.grade}</span>
     </span>
   );
 };

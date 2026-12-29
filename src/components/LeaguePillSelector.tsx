@@ -184,7 +184,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
               <span>{grp.label}</span>
               <span
                 className={`font-mono opacity-65 ${
-                  compact ? 'text-[9.5px]' : 'text-[10px]'
+                  compact ? 'text-[11px]' : 'text-[11px]'
                 }`}
               >
                 {compact
@@ -212,7 +212,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                 }}
                 className={`inline-flex items-center gap-1.5 border font-bold transition-all cursor-pointer ${
                   compact
-                    ? 'px-2.5 py-1 rounded-lg text-[10px]'
+                    ? 'px-2.5 py-1 rounded-lg text-[11px]'
                     : 'px-2.5 py-1.5 rounded-lg text-[11px]'
                 } ${
                   isActive
@@ -245,7 +245,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                 aria-expanded={expanded}
                 className={`inline-flex items-center gap-1.5 border font-bold transition-all cursor-pointer ${
                   compact
-                    ? 'px-2.5 py-1 rounded-lg text-[10px]'
+                    ? 'px-2.5 py-1 rounded-lg text-[11px]'
                     : 'px-2.5 py-1.5 rounded-lg text-[11px]'
                 } ${
                   isBNazActive
@@ -286,7 +286,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
               aria-expanded={expanded}
               className={`inline-flex items-center gap-1.5 border font-bold transition-all cursor-pointer ${
                 compact
-                  ? 'px-2.5 py-1 rounded-lg text-[10px]'
+                  ? 'px-2.5 py-1 rounded-lg text-[11px]'
                   : 'px-2.5 py-1.5 rounded-lg text-[11px]'
               } ${
                 isB2Active
@@ -313,7 +313,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
       {/* Row 3a: Sottomenu gironi Serie B Nazionale */}
       {bNazLeagues.length > 0 && isBNazActive && openSubmenu === 'B_NAZ' && (
         <div className="rounded-xl bg-slate-950/90 border border-orange-500/30 p-2.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
             Serie B Nazionale — Seleziona Girone
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -331,7 +331,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                     onSelectLeague(id);
                   }}
                   className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border font-bold transition-all cursor-pointer ${
-                    compact ? 'text-[10.5px]' : 'text-[11px]'
+                    compact ? 'text-[11px]' : 'text-[11px]'
                   } ${
                     isDivActive
                       ? 'bg-orange-500 text-slate-950 border-orange-400'
@@ -340,7 +340,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                 >
                   <span>Girone {letter}</span>
                   {count !== undefined && (
-                    <span className="text-[10px] font-mono opacity-70">({count})</span>
+                    <span className="text-[11px] font-mono opacity-70">({count})</span>
                   )}
                 </button>
               );
@@ -368,7 +368,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                   }`}
                 >
                   <div
-                    className={`text-[10px] font-bold uppercase tracking-wider text-slate-400 ${
+                    className={`text-[11px] font-bold uppercase tracking-wider text-slate-400 ${
                       compact ? 'shrink-0' : 'mb-1.5'
                     }`}
                   >
@@ -388,7 +388,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                             onSelectLeague(divId);
                           }}
                           className={`flex-1 inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md border font-bold transition-all cursor-pointer ${
-                            compact ? 'text-[10.5px]' : 'text-[11px]'
+                            compact ? 'text-[11px]' : 'text-[11px]'
                           } ${
                             isDivActive
                               ? 'bg-orange-500 text-slate-950 border-orange-400'
@@ -397,7 +397,7 @@ export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
                         >
                           <span>{compact ? `Gir. ${letter}` : `Girone ${letter}`}</span>
                           {count !== undefined && (
-                            <span className="text-[10px] font-mono opacity-70">
+                            <span className="text-[11px] font-mono opacity-70">
                               ({count})
                             </span>
                           )}

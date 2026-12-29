@@ -118,7 +118,7 @@ export const NegotiationTermsForm: React.FC<NegotiationTermsFormProps> = ({
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-bold text-slate-300">Durata Contratto</span>
             {preferredYears && (
-              <span className="text-[10px] text-sky-400 font-semibold">
+              <span className="text-[11px] text-sky-400 font-semibold">
                 Pref: {preferredYears}a
               </span>
             )}
@@ -146,7 +146,7 @@ export const NegotiationTermsForm: React.FC<NegotiationTermsFormProps> = ({
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-bold text-slate-300">Opzione Ultimo Anno</span>
             {offerYears < 2 && (
-              <span className="text-[10px] text-slate-500">Solo 2+ anni</span>
+              <span className="text-[11px] text-slate-500">Solo 2+ anni</span>
             )}
           </div>
           <div className="grid grid-cols-3 gap-1">
@@ -198,7 +198,7 @@ export const NegotiationTermsForm: React.FC<NegotiationTermsFormProps> = ({
                 type="button"
                 disabled={walkedAway}
                 onClick={() => onChangePromotionBonus(val)}
-                className={`py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                className={`py-1 rounded border text-[11px] font-bold cursor-pointer ${
                   promotionBonus === val
                     ? 'bg-emerald-500/20 border-emerald-500 text-emerald-200'
                     : 'bg-slate-900 border-slate-800 text-slate-400'
@@ -224,7 +224,7 @@ export const NegotiationTermsForm: React.FC<NegotiationTermsFormProps> = ({
                 type="button"
                 disabled={walkedAway}
                 onClick={() => onChangeTitleBonus(val)}
-                className={`py-1 rounded border text-[10px] font-bold cursor-pointer ${
+                className={`py-1 rounded border text-[11px] font-bold cursor-pointer ${
                   titleBonus === val
                     ? 'bg-purple-500/20 border-purple-500 text-purple-200'
                     : 'bg-slate-900 border-slate-800 text-slate-400'
@@ -271,7 +271,7 @@ export const NegotiationTermsForm: React.FC<NegotiationTermsFormProps> = ({
               }`}
             >
               <div className="text-[11.5px] font-bold leading-tight">{r.value}</div>
-              <div className="text-[10px] text-slate-400 truncate mt-0.5">{r.desc}</div>
+              <div className="text-[11px] text-slate-400 truncate mt-0.5">{r.desc}</div>
             </button>
           ))}
         </div>

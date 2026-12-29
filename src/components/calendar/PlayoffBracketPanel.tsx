@@ -201,7 +201,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
       >
         <div className="flex items-center gap-2 min-w-0">
           {seed !== undefined && (
-            <span className="w-5 text-[10px] font-mono font-bold text-slate-400 shrink-0">
+            <span className="w-5 text-[11px] font-mono font-bold text-slate-400 shrink-0">
               #{seed}
             </span>
           )}
@@ -254,7 +254,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
             : 'fm-card hover:border-white/25'
         }`}
       >
-        <div className="px-3 py-1.5 bg-black/35 border-b border-white/[0.06] flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
+        <div className="px-3 py-1.5 bg-black/35 border-b border-white/[0.06] flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
           <span className={involvesUser ? 'text-orange-300' : 'text-slate-400'}>
             {fallbackTitle}
           </span>
@@ -364,7 +364,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
               {championTeam && (
                 <div className="fm-panel rounded-2xl p-5 border-amber-400/50 text-center space-y-2">
                   <Crown className="w-7 h-7 text-amber-400 mx-auto" />
-                  <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-300">
+                  <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">
                     Vincitore Playoff
                   </div>
                   <div className="flex items-center justify-center gap-2.5">

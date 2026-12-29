@@ -98,7 +98,7 @@ export const WizardStepClub: React.FC<WizardStepClubProps> = ({
                   <div className="flex flex-col items-end gap-0.5">
                     {t.euroCup && (
                       <span
-                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold ${
+                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-extrabold ${
                           t.euroCup === 'EL'
                             ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                             : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
@@ -114,8 +114,8 @@ export const WizardStepClub: React.FC<WizardStepClubProps> = ({
                   </div>
                 </div>
                 <div className="text-xs font-bold text-white truncate">{t.name}</div>
-                <div className="text-[10px] text-slate-400 truncate">{t.city}</div>
-                <div className="text-[10px] text-orange-300 font-semibold mt-1 truncate">{obj}</div>
+                <div className="text-[11px] text-slate-400 truncate">{t.city}</div>
+                <div className="text-[11px] text-orange-300 font-semibold mt-1 truncate">{obj}</div>
               </button>
             );
           })}

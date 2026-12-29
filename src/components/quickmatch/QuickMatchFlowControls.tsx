@@ -39,7 +39,7 @@ export const QuickMatchFlowControls: React.FC<QuickMatchFlowControlsProps> = ({
         Setup
       </button>
 
-      <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
+      <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[11px] font-extrabold uppercase tracking-wider text-sky-300">
         Esibizione • Fuori Carriera
       </span>
 
@@ -69,7 +69,7 @@ export const QuickMatchFlowControls: React.FC<QuickMatchFlowControlsProps> = ({
                 key={s}
                 type="button"
                 onClick={() => setSpeed(s)}
-                className={`px-2 py-1 text-[10.5px] font-mono font-bold cursor-pointer ${
+                className={`px-2 py-1 text-[11px] font-mono font-bold cursor-pointer ${
                   speed === s
                     ? 'bg-orange-500 text-slate-950'
                     : 'text-slate-400 hover:text-white'

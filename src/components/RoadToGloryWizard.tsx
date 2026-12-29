@@ -156,7 +156,7 @@ export const RoadToGloryWizard: React.FC<Props> = ({ onBack }) => {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-400 flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5" />
               Modalità Road to Glory • Partenza dalla Serie B2
             </div>

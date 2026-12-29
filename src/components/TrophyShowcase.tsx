@@ -66,7 +66,7 @@ export const TrophyShowcaseBanner: React.FC<{
         />
         <div>
           <div
-            className={`text-[10px] font-extrabold uppercase tracking-[0.16em] ${meta.accentText} flex items-center gap-1.5`}
+            className={`text-[11px] font-extrabold uppercase tracking-[0.16em] ${meta.accentText} flex items-center gap-1.5`}
           >
             <Trophy className="w-3.5 h-3.5" />
             {meta.subtitle}
@@ -136,7 +136,7 @@ export const ClubTrophyCabinet: React.FC<{ career: CareerSave }> = ({
     <div className="fm-card rounded-2xl p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
             <Trophy className="w-3.5 h-3.5" />
             Galleria Ufficiale Trofei
           </div>
@@ -168,7 +168,7 @@ export const ClubTrophyCabinet: React.FC<{ career: CareerSave }> = ({
               <div className="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
                 <div>
                   <div
-                    className={`text-[10px] font-extrabold uppercase tracking-wider ${meta.accentText}`}
+                    className={`text-[11px] font-extrabold uppercase tracking-wider ${meta.accentText}`}
                   >
                     {meta.subtitle}
                   </div>

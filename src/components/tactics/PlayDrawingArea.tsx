@@ -147,7 +147,7 @@ export const PlayDrawingArea: React.FC<PlayDrawingAreaProps> = ({
           showDefenders={showDefenders}
           onChangePosition={handlePositionChange}
         />
-        <div className="flex flex-wrap items-center justify-center gap-3 text-[10px] text-slate-400">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-[11px] text-slate-400">
           <span>Trascina i ruoli (1–5)</span>
           <span className="text-sky-300 font-bold">→ Taglio</span>
           <span className="text-sky-300 font-bold">⌇ Palleggio</span>

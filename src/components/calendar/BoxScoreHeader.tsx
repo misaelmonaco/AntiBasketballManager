@@ -37,7 +37,7 @@ export const BoxScoreHeader: React.FC<BoxScoreHeaderProps> = ({
           <div className="text-2xl font-black text-orange-400 font-mono">
             {game.homeScore ?? 0} - {game.awayScore ?? 0}
           </div>
-          <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
             Finale
           </div>
         </div>

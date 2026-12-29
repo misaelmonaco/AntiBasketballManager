@@ -14,11 +14,11 @@ export const MenuHudOverlay: React.FC = () => {
             <span className="font-display text-sm font-extrabold tracking-wider uppercase text-white">
               ANTIBM
             </span>
-            <span className="text-[10px] font-mono font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">
+            <span className="text-[11px] font-mono font-black px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">
               27
             </span>
           </div>
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
             Italian Pro Basketball Sim
           </div>
         </div>
@@ -36,7 +36,7 @@ export const MenuHudOverlay: React.FC = () => {
           ].map((lg) => (
             <span
               key={lg}
-              className="px-2.5 py-1 rounded-lg bg-[#070b15]/80 border border-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-wider text-slate-200"
+              className="px-2.5 py-1 rounded-lg bg-[#070b15]/80 border border-white/10 backdrop-blur-md text-[11px] font-bold uppercase tracking-wider text-slate-200"
             >
               {lg}
             </span>

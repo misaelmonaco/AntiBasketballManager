@@ -108,7 +108,7 @@ export const CoachAttributesTab: React.FC<CoachAttributesTabProps> = ({
                   <span className="font-display text-sm font-bold text-white">
                     {phil.title}
                   </span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-black/35 text-orange-300">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-black/35 text-orange-300">
                     {phil.tactics.offensiveFocus}
                   </span>
                 </div>
@@ -167,7 +167,7 @@ export const CoachAttributesTab: React.FC<CoachAttributesTabProps> = ({
                   <div className="text-xs font-bold text-white truncate">
                     {item.label}
                   </div>
-                  <div className="text-[10.5px] text-slate-400 truncate">
+                  <div className="text-[11px] text-slate-400 truncate">
                     {item.desc}
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-slate-950 mt-2 overflow-hidden">

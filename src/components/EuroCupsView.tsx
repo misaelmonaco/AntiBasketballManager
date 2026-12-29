@@ -143,7 +143,7 @@ export const EuroCupsView: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider border ${
                     isEL
                       ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
                       : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -154,7 +154,7 @@ export const EuroCupsView: React.FC = () => {
                 <span className="text-[11px] font-mono text-slate-300">
                   Regular Season: {activeComp.roundsPlayed} / {activeComp.totalRounds} giornate
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
                   Rosa libera: nessun vincolo stranieri/formati
                 </span>
               </div>
@@ -302,7 +302,7 @@ export const EuroCupsView: React.FC = () => {
                         : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400">
                       <span className="flex items-center gap-1.5">
                         {m.group && (
                           <span className="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 font-bold">

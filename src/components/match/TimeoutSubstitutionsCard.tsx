@@ -276,7 +276,7 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
             >
               {(isSelectedOut || isDragTarget || isJustSubbed) && (
                 <span
-                  className={`absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded text-[8px] font-black uppercase tracking-wider whitespace-nowrap shadow ${
+                  className={`absolute -top-2.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded text-[11px] font-black uppercase tracking-wider whitespace-nowrap shadow ${
                     isDragTarget
                       ? 'bg-emerald-500 text-slate-950'
                       : isSelectedOut
@@ -291,29 +291,29 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
               <div className="flex items-center justify-between gap-1 mb-0.5">
                 <div className="flex items-center gap-1 min-w-0">
                   <span
-                    className="px-1 py-[1px] rounded text-[9px] font-black text-slate-950 leading-tight shrink-0"
+                    className="px-1 py-[1px] rounded text-[11px] font-black text-slate-950 leading-tight shrink-0"
                     style={{ backgroundColor: roleColor }}
                   >
                     {player.position}
                   </span>
                   {player.position !== pos && (
-                    <span className="text-[8px] text-slate-400 font-semibold leading-none">
+                    <span className="text-[11px] text-slate-400 font-semibold leading-none">
                       /{pos}
                     </span>
                   )}
                   {isPrimaryOpt && (
-                    <span className="px-1 rounded bg-emerald-500/25 border border-emerald-500/50 text-[8px] font-black text-emerald-300 leading-tight">
+                    <span className="px-1 rounded bg-emerald-500/25 border border-emerald-500/50 text-[11px] font-black text-emerald-300 leading-tight">
                       ★1
                     </span>
                   )}
                   {isSecondaryOpt && (
-                    <span className="px-1 rounded bg-sky-500/25 border border-sky-500/50 text-[8px] font-black text-sky-300 leading-tight">
+                    <span className="px-1 rounded bg-sky-500/25 border border-sky-500/50 text-[11px] font-black text-sky-300 leading-tight">
                       #2
                     </span>
                   )}
                 </div>
                 <span
-                  className={`text-[9px] font-bold tabular-nums shrink-0 ${
+                  className={`text-[11px] font-bold tabular-nums shrink-0 ${
                     player.fouls >= 4
                       ? 'text-red-400 font-black'
                       : player.fouls === 3
@@ -329,7 +329,7 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
                 {getCompactSurname(player.name)}
               </div>
 
-              <div className="flex items-center justify-between text-[9px] tabular-nums mt-0.5">
+              <div className="flex items-center justify-between text-[11px] tabular-nums mt-0.5">
                 <span className="text-slate-300 font-semibold">{player.points}p</span>
                 <span className={`font-bold ${getStaminaTextClass(stamPct)}`}>{stamPct}%</span>
               </div>
@@ -358,7 +358,7 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
           <button
             type="button"
             onClick={() => onSelectSubOut('')}
-            className="text-[10px] text-orange-300 hover:text-white underline shrink-0 cursor-pointer"
+            className="text-[11px] text-orange-300 hover:text-white underline shrink-0 cursor-pointer"
           >
             Annulla
           </button>
@@ -375,7 +375,7 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
           <button
             type="button"
             onClick={() => setSubInId('')}
-            className="text-[10px] text-emerald-300 hover:text-white underline shrink-0 cursor-pointer"
+            className="text-[11px] text-emerald-300 hover:text-white underline shrink-0 cursor-pointer"
           >
             Annulla
           </button>
@@ -396,7 +396,7 @@ export const TimeoutSubstitutionsCard: React.FC<TimeoutSubstitutionsCardProps> =
             </span>
           </div>
           {swapCount > 1 && (
-            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-[10px] font-bold text-emerald-300 shrink-0 tabular-nums">
+            <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-[11px] font-bold text-emerald-300 shrink-0 tabular-nums">
               {swapCount} cambi
             </span>
           )}

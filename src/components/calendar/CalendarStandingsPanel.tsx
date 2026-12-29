@@ -116,7 +116,7 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
                   <td className="py-2.5 px-3 text-center">
                     {row.streak !== 0 ? (
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                           row.streak > 0
                             ? 'bg-emerald-500/15 text-emerald-300'
                             : 'bg-red-500/15 text-red-300'

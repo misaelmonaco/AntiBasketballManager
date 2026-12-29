@@ -208,10 +208,10 @@ export const PlayerCareerStatsTable: React.FC<PlayerCareerStatsTableProps> = ({
                   {currentSeasonLabel}
                 </td>
                 <td className="py-2 px-2 text-left">
-                  <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[10px] font-extrabold uppercase tracking-wider">
+                  <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[11px] font-extrabold uppercase tracking-wider">
                     TOT
                   </span>
-                  <span className="ml-1.5 text-[10px] text-slate-400 font-normal">
+                  <span className="ml-1.5 text-[11px] text-slate-400 font-normal">
                     ({teamsPlayedCurrentSeason} squadre)
                   </span>
                 </td>
@@ -239,7 +239,7 @@ export const PlayerCareerStatsTable: React.FC<PlayerCareerStatsTableProps> = ({
                 <td className="py-2 px-2 text-left">
                   <span>{entry.teamName}</span>
                   {entry.league && entry.league !== '-' && entry.league !== 'Campionato' && (
-                    <span className="ml-1.5 text-[10px] text-slate-500">
+                    <span className="ml-1.5 text-[11px] text-slate-500">
                       ({entry.league})
                     </span>
                   )}
@@ -274,10 +274,10 @@ export const PlayerCareerStatsTable: React.FC<PlayerCareerStatsTableProps> = ({
                       <tr className="bg-slate-900/50 font-semibold text-slate-100">
                         <td className="py-1.5 px-2 text-left">{group.seasonLabel}</td>
                         <td className="py-1.5 px-2 text-left">
-                          <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[10px] font-extrabold uppercase tracking-wider">
+                          <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[11px] font-extrabold uppercase tracking-wider">
                             TOT
                           </span>
-                          <span className="ml-1.5 text-[10px] text-slate-400 font-normal">
+                          <span className="ml-1.5 text-[11px] text-slate-400 font-normal">
                             ({group.entries.length} squadre)
                           </span>
                         </td>
@@ -311,7 +311,7 @@ export const PlayerCareerStatsTable: React.FC<PlayerCareerStatsTableProps> = ({
                           <td className="py-1.5 px-2 text-left">
                             <span>{h.teamName}</span>
                             {h.league && h.league !== '-' && h.league !== 'Campionato' && (
-                              <span className="ml-1.5 text-[10px] text-slate-500">
+                              <span className="ml-1.5 text-[11px] text-slate-500">
                                 ({h.league})
                               </span>
                             )}

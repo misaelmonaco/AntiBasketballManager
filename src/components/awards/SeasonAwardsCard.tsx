@@ -80,77 +80,77 @@ export const SeasonAwardsCard: React.FC<SeasonAwardsCardProps> = ({ rec, renderP
       {/* 6 Premi Individuali */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 text-xs">
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-orange-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-orange-400 flex items-center gap-1">
             <Award className="w-3 h-3" /> MVP Stagione
           </div>
           <div className="mt-1 truncate">
             {renderPlayerName(rec.mvpName, rec.mvpPlayerId)}
           </div>
           {rec.mvpStats && (
-            <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
               {rec.mvpStats}
             </div>
           )}
         </div>
 
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-amber-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-amber-400 flex items-center gap-1">
             <Flame className="w-3 h-3" /> Capocannoniere
           </div>
           <div className="mt-1 truncate">
             {renderPlayerName(rec.topScorerName, rec.topScorerPlayerId)}
           </div>
           {rec.topScorerStats && (
-            <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
               {rec.topScorerStats}
             </div>
           )}
         </div>
 
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-emerald-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-emerald-400 flex items-center gap-1">
             <Sparkles className="w-3 h-3" /> Miglior Giovane
           </div>
           <div className="mt-1 truncate">
             {renderPlayerName(rec.bestYoungName, rec.bestYoungPlayerId)}
           </div>
           {rec.bestYoungStats && (
-            <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
               {rec.bestYoungStats}
             </div>
           )}
         </div>
 
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-sky-400">
+          <div className="text-[11px] font-bold uppercase text-sky-400">
             Sesto Uomo
           </div>
           <div className="mt-1 truncate">
             {renderPlayerName(rec.sixthManName, rec.sixthManPlayerId)}
           </div>
           {rec.sixthManStats && (
-            <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
               {rec.sixthManStats}
             </div>
           )}
         </div>
 
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-rose-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-rose-400 flex items-center gap-1">
             <Shield className="w-3 h-3" /> Miglior Difensore
           </div>
           <div className="mt-1 truncate">
             {renderPlayerName(rec.bestDefenderName, rec.bestDefenderPlayerId)}
           </div>
           {rec.bestDefenderStats && (
-            <div className="text-[10px] text-slate-400 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
               {rec.bestDefenderStats}
             </div>
           )}
         </div>
 
         <div className="fm-subcard rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-purple-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-purple-400 flex items-center gap-1">
             <UserCheck className="w-3 h-3" /> Coach dell&apos;Anno
           </div>
           <div className="font-bold text-white mt-1 truncate">

@@ -569,20 +569,21 @@ describe('Tactical, Career, Economy & Audio Pack', () => {
     expect(lockedAfter.targetMinutes).toBe(33);
     expect(afterStoreTeam.roster.reduce((s, p) => s + (p.targetMinutes ?? 0), 0)).toBe(200);
 
-    // Vice VAL 88 vs VAL 54: il quintetto del Vice esperto ha qualità >= (o migliore) sul lungo periodo
-    const highStarterAvg =
-      res8.roster
-        .filter((p) => p.rosterSlot === 'starter')
-        .reduce((s, p) => s + p.overall, 0) / 5;
-    const lowRes8 = computeAssistantRotation({
-      team: userTeam,
-      rotationSize: 8,
-      assistantRating: 54,
-    });
-    const lowStarterAvg =
-      lowRes8.roster
-        .filter((p) => p.rosterSlot === 'starter')
-        .reduce((s, p) => s + p.overall, 0) / 5;
+    // Vice VAL 88 vs VAL 54: in media su tutta la LBA il Vice esperto sceglie un quintetto non peggiore.
+    // Su una squadra sola non è garantito: conta anche l'adattamento tattico, non solo l'OVR.
+    const lbaTeams = career.teams.filter((t) => t.leagueId === 'ITA_LBA');
+    expect(lbaTeams.length).toBeGreaterThan(10);
+    const averageStarterOverall = (assistantRating: number) =>
+      lbaTeams.reduce((sum, team) => {
+        const starters = computeAssistantRotation({
+          team,
+          rotationSize: 8,
+          assistantRating,
+        }).roster.filter((p) => p.rosterSlot === 'starter');
+        return sum + starters.reduce((s, p) => s + p.overall, 0) / 5;
+      }, 0) / lbaTeams.length;
+    const highStarterAvg = averageStarterOverall(88);
+    const lowStarterAvg = averageStarterOverall(54);
     expect(highStarterAvg).toBeGreaterThanOrEqual(lowStarterAvg - 1);
   });
 

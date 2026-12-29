@@ -82,7 +82,7 @@ export const PlayerBuyoutOffersModal: React.FC<Props> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
               Mercato in Uscita • Buyout
             </div>
             <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mt-0.5">
@@ -99,7 +99,7 @@ export const PlayerBuyoutOffersModal: React.FC<Props> = ({
                 <b className="font-mono text-emerald-300">{formatEuro(buyoutClause)}</b>
               </span>
               {player.onTransferList && (
-                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[10px] font-bold text-amber-300">
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-300">
                   In Lista Trasferimenti
                 </span>
               )}
@@ -171,7 +171,7 @@ export const PlayerBuyoutOffersModal: React.FC<Props> = ({
                           {off.fromTeamName}
                         </span>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                             isLoan
                               ? 'bg-sky-500/15 text-sky-300 border-sky-500/35'
                               : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
@@ -180,7 +180,7 @@ export const PlayerBuyoutOffersModal: React.FC<Props> = ({
                           {isLoan ? 'Prestito' : 'Buyout'}
                         </span>
                         {off.isFinalOffer && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
+                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">
                             Offerta Finale
                           </span>
                         )}
@@ -197,7 +197,7 @@ export const PlayerBuyoutOffersModal: React.FC<Props> = ({
                           ? `${off.loanSalarySharePct ?? 75}% ingaggio`
                           : formatEuro(off.buyoutAmount)}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[11px] text-slate-500">
                         Giornata {off.round}
                       </div>
                     </div>

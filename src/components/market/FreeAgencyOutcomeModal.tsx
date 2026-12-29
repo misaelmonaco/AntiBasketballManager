@@ -18,7 +18,7 @@ export const FreeAgencyOutcomeModal: React.FC = () => {
       <div className="fm-modal rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-orange-500/40 space-y-4">
         <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">
               Decision Day • Free Agency
             </div>
             <h3 className="text-lg font-extrabold text-white flex items-center gap-2 mt-0.5">
@@ -68,13 +68,13 @@ export const FreeAgencyOutcomeModal: React.FC = () => {
                           ({o.playerPosition} • OVR {o.playerOverall})
                         </span>
                       </div>
-                      <div className="text-[10.5px] text-slate-400">
+                      <div className="text-[11px] text-slate-400">
                         {formatItalianDate(o.date)}
                       </div>
                     </div>
                   </div>
                   <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border ${
                       isWon
                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                         : isLost

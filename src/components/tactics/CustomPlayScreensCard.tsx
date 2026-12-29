@@ -115,11 +115,11 @@ export const CustomPlayScreensCard: React.FC<CustomPlayScreensCardProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase text-amber-300">
+                    <span className="text-[11px] font-bold uppercase text-amber-300">
                       Blocco #{idx + 1}
                     </span>
                     {isInActivePhase && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[9px] font-extrabold text-amber-200">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 text-[11px] font-extrabold text-amber-200">
                         Fase attiva
                       </span>
                     )}

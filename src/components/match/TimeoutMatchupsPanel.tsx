@@ -48,7 +48,7 @@ export const TimeoutOffensiveHierarchyCard: React.FC<TimeoutOffensiveHierarchyCa
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+          <label className="block text-[11px] font-semibold text-slate-400 mb-1">
             1ª Opzione Offensiva (★1)
           </label>
           <select
@@ -83,7 +83,7 @@ export const TimeoutOffensiveHierarchyCard: React.FC<TimeoutOffensiveHierarchyCa
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-slate-400 mb-1">
+          <label className="block text-[11px] font-semibold text-slate-400 mb-1">
             2ª Opzione Offensiva (#2)
           </label>
           <select
@@ -172,7 +172,7 @@ export const TimeoutMatchupsPanel: React.FC<TimeoutMatchupsPanelProps> = ({
               </option>
             ))}
         </select>
-        <p className="text-[10px] text-slate-400">
+        <p className="text-[11px] text-slate-400">
           Concentra gli aiuti difensivi e la pressione sul principale finalizzatore avversario.
         </p>
       </div>
@@ -185,7 +185,7 @@ export const TimeoutMatchupsPanel: React.FC<TimeoutMatchupsPanelProps> = ({
               Matchup &amp; Regole Individuali (In Campo)
             </div>
             {customRulesCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[10px] font-bold text-sky-300 tabular-nums">
+              <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[11px] font-bold text-sky-300 tabular-nums">
                 {customRulesCount} attivi
               </span>
             )}
@@ -222,19 +222,19 @@ export const TimeoutMatchupsPanel: React.FC<TimeoutMatchupsPanelProps> = ({
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className="px-1.5 py-[1px] rounded text-[9px] font-black text-slate-950 shrink-0"
+                      className="px-1.5 py-[1px] rounded text-[11px] font-black text-slate-950 shrink-0"
                       style={{ backgroundColor: ROLE_COLORS[opp.position] }}
                     >
                       {opp.position}
                     </span>
                     <span className="font-bold text-slate-100 truncate">{opp.name}</span>
                     {isStarFocus && (
-                      <span className="px-1.5 py-[1px] rounded bg-rose-500/20 border border-rose-500/40 text-[9px] font-bold text-rose-300 shrink-0">
+                      <span className="px-1.5 py-[1px] rounded bg-rose-500/20 border border-rose-500/40 text-[11px] font-bold text-rose-300 shrink-0">
                         FOCUS
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] tabular-nums shrink-0 text-slate-400">
+                  <div className="flex items-center gap-2 text-[11px] tabular-nums shrink-0 text-slate-400">
                     <span className="font-semibold text-slate-200">{opp.points} PT</span>
                     <span>•</span>
                     <span className={opp.fouls >= 4 ? 'text-red-400 font-bold' : ''}>

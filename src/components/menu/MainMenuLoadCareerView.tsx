@@ -29,7 +29,7 @@ export const MainMenuLoadCareerView: React.FC<MainMenuLoadCareerViewProps> = ({
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
               Archivio Carriere
             </div>
             <h2 className="font-display text-lg font-bold text-white">
@@ -79,7 +79,7 @@ export const MainMenuLoadCareerView: React.FC<MainMenuLoadCareerViewProps> = ({
                       : 'Fine Stagione'}
                   </span>
                 </div>
-                <div className="font-mono text-[10.5px] text-slate-500 mt-1">
+                <div className="font-mono text-[11px] text-slate-500 mt-1">
                   Salvato il {new Date(slot.savedAt).toLocaleString('it-IT')}
                 </div>
               </div>

@@ -106,11 +106,11 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
       >
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/15 text-[10px] font-extrabold uppercase tracking-wider text-slate-200">
+            <span className="px-2 py-0.5 rounded-md bg-black/40 border border-white/15 text-[11px] font-extrabold uppercase tracking-wider text-slate-200">
               {side === 'home' ? 'Squadra Casa' : 'Squadra Ospite'}
             </span>
             {isCoached && (
-              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-400/50 text-[10px] font-extrabold uppercase tracking-wider text-orange-300">
+              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-400/50 text-[11px] font-extrabold uppercase tracking-wider text-orange-300">
                 Tua Panchina
               </span>
             )}
@@ -134,7 +134,7 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
             <div className="text-[11px] text-slate-300 truncate">
               {team.city} • {team.arena}
             </div>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10.5px] font-bold">
+            <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[11px] font-bold">
               <span
                 className={
                   summary.startersCount === 5 ? 'text-emerald-300' : 'text-rose-300'
@@ -200,7 +200,7 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
           {/* Quick Tactics */}
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Ritmo
               </label>
               <select
@@ -216,7 +216,7 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
               </select>
             </div>
             <div>
-              <label className="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Attacco
               </label>
               <select
@@ -234,7 +234,7 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
               </select>
             </div>
             <div>
-              <label className="block text-[9.5px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                 Difesa
               </label>
               <select
@@ -304,16 +304,16 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
                   }`}
                 >
                   <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <span className="w-5 font-mono text-[10px] text-slate-500 shrink-0 text-right">
+                    <span className="w-5 font-mono text-[11px] text-slate-500 shrink-0 text-right">
                       #{p.jerseyNumber}
                     </span>
-                    <span className="px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-[9.5px] font-bold text-slate-300 shrink-0 w-7 text-center">
+                    <span className="px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-[11px] font-bold text-slate-300 shrink-0 w-7 text-center">
                       {p.primaryPosition}
                     </span>
                     <span className="font-semibold text-slate-100 truncate">
                       {p.firstName[0]}. {p.lastName}
                     </span>
-                    <span className="font-mono font-bold text-amber-300 text-[10px] shrink-0">
+                    <span className="font-mono font-bold text-amber-300 text-[11px] shrink-0">
                       {p.overall}
                     </span>
                   </div>
@@ -333,7 +333,7 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
                             key={opt.slot}
                             type="button"
                             onClick={() => onChangePlayerSlot(p.id, opt.slot)}
-                            className={`px-1.5 py-0.5 text-[9.5px] font-extrabold cursor-pointer transition-colors ${
+                            className={`px-1.5 py-0.5 text-[11px] font-extrabold cursor-pointer transition-colors ${
                               active
                                 ? opt.slot === 'starter'
                                   ? 'bg-orange-500 text-slate-950'
@@ -360,12 +360,12 @@ export const QuickMatchSetupTeamCard: React.FC<QuickMatchSetupTeamCardProps> = (
                             onChangePlayerMinutes(p.id, Number(e.target.value) || 0)
                           }
                           aria-label={`Minuti target ${p.lastName}`}
-                          className="w-11 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center font-mono text-[10.5px] font-bold text-white focus:outline-none focus:border-orange-500"
+                          className="w-11 px-1 py-0.5 rounded bg-slate-900 border border-slate-700 text-center font-mono text-[11px] font-bold text-white focus:outline-none focus:border-orange-500"
                         />
-                        <span className="text-[10px] text-slate-500">&apos;</span>
+                        <span className="text-[11px] text-slate-500">&apos;</span>
                       </div>
                     ) : (
-                      <span className="w-12 text-center text-[10px] text-slate-600 font-mono">
+                      <span className="w-12 text-center text-[11px] text-slate-600 font-mono">
                         —
                       </span>
                     )}

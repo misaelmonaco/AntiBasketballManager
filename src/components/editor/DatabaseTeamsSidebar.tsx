@@ -93,12 +93,12 @@ export const DatabaseTeamsSidebar: React.FC<DatabaseTeamsSidebarProps> = ({
                   <div className="text-xs font-bold truncate flex items-center gap-1.5">
                     <span className="truncate">{name}</span>
                     {isCustom && (
-                      <span className="px-1 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/35 text-[8.5px] font-black text-emerald-300 uppercase shrink-0">
+                      <span className="px-1 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/35 text-[11px] font-black text-emerald-300 uppercase shrink-0">
                         Custom
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] text-slate-500 truncate">{city}</div>
+                  <div className="text-[11px] text-slate-500 truncate">{city}</div>
                 </div>
               </div>
               {isModified && (

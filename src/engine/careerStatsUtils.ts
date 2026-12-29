@@ -73,6 +73,18 @@ export function getCombinedSeasonStats(
   ]);
 }
 
+/**
+ * Presenze minime per entrare nelle classifiche individuali: metà delle partite
+ * di chi ha giocato di più nella lega (almeno 1 a inizio stagione).
+ */
+export function getLeaderMinGames(players: Pick<Player, 'seasonStats' | 'seasonStints'>[]): number {
+  const mostPlayed = players.reduce(
+    (max, p) => Math.max(max, getCombinedSeasonStats(p).gamesPlayed),
+    0
+  );
+  return Math.max(1, Math.ceil(mostPlayed / 2));
+}
+
 export function archiveCurrentSeasonStint(
   player: Player,
   fromTeam: { id: string; name: string; league?: string } | null | undefined

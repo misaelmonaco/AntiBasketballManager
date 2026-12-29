@@ -100,7 +100,7 @@ export const EndOfSeasonContractsModal: React.FC = () => {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-800 shrink-0">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">
               Fine Stagione {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)} • Step Pre-Offseason
             </div>
             <h2 className="text-xl font-black text-white flex items-center gap-2 mt-0.5">
@@ -175,10 +175,10 @@ export const EndOfSeasonContractsModal: React.FC = () => {
                             <span className="text-xs font-extrabold text-white">
                               {p.firstName} {p.lastName}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono text-[11px] font-bold">
                               {p.primaryPosition}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-slate-800 text-white font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded bg-slate-800 text-white font-mono text-[11px] font-bold">
                               OVR {p.overall}
                             </span>
                             <FormationBadge
@@ -188,7 +188,7 @@ export const EndOfSeasonContractsModal: React.FC = () => {
                               naturalizedNationality={p.naturalizedNationality}
                             />
                             {p.contractOption === 'team_option' && p.contractYears === 2 && (
-                              <span className="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11px] font-bold">
                                 Opzione Squadra (+1)
                               </span>
                             )}
@@ -286,13 +286,13 @@ export const EndOfSeasonContractsModal: React.FC = () => {
                             <span className="text-xs font-extrabold text-white">
                               {yp.firstName} {yp.lastName}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">
                               {yp.primaryPosition}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-slate-800 text-white font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded bg-slate-800 text-white font-mono text-[11px] font-bold">
                               OVR {yp.overall}
                             </span>
-                            <span className="px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded bg-sky-500/15 text-sky-300 font-mono text-[11px] font-bold">
                               POT {pot}
                             </span>
                             <FormationBadge

@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Award, BarChart3, Flame, Layers, Shield, Target, Users } from 'lucide-react';
 import { LEAGUES } from '../data/teams';
 import { isPlayerLocalForLeague } from '../engine/ratings';
-import { getCombinedSeasonStats } from '../engine/careerStatsUtils';
+import { getCombinedSeasonStats, getLeaderMinGames } from '../engine/careerStatsUtils';
 import { computeStandings } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Position, Team } from '../types';
@@ -43,6 +43,11 @@ export const LeagueStatsView: React.FC = () => {
     [career?.schedule, selectedLeagueId]
   );
 
+  const minGames = useMemo(
+    () => getLeaderMinGames(leagueTeams.flatMap((t) => t.roster)),
+    [leagueTeams]
+  );
+
   const allPlayerRows = useMemo(() => {
     return leagueTeams
       .flatMap((team) => team.roster.map((player) => ({ player, team })))
@@ -51,7 +56,7 @@ export const LeagueStatsView: React.FC = () => {
         team,
         s: getCombinedSeasonStats(player),
       }))
-      .filter(({ s }) => s.gamesPlayed > 0)
+      .filter(({ s }) => s.gamesPlayed >= minGames)
       .map(({ player, team, s }) => {
         const gp = Math.max(1, s.gamesPlayed);
         return {
@@ -72,7 +77,7 @@ export const LeagueStatsView: React.FC = () => {
           tpa: s.tpa,
         };
       });
-  }, [leagueTeams]);
+  }, [leagueTeams, minGames]);
 
   const podium = useMemo(() => {
     const topBy = (key: 'ppg' | 'rpg' | 'apg' | 'pir') =>
@@ -182,7 +187,9 @@ export const LeagueStatsView: React.FC = () => {
       <PageHeader
         eyebrow="Analytics & Rendimento"
         title="Centro Statistiche di Lega"
-        subtitle={`Classifiche individuali, percentuali al tiro ed efficienza offensiva/difensiva dei club di ${leagueInfo.name}`}
+        subtitle={`Classifiche individuali, percentuali al tiro ed efficienza offensiva/difensiva dei club di ${leagueInfo.name}${
+          minGames > 1 ? ` • Classifiche individuali: almeno ${minGames} presenze` : ''
+        }`}
         right={
           <>
             <LeagueDropdown

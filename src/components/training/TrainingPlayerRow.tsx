@@ -47,7 +47,7 @@ export const TrainingPlayerRow: React.FC<TrainingPlayerRowProps> = ({
             {p.secondaryPosition ? ` / ${p.secondaryPosition}` : ''}
           </span>
           <span
-            className={`text-[10px] font-semibold ${
+            className={`text-[11px] font-semibold ${
               canAddRole ? 'text-sky-400' : 'text-slate-500'
             }`}
           >
@@ -60,7 +60,7 @@ export const TrainingPlayerRow: React.FC<TrainingPlayerRowProps> = ({
         <div className="inline-flex items-center gap-1.5">
           <span className="font-black text-orange-400">{p.overall}</span>
           {getEffectivePotential(p) > p.overall && (
-            <span className="font-mono text-[10px] font-bold text-sky-300">
+            <span className="font-mono text-[11px] font-bold text-sky-300">
               /{getEffectivePotential(p)}
             </span>
           )}
@@ -78,7 +78,7 @@ export const TrainingPlayerRow: React.FC<TrainingPlayerRowProps> = ({
                   ? `Nuovo Ruolo → ${prog.targetPosition}`
                   : prog.focus}
               </span>
-              <span className="text-[10px] font-bold text-amber-300 shrink-0">
+              <span className="text-[11px] font-bold text-amber-300 shrink-0">
                 {prog.intensity} • {prog.daysCompleted}/{prog.totalDays} gg
               </span>
             </div>

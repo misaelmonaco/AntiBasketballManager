@@ -297,7 +297,7 @@ export const FastSimModal: React.FC = () => {
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`px-1.5 py-0.5 rounded font-black text-[10px] ${
+                        className={`px-1.5 py-0.5 rounded font-black text-[11px] ${
                           m.userWon
                             ? 'bg-emerald-500/20 text-emerald-300'
                             : 'bg-red-500/20 text-red-300'

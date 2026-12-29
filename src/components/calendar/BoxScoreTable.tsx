@@ -84,7 +84,7 @@ export const BoxScoreTable: React.FC<BoxScoreTableProps> = ({
               <td className="py-2 px-3 text-left font-semibold">
                 <div className="flex items-center gap-1.5">
                   {p.isStarter && (
-                    <span className="text-[9px] font-extrabold px-1 py-0.5 rounded bg-orange-500/20 text-orange-300">
+                    <span className="text-[11px] font-extrabold px-1 py-0.5 rounded bg-orange-500/20 text-orange-300">
                       5
                     </span>
                   )}

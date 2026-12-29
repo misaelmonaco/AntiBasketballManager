@@ -20,9 +20,9 @@ export const ClubBadge: React.FC<ClubBadgeProps> = ({
 
   const config =
     size === 'xs'
-      ? { box: 'w-7 h-7', text: 'text-[8.5px] px-1 py-[1px]' }
+      ? { box: 'w-7 h-7', text: 'text-[11px] px-1 py-[1px]' }
       : size === 'sm'
-      ? { box: 'w-9 h-9', text: 'text-[10px] px-1.5 py-0.5' }
+      ? { box: 'w-9 h-9', text: 'text-[11px] px-1.5 py-0.5' }
       : size === 'lg'
       ? { box: 'w-14 h-14', text: 'text-xs px-2 py-0.5' }
       : size === 'xl'

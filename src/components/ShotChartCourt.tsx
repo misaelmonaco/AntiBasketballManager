@@ -273,7 +273,7 @@ export const ShotChartCourt: React.FC<ShotChartCourtProps> = ({
               </svg>
 
               {/* Legend */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-1.5 text-[10.5px] text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-1.5 text-[11px] text-slate-400">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />

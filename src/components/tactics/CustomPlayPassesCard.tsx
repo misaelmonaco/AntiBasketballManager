@@ -114,11 +114,11 @@ export const CustomPlayPassesCard: React.FC<CustomPlayPassesCardProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] font-bold uppercase text-yellow-300">
+                    <span className="text-[11px] font-bold uppercase text-yellow-300">
                       Passaggio #{idx + 1}
                     </span>
                     {isInActivePhase && (
-                      <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-[9px] font-extrabold text-sky-200">
+                      <span className="px-1.5 py-0.5 rounded bg-sky-500/20 text-[11px] font-extrabold text-sky-200">
                         Fase attiva
                       </span>
                     )}
@@ -197,7 +197,7 @@ export const CustomPlayPassesCard: React.FC<CustomPlayPassesCardProps> = ({
                 </div>
 
                 {activeStyle && (
-                  <div className="text-[10px] text-slate-400 leading-tight">
+                  <div className="text-[11px] text-slate-400 leading-tight">
                     {activeStyle.desc}
                   </div>
                 )}
@@ -209,14 +209,14 @@ export const CustomPlayPassesCard: React.FC<CustomPlayPassesCardProps> = ({
 
       {effectivePasses.length > 0 && (
         <div className="space-y-1 pt-1 border-t border-slate-800/80">
-          <div className="text-[10px] text-slate-300">
+          <div className="text-[11px] text-slate-300">
             Catena palla:{' '}
             <span className="font-bold text-yellow-300">
               {ballFlowRoles.join(' → ')}
             </span>
           </div>
           {endCarrier !== play.shooterRole && (
-            <div className="text-[10px] text-amber-300/90 leading-tight">
+            <div className="text-[11px] text-amber-300/90 leading-tight">
               Nota: l&apos;ultimo passaggio termina a <b>{endCarrier}</b>, ma il tiro finale è assegnato a <b>{play.shooterRole}</b>.
             </div>
           )}

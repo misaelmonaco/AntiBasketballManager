@@ -39,7 +39,7 @@ export const LeaderPodium: React.FC<LeaderPodiumProps> = ({ podium, openPlayerPr
               }}
             />
             <div className="min-w-0 relative z-10">
-              <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                 <Icon className={`w-3.5 h-3.5 ${card.accent}`} />
                 <span>{card.title}</span>
               </div>
@@ -62,7 +62,7 @@ export const LeaderPodium: React.FC<LeaderPodiumProps> = ({ podium, openPlayerPr
               <div className={`font-broadcast text-3xl font-black leading-none ${card.accent}`}>
                 {r[card.valKey].toFixed(1)}
               </div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 mt-0.5">
+              <div className="text-[11px] font-mono font-bold text-slate-500 mt-0.5">
                 {card.unit}
               </div>
             </div>

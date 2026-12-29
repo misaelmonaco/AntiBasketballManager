@@ -22,7 +22,7 @@ export const MatchClutchControlBar: React.FC<MatchClutchControlBarProps> = ({
   return (
     <div className="bg-gradient-to-r from-amber-950/55 via-[#090f1f]/95 to-rose-950/45 border-b border-amber-500/30 px-5 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-300">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/45 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
           <Flame className="w-3.5 h-3.5 text-amber-400" />
           Clutch Time
         </span>
@@ -32,7 +32,7 @@ export const MatchClutchControlBar: React.FC<MatchClutchControlBarProps> = ({
             : 'Prepara le istruzioni per gli ultimi 2 minuti del finale di gara.'}
         </span>
         <span
-          className={`hidden sm:inline-flex px-2 py-0.5 rounded font-mono text-[10.5px] font-bold border ${
+          className={`hidden sm:inline-flex px-2 py-0.5 rounded font-mono text-[11px] font-bold border ${
             scoreDiff > 0
               ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
               : scoreDiff < 0

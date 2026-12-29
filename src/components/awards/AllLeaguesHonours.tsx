@@ -78,7 +78,7 @@ export const AllLeaguesHonours: React.FC<AllLeaguesHonoursProps> = ({ groupedByS
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div>{renderPlayerName(rec.mvpName, rec.mvpPlayerId)}</div>
                       {rec.mvpStats && (
-                        <div className="text-[10px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-slate-400 tabular-nums">
                           {rec.mvpStats}
                         </div>
                       )}
@@ -86,7 +86,7 @@ export const AllLeaguesHonours: React.FC<AllLeaguesHonoursProps> = ({ groupedByS
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div>{renderPlayerName(rec.topScorerName, rec.topScorerPlayerId)}</div>
                       {rec.topScorerStats && (
-                        <div className="text-[10px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-slate-400 tabular-nums">
                           {rec.topScorerStats}
                         </div>
                       )}
@@ -94,7 +94,7 @@ export const AllLeaguesHonours: React.FC<AllLeaguesHonoursProps> = ({ groupedByS
                     <td className="py-2.5 px-3 whitespace-nowrap">
                       <div>{renderPlayerName(rec.bestYoungName, rec.bestYoungPlayerId)}</div>
                       {rec.bestYoungStats && (
-                        <div className="text-[10px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-slate-400 tabular-nums">
                           {rec.bestYoungStats}
                         </div>
                       )}
@@ -104,7 +104,7 @@ export const AllLeaguesHonours: React.FC<AllLeaguesHonoursProps> = ({ groupedByS
                         {renderPlayerName(rec.bestDefenderName, rec.bestDefenderPlayerId)}
                       </div>
                       {rec.bestDefenderStats && (
-                        <div className="text-[10px] text-slate-400 tabular-nums">
+                        <div className="text-[11px] text-slate-400 tabular-nums">
                           {rec.bestDefenderStats}
                         </div>
                       )}

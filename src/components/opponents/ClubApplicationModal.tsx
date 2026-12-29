@@ -93,7 +93,7 @@ export const ClubApplicationModal: React.FC<ClubApplicationModalProps> = ({
                 style={{ width: `${Math.max(2, jobEval.chancePct)}%` }}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-400 pt-0.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-0.5">
               <span>Obiettivo club: <strong className="text-slate-200">{jobEval.targetObjective}</strong></span>
               <span>
                 Fascia coach: <strong className="text-slate-200">≤{jobEval.coachMaxPrestige}</strong> vs Club{' '}

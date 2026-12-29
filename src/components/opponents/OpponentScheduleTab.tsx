@@ -65,7 +65,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                 className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold text-slate-400">
+                  <div className="text-[11px] font-bold text-slate-400">
                     Giornata {entry.game.round} · {formatItalianDate(entry.date)}
                   </div>
                   <div className="text-xs font-bold text-white mt-0.5">
@@ -90,7 +90,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                       <button
                         type="button"
                         onClick={() => onOpenBoxScore(entry.game.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer"
                       >
                         <FileText className="w-3 h-3" />
                         Tabellino
@@ -98,7 +98,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                     )}
                   </div>
                 ) : (
-                  <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300 shrink-0">
+                  <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-300 shrink-0">
                     In programma
                   </span>
                 )}
@@ -129,7 +129,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-black shrink-0 ${
                         entry.won
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                           : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
@@ -138,7 +138,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                       {entry.won ? 'V' : 'P'}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                         <span>G{entry.game.round}</span>
                         <span>•</span>
                         <span>{entry.isHome ? 'Casa' : 'Trasferta'}</span>
@@ -193,7 +193,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                       style={{ backgroundColor: entry.opponentColor }}
                     />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[10px] text-slate-400">
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
                         <span>Giornata {entry.game.round}</span>
                         <span>•</span>
                         <span>{formatItalianDate(entry.date)}</span>
@@ -203,7 +203,7 @@ export const OpponentScheduleTab: React.FC<OpponentScheduleTabProps> = ({
                   </div>
 
                   <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                    className={`px-2 py-0.5 rounded-md text-[11px] font-bold shrink-0 ${
                       entry.isHome
                         ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
                         : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'

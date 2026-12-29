@@ -29,13 +29,13 @@ export const TimeoutLineupHeader: React.FC<TimeoutLineupHeaderProps> = ({
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
             Lavagnetta Quintetto &amp; Cambi
           </h3>
-          <p className="text-[10px] text-slate-400">
+          <p className="text-[11px] text-slate-400">
             Clicca due giocatori (campo ↔ panchina) o trascina dalla panchina
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 text-[10px] font-bold">
+      <div className="flex items-center gap-1.5 text-[11px] font-bold">
         <span
           className={`px-2 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 tabular-nums ${getStaminaTextClass(
             avgStamina

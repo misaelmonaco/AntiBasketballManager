@@ -39,7 +39,7 @@ export const TimeoutHeader: React.FC<TimeoutHeaderProps> = ({
               {userTeam.score} – {opponentTeam.score}{' '}
               <span className="text-sky-300">{opponentTeam.shortName}</span>
             </span>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
               +11% Stamina
             </span>
           </div>

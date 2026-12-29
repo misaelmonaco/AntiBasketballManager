@@ -43,7 +43,7 @@ export const OpponentCoachCard: React.FC<OpponentCoachCardProps> = ({
             <span className="truncate">
               Coach {coach.firstName} {coach.lastName}
             </span>
-            <span className="px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/35 font-mono text-[10px] text-orange-300">
+            <span className="px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/35 font-mono text-[11px] text-orange-300">
               VAL {coach.rating}
             </span>
           </div>
@@ -65,13 +65,13 @@ export const OpponentCoachCard: React.FC<OpponentCoachCardProps> = ({
               alt={`Coach ${coach.firstName} ${coach.lastName}`}
               className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-white/15 shadow-xl bg-slate-900"
             />
-            <span className="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-mono text-[10px] font-black shadow">
+            <span className="absolute -bottom-1.5 -right-1.5 px-2 py-0.5 rounded-lg bg-orange-500 text-slate-950 font-mono text-[11px] font-black shadow">
               OVR {coach.rating}
             </span>
           </div>
 
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-orange-400 flex items-center gap-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-widest text-orange-400 flex items-center gap-1">
               <Award className="w-3.5 h-3.5" />
               Head Coach Avversario
             </div>
@@ -94,7 +94,7 @@ export const OpponentCoachCard: React.FC<OpponentCoachCardProps> = ({
         {/* 3 Tactical Pillars */}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="fm-subcard rounded-xl px-3 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Attacco
             </div>
             <div className="font-mono text-sm font-black text-orange-300">
@@ -102,7 +102,7 @@ export const OpponentCoachCard: React.FC<OpponentCoachCardProps> = ({
             </div>
           </div>
           <div className="fm-subcard rounded-xl px-3 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Difesa
             </div>
             <div className="font-mono text-sm font-black text-emerald-300">
@@ -110,7 +110,7 @@ export const OpponentCoachCard: React.FC<OpponentCoachCardProps> = ({
             </div>
           </div>
           <div className="fm-subcard rounded-xl px-3 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Clutch
             </div>
             <div className="font-mono text-sm font-black text-amber-300">

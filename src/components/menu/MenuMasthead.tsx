@@ -6,7 +6,7 @@ export const MenuMasthead: React.FC = () => {
   return (
     <div className="text-right max-w-full">
       <div className="inline-block max-w-full text-right">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-extrabold uppercase tracking-[0.2em] text-orange-200 mb-1.5">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-extrabold uppercase tracking-[0.2em] text-orange-200 mb-1.5">
           <Sparkles className="w-3 h-3 text-orange-400" />
           Edizione Italiana
         </div>

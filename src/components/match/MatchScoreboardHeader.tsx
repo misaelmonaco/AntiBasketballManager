@@ -55,12 +55,12 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
                 {home.name}
               </span>
               {home.teamFoulsThisQuarter >= 4 && (
-                <span className="px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/50 text-red-200 text-[9.5px] font-mono font-extrabold uppercase tracking-wider">
+                <span className="px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/50 text-red-200 text-[11px] font-mono font-extrabold uppercase tracking-wider">
                   BONUS
                 </span>
               )}
               {home.momentum >= 5 && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[9.5px] font-extrabold uppercase">
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[11px] font-extrabold uppercase">
                   <Flame className="w-2.5 h-2.5" />
                   Inerzia
                 </span>
@@ -68,9 +68,9 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
             </div>
 
             {/* Fouls & Timeouts LEDs */}
-            <div className="flex items-center gap-3 mt-1.5 text-[10.5px] text-slate-400">
+            <div className="flex items-center gap-3 mt-1.5 text-[11px] text-slate-400">
               <div className="flex items-center gap-1" title="Falli di squadra nel quarto">
-                <span className="uppercase font-bold text-[9.5px] text-slate-500 mr-0.5">
+                <span className="uppercase font-bold text-[11px] text-slate-500 mr-0.5">
                   Falli
                 </span>
                 {[1, 2, 3, 4, 5].map((f) => (
@@ -88,7 +88,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
               </div>
               <span className="text-slate-700">|</span>
               <div className="flex items-center gap-1" title="Timeout rimanenti">
-                <span className="uppercase font-bold text-[9.5px] text-slate-500 mr-0.5">TO</span>
+                <span className="uppercase font-bold text-[11px] text-slate-500 mr-0.5">TO</span>
                 {[1, 2, 3, 4, 5].map((to) => (
                   <span
                     key={to}
@@ -101,7 +101,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
               {homeCoachLabel && (
                 <>
                   <span className="text-slate-700 hidden sm:inline">|</span>
-                  <span className="hidden sm:inline text-[10px] font-semibold text-slate-300 truncate max-w-[165px]">
+                  <span className="hidden sm:inline text-[11px] font-semibold text-slate-300 truncate max-w-[165px]">
                     {homeCoachLabel}
                   </span>
                 </>
@@ -121,7 +121,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
           </span>
 
           <div className="text-center px-4 border-x border-white/10 min-w-[110px]">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
               {!finished && <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />}
               <span>{finished ? 'FINALE' : quarterLabel}</span>
             </div>
@@ -129,7 +129,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
               {clockFormatted}
             </div>
             {home.quarterScores.length > 0 && (
-              <div className="font-mono text-[9.5px] text-slate-500 mt-0.5">
+              <div className="font-mono text-[11px] text-slate-500 mt-0.5">
                 {home.quarterScores.map((hs, idx) => `${hs}-${away.quarterScores[idx] ?? 0}`).join(' / ')}
               </div>
             )}
@@ -149,13 +149,13 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-end gap-2">
               {away.momentum >= 5 && (
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[9.5px] font-extrabold uppercase">
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 text-[11px] font-extrabold uppercase">
                   <Flame className="w-2.5 h-2.5" />
                   Inerzia
                 </span>
               )}
               {away.teamFoulsThisQuarter >= 4 && (
-                <span className="px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/50 text-red-200 text-[9.5px] font-mono font-extrabold uppercase tracking-wider">
+                <span className="px-1.5 py-0.5 rounded bg-red-500/25 border border-red-500/50 text-red-200 text-[11px] font-mono font-extrabold uppercase tracking-wider">
                   BONUS
                 </span>
               )}
@@ -165,10 +165,10 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
             </div>
 
             {/* Away Fouls & Timeouts LEDs */}
-            <div className="flex items-center justify-end gap-3 mt-1.5 text-[10.5px] text-slate-400">
+            <div className="flex items-center justify-end gap-3 mt-1.5 text-[11px] text-slate-400">
               {awayCoachLabel && (
                 <>
-                  <span className="hidden sm:inline text-[10px] font-semibold text-slate-300 truncate max-w-[165px]">
+                  <span className="hidden sm:inline text-[11px] font-semibold text-slate-300 truncate max-w-[165px]">
                     {awayCoachLabel}
                   </span>
                   <span className="text-slate-700 hidden sm:inline">|</span>
@@ -183,7 +183,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
                     }`}
                   />
                 ))}
-                <span className="uppercase font-bold text-[9.5px] text-slate-500 ml-0.5">TO</span>
+                <span className="uppercase font-bold text-[11px] text-slate-500 ml-0.5">TO</span>
               </div>
               <span className="text-slate-700">|</span>
               <div className="flex items-center gap-1" title="Falli di squadra nel quarto">
@@ -199,7 +199,7 @@ export const MatchScoreboardHeader: React.FC<MatchScoreboardHeaderProps> = ({
                     }`}
                   />
                 ))}
-                <span className="uppercase font-bold text-[9.5px] text-slate-500 ml-0.5">
+                <span className="uppercase font-bold text-[11px] text-slate-500 ml-0.5">
                   Falli
                 </span>
               </div>

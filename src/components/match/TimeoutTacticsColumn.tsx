@@ -105,7 +105,7 @@ function TacticOptionSelector<T extends string>({
         })}
       </div>
       {activeDesc && (
-        <p className="text-[10px] leading-snug text-slate-400 px-0.5">{activeDesc}</p>
+        <p className="text-[11px] leading-snug text-slate-400 px-0.5">{activeDesc}</p>
       )}
     </div>
   );
@@ -148,7 +148,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
                 <Flame className="w-4 h-4" />
                 Ritmo di Gioco
               </div>
-              <span className="text-[10px] font-bold text-orange-300/90 bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded-md">
+              <span className="text-[11px] font-bold text-orange-300/90 bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded-md">
                 {pace}
               </span>
             </div>
@@ -168,7 +168,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
                 <Target className="w-4 h-4" />
                 Modalità Offensiva
               </div>
-              <span className="text-[10px] font-bold text-orange-300/90 bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded-md">
+              <span className="text-[11px] font-bold text-orange-300/90 bg-orange-500/10 border border-orange-500/30 px-2 py-0.5 rounded-md">
                 {offensiveFocus}
               </span>
             </div>
@@ -184,7 +184,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
 
         {/* Card Secondaria: Gestione Possesso & Transizione */}
         <div className="fm-subcard rounded-2xl p-3.5 space-y-2.5">
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             Gestione Possesso &amp; Transizione
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -230,7 +230,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeNextAtoPlayId(null)}
-                  className="text-[10px] text-slate-400 hover:text-white underline cursor-pointer"
+                  className="text-[11px] text-slate-400 hover:text-white underline cursor-pointer"
                 >
                   Reset
                 </button>
@@ -264,7 +264,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
             <Shield className="w-4 h-4" />
             Sistema Difensivo
           </div>
-          <span className="text-[10px] font-bold text-sky-300 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-md">
+          <span className="text-[11px] font-bold text-sky-300 bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 rounded-md">
             {defense}
           </span>
         </div>
@@ -279,7 +279,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
 
       {/* Card Secondaria: Copertura P&R & Intensità */}
       <div className="fm-subcard rounded-2xl p-3.5 space-y-2.5">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
           Regole su Pick &amp; Roll e Aggressività
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -319,7 +319,7 @@ export const TimeoutTacticsColumn: React.FC<TimeoutTacticsColumnProps> = ({
           <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
             Istruzione Collettiva sull&apos;Avversario
           </div>
-          <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
+          <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
             {opponentFocus}
           </span>
         </div>

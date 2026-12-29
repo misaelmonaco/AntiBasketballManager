@@ -77,7 +77,7 @@ export const CustomPlayTimelineBar: React.FC<CustomPlayTimelineBarProps> = ({
             >
               <div className="min-w-0 flex-1">
                 <div className="text-xs font-extrabold truncate">{title}</div>
-                <div className="text-[10px] text-slate-400 mt-0.5 truncate">{sub}</div>
+                <div className="text-[11px] text-slate-400 mt-0.5 truncate">{sub}</div>
               </div>
               {idx >= 1 && steps.length > MIN_PLAY_STEPS && (
                 <button

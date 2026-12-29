@@ -75,7 +75,7 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
 
         {(goToPlayer || secondaryPlayer) && (
           <div className="pt-2 border-t border-slate-800/80 space-y-1.5 text-[11px]">
-            <div className="text-[10px] font-bold uppercase text-emerald-400">
+            <div className="text-[11px] font-bold uppercase text-emerald-400">
               Terminali Offensivi
             </div>
             {goToPlayer && (
@@ -107,7 +107,7 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
         )}
 
         <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-          <div className="text-[10px] font-bold uppercase text-sky-400">
+          <div className="text-[11px] font-bold uppercase text-sky-400">
             Schemi Ricorrenti nel Playbook
           </div>
           {playbookLabels.length === 0 ? (
@@ -117,7 +117,7 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
               {playbookLabels.map((label) => (
                 <span
                   key={label}
-                  className="px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[10px] font-semibold text-sky-200"
+                  className="px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-[11px] font-semibold text-sky-200"
                 >
                   {label}
                 </span>
@@ -127,13 +127,13 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
 
           {customPlays.length > 0 && (
             <div className="space-y-1 pt-1">
-              <div className="text-[10px] font-bold uppercase text-amber-300">
+              <div className="text-[11px] font-bold uppercase text-amber-300">
                 Schemi Disegnati Attivi
               </div>
               {customPlays.map((cp) => (
                 <div
                   key={cp.id}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200 flex items-center justify-between"
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between"
                 >
                   <span className="font-bold truncate">{cp.name}</span>
                   <span className="shrink-0 ml-2 text-amber-300/80">
@@ -162,11 +162,11 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
                 className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                     {title}
                   </span>
                   {member && (
-                    <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[10px] font-black">
+                    <span className="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-500/40 text-sky-300 text-[11px] font-black">
                       Valutazione {member.rating}
                     </span>
                   )}
@@ -177,7 +177,7 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
                       {member.firstName} {member.lastName}
                     </div>
                     <div className="text-[11px] text-slate-300">{member.specialty}</div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[11px] text-slate-400">
                       Compenso annuo: <b className="text-slate-200">{formatEuro(member.salary)}</b>
                     </div>
                   </>
@@ -190,7 +190,7 @@ export const OpponentClubDetailsTab: React.FC<OpponentClubDetailsTabProps> = ({
         </div>
 
         <div className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1 text-[11px]">
-          <div className="text-[10px] font-bold uppercase text-amber-400">
+          <div className="text-[11px] font-bold uppercase text-amber-400">
             Programma Settimanale Allenamento
           </div>
           <div className="flex items-center justify-between">

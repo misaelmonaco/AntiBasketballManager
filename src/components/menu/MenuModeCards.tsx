@@ -12,7 +12,7 @@ interface MenuModeCardsProps {
 export const MenuModeCards: React.FC<MenuModeCardsProps> = ({ setMode, startObserverCareer, saveSlots }) => {
   return (
     <div className="space-y-2 pt-0.5">
-      <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
+      <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
         Modalità di Gioco
       </div>
 

@@ -236,7 +236,7 @@ export const MainMenu: React.FC = () => {
               <div className="text-slate-300">
                 <strong className="text-orange-300">Quote FIP:</strong> 6+6 / 4+4+4 LBA • 8+2 A2 • 9+1 Serie B
               </div>
-              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/30 text-orange-300 font-mono font-extrabold text-[10px] shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/30 text-orange-300 font-mono font-extrabold text-[11px] shrink-0">
                 STAGIONE 26/27
               </span>
             </div>

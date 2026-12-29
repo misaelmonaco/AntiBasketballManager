@@ -75,7 +75,7 @@ export const CoachPlaybookTab: React.FC<CoachPlaybookTabProps> = ({
                     ★ {cp.name}
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                       cp.active
                         ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/35'
                         : 'bg-slate-800 text-slate-400'
@@ -94,15 +94,15 @@ export const CoachPlaybookTab: React.FC<CoachPlaybookTabProps> = ({
                 </div>
                 <div className="pt-2 border-t border-white/[0.06] grid grid-cols-3 gap-2 text-center text-[11px]">
                   <div>
-                    <div className="text-slate-500 text-[10px]">Possessi</div>
+                    <div className="text-slate-500 text-[11px]">Possessi</div>
                     <div className="font-mono font-bold text-white">{poss}</div>
                   </div>
                   <div>
-                    <div className="text-slate-500 text-[10px]">% Punti</div>
+                    <div className="text-slate-500 text-[11px]">% Punti</div>
                     <div className="font-mono font-bold text-emerald-400">{scorePct}</div>
                   </div>
                   <div>
-                    <div className="text-slate-500 text-[10px]">PPP</div>
+                    <div className="text-slate-500 text-[11px]">PPP</div>
                     <div className="font-mono font-bold text-orange-400">{ppp}</div>
                   </div>
                 </div>

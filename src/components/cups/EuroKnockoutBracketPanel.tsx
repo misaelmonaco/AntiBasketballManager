@@ -83,7 +83,7 @@ export const EuroKnockoutBracketPanel: React.FC<
                         : ''
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
                       <span>
                         {m.label}
                         {m.date ? ` • ${formatItalianDate(m.date)}` : ''}

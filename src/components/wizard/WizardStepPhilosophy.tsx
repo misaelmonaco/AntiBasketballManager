@@ -181,7 +181,7 @@ export const WizardStepPhilosophy: React.FC<WizardStepPhilosophyProps> = ({
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className="text-[10px] text-slate-400 leading-snug">{m.desc}</p>
+              <p className="text-[11px] text-slate-400 leading-snug">{m.desc}</p>
             </div>
           );
         })}

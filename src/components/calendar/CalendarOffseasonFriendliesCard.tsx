@@ -27,7 +27,7 @@ export const CalendarOffseasonFriendliesCard: React.FC<
   <div className="fm-card rounded-2xl p-4 space-y-3 border border-emerald-500/25">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
           Pre-Stagione
         </div>
         <h3 className="text-sm font-bold text-white">
@@ -60,7 +60,7 @@ export const CalendarOffseasonFriendliesCard: React.FC<
               className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 flex items-center justify-between gap-2"
             >
               <div className="min-w-0">
-                <div className="text-[10px] font-bold text-slate-400">
+                <div className="text-[11px] font-bold text-slate-400">
                   {formatItalianDate(f.date)} • {isUserHome ? 'Casa' : 'Trasferta'}
                 </div>
                 <div className="text-xs font-bold text-white truncate">

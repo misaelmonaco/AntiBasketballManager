@@ -33,7 +33,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Nome
           </label>
           <input
@@ -44,7 +44,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Cognome
           </label>
           <input
@@ -55,7 +55,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Numero Maglia
           </label>
           <input
@@ -73,7 +73,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Età (anni)
           </label>
           <input
@@ -95,7 +95,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Ruolo Primario
           </label>
           <select
@@ -114,7 +114,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Ruolo Secondario
           </label>
           <select
@@ -139,7 +139,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Nazionalità
           </label>
           <select
@@ -163,7 +163,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Formazione
           </label>
           <button
@@ -182,7 +182,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Altezza (cm)
           </label>
           <input
@@ -204,7 +204,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Peso (kg)
           </label>
           <input
@@ -226,7 +226,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Personalità
           </label>
           <select
@@ -251,7 +251,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Overall Target
           </label>
           <input
@@ -272,7 +272,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Stipendio (€/anno)
           </label>
           <input
@@ -292,7 +292,7 @@ export const PlayerIdentityFields: React.FC<PlayerIdentityFieldsProps> = ({ draf
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 uppercase mb-1">
+          <label className="block text-[11px] font-bold text-slate-400 uppercase mb-1">
             Durata Contratto
           </label>
           <select

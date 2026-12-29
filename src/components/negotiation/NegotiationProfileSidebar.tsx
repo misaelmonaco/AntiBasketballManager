@@ -67,7 +67,7 @@ export const NegotiationProfileSidebar: React.FC<
       <div className="fm-subcard rounded-xl p-2.5 space-y-2">
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-0.5 min-w-0">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Award className="w-3 h-3 text-amber-400 shrink-0" />
               Personalità
             </div>
@@ -79,7 +79,7 @@ export const NegotiationProfileSidebar: React.FC<
             </span>
           </div>
           <div className="space-y-0.5 min-w-0">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
               <Compass className="w-3 h-3 text-sky-400 shrink-0" />
               Ambizione
             </div>
@@ -93,7 +93,7 @@ export const NegotiationProfileSidebar: React.FC<
         </div>
 
         <div className="pt-1.5 border-t border-slate-800/70 space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             <span className="flex items-center gap-1">
               <TrendingUp className="w-3 h-3 text-emerald-400" />
               Appeal Progetto:{' '}
@@ -117,7 +117,7 @@ export const NegotiationProfileSidebar: React.FC<
           </div>
           <p
             title={projectAppeal.summary}
-            className="text-[10.5px] text-slate-400 line-clamp-1"
+            className="text-[11px] text-slate-400 line-clamp-1"
           >
             {projectAppeal.summary}
           </p>
@@ -132,7 +132,7 @@ export const NegotiationProfileSidebar: React.FC<
               <Sparkles className="w-3.5 h-3.5 text-orange-400" />
               Interesse
               <span
-                className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                className={`px-1.5 py-0.5 rounded-full text-[11px] font-bold border ${
                   !liveInterest.meetsMinimum
                     ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
                     : liveInterest.score >= 80
@@ -183,7 +183,7 @@ export const NegotiationProfileSidebar: React.FC<
                 />
               )}
             </div>
-            <div className="flex items-center justify-between text-[10px] text-slate-400">
+            <div className="flex items-center justify-between text-[11px] text-slate-400">
               <span>Min: {liveInterest.minRequiredScore}%</span>
               {existingPendingOffer?.rivalOffers[0] ? (
                 <span
@@ -211,7 +211,7 @@ export const NegotiationProfileSidebar: React.FC<
             {liveInterest.factors.map((f) => (
               <span
                 key={f.label}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${
+                className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border ${
                   f.delta > 0
                     ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                     : f.delta < 0
@@ -227,13 +227,13 @@ export const NegotiationProfileSidebar: React.FC<
           {existingPendingOffer &&
             existingPendingOffer.rivalOffers.length > 0 && (
               <div className="pt-1.5 border-t border-slate-800 space-y-1">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Offerte Concorrenti
                 </div>
                 {existingPendingOffer.rivalOffers.map((r) => (
                   <div
                     key={r.teamId}
-                    className="flex items-center justify-between text-[10.5px] bg-slate-900/75 rounded-lg px-2 py-1"
+                    className="flex items-center justify-between text-[11px] bg-slate-900/75 rounded-lg px-2 py-1"
                   >
                     <span className="text-slate-200 font-semibold truncate pr-2">
                       {r.teamShort}{' '}
@@ -302,7 +302,7 @@ export const NegotiationProfileSidebar: React.FC<
 
           {counterOffer && !walkedAway && !agentMsg.ok && (
             <div className="pt-1.5 border-t border-amber-500/25 flex flex-wrap items-center justify-between gap-2">
-              <div className="text-[10.5px] text-amber-200">
+              <div className="text-[11px] text-amber-200">
                 <Sparkles className="w-3 h-3 inline mr-1 text-amber-400" />
                 Richiesta:{' '}
                 <b className="font-mono">
@@ -317,7 +317,7 @@ export const NegotiationProfileSidebar: React.FC<
               <button
                 type="button"
                 onClick={onAcceptCounter}
-                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[10.5px] cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-[11px] cursor-pointer"
               >
                 Accetta Controproposta
               </button>

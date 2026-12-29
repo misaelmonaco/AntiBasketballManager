@@ -87,7 +87,7 @@ export const OffseasonRosterModal: React.FC = () => {
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-800/90 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
               {isOffseason
                 ? `Offseason & Mercato Estivo • Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)}`
                 : 'Adeguamento Obbligatorio al Regolamento'}
@@ -130,14 +130,14 @@ export const OffseasonRosterModal: React.FC = () => {
           {/* League rules + compliance summary */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div className="fm-subcard rounded-xl p-3">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Regolamento Lega</div>
+              <div className="text-[11px] font-bold uppercase text-slate-400">Regolamento Lega</div>
               <div className="text-sm font-black text-orange-400 mt-0.5">{limits.ruleLabel}</div>
               <div className="text-[11px] text-slate-400 mt-0.5">
                 Max {limits.maxForeign} stranier{limits.maxForeign === 1 ? 'o' : 'i'} • Min {limits.minIta} ITA
               </div>
             </div>
             <div className="fm-subcard rounded-xl p-3">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Convocati A Referto</div>
+              <div className="text-[11px] font-bold uppercase text-slate-400">Convocati A Referto</div>
               <div className="text-sm font-black text-white mt-0.5 tabular-nums">
                 {validation.activeCount} / {limits.maxActive} (min {limits.minActive})
               </div>
@@ -149,7 +149,7 @@ export const OffseasonRosterModal: React.FC = () => {
               </div>
             </div>
             <div className="fm-subcard rounded-xl p-3">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Spazio Salariale</div>
+              <div className="text-[11px] font-bold uppercase text-slate-400">Spazio Salariale</div>
               <div className={`text-sm font-black mt-0.5 tabular-nums ${freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                 {formatEuro(freeCap)}
               </div>
@@ -158,7 +158,7 @@ export const OffseasonRosterModal: React.FC = () => {
               </div>
             </div>
             <div className="fm-subcard rounded-xl p-3 flex flex-col justify-between">
-              <div className="text-[10px] font-bold uppercase text-slate-400">Stato Idoneità</div>
+              <div className="text-[11px] font-bold uppercase text-slate-400">Stato Idoneità</div>
               {validation.valid ? (
                 <div className="flex items-center gap-1.5 text-emerald-400 font-black text-sm mt-0.5">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -219,7 +219,7 @@ export const OffseasonRosterModal: React.FC = () => {
                         <td className="py-2 px-4 font-bold text-slate-100">
                           {p.firstName} {p.lastName}
                           {p.injuryWeeks > 0 && (
-                            <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-300">
+                            <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded bg-red-500/20 text-red-300">
                               INF {p.injuryWeeks}s
                             </span>
                           )}
@@ -246,7 +246,7 @@ export const OffseasonRosterModal: React.FC = () => {
                         </td>
                         <td className="py-2 px-3">
                           <span
-                            className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            className={`px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
                               p.rosterSlot === 'starter'
                                 ? 'bg-orange-500/20 text-orange-300'
                                 : p.rosterSlot === 'bench'

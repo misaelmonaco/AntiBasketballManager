@@ -124,7 +124,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
               <ArrowLeftRight className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-400">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-sky-400">
                 Analisi Comparativa Scouting
               </div>
               <h2 className="font-display text-lg font-bold text-white">
@@ -169,7 +169,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
                   </div>
                 </div>
                 <div className="px-3 py-1.5 rounded-xl bg-orange-500/20 border border-orange-500/40 text-center shrink-0">
-                  <div className="text-[9px] font-extrabold uppercase text-orange-300">OVR</div>
+                  <div className="text-[11px] font-extrabold uppercase text-orange-300">OVR</div>
                   <div className="font-mono text-base font-black text-white">
                     {targetOvrLabel}
                   </div>
@@ -177,20 +177,20 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-center">
                 <div>
-                  <div className="text-slate-500 text-[10px]">Ruolo</div>
+                  <div className="text-slate-500 text-[11px]">Ruolo</div>
                   <div className="font-bold text-orange-300">
                     {targetPlayer.primaryPosition}
                     {targetPlayer.secondaryPosition ? `/${targetPlayer.secondaryPosition}` : ''}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-[10px]">Età / Taglia</div>
+                  <div className="text-slate-500 text-[11px]">Età / Taglia</div>
                   <div className="font-mono font-bold text-white">
                     {targetPlayer.age}a • {targetPlayer.heightCm}cm
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-[10px]">Ingaggio</div>
+                  <div className="text-slate-500 text-[11px]">Ingaggio</div>
                   <div className="font-mono font-bold text-emerald-300">
                     {formatEuro(targetPlayer.salary)}
                   </div>
@@ -202,7 +202,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
             <div className="fm-card rounded-2xl p-4 border-sky-500/30 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex-1 min-w-0 space-y-1">
-                  <label className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 block">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 block">
                     Giocatore della tua rosa ({userTeam.shortName})
                   </label>
                   <select
@@ -220,7 +220,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
                   </select>
                 </div>
                 <div className="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-center shrink-0">
-                  <div className="text-[9px] font-extrabold uppercase text-sky-300">OVR</div>
+                  <div className="text-[11px] font-extrabold uppercase text-sky-300">OVR</div>
                   <div className="font-mono text-base font-black text-white">
                     {comparePlayer.overall}
                   </div>
@@ -229,20 +229,20 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
 
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/[0.06] text-[11px] text-center">
                 <div>
-                  <div className="text-slate-500 text-[10px]">Ruolo</div>
+                  <div className="text-slate-500 text-[11px]">Ruolo</div>
                   <div className="font-bold text-sky-300">
                     {comparePlayer.primaryPosition}
                     {comparePlayer.secondaryPosition ? `/${comparePlayer.secondaryPosition}` : ''}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-[10px]">Età / Taglia</div>
+                  <div className="text-slate-500 text-[11px]">Età / Taglia</div>
                   <div className="font-mono font-bold text-white">
                     {comparePlayer.age}a • {comparePlayer.heightCm}cm
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-[10px]">Ingaggio</div>
+                  <div className="text-slate-500 text-[11px]">Ingaggio</div>
                   <div className="font-mono font-bold text-emerald-300">
                     {formatEuro(comparePlayer.salary)}
                   </div>
@@ -272,7 +272,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
                 const diff = row.a - row.b;
                 return (
                   <div key={row.label} className="fm-subcard rounded-xl p-2.5 space-y-1">
-                    <div className="text-[10px] font-bold text-slate-400 text-center">
+                    <div className="text-[11px] font-bold text-slate-400 text-center">
                       {row.label}
                     </div>
                     <div className="flex items-center justify-between font-mono font-black tabular-nums">
@@ -287,7 +287,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
                       >
                         {row.fmt(row.a)}
                       </span>
-                      <span className="text-[10px] text-slate-500">vs</span>
+                      <span className="text-[11px] text-slate-500">vs</span>
                       <span
                         className={
                           diff < -0.1
@@ -338,7 +338,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({
                             {label}
                             {targetIsScouted && diff !== 0 && (
                               <span
-                                className={`ml-1.5 font-mono text-[10px] font-extrabold ${
+                                className={`ml-1.5 font-mono text-[11px] font-extrabold ${
                                   diff > 0 ? 'text-emerald-400' : 'text-rose-400'
                                 }`}
                               >

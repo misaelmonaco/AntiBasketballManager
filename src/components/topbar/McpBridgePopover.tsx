@@ -57,7 +57,7 @@ export const McpBridgePopover: React.FC<McpBridgePopoverProps> = ({
               MCP Live Bridge
             </div>
             <span
-              className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+              className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${
                 mcpSnap.status === 'connected'
                   ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                   : mcpSnap.status === 'waiting'
@@ -98,7 +98,7 @@ export const McpBridgePopover: React.FC<McpBridgePopoverProps> = ({
           )}
 
           <div className="space-y-1.5 pt-1 border-t border-white/10">
-            <div className="flex items-center justify-between text-[10.5px] font-bold text-slate-400">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
               <span>Config Antigravity / Claude Desktop</span>
               <button
                 type="button"
@@ -122,7 +122,7 @@ export const McpBridgePopover: React.FC<McpBridgePopoverProps> = ({
                   setToast('Configurazione MCP copiata negli appunti!');
                   setTimeout(() => setMcpCopied(false), 2000);
                 }}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-orange-300 text-[10px] font-bold cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-orange-300 text-[11px] font-bold cursor-pointer"
               >
                 {mcpCopied ? (
                   <>
@@ -137,7 +137,7 @@ export const McpBridgePopover: React.FC<McpBridgePopoverProps> = ({
                 )}
               </button>
             </div>
-            <pre className="text-[10px] leading-snug font-mono text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-2 overflow-x-auto">
+            <pre className="text-[11px] leading-snug font-mono text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-2 overflow-x-auto">
     {`{
     "mcpServers": {
     "basket-manager-italia": {

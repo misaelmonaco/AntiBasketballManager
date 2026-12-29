@@ -66,12 +66,12 @@ export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({
                   {team.name}
                 </h2>
                 {isNextOpponent && (
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-[10px] font-black uppercase tracking-wider text-amber-300">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-[11px] font-black uppercase tracking-wider text-amber-300">
                     Prossimo Avversario
                   </span>
                 )}
                 {euroCupLabel && (
-                  <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/40 text-[10px] font-bold text-indigo-200">
+                  <span className="px-2 py-0.5 rounded-md bg-indigo-500/20 border border-indigo-400/40 text-[11px] font-bold text-indigo-200">
                     {euroCupLabel}
                   </span>
                 )}
@@ -148,7 +148,7 @@ export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({
               {metrics.last5.map((res, i) => (
                 <span
                   key={i}
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-black ${
+                  className={`px-1.5 py-0.5 rounded text-[11px] font-black ${
                     res === 'W'
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : 'bg-rose-500/20 text-rose-300'

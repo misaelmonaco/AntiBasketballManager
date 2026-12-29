@@ -71,7 +71,7 @@ export const TacticsView: React.FC = () => {
                 ? `Vice Allenatore: ${assistant.firstName} ${assistant.lastName} (VAL ${assistant.rating})`
                 : 'Vice Allenatore'}
               {delegated && (
-                <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold uppercase">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold uppercase">
                   Delega Attiva
                 </span>
               )}
@@ -139,7 +139,7 @@ export const TacticsView: React.FC = () => {
           <span>Piano sull&apos;Avversario</span>
           {nextOpponent && (
             <span
-              className={`px-1.5 py-0.5 rounded text-[10px] font-black ${
+              className={`px-1.5 py-0.5 rounded text-[11px] font-black ${
                 activeSubTab === 'opponent'
                   ? 'bg-slate-950/20 text-slate-950'
                   : 'bg-emerald-500/15 text-emerald-300'
@@ -162,7 +162,7 @@ export const TacticsView: React.FC = () => {
           <PenTool className="w-4 h-4" />
           <span>Editor Schemi</span>
           <span
-            className={`px-1.5 py-0.5 rounded text-[10px] font-black ${
+            className={`px-1.5 py-0.5 rounded text-[11px] font-black ${
               activeSubTab === 'designer'
                 ? 'bg-slate-950/20 text-slate-950'
                 : 'bg-amber-500/15 text-amber-300'

@@ -150,7 +150,7 @@ export const OpponentStatsTab: React.FC<OpponentStatsTabProps> = ({
               key={c.label}
               className="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800"
             >
-              <div className="text-[10px] text-slate-400 font-semibold">{c.label}</div>
+              <div className="text-[11px] text-slate-400 font-semibold">{c.label}</div>
               <div className={`text-base font-black mt-0.5 tabular-nums ${c.accent}`}>
                 {c.value}
               </div>
@@ -172,18 +172,18 @@ export const OpponentStatsTab: React.FC<OpponentStatsTabProps> = ({
             <thead className="fm-table-head">
               <tr>
                 <SortableTh label="Giocatore" sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} className="py-2.5 px-3" />
-                <SortableTh label="Ruolo" sortKey="pos" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="GP" sortKey="gp" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="MIN" sortKey="mpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="PTS" sortKey="ppg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="REB" sortKey="rpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="AST" sortKey="apg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="STL" sortKey="spg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="BLK" sortKey="bpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="TO" sortKey="tpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="FG%" sortKey="fgPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="3P%" sortKey="tpPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
-                <SortableTh label="FT%" sortKey="ftPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1.5" />
+                <SortableTh label="Ruolo" sortKey="pos" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="GP" sortKey="gp" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="MIN" sortKey="mpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="PTS" sortKey="ppg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="REB" sortKey="rpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="AST" sortKey="apg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="STL" sortKey="spg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="BLK" sortKey="bpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="TO" sortKey="tpg" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="FG%" sortKey="fgPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="3P%" sortKey="tpPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
+                <SortableTh label="FT%" sortKey="ftPct" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-1" />
                 <SortableTh label="PIR" sortKey="pir" activeKey={sortKey} sortDir={sortDir} onSort={handleSort} align="center" className="py-2.5 px-2.5" />
               </tr>
             </thead>
@@ -202,26 +202,26 @@ export const OpponentStatsTab: React.FC<OpponentStatsTabProps> = ({
                       </button>
                     </div>
                   </td>
-                  <td className="py-2 px-1.5 text-center font-bold text-slate-400">
+                  <td className="py-2 px-1 text-center font-bold text-slate-400">
                     {r.player.primaryPosition}
                   </td>
-                  <td className="py-2 px-1.5 text-center text-slate-300">{r.gp}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-300">{r.mpg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center font-extrabold text-white">
+                  <td className="py-2 px-1 text-center text-slate-300">{r.gp}</td>
+                  <td className="py-2 px-1 text-center text-slate-300">{r.mpg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center font-extrabold text-white">
                     {r.ppg.toFixed(1)}
                   </td>
-                  <td className="py-2 px-1.5 text-center text-slate-200">{r.rpg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-200">{r.apg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-300">{r.spg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-300">{r.bpg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-400">{r.tpg.toFixed(1)}</td>
-                  <td className="py-2 px-1.5 text-center text-slate-200">
+                  <td className="py-2 px-1 text-center text-slate-200">{r.rpg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center text-slate-200">{r.apg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center text-slate-300">{r.spg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center text-slate-300">{r.bpg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center text-slate-400">{r.tpg.toFixed(1)}</td>
+                  <td className="py-2 px-1 text-center text-slate-200">
                     {r.player.seasonStats.fga > 0 ? `${r.fgPct.toFixed(0)}%` : '-'}
                   </td>
-                  <td className="py-2 px-1.5 text-center text-sky-300">
+                  <td className="py-2 px-1 text-center text-sky-300">
                     {r.player.seasonStats.tpa > 0 ? `${r.tpPct.toFixed(0)}%` : '-'}
                   </td>
-                  <td className="py-2 px-1.5 text-center text-amber-300">
+                  <td className="py-2 px-1 text-center text-amber-300">
                     {r.player.seasonStats.fta > 0 ? `${r.ftPct.toFixed(0)}%` : '-'}
                   </td>
                   <td className="py-2 px-2.5 text-center font-black text-orange-400">

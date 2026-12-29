@@ -49,34 +49,13 @@ export const TacticsPresetsBar: React.FC<TacticsPresetsBarProps> = ({
   };
 
   return (
-    <div className="fm-card rounded-2xl p-4 border border-slate-800 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-300">
-          <Bookmark className="w-4 h-4 text-orange-400" />
-          <span>Preset Tattici Rapidi</span>
-        </div>
-
-        <form onSubmit={handleSavePreset} className="flex items-center gap-2">
-          <input
-            type="text"
-            value={presetName}
-            onChange={(e) => setPresetName(e.target.value)}
-            placeholder="Nome nuovo preset..."
-            maxLength={28}
-            className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-orange-500 w-44"
-          />
-          <button
-            type="submit"
-            disabled={!presetName.trim()}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 disabled:opacity-40 border border-orange-500/40 text-orange-300 text-xs font-bold cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Salva Assetto
-          </button>
-        </form>
+    <div className="fm-card rounded-2xl px-4 py-2.5 border border-slate-800 flex flex-wrap items-center gap-3">
+      <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-300">
+        <Bookmark className="w-4 h-4 text-orange-400" />
+        <span>Preset</span>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-1 flex-wrap gap-2">
         {BUILT_IN_PRESETS.map((preset) => (
           <button
             key={preset.id}
@@ -86,7 +65,7 @@ export const TacticsPresetsBar: React.FC<TacticsPresetsBarProps> = ({
           >
             <Zap className="w-3 h-3 text-amber-400" />
             <span>{preset.name}</span>
-            <span className="text-[10px] text-slate-500 font-normal">
+            <span className="text-[11px] text-slate-500 font-normal">
               ({preset.tactics.pace} · {preset.tactics.defense})
             </span>
           </button>
@@ -115,6 +94,25 @@ export const TacticsPresetsBar: React.FC<TacticsPresetsBarProps> = ({
           </div>
         ))}
       </div>
+
+      <form onSubmit={handleSavePreset} className="flex items-center gap-2">
+        <input
+          type="text"
+          value={presetName}
+          onChange={(e) => setPresetName(e.target.value)}
+          placeholder="Nuovo preset"
+          maxLength={28}
+          className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-orange-500 w-28"
+        />
+        <button
+          type="submit"
+          disabled={!presetName.trim()}
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 disabled:opacity-40 border border-orange-500/40 text-orange-300 text-xs font-bold cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          Salva
+        </button>
+      </form>
     </div>
   );
 };

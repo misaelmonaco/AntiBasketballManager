@@ -34,7 +34,7 @@ export const QuickMatchBenchControls: React.FC<QuickMatchBenchControlsProps> = (
           <button
             type="button"
             onClick={() => setAutoSubs((v) => !v)}
-            className={`px-2.5 py-1.5 rounded-lg border text-[10.5px] font-bold cursor-pointer ${
+            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-bold cursor-pointer ${
               autoSubs
                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                 : 'bg-slate-900 border-slate-700 text-slate-400'

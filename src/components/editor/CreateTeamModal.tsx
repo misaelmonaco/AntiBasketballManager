@@ -89,7 +89,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
               size="md"
             />
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-widest text-orange-300 flex items-center gap-1.5">
+              <div className="text-[11px] font-extrabold uppercase tracking-widest text-orange-300 flex items-center gap-1.5">
                 <Building2 className="w-3.5 h-3.5" />
                 Nuova Squadra nel Database
               </div>

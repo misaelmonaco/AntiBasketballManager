@@ -18,7 +18,7 @@ export const MenuTools: React.FC<MenuToolsProps> = ({
 }) => {
   return (
     <div className="pt-2.5 border-t border-white/10 space-y-1.5">
-      <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
+      <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
         Strumenti
       </div>
       <div className="grid grid-cols-3 gap-2">

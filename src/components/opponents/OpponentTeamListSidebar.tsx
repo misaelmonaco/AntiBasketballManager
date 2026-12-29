@@ -139,12 +139,12 @@ export const OpponentTeamListSidebar: React.FC<OpponentTeamListSidebarProps> = (
                       {team.name}
                     </span>
                     {isNext && (
-                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-black uppercase text-amber-300 shrink-0">
-                        Prossimo Avversario
+                      <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[11px] font-black uppercase text-amber-300 shrink-0">
+                        Prossimo
                       </span>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
+                  <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                     <span className="truncate">{team.city}</span>
                     <span>•</span>
                     <span>OVR {avgOvr}</span>
@@ -157,7 +157,7 @@ export const OpponentTeamListSidebar: React.FC<OpponentTeamListSidebarProps> = (
                   </div>
                   <div className="flex items-center justify-end gap-1">
                     {form.length === 0 ? (
-                      <span className="text-[9px] text-slate-500">-</span>
+                      <span className="text-[11px] text-slate-500">-</span>
                     ) : (
                       form.map((res, idx) => (
                         <span

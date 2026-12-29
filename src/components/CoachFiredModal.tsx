@@ -75,7 +75,7 @@ const ClubOfferCard: React.FC<ClubOfferCardProps> = ({
                 {team.name}
               </span>
               {isRecommended && (
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300 uppercase tracking-wide">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-[11px] font-extrabold text-orange-300 uppercase tracking-wide">
                   <Sparkles className="w-2.5 h-2.5" />
                   Offerta
                 </span>
@@ -89,7 +89,7 @@ const ClubOfferCard: React.FC<ClubOfferCardProps> = ({
         </div>
 
         <span
-          className={`px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 border ${
+          className={`px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 border ${
             isSelected
               ? 'bg-orange-500 text-slate-950 border-orange-400'
               : 'bg-slate-800 text-slate-300 border-slate-700'
@@ -101,15 +101,15 @@ const ClubOfferCard: React.FC<ClubOfferCardProps> = ({
 
       <div className="grid grid-cols-3 gap-2 text-xs bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5">
         <div>
-          <div className="text-[10px] uppercase text-slate-500 font-bold">OVR Rosa</div>
+          <div className="text-[11px] uppercase text-slate-500 font-bold">OVR Rosa</div>
           <div className="font-mono font-extrabold text-white">{avgOvr}</div>
         </div>
         <div>
-          <div className="text-[10px] uppercase text-slate-500 font-bold">Prestigio</div>
+          <div className="text-[11px] uppercase text-slate-500 font-bold">Prestigio</div>
           <div className="font-mono font-extrabold text-amber-300">{team.prestige}</div>
         </div>
         <div>
-          <div className="text-[10px] uppercase text-slate-500 font-bold flex items-center gap-1">
+          <div className="text-[11px] uppercase text-slate-500 font-bold flex items-center gap-1">
             <Wallet className="w-3 h-3 text-emerald-400" />
             Budget
           </div>

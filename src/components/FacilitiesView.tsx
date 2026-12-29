@@ -24,7 +24,17 @@ import { FacilityUpgradesGrid } from './facilities/FacilityUpgradesGrid';
 import { TicketingAndSponsorPanel } from './facilities/TicketingAndSponsorPanel';
 import { PageHeader } from './PageHeader';
 
+type ClubTab = 'facilities' | 'tickets' | 'identity' | 'history';
+
+const CLUB_TABS: { id: ClubTab; label: string }[] = [
+  { id: 'facilities', label: 'Impianti' },
+  { id: 'tickets', label: 'Biglietti & Sponsor' },
+  { id: 'identity', label: 'Identità & Colori' },
+  { id: 'history', label: 'Storia & Maglie' },
+];
+
 export const FacilitiesView: React.FC = () => {
+  const [tab, setTab] = React.useState<ClubTab>('facilities');
   const [heroLoaded, setHeroLoaded] = React.useState(false);
   const [heroMissing, setHeroMissing] = React.useState(false);
   const {
@@ -72,7 +82,7 @@ export const FacilitiesView: React.FC = () => {
       <PageHeader
         eyebrow="Società & Infrastrutture"
         title="Club & Strutture"
-        subtitle="Personalizza colori e identità societaria, potenzia il palazzetto, i campi di allenamento e gestisci biglietteria e sponsor."
+        subtitle="Impianti, biglietti, sponsor e identità della società."
         right={
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="fm-subcard px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
@@ -138,7 +148,7 @@ export const FacilitiesView: React.FC = () => {
             size="lg"
           />
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-300 flex items-center gap-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-300 flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5" />
               Impianto Ufficiale • Livello {facilities.arenaLevel}/5
             </div>
@@ -171,7 +181,7 @@ export const FacilitiesView: React.FC = () => {
 
         <div className="grid grid-cols-3 gap-2.5 text-center relative z-10">
           <div className="bg-slate-950/85 border border-white/10 rounded-xl px-3.5 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Biglietto
             </div>
             <div className="font-mono text-base font-black text-orange-400">
@@ -179,7 +189,7 @@ export const FacilitiesView: React.FC = () => {
             </div>
           </div>
           <div className="bg-slate-950/85 border border-white/10 rounded-xl px-3.5 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Riempimento
             </div>
             <div className="font-mono text-base font-black text-sky-300">
@@ -187,7 +197,7 @@ export const FacilitiesView: React.FC = () => {
             </div>
           </div>
           <div className="bg-slate-950/85 border border-white/10 rounded-xl px-3.5 py-2">
-            <div className="text-[10px] text-slate-400 uppercase font-bold">
+            <div className="text-[11px] text-slate-400 uppercase font-bold">
               Netto / Gara
             </div>
             <div className="font-mono text-base font-black text-emerald-400">
@@ -197,78 +207,100 @@ export const FacilitiesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Identità & Colori Societari */}
-      <ClubIdentityCard team={userTeam} onSaveIdentity={updateClubIdentity} />
+      <div className="fm-tabs">
+        {CLUB_TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setTab(id)}
+            className={`fm-tab ${tab === id ? 'fm-tab-active' : ''}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      {/* Hall of Fame, Record di Franchigia & Ritiro Maglie */}
-      <ClubHallOfFameCard
-        team={userTeam}
-        career={career}
-        onRetireJersey={retireClubJersey}
-      />
-
-      {arenaOffer && (
-        <div className="fm-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-500/35">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 text-orange-400 bg-orange-500/15 border-orange-500/30">
-              <Building2 className="w-5 h-5" />
+      {/* Le schede restano montate: prezzi e nomi non salvati non si perdono cambiando scheda */}
+      <div className={tab === 'facilities' ? 'space-y-5' : 'hidden'}>
+        {arenaOffer && (
+          <div className="fm-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 border border-orange-500/35">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 text-orange-400 bg-orange-500/15 border-orange-500/30">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black text-white">
+                  Amplia il palazzetto a {arenaOffer.newCapacity.toLocaleString('it-IT')} posti
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Oggi ne ha {arenaOffer.currentCapacity.toLocaleString('it-IT')}, sotto la media
+                  della categoria. Si paga dalla Cassa e più posti portano più incassi.
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-black text-white">
-                Amplia il palazzetto a {arenaOffer.newCapacity.toLocaleString('it-IT')} posti
-              </h3>
-              <p className="text-xs text-slate-400">
-                Oggi ne ha {arenaOffer.currentCapacity.toLocaleString('it-IT')}, sotto la media
-                della categoria. Si paga dalla Cassa e più posti portano più incassi.
-              </p>
+            <div className="flex items-center gap-3">
+              <span
+                className={`font-mono text-sm font-extrabold ${
+                  clubCash >= arenaOffer.cost ? 'text-white' : 'text-red-400'
+                }`}
+              >
+                {formatEuro(arenaOffer.cost)}
+              </span>
+              <button
+                type="button"
+                disabled={clubCash < arenaOffer.cost}
+                onClick={expandArena}
+                className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
+              >
+                {clubCash >= arenaOffer.cost ? 'Amplia' : 'Cassa insufficiente'}
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <span
-              className={`font-mono text-sm font-extrabold ${
-                clubCash >= arenaOffer.cost ? 'text-white' : 'text-red-400'
-              }`}
-            >
-              {formatEuro(arenaOffer.cost)}
-            </span>
-            <button
-              type="button"
-              disabled={clubCash < arenaOffer.cost}
-              onClick={expandArena}
-              className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
-            >
-              {clubCash >= arenaOffer.cost ? 'Amplia' : 'Cassa insufficiente'}
-            </button>
-          </div>
-        </div>
-      )}
+        )}
 
-      {/* 5 Infrastructures Grid */}
-      <div className="space-y-2.5">
-        <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
-          Sviluppo Impianti Societari (Livelli 1–5)
+        {/* 5 Infrastructures Grid */}
+        <div className="space-y-2.5">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
+            Sviluppo Impianti Societari (Livelli 1–5)
+          </div>
+          <FacilityUpgradesGrid
+            facilities={facilities}
+            leagueId={userTeam.leagueId}
+            freeCap={freeCap}
+            onUpgrade={upgradeFacility}
+          />
         </div>
-        <FacilityUpgradesGrid
-          facilities={facilities}
-          leagueId={userTeam.leagueId}
-          freeCap={freeCap}
-          onUpgrade={upgradeFacility}
+      </div>
+
+      <div className={tab === 'tickets' ? '' : 'hidden'}>
+        {/* Ticketing Console + Arena Naming + Sponsor */}
+        <TicketingAndSponsorPanel
+          team={userTeam}
+          standings={standings}
+          homeGamesTotal={homeGamesTotal}
+          savedTicketPrice={facilities.ticketPrice}
+          savedStrategy={facilities.pricingStrategy}
+          sponsorName={facilities.sponsorName}
+          sponsorAnnualBonus={facilities.sponsorAnnualBonus}
+          onSaveTicketing={updateTicketPricing}
+          onRenameArena={renameClubArena}
+          onSelectSponsor={selectSeasonSponsor}
         />
       </div>
 
-      {/* Ticketing Console + Arena Naming + Sponsor */}
-      <TicketingAndSponsorPanel
-        team={userTeam}
-        standings={standings}
-        homeGamesTotal={homeGamesTotal}
-        savedTicketPrice={facilities.ticketPrice}
-        savedStrategy={facilities.pricingStrategy}
-        sponsorName={facilities.sponsorName}
-        sponsorAnnualBonus={facilities.sponsorAnnualBonus}
-        onSaveTicketing={updateTicketPricing}
-        onRenameArena={renameClubArena}
-        onSelectSponsor={selectSeasonSponsor}
-      />
+      <div className={tab === 'identity' ? '' : 'hidden'}>
+        {/* Identità & Colori Societari */}
+        <ClubIdentityCard team={userTeam} onSaveIdentity={updateClubIdentity} />
+      </div>
+
+      <div className={tab === 'history' ? '' : 'hidden'}>
+        {/* Hall of Fame, Record di Franchigia & Ritiro Maglie */}
+        <ClubHallOfFameCard
+          team={userTeam}
+          career={career}
+          onRetireJersey={retireClubJersey}
+        />
+      </div>
     </div>
   );
 };

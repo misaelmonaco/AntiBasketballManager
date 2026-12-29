@@ -95,7 +95,7 @@ export const RoadToGloryClubStep: React.FC<RoadToGloryClubStepProps> = ({
               size="lg"
             />
             <div className="min-w-0">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
                 Titolo Sportivo Serie B2
               </div>
               <div className="text-lg font-black text-white truncate">
@@ -113,7 +113,7 @@ export const RoadToGloryClubStep: React.FC<RoadToGloryClubStepProps> = ({
           </div>
 
           <div className="space-y-2">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
               <Palette className="w-3.5 h-3.5 text-orange-400" />
               Colori Sociali
             </div>
@@ -147,7 +147,7 @@ export const RoadToGloryClubStep: React.FC<RoadToGloryClubStepProps> = ({
                     onChangeSecondaryColor(cp.secondary);
                   }}
                   title={cp.label}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-[10px] text-slate-300 cursor-pointer"
+                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-white/10 text-[11px] text-slate-300 cursor-pointer"
                 >
                   <span
                     className="w-3 h-3 rounded-full border border-white/25"
@@ -234,7 +234,7 @@ export const RoadToGloryClubStep: React.FC<RoadToGloryClubStepProps> = ({
                       const firstInDiv = b2Clubs.find((c) => c.leagueId === lid);
                       if (firstInDiv) onChangeReplaceTeamId(firstInDiv.id);
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold border transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-orange-500 text-slate-950 border-orange-400'
                         : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'

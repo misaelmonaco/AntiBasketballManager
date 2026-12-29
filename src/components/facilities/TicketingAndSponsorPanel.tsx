@@ -98,7 +98,7 @@ export const TicketingAndSponsorPanel: React.FC<
       <div className="lg:col-span-7 fm-card rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-sky-400 flex items-center gap-1.5">
+            <div className="text-[11px] font-extrabold uppercase tracking-widest text-sky-400 flex items-center gap-1.5">
               <Ticket className="w-3.5 h-3.5" />
               Botteghino &amp; Politica Prezzi
             </div>
@@ -162,7 +162,7 @@ export const TicketingAndSponsorPanel: React.FC<
             className="w-full accent-orange-500 cursor-pointer"
           />
 
-          <div className="flex justify-between text-[10.5px] font-mono text-slate-400">
+          <div className="flex justify-between text-[11px] font-mono text-slate-400">
             <span>Min €{bounds.min}</span>
             <button
               type="button"
@@ -195,7 +195,7 @@ export const TicketingAndSponsorPanel: React.FC<
                   }`}
                 >
                   <div className="text-xs font-extrabold">{st.label}</div>
-                  <div className="text-[10.5px] text-slate-400 mt-0.5 leading-snug">
+                  <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
                     {st.shortDesc}
                   </div>
                 </button>
@@ -218,7 +218,7 @@ export const TicketingAndSponsorPanel: React.FC<
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             <div className="fm-subcard rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400 flex items-center gap-1">
+              <div className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Users className="w-3 h-3 text-sky-400" />
                 Affluenza Stimata
               </div>
@@ -231,7 +231,7 @@ export const TicketingAndSponsorPanel: React.FC<
             </div>
 
             <div className="fm-subcard rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400 flex items-center gap-1">
+              <div className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Flame className="w-3 h-3 text-orange-400" />
                 Fattore Campo
               </div>
@@ -241,7 +241,7 @@ export const TicketingAndSponsorPanel: React.FC<
             </div>
 
             <div className="fm-subcard rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400">
+              <div className="text-[11px] text-slate-400">
                 Incasso Netto / Gara
               </div>
               <div className="font-mono font-black text-emerald-400 text-sm mt-0.5">
@@ -250,7 +250,7 @@ export const TicketingAndSponsorPanel: React.FC<
             </div>
 
             <div className="fm-subcard rounded-xl p-2.5">
-              <div className="text-[10px] text-slate-400">
+              <div className="text-[11px] text-slate-400">
                 Stima Stagionale ({homeGamesTotal}g)
               </div>
               <div className="font-mono font-black text-emerald-300 text-sm mt-0.5">
@@ -346,7 +346,7 @@ export const TicketingAndSponsorPanel: React.FC<
 
           {sponsorName ? (
             <div className="fm-subcard rounded-xl p-4 space-y-1.5 border border-emerald-500/30">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
                 Contratto Sponsorizzazione Attivo
               </div>
               <div className="text-base font-black text-white">

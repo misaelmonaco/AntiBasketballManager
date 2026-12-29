@@ -32,7 +32,7 @@ export const SeasonRecapModal: React.FC = () => {
         {/* Campione & Esito */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div className="text-[10px] font-extrabold uppercase text-amber-400">
+            <div className="text-[11px] font-extrabold uppercase text-amber-400">
               Campione del Campionato
             </div>
             <div className="text-sm font-black text-white mt-1">
@@ -40,7 +40,7 @@ export const SeasonRecapModal: React.FC = () => {
             </div>
           </div>
           <div className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div className="text-[10px] font-extrabold uppercase text-sky-400">
+            <div className="text-[11px] font-extrabold uppercase text-sky-400">
               Stato Club / Nuova Stagione
             </div>
             <div className="text-sm font-bold text-slate-200 mt-1">

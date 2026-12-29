@@ -39,7 +39,7 @@ export const YouthLeaguePanel: React.FC<YouthLeaguePanelProps> = ({
           <div>
             <div className="text-xs font-extrabold text-white flex items-center gap-2">
               <span>{youthLeague.leagueName}</span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
+              <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono text-emerald-300">
                 G.{youthLeague.roundsPlayed}/{youthLeague.totalRounds}
               </span>
             </div>
@@ -62,7 +62,7 @@ export const YouthLeaguePanel: React.FC<YouthLeaguePanelProps> = ({
           <div className="lg:col-span-7 overflow-x-auto">
             <table className="w-full text-[11px] text-left">
               <thead>
-                <tr className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <tr className="text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
                   <th className="py-1.5 px-2">#</th>
                   <th className="py-1.5 px-2">Club U19</th>
                   <th className="py-1.5 px-2 text-center">PG</th>
@@ -84,7 +84,7 @@ export const YouthLeaguePanel: React.FC<YouthLeaguePanelProps> = ({
                       <td className="py-1.5 px-2">
                         {row.teamName}
                         {isUser && (
-                          <span className="ml-1.5 text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 uppercase">
+                          <span className="ml-1.5 text-[11px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 uppercase">
                             Tu
                           </span>
                         )}
@@ -104,7 +104,7 @@ export const YouthLeaguePanel: React.FC<YouthLeaguePanelProps> = ({
 
           {/* Ultime partite & MVP U19 */}
           <div className="lg:col-span-5 space-y-2">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
               Ultime Gare NextGen &amp; MVP
             </div>
             {recentToShow.length === 0 ? (
@@ -123,12 +123,12 @@ export const YouthLeaguePanel: React.FC<YouthLeaguePanelProps> = ({
                         {m.homeShort} <span className="font-mono text-orange-300">{m.homeScore}</span> -{' '}
                         <span className="font-mono text-orange-300">{m.awayScore}</span> {m.awayShort}
                       </div>
-                      <div className="text-[10.5px] text-slate-400">
+                      <div className="text-[11px] text-slate-400">
                         G.{m.round} • {m.date}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-300">
                         <Sparkles className="w-3 h-3" />
                         {m.mvpName} ({m.mvpPir} PIR)
                       </div>

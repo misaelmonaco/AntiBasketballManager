@@ -1,6 +1,6 @@
 import { LEAGUES } from '../../data/teams';
 import { LeagueId, NationalCupId, Player, SeasonAwardRecord, StandingRow, Team } from '../../types';
-import { getCombinedSeasonStats } from '../careerStatsUtils';
+import { getCombinedSeasonStats, getLeaderMinGames } from '../careerStatsUtils';
 import { getNationalCupIdForLeague } from '../nationalCupEngine';
 import { computeLeagueStandings } from '../seasonEngine';
 import { SeasonContext, shortPlayerName } from './seasonContext';
@@ -17,7 +17,7 @@ interface AwardCandidate {
   defScore: number;
 }
 
-/** Medie dei giocatori in corsa per i premi: almeno 5 partite, o almeno 1 se nessuno ci arriva. */
+/** Medie dei giocatori in corsa per i premi: stesse presenze minime delle classifiche individuali. */
 function collectCandidates(teams: Team[]): AwardCandidate[] {
   const players = teams.flatMap((t) =>
     t.roster.map((p) => {
@@ -35,8 +35,8 @@ function collectCandidates(teams: Team[]): AwardCandidate[] {
       };
     })
   );
-  const qualified = players.filter((e) => e.gp >= 5);
-  return qualified.length > 0 ? qualified : players.filter((e) => e.gp >= 1);
+  const minGames = getLeaderMinGames(players.map((e) => e.player));
+  return players.filter((e) => e.gp >= minGames);
 }
 
 function pickLeagueWinners(teams: Team[]) {

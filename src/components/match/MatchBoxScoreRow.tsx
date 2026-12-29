@@ -23,7 +23,7 @@ export const MatchBoxScoreRow: React.FC<{ p: PlayerBoxScore }> = ({ p }) => {
           >
             {p.name}
           </button>
-          <span className="text-[10px] font-bold text-slate-500 shrink-0">{p.position}</span>
+          <span className="text-[11px] font-bold text-slate-500 shrink-0">{p.position}</span>
         </div>
       </td>
       <td className="py-1.5 px-2 text-center text-slate-400">

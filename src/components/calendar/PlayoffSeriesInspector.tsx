@@ -91,7 +91,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
             size="lg"
           />
           <div className="min-w-0">
-            <div className="text-[10px] font-mono font-bold text-orange-300 truncate">
+            <div className="text-[11px] font-mono font-bold text-orange-300 truncate">
               Seed #{hiSeed} • Fattore Campo
             </div>
             <div className="font-broadcast text-2xl font-bold text-white leading-tight truncate">
@@ -111,7 +111,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
         </div>
 
         <div className="mx-auto px-5 py-2.5 rounded-xl bg-[#0f1218] border border-white/10 text-center">
-          <div className="text-[10px] font-medium text-slate-500">
+          <div className="text-[11px] font-medium text-slate-500">
             {hasLivePlayoffs ? 'Serie' : 'Proiezione'}
           </div>
           <div className="font-broadcast text-3xl font-bold text-white leading-none mt-0.5 tabular-nums">
@@ -123,7 +123,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
 
         <div className="flex items-center justify-end gap-3 text-right min-w-0">
           <div className="min-w-0">
-            <div className="text-[10px] font-mono font-bold text-sky-300 truncate">
+            <div className="text-[11px] font-mono font-bold text-sky-300 truncate">
               Seed #{loSeed} • Sfidante
             </div>
             <div className="font-broadcast text-2xl font-bold text-white leading-tight truncate">
@@ -181,7 +181,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
 
           const cardBody = (
             <>
-              <div className="flex items-center justify-between text-[10px] font-medium text-slate-400 mb-1.5">
+              <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 mb-1.5">
                 <span className="flex items-center gap-1">
                   Gara {gIdx + 1}
                   {playedGame && (
@@ -227,7 +227,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
                       {playedGame.awayScore}
                     </span>
                   </div>
-                  <div className="pt-1 text-[9px] font-sans font-semibold text-slate-500 group-hover:text-orange-300 transition-colors">
+                  <div className="pt-1 text-[11px] font-sans font-semibold text-slate-500 group-hover:text-orange-300 transition-colors">
                     Apri tabellino →
                   </div>
                 </div>
@@ -236,7 +236,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
                   <div className="font-semibold text-slate-200">
                     {dispHome.shortName} vs {dispAway.shortName}
                   </div>
-                  <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                  <div className="text-[11px] text-slate-500 truncate mt-0.5">
                     {dispHome.arena}
                   </div>
                 </div>

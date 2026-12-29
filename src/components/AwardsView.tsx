@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Sparkles, BarChart3 } from 'lucide-react';
 import { LEAGUES } from '../data/teams';
-import { getCombinedSeasonStats } from '../engine/careerStatsUtils';
+import { getCombinedSeasonStats, getLeaderMinGames } from '../engine/careerStatsUtils';
 import { computePlayerPerGameStats, PlayerPerGameStats } from '../engine/leagueStats';
 import { isPlayerLocalForLeague } from '../engine/ratings';
 import { useGameStore } from '../store/gameStore';
@@ -93,7 +93,8 @@ export const AwardsView: React.FC = () => {
           stats: computePlayerPerGameStats(p),
         }))
     );
-    const withGames = raw.filter((e) => e.stats.gp >= 1);
+    const minGames = getLeaderMinGames(leagueTeams.flatMap((t) => t.roster));
+    const withGames = raw.filter((e) => e.stats.gp >= minGames);
     return withGames.length > 0 ? withGames : raw;
   }, [leagueTeams, posFilter, natFilter, selectedLeagueId]);
 
@@ -228,7 +229,7 @@ export const AwardsView: React.FC = () => {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {leaderCards.map((card) => (
           <div key={card.label} className="fm-card rounded-2xl p-3.5 space-y-1.5">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
               {card.label}
             </div>
             {card.entry && card.entry.stats.gp > 0 ? (
@@ -242,7 +243,7 @@ export const AwardsView: React.FC = () => {
                 >
                   {card.entry.player.firstName[0]}. {card.entry.player.lastName}
                 </button>
-                <div className="text-[10px] text-slate-400 truncate">
+                <div className="text-[11px] text-slate-400 truncate">
                   {card.entry.team.shortName} • {card.entry.player.primaryPosition}
                 </div>
               </>
@@ -267,7 +268,7 @@ export const AwardsView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
             {mvpRace.map((entry, idx) => (
               <div key={entry.player.id} className="fm-subcard rounded-xl p-3 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-extrabold uppercase">
+                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase">
                   <span className={idx === 0 ? 'text-amber-400' : 'text-slate-400'}>
                     #{idx + 1} Candidato
                   </span>

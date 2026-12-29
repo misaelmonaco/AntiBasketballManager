@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, Save } from 'lucide-react';
+import { Award, LogOut, Save } from 'lucide-react';
 import { getCoachPreset } from '../../engine/managerEngine';
 import { getCoachTitle, getXpForNextLevel, MAX_COACH_LEVEL } from '../../engine/managerSkillTree';
 import { ManagerAvatarConfig, ManagerProfile, Nationality } from '../../types';
@@ -16,6 +16,8 @@ interface CoachPreviewSidebarProps {
   primaryColor: string;
   onCancel: () => void;
   onSave: () => void;
+  /** Presente solo se si allena una squadra. */
+  onResign?: () => void;
 }
 
 export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
@@ -28,6 +30,7 @@ export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
   primaryColor,
   onCancel,
   onSave,
+  onResign,
 }) => {
   const wins = baseProfile.careerWins ?? 0;
   const losses = baseProfile.careerLosses ?? 0;
@@ -46,10 +49,10 @@ export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
     <aside className="lg:col-span-4 bg-[#060913]/95 border-t lg:border-t-0 lg:border-l border-white/10 p-6 flex flex-col justify-between gap-4">
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
             Anteprima Card Coach
           </span>
-          <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 font-mono text-[10px] font-bold text-orange-300">
+          <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/30 font-mono text-[11px] font-bold text-orange-300">
             Rep. {baseProfile.reputation}/100
           </span>
         </div>
@@ -98,23 +101,23 @@ export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
               style={{ width: `${pct}%` }}
             />
           </div>
-          <div className="text-[10.5px] text-slate-500">
+          <div className="text-[11px] text-slate-500">
             Ogni livello sblocca +1 Punto Abilità e +1 Punto Albero (bonus ogni 10 livelli e per ogni trofeo).
           </div>
 
           <div className="pt-2 border-t border-white/[0.06] grid grid-cols-3 gap-2 text-center">
             <div>
-              <div className="text-[10px] text-slate-500">Bilancio</div>
+              <div className="text-[11px] text-slate-500">Bilancio</div>
               <div className="font-mono font-bold text-white">
                 {wins}V-{losses}P
               </div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-500">% Vittorie</div>
+              <div className="text-[11px] text-slate-500">% Vittorie</div>
               <div className="font-mono font-bold text-sky-300">{winPct}%</div>
             </div>
             <div>
-              <div className="text-[10px] text-slate-500">Trofei</div>
+              <div className="text-[11px] text-slate-500">Trofei</div>
               <div className="font-mono font-bold text-amber-400">
                 {baseProfile.trophiesWon ?? 0}
               </div>
@@ -122,6 +125,18 @@ export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
           </div>
         </div>
       </div>
+
+      {onResign && (
+        <button
+          type="button"
+          onClick={onResign}
+          title="Lascia la panchina e passa in Modalità Osservatore per candidarti altrove"
+          className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-300 hover:bg-rose-950/40 transition-colors cursor-pointer"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Dimettiti dalla panchina
+        </button>
+      )}
 
       <div className="w-full flex items-center gap-2.5 pt-3 border-t border-white/10">
         <button

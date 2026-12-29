@@ -28,7 +28,7 @@ export const MatchPlayByPlayFeed: React.FC<MatchPlayByPlayFeedProps> = ({
         <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
           Play-by-Play {mode === 'scoring' ? 'Marcatori' : 'Cronaca Completa'}
         </div>
-        <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-[10px] font-bold">
+        <div className="flex items-center bg-slate-900 border border-slate-800 rounded-lg p-0.5 text-[11px] font-bold">
           <button
             type="button"
             onClick={() => setMode('scoring')}
@@ -74,7 +74,7 @@ export const MatchPlayByPlayFeed: React.FC<MatchPlayByPlayFeedProps> = ({
                   : 'bg-slate-950/50 border-slate-800/70 text-slate-300'
               }`}
             >
-              <div className="flex items-center justify-between text-[10px] text-slate-500 mb-0.5">
+              <div className="flex items-center justify-between text-[11px] text-slate-500 mb-0.5">
                 <span>
                   Q{ev.quarter} • {formatClock(ev.clockRemaining)}
                 </span>

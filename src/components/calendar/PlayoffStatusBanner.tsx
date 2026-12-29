@@ -35,7 +35,7 @@ export const PlayoffStatusBanner: React.FC<PlayoffStatusBannerProps> = ({
                 : `Proiezione Playoff Live ("Se finisse oggi") — ${leagueCfg.name}`}
             </span>
             {!hasLivePlayoffs && (
-              <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[10px] font-extrabold uppercase">
+              <span className="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/35 text-sky-300 text-[11px] font-extrabold uppercase">
                 Simulazione Accoppiamenti
               </span>
             )}

@@ -43,11 +43,11 @@ export const TimeoutBenchPanel: React.FC<TimeoutBenchPanelProps> = ({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
           Panchina disponibile ({userBenchPlayers.length})
         </span>
         {userFouledOutPlayers.length > 0 && (
-          <span className="text-[10px] font-bold text-red-400">
+          <span className="text-[11px] font-bold text-red-400">
             {userFouledOutPlayers.length} fuori per falli
           </span>
         )}
@@ -99,14 +99,14 @@ export const TimeoutBenchPanel: React.FC<TimeoutBenchPanelProps> = ({
                 <div className="flex items-center gap-1.5 min-w-0">
                   <GripVertical className="w-3 h-3 text-slate-600 group-hover:text-slate-400 shrink-0" />
                   <span
-                    className="px-1 py-[1px] rounded text-[9px] font-black text-slate-950 shrink-0"
+                    className="px-1 py-[1px] rounded text-[11px] font-black text-slate-950 shrink-0"
                     style={{ backgroundColor: ROLE_COLORS[p.position] }}
                   >
                     {p.position}
                   </span>
                   <span className="font-bold truncate text-slate-100">{p.name}</span>
                 </div>
-                <span className="text-[10px] font-bold text-slate-400 tabular-nums shrink-0">
+                <span className="text-[11px] font-bold text-slate-400 tabular-nums shrink-0">
                   {p.points}p
                 </span>
               </div>
@@ -119,29 +119,29 @@ export const TimeoutBenchPanel: React.FC<TimeoutBenchPanelProps> = ({
                       style={{ width: `${stamPct}%` }}
                     />
                   </div>
-                  <span className={`text-[9px] font-bold tabular-nums ${getStaminaTextClass(stamPct)}`}>
+                  <span className={`text-[11px] font-bold tabular-nums ${getStaminaTextClass(stamPct)}`}>
                     {stamPct}%
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
                   {isPrimaryOpt && (
-                    <span className="px-1 rounded bg-emerald-500/20 text-[8px] font-black text-emerald-300">
+                    <span className="px-1 rounded bg-emerald-500/20 text-[11px] font-black text-emerald-300">
                       ★1
                     </span>
                   )}
                   {isSecondaryOpt && (
-                    <span className="px-1 rounded bg-sky-500/20 text-[8px] font-black text-sky-300">
+                    <span className="px-1 rounded bg-sky-500/20 text-[11px] font-black text-sky-300">
                       #2
                     </span>
                   )}
                   {sameRoleAsOut && (
-                    <span className="px-1 py-[1px] rounded bg-amber-500/20 border border-amber-500/35 text-[8px] font-bold text-amber-300">
+                    <span className="px-1 py-[1px] rounded bg-amber-500/20 border border-amber-500/35 text-[11px] font-bold text-amber-300">
                       Stesso ruolo
                     </span>
                   )}
                   <span
-                    className={`text-[9px] tabular-nums ${
+                    className={`text-[11px] tabular-nums ${
                       p.fouls >= 4 ? 'text-red-400 font-bold' : 'text-slate-400'
                     }`}
                   >
@@ -160,16 +160,16 @@ export const TimeoutBenchPanel: React.FC<TimeoutBenchPanelProps> = ({
           >
             <div className="flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="px-1 rounded text-[9px] font-black bg-slate-700 text-slate-300 shrink-0">
+                <span className="px-1 rounded text-[11px] font-black bg-slate-700 text-slate-300 shrink-0">
                   {p.position}
                 </span>
                 <span className="font-semibold truncate line-through">{p.name}</span>
               </div>
-              <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[9px] font-black text-red-300 shrink-0">
+              <span className="px-1.5 py-0.5 rounded bg-red-500/20 border border-red-500/40 text-[11px] font-black text-red-300 shrink-0">
                 5F OUT
               </span>
             </div>
-            <div className="text-[9px] text-slate-500 mt-0.5 tabular-nums">
+            <div className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
               {p.points}p • Espulso per falli
             </div>
           </div>

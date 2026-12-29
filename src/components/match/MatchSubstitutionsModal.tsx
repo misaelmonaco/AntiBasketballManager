@@ -63,7 +63,7 @@ export const MatchSubstitutionsModal: React.FC<MatchSubstitutionsModalProps> = (
                       </span>
                       <FormationBadge isItalianFormation={p.isItalianFormation} />
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[11px] text-slate-400">
                       Stamina {Math.round(p.stamina)}% • Falli {p.fouls}/5
                     </div>
                   </button>
@@ -97,7 +97,7 @@ export const MatchSubstitutionsModal: React.FC<MatchSubstitutionsModalProps> = (
                       </span>
                       <FormationBadge isItalianFormation={p.isItalianFormation} />
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[11px] text-slate-400">
                       Stamina {Math.round(p.stamina)}% • Falli {p.fouls}/5
                     </div>
                   </button>

@@ -141,7 +141,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                         #{myP.jerseyNumber} {myP.firstName[0]}. {myP.lastName}
                       </button>
                     </div>
-                    <div className="text-[10.5px] font-mono text-slate-400 mt-0.5">
+                    <div className="text-[11px] font-mono text-slate-400 mt-0.5">
                       {myP.heightCm}cm • Cond {myP.condition}%
                       {myPpg ? ` • ${myPpg} PT` : ''}
                     </div>
@@ -160,7 +160,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                   {pos}
                 </span>
                 <span
-                  className={`mt-0.5 px-1.5 py-0.5 rounded font-mono text-[10px] font-extrabold ${
+                  className={`mt-0.5 px-1.5 py-0.5 rounded font-mono text-[11px] font-extrabold ${
                     diff >= 3
                       ? 'bg-emerald-500/20 text-emerald-300'
                       : diff <= -3
@@ -171,7 +171,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                   {diff > 0 ? `+${diff}` : diff === 0 ? 'PARI' : diff}
                 </span>
                 {Math.abs(heightDiff) >= 8 && (
-                  <span className="text-[9px] text-amber-300 font-bold mt-0.5">
+                  <span className="text-[11px] text-amber-300 font-bold mt-0.5">
                     {heightDiff > 0 ? `+${heightDiff}cm` : `${heightDiff}cm`}
                   </span>
                 )}
@@ -194,7 +194,7 @@ export const PreMatchLineupsPanel: React.FC<PreMatchLineupsPanelProps> = ({
                       </button>
                       <CountryFlag nationality={opP.nationality} size="sm" />
                     </div>
-                    <div className="text-[10.5px] font-mono text-slate-400 mt-0.5">
+                    <div className="text-[11px] font-mono text-slate-400 mt-0.5">
                       {opPpg ? `${opPpg} PT • ` : ''}
                       {opP.heightCm}cm
                     </div>

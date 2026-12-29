@@ -170,7 +170,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
       {isItalianLeague && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-emerald-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-emerald-400 mb-1">
             Promosse in LBA (1ª + PO A2)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -178,7 +178,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
           </div>
         </div>
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-red-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-red-400 mb-1">
             Retrocesse in A2 (16ª + Playout)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -186,7 +186,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
           </div>
         </div>
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-sky-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-sky-400 mb-1">
             Promosse in A2 (PO B-A & B-B)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -194,7 +194,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
           </div>
         </div>
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-amber-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-amber-400 mb-1">
             Retrocesse in Serie B (19ª e 20ª A2)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -202,7 +202,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
           </div>
         </div>
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-cyan-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-cyan-400 mb-1">
             Promosse in Serie B (1ª & 2ª B2)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -210,7 +210,7 @@ export const OfficeSeasonFinishedBanner: React.FC<{
           </div>
         </div>
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-rose-400 mb-1">
+          <div className="text-[11px] font-bold uppercase text-rose-400 mb-1">
             Retrocesse in Serie B2 (ultime B-A & B-B)
           </div>
           <div className="text-slate-200 font-semibold">
@@ -274,17 +274,17 @@ export const OfficeManagerConfidenceBar: React.FC<{
             >
               {profile.firstName} {profile.lastName}
             </button>
-            <span className="px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[10px] font-mono font-extrabold tabular-nums">
+            <span className="px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300 text-[11px] font-mono font-extrabold tabular-nums">
               Rep. {profile.reputation}/100
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 text-[10px] font-mono font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 text-[11px] font-mono font-bold">
               XP {profile.xp ?? 0}/100
             </span>
             {unspentPts > 0 && (
               <button
                 type="button"
                 onClick={openCoachCardModal}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-extrabold animate-pulse cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold animate-pulse cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
                 +{unspentPts} pt attributo!
@@ -361,7 +361,7 @@ export const OfficePendingDilemmaBanner: React.FC<{
     <div className="fm-panel rounded-2xl p-5 border border-orange-500/40 bg-gradient-to-r from-orange-500/10 via-[#0b1224]/95 to-[#0b1224] space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-400 flex items-center gap-1.5">
             <Flame className="w-3.5 h-3.5" />
             {pendingDilemma.senderRole || 'Dilemma Gestionale in Attesa'}
           </div>

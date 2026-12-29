@@ -64,7 +64,7 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
               <Settings className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-sky-400">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-sky-400">
                 Preferenze &amp; Sistema
               </div>
               <h2 className="font-display text-base font-bold text-white leading-tight">
@@ -267,10 +267,10 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/35 text-orange-300 font-mono font-extrabold text-[10px]">
+                <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/35 text-orange-300 font-mono font-extrabold text-[11px]">
                   v1.0.0
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-[10px]">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-[11px]">
                   Release Ufficiale
                 </span>
               </div>

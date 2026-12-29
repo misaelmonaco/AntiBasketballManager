@@ -88,7 +88,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
     <div className="space-y-4">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="fm-subcard rounded-2xl p-3.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Bilancio Totale
           </div>
           <div className="text-lg font-black font-mono text-white mt-1">
@@ -98,7 +98,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
         </div>
 
         <div className="fm-subcard rounded-2xl p-3.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Club Allenati
           </div>
           <div className="text-lg font-black font-mono text-sky-300 mt-1">
@@ -108,7 +108,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
         </div>
 
         <div className="fm-subcard rounded-2xl p-3.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Trofei Vinti
           </div>
           <div className="text-lg font-black font-mono text-amber-300 mt-1 flex items-center gap-1.5">
@@ -119,7 +119,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
         </div>
 
         <div className="fm-subcard rounded-2xl p-3.5">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Promozioni
           </div>
           <div className="text-lg font-black font-mono text-emerald-300 mt-1 flex items-center gap-1.5">
@@ -132,7 +132,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
 
       {/* Riepilogo per Competizione */}
       <div className="fm-subcard rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+        <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
           Bilancio per Competizione:
         </span>
         <div className="flex flex-wrap items-center gap-2">
@@ -215,26 +215,26 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                         {stint.regularRecord &&
                           stint.regularRecord.wins + stint.regularRecord.losses > 0 && (
-                            <span className="px-2 py-0.5 rounded bg-slate-900/90 border border-white/10 font-mono text-[10px] text-slate-300">
+                            <span className="px-2 py-0.5 rounded bg-slate-900/90 border border-white/10 font-mono text-[11px] text-slate-300">
                               Lega {stint.regularRecord.wins}V-{stint.regularRecord.losses}P
                             </span>
                           )}
                         {stint.playoffRecord &&
                           stint.playoffRecord.wins + stint.playoffRecord.losses > 0 && (
-                            <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/35 font-mono text-[10px] text-orange-300">
+                            <span className="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-500/35 font-mono text-[11px] text-orange-300">
                               Playoff {stint.playoffRecord.wins}V-{stint.playoffRecord.losses}P
                             </span>
                           )}
                         {stint.nationalCupRecord &&
                           stint.nationalCupRecord.wins + stint.nationalCupRecord.losses > 0 && (
-                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-300">
+                            <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/35 font-mono text-[11px] text-emerald-300">
                               Coppa Naz. {stint.nationalCupRecord.wins}V-
                               {stint.nationalCupRecord.losses}P
                             </span>
                           )}
                         {stint.euroCupRecord &&
                           stint.euroCupRecord.wins + stint.euroCupRecord.losses > 0 && (
-                            <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 font-mono text-[10px] text-sky-300">
+                            <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 font-mono text-[11px] text-sky-300">
                               {stint.euroCupName ?? 'Europa'} {stint.euroCupRecord.wins}V-
                               {stint.euroCupRecord.losses}P
                             </span>
@@ -246,7 +246,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
                         {stint.trophies.map((t) => (
                           <span
                             key={t}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[10px] font-extrabold text-amber-300"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-[11px] font-extrabold text-amber-300"
                           >
                             <Award className="w-3 h-3" />
                             {t}
@@ -262,7 +262,7 @@ export const CoachCareerHistoryTab: React.FC<CoachCareerHistoryTabProps> = ({
                     <div className="font-mono text-sm font-black text-white">
                       {stint.wins}V - {stint.losses}P
                     </div>
-                    <div className="text-[10.5px] font-mono text-slate-400">
+                    <div className="text-[11px] font-mono text-slate-400">
                       {pct}% Win
                     </div>
                   </div>

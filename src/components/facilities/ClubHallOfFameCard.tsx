@@ -31,7 +31,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
     <div className="fm-card rounded-2xl p-5 space-y-5 border border-amber-500/25">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-amber-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-400 flex items-center gap-1.5">
             <Crown className="w-3.5 h-3.5" />
             Storia &amp; Leggende di Franchigia
           </div>
@@ -68,7 +68,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
 
       {/* Stendardi Maglie Ritirate */}
       <div className="space-y-2">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
           Canotte al Soffitto di {team.arena} ({history.retiredJerseys.length})
         </div>
         {history.retiredJerseys.length === 0 ? (
@@ -89,7 +89,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
                   className="w-full h-1 rounded-full mb-2"
                   style={{ backgroundColor: team.secondaryColor }}
                 />
-                <div className="text-[9px] font-extrabold uppercase tracking-widest text-white/75">
+                <div className="text-[11px] font-extrabold uppercase tracking-widest text-white/75">
                   {rj.position} • {rj.retiredSeasonLabel}
                 </div>
                 <div className="font-broadcast text-3xl font-black text-white leading-none my-1">
@@ -98,7 +98,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
                 <div className="text-xs font-bold text-white truncate w-full">
                   {rj.playerName}
                 </div>
-                <div className="text-[10px] font-mono text-amber-300 mt-1">
+                <div className="text-[11px] font-mono text-amber-300 mt-1">
                   {rj.totalPoints} pt • {rj.totalGames} PG
                 </div>
               </div>
@@ -110,7 +110,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
       {/* 4 Record di Franchigia */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
-          <div className="text-[10px] font-bold uppercase text-orange-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-orange-400 flex items-center gap-1">
             <Trophy className="w-3 h-3" />
             Marcatore All-Time
           </div>
@@ -129,7 +129,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
         </div>
 
         <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
-          <div className="text-[10px] font-bold uppercase text-amber-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-amber-400 flex items-center gap-1">
             <Flame className="w-3 h-3" />
             Record Singola Gara
           </div>
@@ -149,7 +149,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
         </div>
 
         <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
-          <div className="text-[10px] font-bold uppercase text-emerald-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-emerald-400 flex items-center gap-1">
             <Award className="w-3 h-3" />
             Vittoria Più Ampia
           </div>
@@ -168,7 +168,7 @@ export const ClubHallOfFameCard: React.FC<ClubHallOfFameCardProps> = ({
         </div>
 
         <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90 space-y-1">
-          <div className="text-[10px] font-bold uppercase text-sky-400 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase text-sky-400 flex items-center gap-1">
             <Crown className="w-3 h-3" />
             Miglior Stagione
           </div>

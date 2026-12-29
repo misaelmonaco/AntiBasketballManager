@@ -48,7 +48,7 @@ export const EuroStandingsTable: React.FC<EuroStandingsTableProps> = ({
           )}
           {title}
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-slate-400">
+        <div className="flex items-center gap-3 text-[11px] text-slate-400">
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-emerald-400" />
             Top {directPlayoffCutoff} Playoff

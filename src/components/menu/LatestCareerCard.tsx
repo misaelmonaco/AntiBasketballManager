@@ -48,7 +48,7 @@ export const LatestCareerCard: React.FC<LatestCareerCardProps> = ({ loadCareer, 
         size="lg"
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-orange-300">
+        <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-orange-300">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span>Continua • {formatRelativeTime(latestSlot.savedAt)}</span>
         </div>
@@ -59,13 +59,13 @@ export const LatestCareerCard: React.FC<LatestCareerCardProps> = ({ loadCareer, 
           <span className="text-slate-400">{latestSlot.managerName}</span>
           <span className="text-slate-600">•</span>
           {recentContext.rankLabel && (
-            <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono font-bold text-[10px]">
+            <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono font-bold text-[11px]">
               {recentContext.rankLabel}
             </span>
           )}
           <span>{recentContext.leagueName}</span>
           <span className="text-slate-600">•</span>
-          <span className="font-mono text-[10.5px] text-slate-300">
+          <span className="font-mono text-[11px] text-slate-300">
             {latestSlot.phase === 'offseason'
               ? 'Offseason'
               : latestSlot.phase === 'regular'

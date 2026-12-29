@@ -69,7 +69,7 @@ export const MatchBoxScoreTable: React.FC<MatchBoxScoreTableProps> = ({
           </tbody>
           <tfoot className="bg-slate-950 border-t-2 border-slate-700/80 font-extrabold text-slate-100 sticky bottom-0 z-10 tabular-nums">
             <tr>
-              <td className="py-1.5 px-2.5 text-[10px] uppercase tracking-wider text-orange-400 sticky left-0 z-20 bg-slate-950">
+              <td className="py-1.5 px-2.5 text-[11px] uppercase tracking-wider text-orange-400 sticky left-0 z-20 bg-slate-950">
                 Totale Squadra
               </td>
               <td className="py-1.5 px-2 text-center text-slate-400">

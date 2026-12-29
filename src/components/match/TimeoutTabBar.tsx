@@ -43,7 +43,7 @@ export const TimeoutTabBar: React.FC<TimeoutTabBarProps> = ({
           />
           Attacco
         </div>
-        <div className="text-[10px] text-slate-400 truncate mt-0.5">
+        <div className="text-[11px] text-slate-400 truncate mt-0.5">
           {pace} · {offensiveFocus}
         </div>
       </button>
@@ -65,7 +65,7 @@ export const TimeoutTabBar: React.FC<TimeoutTabBarProps> = ({
           />
           Difesa
         </div>
-        <div className="text-[10px] text-slate-400 truncate mt-0.5">
+        <div className="text-[11px] text-slate-400 truncate mt-0.5">
           {defense} · {defensiveIntensity}
         </div>
       </button>
@@ -87,7 +87,7 @@ export const TimeoutTabBar: React.FC<TimeoutTabBarProps> = ({
           />
           Matchup
         </div>
-        <div className="text-[10px] text-slate-400 truncate mt-0.5">
+        <div className="text-[11px] text-slate-400 truncate mt-0.5">
           {activeMatchupsCount > 0 ? `${activeMatchupsCount} attivi` : 'Auto'}
         </div>
       </button>

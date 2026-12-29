@@ -158,7 +158,7 @@ export const PlayerProfileModal: React.FC = () => {
               <Banknote className="w-3.5 h-3.5" />
               Offerte Buyout
               {playerIncomingOffers.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px]">
+                <span className="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 font-black text-[11px]">
                   {playerIncomingOffers.length}
                 </span>
               )}

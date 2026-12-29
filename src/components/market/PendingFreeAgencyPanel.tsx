@@ -62,7 +62,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
                   <MinusCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 )}
                 <span className="font-bold text-white">{o.playerName}</span>
-                <span className="text-[10px] opacity-90">
+                <span className="text-[11px] opacity-90">
                   {isWon
                     ? '→ Firmato con noi'
                     : isLost
@@ -171,7 +171,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
 
                 <div className="flex flex-col items-end gap-1">
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
                       offer.daysRemaining <= 1
                         ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                         : 'bg-slate-800 text-slate-200 border-slate-700'
@@ -183,7 +183,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
                       : `Decide tra ${offer.daysRemaining}g`}
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-bold ${
+                    className={`inline-flex items-center gap-1 text-[11px] font-bold ${
                       isLeading
                         ? 'text-emerald-400'
                         : isOutbid
@@ -242,7 +242,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
 
               {/* Competing CPU Offers */}
               <div className="space-y-1.5 pt-1 border-t border-slate-800/80">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                   Offerte Concorrenti ({offer.rivalOffers.length})
                 </div>
                 {offer.rivalOffers.length === 0 ? (
@@ -262,7 +262,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
                           </span>
                           {r.euroCup && (
                             <span
-                              className={`px-1.5 py-0.2 rounded text-[9px] font-extrabold ${
+                              className={`px-1.5 py-0.2 rounded text-[11px] font-extrabold ${
                                 r.euroCup === 'EL'
                                   ? 'bg-orange-500/20 text-orange-300'
                                   : 'bg-sky-500/20 text-sky-300'
@@ -287,7 +287,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
                             />
                           </div>
                           <span
-                            className={`font-mono font-bold text-[10px] w-7 text-right ${
+                            className={`font-mono font-bold text-[11px] w-7 text-right ${
                               r.interestScore > offer.userInterestScore
                                 ? 'text-rose-300'
                                 : 'text-slate-300'
@@ -303,7 +303,7 @@ export const PendingFreeAgencyPanel: React.FC<Props> = ({
               </div>
 
               {offer.lastUpdateNote && (
-                <div className="text-[10.5px] text-slate-400 italic">
+                <div className="text-[11px] text-slate-400 italic">
                   {offer.lastUpdateNote}
                 </div>
               )}

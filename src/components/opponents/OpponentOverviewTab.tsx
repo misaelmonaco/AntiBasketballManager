@@ -129,14 +129,14 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
       {/* 1. KPI Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="fm-card rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Classifica</div>
+          <div className="text-[11px] font-bold uppercase text-slate-400">Classifica</div>
           <div className="text-lg font-black text-white mt-0.5 tabular-nums">
             #{metrics.rank}{' '}
             <span className="text-xs font-semibold text-slate-400">
               ({metrics.wins}-{metrics.losses})
             </span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-0.5">
             {metrics.streak > 0
               ? `Striscia: ${metrics.streak}V`
               : metrics.streak < 0
@@ -146,46 +146,46 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
         </div>
 
         <div className="fm-card rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Forza Tecnica</div>
+          <div className="text-[11px] font-bold uppercase text-slate-400">Forza Tecnica</div>
           <div className="text-lg font-black text-orange-400 mt-0.5 tabular-nums">
             {metrics.avgOverall}{' '}
             <span className="text-xs font-semibold text-slate-400">
               (Start {metrics.startersOverall})
             </span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-0.5">
             Età media: {metrics.avgAge} anni
           </div>
         </div>
 
         <div className="fm-card rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Attacco / Difesa</div>
+          <div className="text-[11px] font-bold uppercase text-slate-400">Attacco / Difesa</div>
           <div className="text-lg font-black text-emerald-400 mt-0.5 tabular-nums">
             {metrics.ppgFor}{' '}
             <span className="text-xs font-semibold text-slate-400">vs {metrics.ppgAgainst}</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-0.5">
             Diff: {metrics.pointDiffPerGame > 0 ? `+${metrics.pointDiffPerGame}` : metrics.pointDiffPerGame} pt/g
           </div>
         </div>
 
         <div className="fm-card rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Monte Ingaggi</div>
+          <div className="text-[11px] font-bold uppercase text-slate-400">Monte Ingaggi</div>
           <div className="text-sm font-black text-amber-300 mt-1 truncate">
             {formatEuro(metrics.wageBill)}
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-0.5">
             Budget: {formatEuro(team.budget)}
           </div>
         </div>
 
         <div className="fm-card rounded-xl p-3">
-          <div className="text-[10px] font-bold uppercase text-slate-400">Infermeria &amp; Quota ITA</div>
+          <div className="text-[11px] font-bold uppercase text-slate-400">Infermeria &amp; Quota ITA</div>
           <div className="text-lg font-black text-sky-300 mt-0.5 tabular-nums">
             {metrics.italiansCount} ITA{' '}
             <span className="text-xs font-semibold text-slate-400">/ {metrics.foreignersCount} EST</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">
+          <div className="text-[11px] text-slate-400 mt-0.5">
             {metrics.injuredCount > 0 ? (
               <span className="text-rose-400 font-bold">{metrics.injuredCount} infortunati</span>
             ) : (
@@ -222,7 +222,7 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
                 className="text-left p-3 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-orange-500/60 transition-all cursor-pointer space-y-1.5"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[10px] font-black">
+                  <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 text-[11px] font-black">
                     {p.primaryPosition}
                   </span>
                   <span className="text-[11px] font-black text-emerald-300 tabular-nums">
@@ -237,11 +237,11 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
                   </span>
                 </div>
 
-                <div className="text-[10px] text-slate-400 tabular-nums">
+                <div className="text-[11px] text-slate-400 tabular-nums">
                   {ppg}p · {rpg}r · {apg}a
                 </div>
                 {p.injuryWeeks > 0 && (
-                  <div className="text-[10px] font-bold text-rose-400">
+                  <div className="text-[11px] font-bold text-rose-400">
                     Infortunato ({p.injuryWeeks} sett.)
                   </div>
                 )}
@@ -264,7 +264,7 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
                 key={lc.title}
                 className="p-3 rounded-xl bg-slate-950/75 border border-slate-800 space-y-1"
               >
-                <div className="text-[10px] font-bold uppercase text-slate-400">{lc.title}</div>
+                <div className="text-[11px] font-bold uppercase text-slate-400">{lc.title}</div>
                 {lc.player ? (
                   <button
                     type="button"
@@ -321,7 +321,7 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
               <TrendingUp className="w-4 h-4" />
               Confronto Diretto vs {userTeam.shortName}
             </div>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[11px] text-slate-400">
               {team.shortName} vs {userTeam.shortName}
             </span>
           </div>
@@ -339,7 +339,7 @@ export const OpponentOverviewTab: React.FC<OpponentOverviewTabProps> = ({
                   <span className="text-slate-400 font-medium">{row.label}</span>
                   <div className="flex items-center gap-3 tabular-nums">
                     <span className="font-bold text-slate-200">{row.oppText}</span>
-                    <span className="text-[10px] text-slate-600">vs</span>
+                    <span className="text-[11px] text-slate-600">vs</span>
                     <span
                       className={`font-extrabold ${
                         userBetter ? 'text-emerald-400' : 'text-amber-300'

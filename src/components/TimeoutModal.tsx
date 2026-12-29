@@ -238,7 +238,7 @@ export const TimeoutModal: React.FC<TimeoutModalProps> = ({
             <button
               type="button"
               onClick={() => setAssistantBanner(null)}
-              className="text-[10px] text-amber-300 hover:text-white underline shrink-0 cursor-pointer"
+              className="text-[11px] text-amber-300 hover:text-white underline shrink-0 cursor-pointer"
             >
               Nascondi
             </button>

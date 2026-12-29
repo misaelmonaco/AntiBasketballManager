@@ -123,7 +123,7 @@ export const NationalCupsPanel: React.FC<NationalCupsPanelProps> = ({
                 <div key={stage} className="space-y-2.5">
                   <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center justify-between">
                     <span>{stage}</span>
-                    <span className="text-[10px] font-mono text-slate-500">
+                    <span className="text-[11px] font-mono text-slate-500">
                       {stage === 'Quarti' && cupData?.quarterfinalsDate
                         ? `Mar ${formatItalianDate(cupData.quarterfinalsDate)}`
                         : stage === 'Semifinali' && cupData?.semifinalsDate
@@ -167,7 +167,7 @@ export const NationalCupsPanel: React.FC<NationalCupsPanelProps> = ({
                               : ''
                           }`}
                         >
-                          <div className="flex items-center justify-between text-[10px] text-slate-400">
+                          <div className="flex items-center justify-between text-[11px] text-slate-400">
                             <span>
                               {m.date ? formatItalianDate(m.date) : stage}
                             </span>

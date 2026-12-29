@@ -64,7 +64,7 @@ export const FreeAgentsTableHead: React.FC<FreeAgentsTableHeadProps> = ({ sortKe
           align="center"
           className="py-3 px-2"
         />
-        <th className="py-3 px-2 text-center">Val. Scout</th>
+        <th className="py-3 px-2 text-center">Scout</th>
         <SortableTh
           label="3PT"
           sortKey="threePoint"
@@ -84,7 +84,7 @@ export const FreeAgentsTableHead: React.FC<FreeAgentsTableHeadProps> = ({ sortKe
           className="py-3 px-2"
         />
         <SortableTh
-          label="Richiesta (Stima)"
+          label="Richiesta"
           sortKey="salary"
           activeKey={sortKey}
           sortDir={sortDir}

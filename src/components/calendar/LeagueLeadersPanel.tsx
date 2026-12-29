@@ -1,7 +1,7 @@
 import React from 'react';
 import { BarChart3 } from 'lucide-react';
 import { Team } from '../../types';
-import { getCombinedSeasonStats } from '../../engine/careerStatsUtils';
+import { getCombinedSeasonStats, getLeaderMinGames } from '../../engine/careerStatsUtils';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 
 export type LeaderCategory = 'ppg' | 'rpg' | 'apg' | 'pir';
@@ -20,12 +20,18 @@ export const LeagueLeadersPanel: React.FC<LeagueLeadersPanelProps> = ({
   leaderCat,
   onSelectCategory,
   onOpenPlayerProfile,
-}) => (
+}) => {
+  const minGames = getLeaderMinGames(teams.flatMap((t) => t.roster));
+
+  return (
   <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3 fm-card rounded-2xl p-4">
       <div className="flex items-center gap-2 text-sm font-bold text-white">
         <BarChart3 className="w-4 h-4 text-orange-400" />
         Classifiche Statistiche Lega (Top 15)
+        {minGames > 1 && (
+          <span className="text-xs font-medium text-slate-400">almeno {minGames} presenze</span>
+        )}
       </div>
       <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
         {(
@@ -74,7 +80,7 @@ export const LeagueLeadersPanel: React.FC<LeagueLeadersPanelProps> = ({
                 team,
                 combined: getCombinedSeasonStats(player),
               }))
-              .filter(({ combined }) => combined.gamesPlayed > 0)
+              .filter(({ combined }) => combined.gamesPlayed >= minGames)
               .map(({ player, team, combined }) => {
                 const gp = combined.gamesPlayed;
                 return {
@@ -151,4 +157,5 @@ export const LeagueLeadersPanel: React.FC<LeagueLeadersPanelProps> = ({
       </div>
     </div>
   </div>
-);
+  );
+};

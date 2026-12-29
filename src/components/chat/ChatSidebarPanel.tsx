@@ -25,7 +25,7 @@ export const ChatSidebarPanel: React.FC<ChatSidebarPanelProps> = ({
   if (channel === 'player') {
     return (
       <>
-        <div className="px-4 py-2.5 border-b border-slate-800/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
+        <div className="px-4 py-2.5 border-b border-slate-800/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">
           Seleziona Giocatore
         </div>
         <div className="flex-1 overflow-y-auto divide-y divide-slate-800/50 max-h-40 md:max-h-none">
@@ -54,18 +54,18 @@ export const ChatSidebarPanel: React.FC<ChatSidebarPanelProps> = ({
                   <div className="text-xs font-bold text-white truncate">
                     {p.firstName[0]}. {p.lastName}
                   </div>
-                  <div className="text-[10px] text-slate-400 truncate">
+                  <div className="text-[11px] text-slate-400 truncate">
                     {p.primaryPosition} • {p.personality}
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isTypingThisPlayer && (
-                    <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 animate-pulse">
+                    <span className="text-[11px] font-black px-1.5 py-0.5 rounded bg-orange-500/20 border border-orange-500/40 text-orange-300 animate-pulse">
                       ...
                     </span>
                   )}
                   {cd > 0 && (
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                    <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
                       {cd}g
                     </span>
                   )}
@@ -92,7 +92,7 @@ export const ChatSidebarPanel: React.FC<ChatSidebarPanelProps> = ({
   if (channel === 'board') {
     return (
       <div className="p-4 space-y-3 text-xs">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">
           Situazione Societaria
         </div>
         <div className="fm-subcard rounded-xl p-3 space-y-2">
@@ -122,7 +122,7 @@ export const ChatSidebarPanel: React.FC<ChatSidebarPanelProps> = ({
 
   return (
     <div className="p-4 space-y-3 text-xs">
-      <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">
+      <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400">
         Sala Stampa &amp; Ambiente
       </div>
       <div className="fm-subcard rounded-xl p-3 space-y-2">

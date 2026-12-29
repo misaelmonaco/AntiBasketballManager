@@ -49,7 +49,7 @@ export const BudgetAllocationCard: React.FC<BudgetAllocationCardProps> = ({
             <div className="flex items-center gap-2.5">
               <Coins className="w-4 h-4 text-amber-400 shrink-0" />
               <div>
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[11px] font-bold uppercase text-slate-400">
                   Cassa Club (Trasferimenti &amp; Strutture)
                 </div>
                 <div className="font-mono text-base font-black text-amber-300">
@@ -72,7 +72,7 @@ export const BudgetAllocationCard: React.FC<BudgetAllocationCardProps> = ({
             <div className="flex items-center gap-2.5">
               <Wallet className="w-4 h-4 text-emerald-400 shrink-0" />
               <div>
-                <div className="text-[10px] font-bold uppercase text-slate-400">
+                <div className="text-[11px] font-bold uppercase text-slate-400">
                   Budget Ingaggi (Margine libero: {formatEuro(previewFreeCap)})
                 </div>
                 <div className="font-mono text-base font-black text-emerald-300">
@@ -96,7 +96,7 @@ export const BudgetAllocationCard: React.FC<BudgetAllocationCardProps> = ({
       {canAdjust ? (
         <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] font-bold uppercase text-amber-300 whitespace-nowrap">
+            <span className="text-[11px] font-bold uppercase text-amber-300 whitespace-nowrap">
               + Cassa
             </span>
             <input
@@ -108,7 +108,7 @@ export const BudgetAllocationCard: React.FC<BudgetAllocationCardProps> = ({
               onChange={(e) => setDelta(Number(e.target.value))}
               className="flex-1 accent-orange-500 cursor-pointer"
             />
-            <span className="text-[10px] font-bold uppercase text-emerald-300 whitespace-nowrap">
+            <span className="text-[11px] font-bold uppercase text-emerald-300 whitespace-nowrap">
               + Ingaggi
             </span>
           </div>

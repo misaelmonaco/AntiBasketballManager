@@ -139,7 +139,7 @@ export const DatabasePlayersTable: React.FC<DatabasePlayersTableProps> = ({
                       onClick={() =>
                         onUpdatePlayerField(idx, 'isItalianFormation', !p.isItalianFormation)
                       }
-                      className={`px-2 py-0.5 rounded font-extrabold text-[10px] cursor-pointer ${
+                      className={`px-2 py-0.5 rounded font-extrabold text-[11px] cursor-pointer ${
                         p.isItalianFormation
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                           : 'bg-amber-500/15 text-amber-300 border border-amber-500/40'

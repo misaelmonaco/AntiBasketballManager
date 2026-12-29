@@ -118,7 +118,7 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
                       <span className="inline-block w-8 py-0.5 rounded bg-slate-800 font-extrabold text-emerald-400">
                         {p.overall}
                       </span>
-                      <span className="font-mono text-[9.5px] font-extrabold text-sky-300">
+                      <span className="font-mono text-[11px] font-extrabold text-sky-300">
                         POT {getEffectivePotential(p)}
                       </span>
                     </div>

@@ -59,7 +59,7 @@ const FacilityArtworkSlot: React.FC<{ src: string; alt: string }> = ({
     <div
       className={
         status === 'loaded'
-          ? 'h-36 w-full rounded-xl overflow-hidden border border-white/10 bg-[#050811] relative group'
+          ? 'h-24 w-full rounded-xl overflow-hidden border border-white/10 bg-[#050811] relative group'
           : 'sr-only'
       }
     >
@@ -110,7 +110,7 @@ export const FacilityUpgradesGrid: React.FC<FacilityUpgradesGridProps> = ({
         return (
           <div
             key={def.key}
-            className="fm-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+            className="fm-card rounded-2xl p-4"
           >
             <div className="space-y-3">
               <FacilityArtworkSlot
@@ -125,7 +125,7 @@ export const FacilityUpgradesGrid: React.FC<FacilityUpgradesGridProps> = ({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                       {def.categoryLabel}
                     </div>
                     <h3 className="text-sm font-black text-white leading-snug">
@@ -152,6 +152,39 @@ export const FacilityUpgradesGrid: React.FC<FacilityUpgradesGridProps> = ({
                 ))}
               </div>
 
+              <div className="flex items-center justify-between gap-2">
+                {isMax ? (
+                  <div className="w-full py-2 px-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Infrastruttura al Massimo (5/5)
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-xs">
+                      <span className="text-slate-400 block text-[11px]">
+                        Costo Lavori
+                      </span>
+                      <span
+                        className={`font-mono font-extrabold ${
+                          canAfford ? 'text-white' : 'text-red-400'
+                        }`}
+                      >
+                        {formatEuro(cost)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={!canAfford}
+                      onClick={() => onUpgrade(def.key)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
+                    >
+                      <ArrowUpCircle className="w-4 h-4" />
+                      Potenzia a Liv. {lvl + 1}
+                    </button>
+                  </>
+                )}
+              </div>
+
               <p className="text-[11.5px] text-slate-400 leading-relaxed">
                 {def.description}
               </p>
@@ -176,39 +209,6 @@ export const FacilityUpgradesGrid: React.FC<FacilityUpgradesGridProps> = ({
                   </div>
                 )}
               </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-              {isMax ? (
-                <div className="w-full py-2 px-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                  Infrastruttura al Massimo (5/5)
-                </div>
-              ) : (
-                <>
-                  <div className="text-xs">
-                    <span className="text-slate-400 block text-[10px]">
-                      Costo Lavori
-                    </span>
-                    <span
-                      className={`font-mono font-extrabold ${
-                        canAfford ? 'text-white' : 'text-red-400'
-                      }`}
-                    >
-                      {formatEuro(cost)}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!canAfford}
-                    onClick={() => onUpgrade(def.key)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-slate-950 text-xs font-extrabold cursor-pointer transition-colors"
-                  >
-                    <ArrowUpCircle className="w-4 h-4" />
-                    Potenzia a Liv. {lvl + 1}
-                  </button>
-                </>
-              )}
             </div>
           </div>
         );

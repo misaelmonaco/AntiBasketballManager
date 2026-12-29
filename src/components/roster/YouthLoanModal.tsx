@@ -39,7 +39,7 @@ export const YouthLoanModal: React.FC<YouthLoanModalProps> = ({
               <Send className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
                 Sviluppo Giovani • Prestito Formativo
               </div>
               <h3 className="font-display text-base font-bold text-white">
@@ -98,7 +98,7 @@ export const YouthLoanModal: React.FC<YouthLoanModalProps> = ({
                         <Clock className="w-3.5 h-3.5" />
                         {dest.guaranteedMinutes} min/g garantiti
                       </div>
-                      <div className="text-[10.5px] text-emerald-300 flex items-center justify-end gap-1">
+                      <div className="text-[11px] text-emerald-300 flex items-center justify-end gap-1">
                         <Sparkles className="w-3 h-3" />
                         Crescita {dest.growthRating} • Ingaggio {dest.salarySharePct}% a carico ospite
                       </div>

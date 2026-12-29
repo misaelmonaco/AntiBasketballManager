@@ -78,7 +78,7 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
           }}
         >
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-300">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-300">
               {career.slotName}
             </div>
             <h2 className="text-lg font-black text-white tracking-tight">
@@ -114,7 +114,7 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
           </div>
 
           <aside className="lg:col-span-4 bg-slate-950/90 border-t lg:border-t-0 lg:border-l border-white/10 p-6 flex flex-col items-center justify-between gap-4">
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400">
               Anteprima Spogliatoio &amp; Profilo
             </div>
 

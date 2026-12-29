@@ -20,7 +20,7 @@ export const LeagueTitlesSummary: React.FC<LeagueTitlesSummaryProps> = ({
   return (
     <div className="p-4 bg-slate-950/40 grid grid-cols-1 md:grid-cols-2 gap-3">
       <div className="fm-subcard rounded-xl p-3.5 space-y-2">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
           <Crown className="w-3.5 h-3.5" />
           Palmarès Campioni — {activeLeagueName}
         </div>
@@ -31,7 +31,7 @@ export const LeagueTitlesSummary: React.FC<LeagueTitlesSummaryProps> = ({
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs font-bold text-amber-200"
             >
               {club}
-              <span className="px-1.5 py-0.5 rounded bg-amber-500/25 text-[10px] font-black text-amber-300">
+              <span className="px-1.5 py-0.5 rounded bg-amber-500/25 text-[11px] font-black text-amber-300">
                 ×{count}
               </span>
             </span>
@@ -40,7 +40,7 @@ export const LeagueTitlesSummary: React.FC<LeagueTitlesSummaryProps> = ({
       </div>
 
       <div className="fm-subcard rounded-xl p-3.5 space-y-2">
-        <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+        <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
           <Medal className="w-3.5 h-3.5" />
           Albo MVP — {activeLeagueName}
         </div>
@@ -61,7 +61,7 @@ export const LeagueTitlesSummary: React.FC<LeagueTitlesSummaryProps> = ({
                 item.label
               )}
               {item.count > 1 && (
-                <span className="px-1.5 py-0.5 rounded bg-orange-500/25 text-[10px] font-black text-orange-300">
+                <span className="px-1.5 py-0.5 rounded bg-orange-500/25 text-[11px] font-black text-orange-300">
                   ×{item.count}
                 </span>
               )}

@@ -11,7 +11,7 @@ interface LiveSidelinePlaysProps {
 export const LiveSidelinePlays: React.FC<LiveSidelinePlaysProps> = ({ userTeamState, callLiveSidelinePlay }) => {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-amber-400 mr-1">
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mr-1">
         <BookOpen className="w-3.5 h-3.5" />
         Chiama Schema Live:
       </span>
@@ -31,7 +31,7 @@ export const LiveSidelinePlays: React.FC<LiveSidelinePlaysProps> = ({ userTeamSt
           >
             <span>★ {cp.name}</span>
             <span
-              className={`font-mono text-[9.5px] px-1 rounded ${
+              className={`font-mono text-[11px] px-1 rounded ${
                 isQueued ? 'bg-black/20 text-slate-950' : 'bg-white/5 text-slate-400'
               }`}
             >

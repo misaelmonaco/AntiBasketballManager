@@ -106,7 +106,7 @@ export const ExternalDbModal: React.FC<ExternalDbModalProps> = ({
                 }`}
               >
                 <div className="font-bold">Unisci al DB attuale</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-400 mt-0.5">
                   Aggiorna solo le squadre presenti nel file (ideale per pacchetti parziali).
                 </div>
               </button>
@@ -119,7 +119,7 @@ export const ExternalDbModal: React.FC<ExternalDbModalProps> = ({
                 }`}
               >
                 <div className="font-bold">Sostituisci tutto il DB</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-slate-400 mt-0.5">
                   Azzera le modifiche precedenti e carica solo il contenuto del file.
                 </div>
               </button>

@@ -86,7 +86,7 @@ export const ScoringPlayTimeline: React.FC<ScoringPlayTimelineProps> = ({
             <button
               type="button"
               onClick={() => setQuarterFilter('ALL')}
-              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+              className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer transition-colors ${
                 quarterFilter === 'ALL'
                   ? 'bg-orange-500 text-slate-950'
                   : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
@@ -99,7 +99,7 @@ export const ScoringPlayTimeline: React.FC<ScoringPlayTimelineProps> = ({
                 key={q}
                 type="button"
                 onClick={() => setQuarterFilter(q)}
-                className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer transition-colors ${
+                className={`px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer transition-colors ${
                   quarterFilter === q
                     ? 'bg-orange-500 text-slate-950'
                     : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
@@ -126,7 +126,7 @@ export const ScoringPlayTimeline: React.FC<ScoringPlayTimelineProps> = ({
           return (
             <React.Fragment key={`${play.q}-${play.clock}-${play.hs}-${play.as}-${idx}`}>
               {showQuarterDivider && (
-                <div className="px-3 py-1 bg-slate-900/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 text-center">
+                <div className="px-3 py-1 bg-slate-900/90 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 text-center">
                   {getQuarterHeadingLabel(play.q)}
                 </div>
               )}

@@ -44,12 +44,12 @@ export function SerieB2Group<T extends string>({
       >
         <span className="truncate">Serie B2 Interregionale</span>
         <span className="inline-flex items-center gap-1.5 shrink-0">
-          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-[9.5px] font-mono text-slate-300">
+          <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700/80 text-[11px] font-mono text-slate-300">
             {leagues.length}{' '}
             {leagues.length === 1 ? 'girone' : 'gironi'}
           </span>
           {showMeta && (
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[11px] font-mono text-slate-400">
               OVR {avg}
             </span>
           )}
@@ -71,7 +71,7 @@ export function SerieB2Group<T extends string>({
                 key={conf.id}
                 className="flex items-center gap-2 rounded-lg bg-slate-950/60 border border-slate-800/70 px-2 py-1.5"
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 w-12 shrink-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 w-12 shrink-0">
                   {conf.label.replace('Conference ', '')}
                 </span>
                 <div className="flex-1 grid grid-cols-2 gap-1.5">
@@ -92,7 +92,7 @@ export function SerieB2Group<T extends string>({
                       >
                         <span>Gir. {letter}</span>
                         {count !== undefined && (
-                          <span className="text-[10px] font-mono opacity-75">
+                          <span className="text-[11px] font-mono opacity-75">
                             ({count})
                           </span>
                         )}

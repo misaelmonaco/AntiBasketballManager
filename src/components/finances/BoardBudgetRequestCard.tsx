@@ -26,7 +26,7 @@ export const BoardBudgetRequestCard: React.FC<Props> = ({
     <div className="fm-card rounded-2xl p-5 border border-sky-500/25 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
             <Building className="w-3.5 h-3.5" />
             Richiesta Extra-Budget alla Proprietà
           </div>

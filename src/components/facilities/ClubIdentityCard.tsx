@@ -86,7 +86,7 @@ export const ClubIdentityCard: React.FC<Props> = ({ team, onSaveIdentity }) => {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
         <div>
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400 flex items-center gap-1.5">
             <Shield className="w-3.5 h-3.5" />
             Identità &amp; Colori Societari
           </div>

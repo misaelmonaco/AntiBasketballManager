@@ -47,7 +47,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                 key={msg.id}
                 className={`flex flex-col ${isCoach ? 'items-end' : 'items-start'}`}
               >
-                <div className="text-[10px] text-slate-500 mb-1 px-1">
+                <div className="text-[11px] text-slate-500 mb-1 px-1">
                   {msg.senderName} • {formatItalianDate(msg.timestamp)}
                 </div>
                 <div
@@ -65,7 +65,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
                         return (
                           <span
                             key={`${msg.id}-eff-${i}`}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border ${
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${
                               isNeg
                                 ? 'bg-red-500/15 border-red-500/40 text-red-300'
                                 : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
@@ -85,7 +85,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
           {isTypingInCurrentChannel && pendingReply && (
             <>
               <div className="flex flex-col items-end">
-                <div className="text-[10px] text-slate-500 mb-1 px-1">
+                <div className="text-[11px] text-slate-500 mb-1 px-1">
                   {pendingReply.coachName} • {formatItalianDate(pendingReply.timestamp)}
                 </div>
                 <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border bg-orange-500/15 border-orange-500/40 text-orange-100 rounded-br-sm">
@@ -94,7 +94,7 @@ export const ChatThreadView: React.FC<ChatThreadViewProps> = ({
               </div>
 
               <div className="flex flex-col items-start">
-                <div className="text-[10px] text-slate-500 mb-1 px-1">
+                <div className="text-[11px] text-slate-500 mb-1 px-1">
                   {pendingReply.npcName}
                 </div>
                 <div className="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed border bg-slate-900 border-slate-700/80 text-slate-300 rounded-bl-sm flex items-center gap-2">

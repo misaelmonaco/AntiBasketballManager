@@ -59,7 +59,7 @@ export const AdvanceControls: React.FC<AdvanceControlsProps> = ({
 
         {menuOpen && (
           <div className="absolute right-0 mt-2 w-72 fm-modal rounded-2xl shadow-2xl z-40 overflow-hidden py-1.5">
-            <div className="px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+            <div className="px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
               Simulazione Rapida Calendario
             </div>
 

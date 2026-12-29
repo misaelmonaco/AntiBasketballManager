@@ -139,7 +139,7 @@ export const QuickMatchView: React.FC<QuickMatchViewProps> = ({ onBack }) => {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
+            <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-400">
               Partita Rapida • Esibizione Standalone
             </div>
             <h2 className="font-display text-xl font-black text-white">

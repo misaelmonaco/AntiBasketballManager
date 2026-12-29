@@ -63,7 +63,7 @@ export const PlayerIdentityBanner: React.FC<PlayerIdentityBannerProps> = ({
             background: `linear-gradient(145deg, ${bannerPrimary}, #0f172a)`,
           }}
         >
-          <span className="text-[9px] font-extrabold uppercase tracking-widest text-white/70">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-white/70">
             MAGLIA
           </span>
           <span className="font-broadcast text-3xl sm:text-4xl font-black text-white leading-none mt-0.5">
@@ -125,11 +125,11 @@ export const PlayerIdentityBanner: React.FC<PlayerIdentityBannerProps> = ({
 
       <div className="relative z-10 flex flex-wrap items-center gap-3">
         <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md">
-          <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
+          <div className="text-[11px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
             <span>Valutazione OVR</span>
             {isScouted && (player.lastOvrDelta ?? 0) !== 0 && (
               <span
-                className={`font-mono text-[10px] font-black ${
+                className={`font-mono text-[11px] font-black ${
                   (player.lastOvrDelta ?? 0) > 0
                     ? 'text-emerald-400'
                     : 'text-rose-400'
@@ -156,10 +156,10 @@ export const PlayerIdentityBanner: React.FC<PlayerIdentityBannerProps> = ({
         </div>
 
         <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md">
-          <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
+          <div className="text-[11px] uppercase tracking-[0.14em] text-slate-400 font-extrabold flex items-center gap-1.5">
             <span>Potenziale</span>
             <span
-              className={`px-1.5 py-0.5 rounded border text-[9px] font-extrabold ${stage.badgeClass}`}
+              className={`px-1.5 py-0.5 rounded border text-[11px] font-extrabold ${stage.badgeClass}`}
             >
               {stage.label}
             </span>
@@ -177,7 +177,7 @@ export const PlayerIdentityBanner: React.FC<PlayerIdentityBannerProps> = ({
         </div>
 
         <div className="bg-[#060913]/85 border border-white/12 rounded-2xl px-4 py-2.5 backdrop-blur-md text-center">
-          <div className="text-[10px] uppercase tracking-[0.14em] text-slate-400 font-extrabold">
+          <div className="text-[11px] uppercase tracking-[0.14em] text-slate-400 font-extrabold">
             Forma / Morale
           </div>
           <div className="font-mono text-base font-extrabold text-white mt-1">

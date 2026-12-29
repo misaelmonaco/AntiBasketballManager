@@ -271,7 +271,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
                       </span>
                       <span className="inline-flex items-center gap-1.5 shrink-0">
                         {opt.badge && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-slate-300">
                             {opt.badge}
                           </span>
                         )}
@@ -294,7 +294,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
                         key={grp.country}
                         type="button"
                         onClick={() => setBrowseCountry(grp.country)}
-                        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-bold border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-orange-500/20 text-white border-orange-500/60'
                             : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200 hover:border-slate-700'
@@ -331,7 +331,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
                       <span className="inline-flex items-center gap-1.5 shrink-0">
                         {count !== undefined ? (
                           <span
-                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                            className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                               selected
                                 ? 'bg-slate-950/20 text-slate-950'
                                 : 'bg-slate-900 text-slate-400 border border-slate-800'
@@ -341,7 +341,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
                           </span>
                         ) : showMeta ? (
                           <span
-                            className={`text-[10px] font-mono ${
+                            className={`text-[11px] font-mono ${
                               selected ? 'text-slate-950/80' : 'text-slate-400'
                             }`}
                           >
@@ -416,7 +416,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
                       </span>
                       <span className="inline-flex items-center gap-1.5 shrink-0">
                         {opt.badge && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300">
+                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-slate-300">
                             {opt.badge}
                           </span>
                         )}

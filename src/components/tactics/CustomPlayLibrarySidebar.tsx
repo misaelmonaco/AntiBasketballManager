@@ -118,7 +118,7 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
                 if (!file) return;
                 file.text().then((txt) => setImportText(txt));
               }}
-              className="text-[10px] text-slate-400 max-w-[160px]"
+              className="text-[11px] text-slate-400 max-w-[160px]"
             />
           </div>
           <textarea
@@ -161,7 +161,7 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
         </button>
 
         <div className="space-y-1.5">
-          <div className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">
             Oppure parti da un Modello Base
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -205,7 +205,7 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
                     <div className="text-xs font-extrabold text-white truncate">
                       {cp.name}
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[11px] text-slate-400 mt-0.5">
                       {info.stepCount} Fasi · {info.summaryBadge} · Tiro: <b className="text-emerald-300">{cp.shooterRole}</b>
                     </div>
                   </div>
@@ -234,7 +234,7 @@ export const CustomPlayLibrarySidebar: React.FC<CustomPlayLibrarySidebarProps> =
                 </div>
 
                 <div
-                  className="flex flex-wrap items-center justify-between gap-2 text-[10px]"
+                  className="flex flex-wrap items-center justify-between gap-2 text-[11px]"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex flex-wrap items-center gap-1.5">

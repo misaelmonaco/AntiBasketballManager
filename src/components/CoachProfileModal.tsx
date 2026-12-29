@@ -21,6 +21,7 @@ import { CoachCareerHistoryTab } from './coach/CoachCareerHistoryTab';
 import { CoachPlaybookTab } from './coach/CoachPlaybookTab';
 import { CoachPreviewSidebar } from './coach/CoachPreviewSidebar';
 import { useManagerPhotoUpload } from './coach/useManagerPhotoUpload';
+import { ResignDialog } from './sidebar/ResignDialog';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
 
 export const CoachProfileModal: React.FC = () => {
@@ -33,7 +34,9 @@ export const CoachProfileModal: React.FC = () => {
     respecCoachSkillTree,
     importCoachPersonalPlaybookToTeam,
     setActiveTab,
+    resignToObserver,
   } = useGameStore();
+  const [confirmResignOpen, setConfirmResignOpen] = useState(false);
 
   const baseProfile = useMemo(() => {
     if (!career) return createDefaultManagerProfile('Coach Rossi');
@@ -70,6 +73,7 @@ export const CoachProfileModal: React.FC = () => {
     setAttributes({ ...p.attributes });
     setAllowFiring(p.allowFiring ?? career.allowFiring ?? true);
     setApplyPhilTactics(false);
+    setConfirmResignOpen(false);
   }, [coachCardModalOpen, career]);
 
   if (!coachCardModalOpen || !career) return null;
@@ -123,7 +127,7 @@ export const CoachProfileModal: React.FC = () => {
               <UserCog className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-orange-300">
+              <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-300">
                 Tesserino Federale Allenatore • {userTeam?.name ?? career.slotName}
               </div>
               <h2 className="font-display text-lg sm:text-xl font-bold text-white">
@@ -144,7 +148,7 @@ export const CoachProfileModal: React.FC = () => {
                 <Sliders className="w-3.5 h-3.5" />
                 Filosofia &amp; Attributi
                 {remainingPoints > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-mono text-[10px] font-black">
+                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-500 text-slate-950 font-mono text-[11px] font-black">
                     +{remainingPoints}
                   </span>
                 )}
@@ -274,9 +278,29 @@ export const CoachProfileModal: React.FC = () => {
             primaryColor={primaryColor}
             onCancel={closeCoachCardModal}
             onSave={handleSave}
+            onResign={
+              userTeam && !career.observerMode ? () => setConfirmResignOpen(true) : undefined
+            }
           />
         </div>
       </div>
+
+      {confirmResignOpen && userTeam && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setConfirmResignOpen(false)}
+        >
+          <ResignDialog
+            setConfirmResignOpen={setConfirmResignOpen}
+            userTeam={userTeam}
+            resignToObserver={() => {
+              const result = resignToObserver();
+              if (result.ok) closeCoachCardModal();
+              return result;
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

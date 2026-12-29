@@ -195,11 +195,11 @@ export const MessagesView: React.FC = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${meta.badgeClass}`}
+                          className={`px-2 py-0.5 rounded border text-[11px] font-bold uppercase ${meta.badgeClass}`}
                         >
                           {meta.label}
                         </span>
-                        <span className="text-[10px] text-slate-500 tabular-nums shrink-0">
+                        <span className="text-[11px] text-slate-500 tabular-nums shrink-0">
                           {formatItalianDate(msg.date)}
                         </span>
                       </div>
@@ -245,7 +245,7 @@ export const MessagesView: React.FC = () => {
                           );
                         })()}
                         {selectedMessage.urgent && (
-                          <span className="px-2 py-0.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 text-[10px] font-extrabold uppercase">
+                          <span className="px-2 py-0.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-300 text-[11px] font-extrabold uppercase">
                             Priorità Alta
                           </span>
                         )}

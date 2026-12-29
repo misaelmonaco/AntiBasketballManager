@@ -542,7 +542,7 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
     return (
       <span
         title={`Naturalizzato locale (${localNat})`}
-        className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[9px] tracking-wide uppercase border shrink-0 bg-emerald-500/15 text-emerald-300 border-emerald-500/35 ${className}`}
+        className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[11px] tracking-wide uppercase border shrink-0 bg-emerald-500/15 text-emerald-300 border-emerald-500/35 ${className}`}
       >
         NAT
       </span>
@@ -567,7 +567,7 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
       return (
         <span
           title={`Formazione Locale ${localNat} (${nationality})`}
-          className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[9px] tracking-wide uppercase border shrink-0 bg-sky-500/15 text-sky-300 border-sky-500/35 ${className}`}
+          className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[11px] tracking-wide uppercase border shrink-0 bg-sky-500/15 text-sky-300 border-sky-500/35 ${className}`}
         >
           FOR
         </span>
@@ -593,7 +593,7 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
           ? `Extracomunitario (quota max 2 ${userLeagueId === 'ESP_ACB' ? 'ACB' : 'FEB'})`
           : `Giocatore Straniero (quota stranieri ${localNat})`
       }
-      className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[9px] tracking-wide uppercase border shrink-0 bg-amber-500/15 text-amber-300 border-amber-500/35 ${className}`}
+      className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[11px] tracking-wide uppercase border shrink-0 bg-amber-500/15 text-amber-300 border-amber-500/35 ${className}`}
     >
       {isEspRule ? 'EXT' : 'STR'}
     </span>

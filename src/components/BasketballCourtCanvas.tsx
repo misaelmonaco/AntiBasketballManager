@@ -13,13 +13,16 @@ import {
   drawBallTrail,
   drawCourtBasketball,
   drawMovementArrows,
+  CourtNameTag,
   drawPlayerCircle,
+  drawPlayerNames,
   drawRimFlash,
   drawScreenRings,
   drawShotChartLayer,
   getPlayerNumber,
   interpolateKeyframes,
 } from './match/courtCanvasRenderer';
+import { getMatchKits } from '../engine/matchKits';
 
 interface Props {
   match: MatchState;
@@ -45,6 +48,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
     off: Vec2[];
     def: Vec2[];
   } | null>(null);
+  const labelSlotsRef = useRef<Map<string, number>>(new Map());
   const latestRenderedRef = useRef<{ off: Vec2[]; def: Vec2[] } | null>(null);
   const animRef = useRef<{ startTime: number; duration: number }>({
     startTime: performance.now(),
@@ -145,44 +149,45 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
       drawBallTrail(ctx, ballState.trail, toPx);
       drawRimFlash(ctx, keyframes.rimFlash, match.visual.attackSide, leftHoopX, rightHoopX, midY, t);
 
+      const kits = getMatchKits(match.home, match.away);
       const attackIsHome = match.visual.attackSide === 'home';
       const homeActive = match.home.players.filter((p) => p.onCourt).slice(0, 5);
       const awayActive = match.away.players.filter((p) => p.onCourt).slice(0, 5);
       const activeShooterId = match.visual.shooterId;
 
-      homeActive.forEach((p, i) => {
-        const pos = (attackIsHome ? offPositions : defPositions)[i] ?? { x: 50, y: 50 };
-        drawPlayerCircle(
-          ctx,
-          p,
-          pos,
-          match.home.primaryColor,
-          match.home.secondaryColor,
-          getPlayerNumber(p, i),
-          attackIsHome,
-          Boolean(activeShooterId && p.playerId === activeShooterId),
-          showNames,
-          toPx
-        );
-      });
-
-      awayActive.forEach((p, i) => {
-        const pos = (attackIsHome ? defPositions : offPositions)[i] ?? { x: 50, y: 50 };
-        drawPlayerCircle(
-          ctx,
-          p,
-          pos,
-          match.away.primaryColor,
-          match.away.secondaryColor,
-          getPlayerNumber(p, i),
-          !attackIsHome,
-          Boolean(activeShooterId && p.playerId === activeShooterId),
-          showNames,
-          toPx
-        );
-      });
+      const nameTags: CourtNameTag[] = [
+        { players: homeActive, kit: kits.home, isOffense: attackIsHome },
+        { players: awayActive, kit: kits.away, isOffense: !attackIsHome },
+      ].flatMap(({ players, kit, isOffense }) =>
+        players.map((player, i) => {
+          const pos = (isOffense ? offPositions : defPositions)[i] ?? { x: 50, y: 50 };
+          const isBallFocus = Boolean(activeShooterId && player.playerId === activeShooterId);
+          drawPlayerCircle(
+            ctx,
+            player,
+            pos,
+            kit.shirt,
+            kit.number,
+            getPlayerNumber(player, i),
+            isOffense,
+            isBallFocus,
+            showNames,
+            toPx
+          );
+          return { player, pos, shirt: kit.shirt, isOffense, isBallFocus };
+        })
+      );
 
       drawCourtBasketball(ctx, ballState, toPx);
+      if (showNames) {
+        labelSlotsRef.current = drawPlayerNames(
+          ctx,
+          nameTags,
+          { width: w, height: h },
+          labelSlotsRef.current,
+          toPx
+        );
+      }
 
       if (rawT < 1 && playing) {
         rafId = requestAnimationFrame(renderFrame);
@@ -195,6 +200,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
 
   const activeScheme = getActiveSchemeName(match);
   const possessionTeam = match.visual.attackSide === 'home' ? match.home : match.away;
+  const possessionKit = getMatchKits(match.home, match.away)[match.visual.attackSide];
 
   return (
     <div className="fm-panel rounded-2xl p-3 space-y-2.5 shrink-0">
@@ -202,7 +208,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
         <div className="flex items-center gap-2">
           <span
             className="w-2.5 h-2.5 rounded-full ring-2 ring-white/20"
-            style={{ backgroundColor: possessionTeam.primaryColor }}
+            style={{ backgroundColor: possessionKit.shirt }}
           />
           <span className="font-display font-bold text-white uppercase tracking-wide">
             {possessionTeam.shortName}
@@ -211,7 +217,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
             {activeScheme}
           </span>
           {viewMode === 'shotchart' && (
-            <div className="flex items-center gap-2 ml-1 text-[10px] font-bold">
+            <div className="flex items-center gap-2 ml-1 text-[11px] font-bold">
               <span className="text-emerald-400">● Canestro</span>
               <span className="text-rose-400">✕ Errore</span>
             </div>
@@ -222,7 +228,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
           <button
             type="button"
             onClick={() => setViewMode((m) => (m === 'live' ? 'shotchart' : 'live'))}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
               viewMode === 'shotchart'
                 ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
                 : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
@@ -233,7 +239,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
           <button
             type="button"
             onClick={() => setShowNames((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
               showNames
                 ? 'bg-orange-500/20 border-orange-500/40 text-orange-300'
                 : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
@@ -244,7 +250,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
           <button
             type="button"
             onClick={() => setShowArrows((v) => !v)}
-            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
               showArrows
                 ? 'bg-sky-500/20 border-sky-500/40 text-sky-300'
                 : 'bg-slate-950/80 border-white/10 text-slate-400 hover:text-white'
@@ -256,7 +262,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
             <button
               type="button"
               onClick={() => setTheme('parquet')}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                 theme === 'parquet' ? 'bg-orange-500 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -265,7 +271,7 @@ export const BasketballCourtCanvas: React.FC<Props> = ({ match, speed, playing }
             <button
               type="button"
               onClick={() => setTheme('tactical')}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors cursor-pointer ${
+              className={`px-2 py-0.5 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                 theme === 'tactical' ? 'bg-orange-500 text-slate-950' : 'text-slate-400 hover:text-white'
               }`}
             >

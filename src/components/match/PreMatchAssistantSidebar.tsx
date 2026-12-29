@@ -67,7 +67,7 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
                     ? `${assistant.firstName} ${assistant.lastName}`
                     : 'Staff Tecnico'}
                 </div>
-                <div className="text-[10.5px] text-amber-300 font-semibold">
+                <div className="text-[11px] text-amber-300 font-semibold">
                   {assistant
                     ? `${assistant.specialty} • Valutazione ${assistant.rating}`
                     : 'Analisi Pre-Gara'}
@@ -125,7 +125,7 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
                     <span className="text-[11.5px] font-extrabold text-white">
                       {f.title}
                     </span>
-                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[10px] font-mono font-bold text-sky-300 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-[11px] font-mono font-bold text-sky-300 shrink-0">
                       {f.metricBadge}
                     </span>
                   </div>
@@ -135,7 +135,7 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
                   <button
                     type="button"
                     onClick={() => onUpdateTactics(f.tacticsPatch)}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[10px] font-extrabold text-emerald-300 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-300 cursor-pointer"
                   >
                     Applica: {f.counterLabel}
                   </button>
@@ -171,13 +171,13 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
 
         {/* Quick Pre-Tipoff Adjustments */}
         <div className="fm-subcard rounded-2xl p-4 space-y-3 text-xs">
-          <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-slate-400">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
             Assetto Attivo della Tua Squadra
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
-              <label className="text-[10px] text-slate-400 block mb-1">Ritmo</label>
+              <label className="text-[11px] text-slate-400 block mb-1">Ritmo</label>
               <select
                 value={userTeam.tactics.pace}
                 onChange={(e) => onUpdateTactics({ pace: e.target.value as PaceType })}
@@ -194,7 +194,7 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
             </div>
 
             <div>
-              <label className="text-[10px] text-slate-400 block mb-1">Difesa</label>
+              <label className="text-[11px] text-slate-400 block mb-1">Difesa</label>
               <select
                 value={userTeam.tactics.defense}
                 onChange={(e) => onUpdateTactics({ defense: e.target.value as DefenseType })}
@@ -219,7 +219,7 @@ export const PreMatchAssistantSidebar: React.FC<PreMatchAssistantSidebarProps> =
             </div>
 
             <div>
-              <label className="text-[10px] text-slate-400 block mb-1">
+              <label className="text-[11px] text-slate-400 block mb-1">
                 Copertura P&amp;R
               </label>
               <select

@@ -54,7 +54,7 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
             {p.firstName} {p.lastName}
           </button>
           {isScouted && (
-            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">
+            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">
               Osservato
             </span>
           )}
@@ -68,7 +68,7 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
                     LEAGUES.find((l) => l.id === lastLg)?.shortName ?? lastLg
                   }`;
             return (
-              <span className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-slate-300 text-[10px] font-medium">
+              <span className="px-1.5 py-0.5 rounded bg-slate-800/90 border border-slate-700/70 text-slate-300 text-[11px] font-medium">
                 {label}
               </span>
             );
@@ -102,7 +102,7 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
         {p.age}
       </td>
       <td className="py-3 px-2 text-center">
-        <div className="inline-flex flex-col items-center gap-0.5">
+        <div className="inline-flex flex-col items-center gap-0.5 whitespace-nowrap">
           <span
             className={`inline-block px-2 py-0.5 rounded font-extrabold ${
               isScouted
@@ -116,14 +116,14 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
             const truePot = getEffectivePotential(p);
             if (isScouted) {
               return truePot > p.overall ? (
-                <span className="font-mono text-[9.5px] font-bold text-sky-300">
+                <span className="font-mono text-[11px] font-bold text-sky-300">
                   POT {truePot}
                 </span>
               ) : null;
             }
             const est = getPotentialEstimate(p, scoutRating);
             return est.max > p.overall ? (
-              <span className="font-mono text-[9.5px] text-sky-300/80">
+              <span className="font-mono text-[11px] text-sky-300/80">
                 POT {est.min}-{est.max}
               </span>
             ) : null;
@@ -138,13 +138,13 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
           userTactics={userTeam?.tactics}
         />
       </td>
-      <td className="py-3 px-2 text-center text-slate-300">
+      <td className="py-3 px-2 text-center whitespace-nowrap text-slate-300">
         {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}
       </td>
-      <td className="py-3 px-2 text-center text-slate-300">
+      <td className="py-3 px-2 text-center whitespace-nowrap text-slate-300">
         {formatEst(avgDef, p.id, 'def', isScouted)}
       </td>
-      <td className="py-3 px-3 font-semibold text-emerald-400">
+      <td className="py-3 px-3 whitespace-nowrap font-semibold text-emerald-400">
         {formatSalaryCell(p, isScouted)}
       </td>
       <td className="py-3 px-4 text-right">

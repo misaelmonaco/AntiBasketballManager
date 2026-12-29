@@ -46,7 +46,7 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
         </div>
 
         <div>
-          <div className="text-[10px] font-semibold text-slate-400 mb-1">
+          <div className="text-[11px] font-semibold text-slate-400 mb-1">
             Portatore palla iniziale (Fase 1)
           </div>
           <div className="grid grid-cols-5 gap-1">
@@ -70,7 +70,7 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
         </div>
 
         <div>
-          <div className="text-[10px] font-semibold text-slate-400 mb-1">
+          <div className="text-[11px] font-semibold text-slate-400 mb-1">
             Chi prende il tiro finale (Terminale)
           </div>
           <div className="grid grid-cols-5 gap-1">
@@ -92,7 +92,7 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
         </div>
 
         <div className="space-y-1">
-          <label className="block text-[10px] font-semibold text-slate-400">
+          <label className="block text-[11px] font-semibold text-slate-400">
             Come effettua la conclusione
           </label>
           <select
@@ -114,7 +114,7 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
             ))}
           </select>
           {activeShotMeta && (
-            <div className="text-[10px] text-slate-400 leading-tight">{activeShotMeta.desc}</div>
+            <div className="text-[11px] text-slate-400 leading-tight">{activeShotMeta.desc}</div>
           )}
         </div>
       </div>
@@ -148,15 +148,15 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
         </div>
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div className="text-[10px] text-slate-400">Conclusione</div>
+            <div className="text-[11px] text-slate-400">Conclusione</div>
             <div className="font-bold text-white">{analysis.summaryBadge}</div>
           </div>
           <div className="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div className="text-[10px] text-slate-400">Vantaggio Atteso</div>
+            <div className="text-[11px] text-slate-400">Vantaggio Atteso</div>
             <div className="font-bold text-emerald-300">{analysis.bestAgainst}</div>
           </div>
           <div className="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div className="text-[10px] text-slate-400">Qualità Tiro</div>
+            <div className="text-[11px] text-slate-400">Qualità Tiro</div>
             <div className="font-bold text-amber-300">
               +{Math.round(analysis.shotQualityBonus * 1000) / 10}%
               {analysis.foulDrawBonus > 0
@@ -165,13 +165,13 @@ export const CustomPlayActionsPanel: React.FC<CustomPlayActionsPanelProps> = ({
             </div>
           </div>
           <div className="p-2 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div className="text-[10px] text-slate-400">Fasi / Blocchi / Pass</div>
+            <div className="text-[11px] text-slate-400">Fasi / Blocchi / Pass</div>
             <div className="font-bold text-sky-300">
               {analysis.stepCount} Fasi · {analysis.screenCount} Bl. · {analysis.passCount} Pass
             </div>
           </div>
         </div>
-        <p className="text-[10px] text-slate-400 leading-relaxed">
+        <p className="text-[11px] text-slate-400 leading-relaxed">
           Tiratore designato: <b className="text-white">{play.shooterRole}</b> (
           {analysis.shotZoneLabel})
           {analysis.passerRole ? (
