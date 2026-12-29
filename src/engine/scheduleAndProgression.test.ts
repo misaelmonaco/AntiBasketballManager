@@ -30,6 +30,7 @@ import {
 import { getScoutingDurationDays } from './scoutingEngine';
 import {
   autoFillAndBalanceUserRotation,
+  calculateOverall,
   getLocalFilterLabelForLeague,
   isPlayerForeignForLeague,
   isPlayerLocalForLeague,
@@ -229,11 +230,14 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
 
   it('fa crescere autonomamente il Vivaio U19 senza malus tribuna e avanza i piani individuali U19', () => {
     const team = lbaTeams[0];
+    // OVR coerente con le abilità: il motore lo ricalcola da lì, un valore imposto falserebbe la crescita
+    const youth = team.youthRoster![0];
+    const youthOverall = calculateOverall(youth.attributes, youth.primaryPosition);
     const u19 = {
-      ...team.youthRoster![0],
+      ...youth,
       age: 18,
-      overall: 60,
-      potential: 78,
+      overall: youthOverall,
+      potential: youthOverall + 18,
       seasonStats: {
         ...team.youthRoster![0].seasonStats,
         gamesPlayed: 0,
@@ -241,13 +245,15 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
       },
     };
 
+    let rngStep = 0.13;
     // 1. In offseason con isYouthSquad=true cresce e NON perde potenziale anche con 0 gare in Prima Squadra
     const offseasonYouth = applySeasonAgeAndDevelopment({
       player: u19,
       youthLevel: 4,
       trainingLevel: 3,
       isYouthSquad: true,
-      rng: () => 0.5,
+      // Sequenza fissa ma varia: con un valore costante i punti finirebbero tutti su una sola abilità
+      rng: () => (rngStep = (rngStep + 0.37) % 1),
     });
     expect(offseasonYouth.ovrDelta).toBeGreaterThan(0);
     expect(offseasonYouth.potDelta).toBeGreaterThanOrEqual(0);

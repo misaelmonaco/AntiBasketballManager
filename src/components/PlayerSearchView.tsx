@@ -2,37 +2,34 @@ import React, { useMemo, useState } from 'react';
 import { getBuyoutPrice } from '../engine/buyoutMarketEngine';
 import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
 import {
-  calculateWageBill,
-  formatEuro,
-  getLocalFilterLabelForLeague,
-} from '../engine/ratings';
+  DESC_SORT_KEYS,
+  EMPTY_PLAYER_FILTERS,
+  indexPlayers,
+  matchesPlayerFilters,
+  PlayerFilterContext,
+  PlayerFilters,
+  PlayerSortKey,
+  sortIndexedPlayers,
+} from '../engine/playerFilters';
+import { getSearchPresets, SearchPreset } from '../engine/playerFilterLabels';
+import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { getLeagueConfig } from '../data/teams';
 import { useGameStore } from '../store/gameStore';
-import { Player, Position } from '../types';
+import { LeagueId, Player } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { MarketLoanModal } from './market/MarketLoanModal';
 import { MarketTradeModal } from './market/MarketTradeModal';
+import { LeagueDropdown } from './LeagueDropdown';
 import { PageHeader } from './PageHeader';
+import { FilterToggle } from './players/FilterFields';
+import { PlayerFiltersPanel } from './players/PlayerFiltersPanel';
+import { PlayerSortSelect } from './players/PlayerSortSelect';
+import { ActiveScoutingBar } from './search/ActiveScoutingBar';
+import { PlayerSearchTable } from './search/PlayerSearchTable';
 import { nextSortState, SortDir } from './SortableHeader';
-import {
-  PlayerSearchFilters,
-  SearchAgeFilter,
-  SearchContractFilter,
-  SearchSourceFilter,
-} from './search/PlayerSearchFilters';
-import {
-  IndexedPlayer,
-  PlayerSearchTable,
-  SearchSortKey,
-} from './search/PlayerSearchTable';
-import { indexPlayers, searchPlayers } from './search/playerSearch';
+type SearchSource = 'ALL' | 'FREE_AGENTS' | 'CONTRACTED' | LeagueId;
 
-const DESC_KEYS: readonly SearchSortKey[] = [
-  'overall',
-  'threePoint',
-  'defense',
-  'rebounding',
-  'salary',
-];
+const PAGE_SIZE = 100;
 
 export const PlayerSearchView: React.FC = () => {
   const {
@@ -47,24 +44,12 @@ export const PlayerSearchView: React.FC = () => {
     openPlayerProfile,
   } = useGameStore();
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [sourceFilter, setSourceFilter] = useState<SearchSourceFilter>('ALL');
-  const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
-  const [natFilter, setNatFilter] = useState<'ALL' | 'ITA' | 'FOREIGN'>('ALL');
-  const [ageFilter, setAgeFilter] = useState<SearchAgeFilter>('ALL');
-  const [contractFilter, setContractFilter] = useState<SearchContractFilter>('ALL');
-  const [minOvr, setMinOvr] = useState<number>(0);
-  const [min3pt, setMin3pt] = useState<number>(0);
-  const [minDef, setMinDef] = useState<number>(0);
-  const [minPlay, setMinPlay] = useState<number>(0);
-  const [minReb, setMinReb] = useState<number>(0);
-  const [maxSalary, setMaxSalary] = useState<number>(0);
-  const [onlyScouted, setOnlyScouted] = useState(false);
-  const [onlyShortlist, setOnlyShortlist] = useState(false);
-  const [excludeUserTeam, setExcludeUserTeam] = useState(true);
-
-  const [sortKey, setSortKey] = useState<SearchSortKey>('overall');
+  const [filters, setFilters] = useState<PlayerFilters>(EMPTY_PLAYER_FILTERS);
+  const [source, setSource] = useState<SearchSource>('ALL');
+  const [includeUserTeam, setIncludeUserTeam] = useState(false);
+  const [sortKey, setSortKey] = useState<PlayerSortKey>('overall');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [negotiation, setNegotiation] = useState<{
     player: Player;
@@ -86,122 +71,89 @@ export const PlayerSearchView: React.FC = () => {
     fromTeamName: string;
   } | null>(null);
 
-  const handleSort = (clicked: SearchSortKey) => {
-    const next = nextSortState(sortKey, sortDir, clicked, DESC_KEYS);
-    setSortKey(next.key);
-    setSortDir(next.dir);
+  const changeFilters = (patch: Partial<PlayerFilters>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+    setVisibleCount(PAGE_SIZE);
   };
-
+  const changeSource = (next: SearchSource) => {
+    setSource(next);
+    setVisibleCount(PAGE_SIZE);
+  };
+  const changeSort = (key: PlayerSortKey, dir: SortDir) => {
+    setSortKey(key);
+    setSortDir(dir);
+    setVisibleCount(PAGE_SIZE);
+  };
   const resetFilters = () => {
-    setSearchQuery('');
-    setSourceFilter('ALL');
-    setPosFilter('ALL');
-    setNatFilter('ALL');
-    setAgeFilter('ALL');
-    setContractFilter('ALL');
-    setMinOvr(0);
-    setMin3pt(0);
-    setMinDef(0);
-    setMinPlay(0);
-    setMinReb(0);
-    setMaxSalary(0);
-    setOnlyScouted(false);
-    setOnlyShortlist(false);
+    changeFilters(EMPTY_PLAYER_FILTERS);
+    changeSource('ALL');
   };
-
-  const hasActiveFilters =
-    searchQuery.trim() !== '' ||
-    sourceFilter !== 'ALL' ||
-    posFilter !== 'ALL' ||
-    natFilter !== 'ALL' ||
-    ageFilter !== 'ALL' ||
-    contractFilter !== 'ALL' ||
-    minOvr !== 0 ||
-    min3pt !== 0 ||
-    minDef !== 0 ||
-    minPlay !== 0 ||
-    minReb !== 0 ||
-    maxSalary !== 0 ||
-    onlyScouted ||
-    onlyShortlist;
+  const applyPreset = (preset: SearchPreset) => {
+    changeFilters({ ...EMPTY_PLAYER_FILTERS, ...preset.filters });
+    changeSort(preset.sortKey, 'desc');
+  };
 
   const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
-  const scoutedList = career?.scoutedPlayerIds ?? [];
-  const shortlistList = career?.shortlistPlayerIds ?? [];
-
-  const allIndexed = useMemo<IndexedPlayer[]>(() => {
-    if (!career) return [];
-    return indexPlayers(career);
-  }, [career]);
-
-  const filteredSorted = useMemo(() => {
-    return searchPlayers(
-      allIndexed,
-      {
-        excludeUserTeam,
-        sourceFilter,
-        posFilter,
-        natFilter,
-        ageFilter,
-        contractFilter,
-        minOvr,
-        min3pt,
-        minDef,
-        minPlay,
-        minReb,
-        maxSalary,
-        onlyScouted,
-        onlyShortlist,
-        searchQuery,
-      },
-      { sortKey, sortDir },
-      { scoutedIds: scoutedList, shortlistIds: shortlistList, leagueId: userTeam?.leagueId }
-    );
-  }, [
-    allIndexed,
-    excludeUserTeam,
-    sourceFilter,
-    posFilter,
-    natFilter,
-    ageFilter,
-    contractFilter,
-    minOvr,
-    min3pt,
-    minDef,
-    minPlay,
-    minReb,
-    maxSalary,
-    onlyScouted,
-    onlyShortlist,
-    searchQuery,
-    scoutedList,
-    shortlistList,
-    userTeam?.leagueId,
-    sortKey,
-    sortDir,
-  ]);
-
-  if (!career) return null;
-
-  const isObserver = Boolean(career.observerMode);
-  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
+  const isObserver = Boolean(career?.observerMode);
   const scoutRating = isObserver
     ? 99
     : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
-  const scoutedSet = isObserver
-    ? new Set(allIndexed.map((e) => e.player.id))
-    : new Set(career.scoutedPlayerIds);
+
+  const allIndexed = useMemo(() => (career ? indexPlayers(career) : []), [career]);
+  const context = useMemo<PlayerFilterContext>(
+    () => ({
+      scoutRating,
+      scoutedIds: new Set(
+        isObserver ? allIndexed.map((e) => e.player.id) : career?.scoutedPlayerIds
+      ),
+      shortlistIds: new Set(career?.shortlistPlayerIds),
+      leagueId: userTeam?.leagueId,
+      buyoutDiscountPct: career
+        ? computeCoachTreeBonuses(career.managerProfile).buyoutDiscountPct
+        : 0,
+    }),
+    [career, allIndexed, isObserver, scoutRating, userTeam?.leagueId]
+  );
+  const results = useMemo(() => {
+    const found = allIndexed.filter((item) => {
+      if (item.isUserClub && !includeUserTeam) return false;
+      if (source === 'FREE_AGENTS' && item.clubId !== null) return false;
+      if (source === 'CONTRACTED' && item.clubId === null) return false;
+      if (!['ALL', 'FREE_AGENTS', 'CONTRACTED'].includes(source) && item.leagueId !== source) {
+        return false;
+      }
+      return matchesPlayerFilters(item, filters, context);
+    });
+    return sortIndexedPlayers(found, sortKey, sortDir, context);
+  }, [allIndexed, includeUserTeam, source, filters, context, sortKey, sortDir]);
+
+  if (!career) return null;
+
+  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
-  const shortlistSet = new Set(career.shortlistPlayerIds ?? []);
+  const presets = getSearchPresets(
+    getLeagueConfig(userTeam?.leagueId ?? 'ITA_LBA').avgOverall,
+    userTeam && userTeam.roster.length > 0
+      ? calculateWageBill(userTeam.roster) / userTeam.roster.length
+      : 100_000
+  );
+  const sourceLabel =
+    source === 'FREE_AGENTS'
+      ? 'Solo svincolati'
+      : source === 'CONTRACTED'
+      ? 'Solo sotto contratto'
+      : source === 'ALL'
+      ? ''
+      : getLeagueConfig(source).name;
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
         eyebrow="Database & Osservatori"
-        title={`Ricerca Avanzata & Scouting (${filteredSorted.length} trovati)`}
+        title={`Ricerca Avanzata & Scouting (${results.length.toLocaleString('it-IT')} trovati)`}
         subtitle={
           isObserver ? (
-            <>Modalità Simulazione • Database globale: tutti i 237 club + svincolati e regen</>
+            <>Modalità Simulazione • Database globale: tutti i {career.teams.length} club + svincolati</>
           ) : (
             <>
               Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
@@ -214,55 +166,65 @@ export const PlayerSearchView: React.FC = () => {
         }
       />
 
-      <PlayerSearchFilters
-        searchQuery={searchQuery}
-        sourceFilter={sourceFilter}
-        posFilter={posFilter}
-        natFilter={natFilter}
-        localFilterLabel={getLocalFilterLabelForLeague(userTeam?.leagueId)}
-        ageFilter={ageFilter}
-        contractFilter={contractFilter}
-        minOvr={minOvr}
-        min3pt={min3pt}
-        minDef={minDef}
-        minPlay={minPlay}
-        minReb={minReb}
-        maxSalary={maxSalary}
-        onlyScouted={onlyScouted}
-        onlyShortlist={onlyShortlist}
-        excludeUserTeam={excludeUserTeam}
-        shortlistCount={shortlistList.length}
-        activeScouting={career.activeScouting}
-        hasActiveFilters={hasActiveFilters}
-        onSearchQueryChange={setSearchQuery}
-        onSourceFilterChange={setSourceFilter}
-        onPosFilterChange={setPosFilter}
-        onNatFilterChange={setNatFilter}
-        onAgeFilterChange={setAgeFilter}
-        onContractFilterChange={setContractFilter}
-        onMinOvrChange={setMinOvr}
-        onMin3ptChange={setMin3pt}
-        onMinDefChange={setMinDef}
-        onMinPlayChange={setMinPlay}
-        onMinRebChange={setMinReb}
-        onMaxSalaryChange={setMaxSalary}
-        onToggleOnlyScouted={() => setOnlyScouted((v) => !v)}
-        onToggleOnlyShortlist={() => setOnlyShortlist((v) => !v)}
-        onToggleExcludeUserTeam={() => setExcludeUserTeam((v) => !v)}
-        onAdvanceScouting={() => advanceScoutingDays(3)}
-        onResetFilters={resetFilters}
+      {!isObserver && (
+        <ActiveScoutingBar
+          activeScouting={career.activeScouting}
+          onAdvanceScouting={() => advanceScoutingDays(3)}
+        />
+      )}
+
+      <PlayerFiltersPanel
+        filters={filters}
+        onChange={changeFilters}
+        onReset={resetFilters}
+        players={allIndexed}
+        userLeagueId={userTeam?.leagueId}
+        shortlistCount={context.shortlistIds.size}
+        presets={presets}
+        onApplyPreset={applyPreset}
+        extraActive={
+          sourceLabel
+            ? [{ id: 'source', label: sourceLabel, onRemove: () => changeSource('ALL') }]
+            : []
+        }
+        leading={
+          <LeagueDropdown<SearchSource>
+            value={source}
+            onChange={changeSource}
+            extraOptions={[
+              { value: 'ALL', label: 'Tutti i giocatori' },
+              { value: 'FREE_AGENTS', label: 'Solo svincolati' },
+              { value: 'CONTRACTED', label: 'Solo sotto contratto' },
+            ]}
+            ariaLabel="Campionato o svincolati"
+          />
+        }
+        toggles={
+          !isObserver && (
+            <FilterToggle
+              active={includeUserTeam}
+              onClick={() => setIncludeUserTeam((v) => !v)}
+            >
+              Includi la mia squadra
+            </FilterToggle>
+          )
+        }
+        trailing={<PlayerSortSelect sortKey={sortKey} onChange={changeSort} />}
       />
 
       <PlayerSearchTable
-        visibleRows={filteredSorted.slice(0, 120)}
-        totalMatches={filteredSorted.length}
+        rows={results.slice(0, visibleCount)}
+        totalMatches={results.length}
+        filters={filters}
+        context={context}
+        onShowMore={() => setVisibleCount((n) => n + PAGE_SIZE)}
         sortKey={sortKey}
         sortDir={sortDir}
-        scoutRating={scoutRating}
-        scoutedSet={scoutedSet}
         activeScoutSet={activeScoutSet}
-        shortlistSet={shortlistSet}
-        onSort={handleSort}
+        onSort={(clicked) => {
+          const next = nextSortState(sortKey, sortDir, clicked, DESC_SORT_KEYS);
+          changeSort(next.key, next.dir);
+        }}
         onToggleShortlist={toggleShortlistPlayer}
         onOpenProfile={openPlayerProfile}
         onStartScouting={startScoutingPlayer}
@@ -273,10 +235,7 @@ export const PlayerSearchView: React.FC = () => {
             mode: 'buyout',
             fromTeamId,
             fromTeamName,
-            buyoutCost: getBuyoutPrice(
-              p,
-              computeCoachTreeBonuses(career.managerProfile).buyoutDiscountPct
-            ),
+            buyoutCost: getBuyoutPrice(p, context.buyoutDiscountPct),
           })
         }
         onRequestLoan={(p, fromTeamId, fromTeamName) => {
@@ -296,7 +255,7 @@ export const PlayerSearchView: React.FC = () => {
           freeCap={freeCap}
           buyoutCost={negotiation.buyoutCost}
           rivalTeamName={negotiation.fromTeamName}
-          isScouted={scoutedSet.has(negotiation.player.id)}
+          isScouted={context.scoutedIds.has(negotiation.player.id)}
           onClose={() => setNegotiation(null)}
           onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             negotiation.mode === 'free_agent'

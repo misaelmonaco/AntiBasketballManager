@@ -3,20 +3,37 @@ import { getLeagueConfig } from '../data/teams';
 import { getPlayerPreviousLeagues } from '../engine/careerStatsUtils';
 import { useGameStore } from '../store/gameStore';
 import { formatItalianDate, getMarketOpenDate } from '../engine/calendarUtils';
-import { calculateWageBill, formatEuro, isPlayerLocalForLeague } from '../engine/ratings';
-import { getAttributeEstimate, getSalaryEstimate } from '../engine/scoutingEngine';
-import { LeagueId, Player, Position } from '../types';
+import {
+  DESC_SORT_KEYS,
+  EMPTY_PLAYER_FILTERS,
+  getVisibleOverall,
+  getVisibleSalary,
+  indexFreeAgent,
+  matchesPlayerFilters,
+  midpoint,
+  PlayerFilterContext,
+  PlayerFilters,
+  PlayerSortKey,
+  sortIndexedPlayers,
+} from '../engine/playerFilters';
+import { getSearchPresets, SearchPreset } from '../engine/playerFilterLabels';
+import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { LeagueId, Player } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
-import { AgeFilter, FreeAgentsFiltersBar, LeagueOriginFilter } from './market/FreeAgentsFiltersBar';
+import { LeagueDropdown } from './LeagueDropdown';
 import { PendingFreeAgencyPanel } from './market/PendingFreeAgencyPanel';
 import { computePendingCapHold } from '../engine/freeAgencyEngine';
 import { PageHeader } from './PageHeader';
+import { FilterToggle } from './players/FilterFields';
+import { PlayerFiltersPanel } from './players/PlayerFiltersPanel';
+import { PlayerSortSelect } from './players/PlayerSortSelect';
 import { nextSortState, SortDir } from './SortableHeader';
-import { FASortKey, FreeAgentsTableHead } from './market/FreeAgentsTableHead';
+import { FreeAgentsTableHead } from './market/FreeAgentsTableHead';
 import { FreeAgentRow } from './market/FreeAgentRow';
 
-const POS_ORDER: Record<Position, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
-const DEFAULT_DESC_KEYS: readonly FASortKey[] = ['overall', 'threePoint', 'defense', 'salary'];
+type LeagueOrigin = 'ALL' | 'MY_LEAGUE' | 'NCAA' | LeagueId;
+
+const PAGE_SIZE = 60;
 
 export const FreeAgentsView: React.FC = () => {
   const {
@@ -29,186 +46,132 @@ export const FreeAgentsView: React.FC = () => {
     setActiveTab,
   } = useGameStore();
 
-  const [posFilter, setPosFilter] = useState<'ALL' | Position>('ALL');
-  const [natFilter, setNatFilter] = useState<'ALL' | 'ITA' | 'FOREIGN'>('ALL');
-  const [leagueFilter, setLeagueFilter] = useState<LeagueOriginFilter>('ALL');
-  const [ageFilter, setAgeFilter] = useState<AgeFilter>('ALL');
-  const [minOvr, setMinOvr] = useState<number>(0);
-  const [maxSalary, setMaxSalary] = useState<number>(0);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [onlyShortlist, setOnlyShortlist] = useState(false);
+  const [filters, setFilters] = useState<PlayerFilters>(EMPTY_PLAYER_FILTERS);
+  const [leagueOrigin, setLeagueOrigin] = useState<LeagueOrigin>('ALL');
   const [onlyAffordable, setOnlyAffordable] = useState(false);
-
-  const [sortKey, setSortKey] = useState<FASortKey>('overall');
+  const [sortKey, setSortKey] = useState<PlayerSortKey>('overall');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [negotiationPlayer, setNegotiationPlayer] = useState<Player | null>(null);
 
-  const handleSort = (clicked: FASortKey) => {
-    const next = nextSortState(sortKey, sortDir, clicked, DEFAULT_DESC_KEYS);
-    setSortKey(next.key);
-    setSortDir(next.dir);
+  const changeFilters = (patch: Partial<PlayerFilters>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+    setVisibleCount(PAGE_SIZE);
   };
-
-  const hasActiveFilters =
-    posFilter !== 'ALL' ||
-    natFilter !== 'ALL' ||
-    leagueFilter !== 'ALL' ||
-    ageFilter !== 'ALL' ||
-    minOvr !== 0 ||
-    maxSalary !== 0 ||
-    searchQuery.trim() !== '' ||
-    onlyShortlist ||
-    onlyAffordable;
-
+  const changeSort = (key: PlayerSortKey, dir: SortDir) => {
+    setSortKey(key);
+    setSortDir(dir);
+    setVisibleCount(PAGE_SIZE);
+  };
   const resetFilters = () => {
-    setPosFilter('ALL');
-    setNatFilter('ALL');
-    setLeagueFilter('ALL');
-    setAgeFilter('ALL');
-    setMinOvr(0);
-    setMaxSalary(0);
-    setSearchQuery('');
-    setOnlyShortlist(false);
+    changeFilters(EMPTY_PLAYER_FILTERS);
+    setLeagueOrigin('ALL');
     setOnlyAffordable(false);
+  };
+  const applyPreset = (preset: SearchPreset) => {
+    changeFilters({ ...EMPTY_PLAYER_FILTERS, ...preset.filters });
+    changeSort(preset.sortKey, 'desc');
   };
 
   const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
   const userLeagueId: LeagueId = userTeam?.leagueId ?? 'ITA_LBA';
   const userLeagueCfg = getLeagueConfig(userLeagueId);
-  const freeAgents = career?.freeAgents ?? [];
-  const shortlistIds = career?.shortlistPlayerIds ?? [];
+  const isObserver = Boolean(career?.observerMode);
+  const scoutRating = isObserver
+    ? 99
+    : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
 
-  const filteredAndSortedFA = useMemo(() => {
+  const indexed = useMemo(() => (career?.freeAgents ?? []).map(indexFreeAgent), [career?.freeAgents]);
+  const context = useMemo<PlayerFilterContext>(
+    () => ({
+      scoutRating,
+      scoutedIds: new Set(isObserver ? indexed.map((e) => e.player.id) : career?.scoutedPlayerIds),
+      shortlistIds: new Set(career?.shortlistPlayerIds),
+      leagueId: userTeam?.leagueId,
+    }),
+    [
+      scoutRating,
+      isObserver,
+      indexed,
+      career?.scoutedPlayerIds,
+      career?.shortlistPlayerIds,
+      userTeam?.leagueId,
+    ]
+  );
+  const results = useMemo(() => {
     const teamFreeCap = userTeam
       ? Math.max(0, userTeam.budget - calculateWageBill(userTeam.roster))
       : 1500000;
-    const leagueAvg = getLeagueConfig(userLeagueId).avgOverall;
+    const leagueAvg = userLeagueCfg.avgOverall;
     const maxRealisticOvr = leagueAvg >= 70 ? 99 : Math.min(99, leagueAvg + 8);
+    const maxRealisticSalary = Math.max(teamFreeCap * 1.15, 35000);
+    const originLeague = leagueOrigin === 'MY_LEAGUE' ? userLeagueId : leagueOrigin;
 
-    const filtered = freeAgents.filter((p) => {
-      if (onlyShortlist && !shortlistIds.includes(p.id)) return false;
+    const found = indexed.filter((item) => {
       if (onlyAffordable) {
-        if (p.overall > maxRealisticOvr) return false;
-        if (p.salary > Math.max(teamFreeCap * 1.15, 35000)) return false;
+        if (midpoint(getVisibleOverall(item, context)) > maxRealisticOvr) return false;
+        if (midpoint(getVisibleSalary(item, context)) > maxRealisticSalary) return false;
       }
-      if (leagueFilter !== 'ALL') {
-        const targetLeague = leagueFilter === 'MY_LEAGUE' ? userLeagueId : leagueFilter;
-        if (!getPlayerPreviousLeagues(p).includes(targetLeague)) return false;
-      }
-      if (
-        posFilter !== 'ALL' &&
-        p.primaryPosition !== posFilter &&
-        p.secondaryPosition !== posFilter
-      ) {
+      if (originLeague !== 'ALL' && !getPlayerPreviousLeagues(item.player).includes(originLeague)) {
         return false;
       }
-      const isLocal = isPlayerLocalForLeague(p, userTeam?.leagueId);
-      if (natFilter === 'ITA' && !isLocal) return false;
-      if (natFilter === 'FOREIGN' && isLocal) return false;
-      if (ageFilter === 'U22' && p.age > 22) return false;
-      if (ageFilter === '23_27' && (p.age < 23 || p.age > 27)) return false;
-      if (ageFilter === '28_32' && (p.age < 28 || p.age > 32)) return false;
-      if (ageFilter === '33_PLUS' && p.age < 33) return false;
-      if (minOvr > 0 && p.overall < minOvr) return false;
-      if (maxSalary > 0 && p.salary > maxSalary) return false;
-      const q = searchQuery.trim().toLowerCase();
-      if (q) {
-        if (!`${p.firstName} ${p.lastName}`.toLowerCase().includes(q)) return false;
-      }
-      return true;
+      return matchesPlayerFilters(item, filters, context);
     });
-
-    const dir = sortDir === 'asc' ? 1 : -1;
-    return [...filtered].sort((a, b) => {
-      let cmp = 0;
-      switch (sortKey) {
-        case 'name':
-          cmp = `${a.lastName} ${a.firstName}`.localeCompare(`${b.lastName} ${b.firstName}`);
-          break;
-        case 'nationality':
-          cmp =
-            Number(isPlayerLocalForLeague(b, userTeam?.leagueId)) -
-              Number(isPlayerLocalForLeague(a, userTeam?.leagueId)) ||
-            a.nationality.localeCompare(b.nationality);
-          break;
-        case 'position':
-          cmp = POS_ORDER[a.primaryPosition] - POS_ORDER[b.primaryPosition];
-          break;
-        case 'age':
-          cmp = a.age - b.age;
-          break;
-        case 'overall':
-          cmp = a.overall - b.overall;
-          break;
-        case 'threePoint':
-          cmp = a.attributes.threePoint - b.attributes.threePoint;
-          break;
-        case 'defense': {
-          const defA = (a.attributes.perimeterDef + a.attributes.postDef) / 2;
-          const defB = (b.attributes.perimeterDef + b.attributes.postDef) / 2;
-          cmp = defA - defB;
-          break;
-        }
-        case 'salary':
-          cmp = a.salary - b.salary;
-          break;
-      }
-      if (cmp !== 0) return cmp * dir;
-      return b.overall - a.overall;
-    });
+    return sortIndexedPlayers(found, sortKey, sortDir, context);
   }, [
-    freeAgents,
-    onlyShortlist,
-    shortlistIds,
+    indexed,
+    context,
+    filters,
+    leagueOrigin,
     onlyAffordable,
-    leagueFilter,
-    userLeagueId,
     userTeam,
-    posFilter,
-    natFilter,
-    ageFilter,
-    minOvr,
-    maxSalary,
-    searchQuery,
+    userLeagueId,
+    userLeagueCfg.avgOverall,
     sortKey,
     sortDir,
   ]);
 
   if (!career) return null;
 
-  const isObserver = Boolean(career.observerMode);
   const pendingOffers = career.pendingFreeAgentOffers ?? [];
   const pendingByPlayerId = new Map(pendingOffers.map((o) => [o.playerId, o]));
   const { heldSalary, heldCash } = computePendingCapHold(pendingOffers);
   const freeCap = userTeam
     ? userTeam.budget - calculateWageBill(userTeam.roster) - heldSalary
     : 0;
-  const scoutRating = isObserver
-    ? 99
-    : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
-  const scoutedSet = isObserver
-    ? new Set(career.freeAgents.map((p) => p.id))
-    : new Set(career.scoutedPlayerIds);
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
 
-  const formatEst = (val: number, pid: string, key: string, isScouted: boolean) => {
-    if (isScouted) return String(val);
-    const est = getAttributeEstimate(val, pid, key, scoutRating);
-    return `${est.min}-${est.max}`;
-  };
-
-  const formatSalaryCell = (p: Player, isScouted: boolean) => {
-    if (isScouted) return formatEuro(p.salary);
-    const est = getSalaryEstimate(p.salary, p.id, scoutRating);
-    return `${Math.round(est.min / 1000)}k - ${Math.round(est.max / 1000)}k €`;
-  };
+  const presets = getSearchPresets(
+    userLeagueCfg.avgOverall,
+    userTeam && userTeam.roster.length > 0
+      ? calculateWageBill(userTeam.roster) / userTeam.roster.length
+      : 100_000
+  );
+  const extraActive = [
+    ...(leagueOrigin === 'ALL'
+      ? []
+      : [
+          {
+            id: 'origin_league',
+            label: `Ex ${
+              leagueOrigin === 'NCAA'
+                ? 'NCAA'
+                : getLeagueConfig(leagueOrigin === 'MY_LEAGUE' ? userLeagueId : leagueOrigin).shortName
+            }`,
+            onRemove: () => setLeagueOrigin('ALL'),
+          },
+        ]),
+    ...(onlyAffordable
+      ? [{ id: 'affordable', label: 'Alla mia portata', onRemove: () => setOnlyAffordable(false) }]
+      : []),
+  ];
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
         eyebrow="Svincolati"
-        title={`Free Agent (${filteredAndSortedFA.length}/${career.freeAgents.length})`}
+        title={`Free Agent (${results.length}/${career.freeAgents.length})`}
         subtitle={
           isObserver ? (
             <>
@@ -256,77 +219,104 @@ export const FreeAgentsView: React.FC = () => {
       )}
 
       {/* FILTERS */}
-      <FreeAgentsFiltersBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        posFilter={posFilter}
-        onPosChange={setPosFilter}
-        natFilter={natFilter}
-        onNatChange={setNatFilter}
-        leagueFilter={leagueFilter}
-        onLeagueChange={setLeagueFilter}
-        ageFilter={ageFilter}
-        onAgeChange={setAgeFilter}
-        minOvr={minOvr}
-        onMinOvrChange={setMinOvr}
-        maxSalary={maxSalary}
-        onMaxSalaryChange={setMaxSalary}
-        onlyAffordable={onlyAffordable}
-        onToggleAffordable={() => setOnlyAffordable((v) => !v)}
-        onlyShortlist={onlyShortlist}
-        onToggleShortlist={() => setOnlyShortlist((v) => !v)}
-        shortlistCount={freeAgents.filter((p) => shortlistIds.includes(p.id)).length}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={resetFilters}
+      <PlayerFiltersPanel
+        filters={filters}
+        onChange={changeFilters}
+        onReset={resetFilters}
+        players={indexed}
         userLeagueId={userTeam?.leagueId}
-        userLeagueShortName={userLeagueCfg.shortName}
-        userTeamShortName={userTeam?.shortName}
+        shortlistCount={indexed.filter((e) => context.shortlistIds.has(e.player.id)).length}
+        presets={presets}
+        onApplyPreset={applyPreset}
+        extraActive={extraActive}
+        searchPlaceholder="Cerca giocatore"
+        showContract={false}
+        leading={
+          <LeagueDropdown<LeagueOrigin>
+            value={leagueOrigin}
+            onChange={(next) => {
+              setLeagueOrigin(next);
+              setVisibleCount(PAGE_SIZE);
+            }}
+            leagueLabelPrefix="Ex "
+            extraOptions={[
+              { value: 'ALL', label: 'Ogni provenienza' },
+              { value: 'MY_LEAGUE', label: `Ex ${userLeagueCfg.shortName}` },
+              { value: 'NCAA', label: 'NCAA / Esordienti', position: 'bottom' },
+            ]}
+            ariaLabel="Provenienza campionato"
+          />
+        }
+        toggles={
+          !isObserver && (
+            <FilterToggle
+              active={onlyAffordable}
+              title="Ingaggio e livello adatti al tuo club"
+              onClick={() => {
+                setOnlyAffordable((v) => !v);
+                setVisibleCount(PAGE_SIZE);
+              }}
+            >
+              Alla mia portata
+            </FilterToggle>
+          )
+        }
+        trailing={
+          <PlayerSortSelect sortKey={sortKey} exclude={['team', 'contract']} onChange={changeSort} />
+        }
       />
 
       {/* TABLE */}
       <div className="fm-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <FreeAgentsTableHead sortKey={sortKey} sortDir={sortDir} handleSort={handleSort} />
+            <FreeAgentsTableHead sortKey={sortKey} sortDir={sortDir} handleSort={(clicked) => {
+                const next = nextSortState(sortKey, sortDir, clicked, DESC_SORT_KEYS);
+                changeSort(next.key, next.dir);
+              }} />
             <tbody className="divide-y divide-slate-800/60">
-              {filteredAndSortedFA.length === 0 ? (
+              {results.length === 0 ? (
                 <tr>
                   <td colSpan={10} className="py-10 text-center text-slate-400">
                     Nessun Free Agent corrisponde ai filtri selezionati.
                   </td>
                 </tr>
               ) : (
-                filteredAndSortedFA.map((p) => {
-                  const isScouted = scoutedSet.has(p.id);
-                  const isScouting = activeScoutSet.has(p.id);
-                  const avgDef = Math.round(
-                    (p.attributes.perimeterDef + p.attributes.postDef) / 2
-                  );
-                  return (
-                    <FreeAgentRow
-                      key={p.id}
-                      p={p}
-                      openPlayerProfile={openPlayerProfile}
-                      isScouted={isScouted}
-                      scoutRating={scoutRating}
-                      formatEst={formatEst}
-                      userTeam={userTeam}
-                      avgDef={avgDef}
-                      formatSalaryCell={formatSalaryCell}
-                      toggleShortlistPlayer={toggleShortlistPlayer}
-                      shortlistIds={shortlistIds}
-                      startScoutingPlayer={startScoutingPlayer}
-                      isScouting={isScouting}
-                      isObserver={isObserver}
-                      pendingByPlayerId={pendingByPlayerId}
-                      setNegotiationPlayer={setNegotiationPlayer}
-                    />
-                  );
-                })
+                results.slice(0, visibleCount).map((item) => (
+                  <FreeAgentRow
+                    key={item.player.id}
+                    item={item}
+                    context={context}
+                    filters={filters}
+                    sortKey={sortKey}
+                    openPlayerProfile={openPlayerProfile}
+                    userTeam={userTeam}
+                    toggleShortlistPlayer={toggleShortlistPlayer}
+                    startScoutingPlayer={startScoutingPlayer}
+                    isScouting={activeScoutSet.has(item.player.id)}
+                    isObserver={isObserver}
+                    pendingByPlayerId={pendingByPlayerId}
+                    setNegotiationPlayer={setNegotiationPlayer}
+                  />
+                ))
               )}
             </tbody>
           </table>
         </div>
+        {results.length > visibleCount && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/60 text-xs text-slate-400">
+            <span>
+              {visibleCount} di {results.length} svincolati
+            </span>
+            <button
+              type="button"
+              onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold text-slate-200 cursor-pointer"
+            >
+              Mostra altri
+            </button>
+          </div>
+        )}
       </div>
 
       {negotiationPlayer && userTeam && (
@@ -337,7 +327,7 @@ export const FreeAgentsView: React.FC = () => {
             freeCap +
             (pendingByPlayerId.get(negotiationPlayer.id)?.offeredSalary ?? 0)
           }
-          isScouted={scoutedSet.has(negotiationPlayer.id)}
+          isScouted={context.scoutedIds.has(negotiationPlayer.id)}
           onClose={() => setNegotiationPlayer(null)}
           onSubmit={(salary, years, role, signingBonus, sixMonthExitClause, clauses) =>
             negotiateFreeAgent(

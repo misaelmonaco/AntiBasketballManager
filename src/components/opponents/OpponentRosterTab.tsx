@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { formatSalaryEstimate } from '../../engine/playerFilterLabels';
 import { Binoculars, Eye, Star } from 'lucide-react';
 import { formatEuro } from '../../engine/ratings';
 import { getAttributeEstimate, getSalaryEstimate } from '../../engine/scoutingEngine';
@@ -249,7 +250,7 @@ export const OpponentRosterTab: React.FC<OpponentRosterTabProps> = ({
                       <div className="font-semibold text-slate-200">
                         {isScouted
                           ? formatEuro(p.salary)
-                          : `${Math.round(salEst.min / 1000)}k-${Math.round(salEst.max / 1000)}k €`}
+                          : formatSalaryEstimate(salEst)}
                       </div>
                       <div className="text-[11px] text-slate-400">
                         {p.contractYears} {p.contractYears === 1 ? 'anno' : 'anni'}

@@ -1,20 +1,11 @@
 import React from 'react';
+import { PlayerSortKey } from '../../engine/playerFilters';
 import { SortableTh, SortDir } from '../SortableHeader';
 
-export type FASortKey =
-  | 'name'
-  | 'nationality'
-  | 'position'
-  | 'age'
-  | 'overall'
-  | 'threePoint'
-  | 'defense'
-  | 'salary';
-
 interface FreeAgentsTableHeadProps {
-  sortKey: FASortKey;
+  sortKey: PlayerSortKey;
   sortDir: SortDir;
-  handleSort: (clicked: FASortKey) => void;
+  handleSort: (clicked: PlayerSortKey) => void;
 }
 
 /** Intestazioni ordinabili degli svincolati. */

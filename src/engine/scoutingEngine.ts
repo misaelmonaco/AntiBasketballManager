@@ -66,6 +66,14 @@ export function getSalaryEstimate(
   scoutRating: number
 ): { min: number; max: number } {
   const pctSpread = Math.max(0.08, 0.28 - (scoutRating - 50) * 0.004);
+  if (trueSalary < 60000) {
+    // Serie B, B2 e leghe minori: passi più piccoli, altrimenti sembrerebbero tutti da 40k in su
+    const step = trueSalary < 15000 ? 500 : 1000;
+    const shift = ((hashStr(playerId) % 3) - 1) * step;
+    const low = Math.max(step, Math.floor((trueSalary * (1 - pctSpread)) / step) * step + shift);
+    const high = Math.ceil((trueSalary * (1 + pctSpread)) / step) * step + shift;
+    return { min: low, max: Math.max(low + step, high) };
+  }
   const min = Math.max(
     40000,
     Math.round((trueSalary * (1 - pctSpread)) / 5000) * 5000

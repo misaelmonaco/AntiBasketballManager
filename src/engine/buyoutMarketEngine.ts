@@ -4,14 +4,17 @@ import {
   getPlayerBuyoutClause,
   getSalaryEstimate,
 } from './scoutingEngine';
+import {
+  IndexedPlayer,
+  matchesPlayerFilters,
+  midpoint,
+  PlayerFilterContext,
+  PlayerFilters,
+  ValueRange,
+} from './playerFilters';
 
 /** Sotto questa soglia un club non può liberare altri giocatori. */
 export const MIN_SELLER_ROSTER = 10;
-
-export interface ValueRange {
-  min: number;
-  max: number;
-}
 
 export type BuyoutAffordability =
   | { status: 'ok' }
@@ -43,24 +46,25 @@ export type BuyoutSortKey =
   | 'price';
 
 export interface BuyoutFilters {
-  query: string;
   leagueId: 'ALL' | LeagueId;
   teamId: 'ALL' | string;
-  position: 'ALL' | Position;
-  minOverall: number;
-  maxPrice: number;
   onlyAffordable: boolean;
+  /** Filtri sul giocatore, gli stessi della Ricerca Avanzata */
+  player: PlayerFilters;
 }
 
 const POSITION_ORDER: Record<Position, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 
-const midpoint = (range: ValueRange) => (range.min + range.max) / 2;
 const exact = (value: number): ValueRange => ({ min: value, max: value });
-const normalize = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
+
+/** Giocatore di un altro club nella forma usata dai filtri comuni. */
+export const toIndexedPlayer = ({ player, team }: BuyoutTarget): IndexedPlayer => ({
+  player,
+  clubId: team.id,
+  clubName: team.name,
+  leagueId: team.leagueId ?? 'ITA_LBA',
+  isUserClub: false,
+});
 
 /** Prezzo realmente pagato, con lo sconto dell'albero abilità del coach. */
 export function getBuyoutPrice(player: Player, discountPct = 0): number {
@@ -130,27 +134,17 @@ export function buildBuyoutTargets(params: {
 /** Filtra sui valori visibili all'utente, così la ricerca non rivela dati non ancora osservati. */
 export function filterBuyoutTargets(
   targets: BuyoutTarget[],
-  filters: BuyoutFilters
+  filters: BuyoutFilters,
+  ctx: PlayerFilterContext
 ): BuyoutTarget[] {
-  const query = normalize(filters.query.trim());
-  return targets.filter(({ player, team, price, overall, affordability }) => {
+  return targets.filter((target) => {
+    const { team, affordability } = target;
     if (filters.leagueId !== 'ALL' && (team.leagueId ?? 'ITA_LBA') !== filters.leagueId) {
       return false;
     }
     if (filters.teamId !== 'ALL' && team.id !== filters.teamId) return false;
-    if (
-      filters.position !== 'ALL' &&
-      player.primaryPosition !== filters.position &&
-      player.secondaryPosition !== filters.position
-    ) {
-      return false;
-    }
-    if (filters.minOverall > 0 && midpoint(overall) < filters.minOverall) return false;
-    if (filters.maxPrice > 0 && price > filters.maxPrice) return false;
     if (filters.onlyAffordable && affordability.status !== 'ok') return false;
-    return (
-      !query || normalize(`${player.firstName} ${player.lastName} ${team.name}`).includes(query)
-    );
+    return matchesPlayerFilters(toIndexedPlayer(target), filters.player, ctx);
   });
 }
 

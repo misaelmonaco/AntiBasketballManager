@@ -5,10 +5,14 @@ import {
   buildBuyoutTargets,
   filterBuyoutTargets,
   sortBuyoutTargets,
+  toIndexedPlayer,
 } from '../../engine/buyoutMarketEngine';
+import { formatSalaryEstimate, getFilterHighlights } from '../../engine/playerFilterLabels';
+import { EMPTY_PLAYER_FILTERS, PlayerFilterContext } from '../../engine/playerFilters';
 import { formatEuro } from '../../engine/ratings';
 import { LeagueId, Player, Team } from '../../types';
 import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
+import { PlayerHighlights } from '../players/PlayerHighlights';
 import { nextSortState, SortableTh, SortDir } from '../SortableHeader';
 import { MarketRivalsFilters } from './MarketRivalsFilters';
 import {
@@ -27,13 +31,10 @@ export interface MarketRivalsState {
 export function createMarketRivalsState(leagueId: 'ALL' | LeagueId): MarketRivalsState {
   return {
     filters: {
-      query: '',
       leagueId,
       teamId: 'ALL',
-      position: 'ALL',
-      minOverall: 0,
-      maxPrice: 0,
       onlyAffordable: false,
+      player: EMPTY_PLAYER_FILTERS,
     },
     sortKey: 'overall',
     sortDir: 'desc',
@@ -106,9 +107,20 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
       }),
     [teams, userTeamId, scoutedIds, scoutRating, buyoutDiscountPct, freeCap, cash]
   );
+  const indexed = useMemo(() => targets.map(toIndexedPlayer), [targets]);
+  const context = useMemo<PlayerFilterContext>(
+    () => ({
+      scoutRating,
+      scoutedIds: new Set(scoutedIds),
+      shortlistIds: new Set(shortlistIds),
+      leagueId: userLeagueId,
+      buyoutDiscountPct,
+    }),
+    [scoutRating, scoutedIds, shortlistIds, userLeagueId, buyoutDiscountPct]
+  );
   const results = useMemo(
-    () => sortBuyoutTargets(filterBuyoutTargets(targets, filters), sortKey, sortDir),
-    [targets, filters, sortKey, sortDir]
+    () => sortBuyoutTargets(filterBuyoutTargets(targets, filters, context), sortKey, sortDir),
+    [targets, filters, context, sortKey, sortDir]
   );
   const shown = results.slice(0, visibleCount);
 
@@ -118,15 +130,6 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
   };
   const resetFilters = () =>
     changeState({ filters: createMarketRivalsState(userLeagueId).filters });
-  const hasActiveFilters =
-    filters.query.trim() !== '' ||
-    filters.leagueId !== userLeagueId ||
-    filters.teamId !== 'ALL' ||
-    filters.position !== 'ALL' ||
-    filters.minOverall > 0 ||
-    filters.maxPrice > 0 ||
-    filters.onlyAffordable;
-
   const sortProps = {
     activeKey: sortKey,
     sortDir,
@@ -141,7 +144,9 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
       <MarketRivalsFilters
         rivalTeams={rivalTeams}
         filters={filters}
-        hasActiveFilters={hasActiveFilters}
+        players={indexed}
+        userLeagueId={userLeagueId}
+        shortlistCount={indexed.filter((e) => context.shortlistIds.has(e.player.id)).length}
         cash={cash}
         freeCap={freeCap}
         onChange={(patch) => changeState({ filters: { ...filters, ...patch } })}
@@ -196,6 +201,15 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
                         compact
                       />
                     </div>
+                    <PlayerHighlights
+                      items={getFilterHighlights(
+                        toIndexedPlayer(target),
+                        filters.player,
+                        'overall',
+                        context,
+                        ['potential']
+                      )}
+                    />
                   </td>
                   <td className="py-2.5 px-2 text-slate-300">{team.name}</td>
                   <td className="py-2.5 px-2 font-semibold text-slate-200">
@@ -211,7 +225,7 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
                   <td className="py-2.5 px-3 text-right tabular-nums whitespace-nowrap text-slate-300">
                     {isScouted
                       ? formatEuro(salary.min)
-                      : `${Math.round(salary.min / 1000)}-${Math.round(salary.max / 1000)}k €`}
+                      : formatSalaryEstimate(salary)}
                   </td>
                   <td className="py-2.5 px-3 text-right whitespace-nowrap">
                     <MarketClause target={target} />

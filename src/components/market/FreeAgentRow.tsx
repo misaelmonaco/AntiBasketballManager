@@ -4,20 +4,35 @@ import { getPlayerLastLeague } from '../../engine/careerStatsUtils';
 import { LEAGUES } from '../../data/teams';
 import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
-import { getEffectivePotential, getPotentialEstimate } from '../../engine/playerProgressionEngine';
+import { formatSalaryEstimate, getFilterHighlights } from '../../engine/playerFilterLabels';
+import {
+  getVisibleAttribute,
+  getVisibleOverall,
+  getVisiblePotential,
+  getVisibleSalary,
+  IndexedPlayer,
+  isPlayerKnown,
+  PlayerFilterContext,
+  PlayerFilters,
+  PlayerSortKey,
+  ValueRange,
+} from '../../engine/playerFilters';
+import { formatEuro } from '../../engine/ratings';
+import { PlayerHighlights } from '../players/PlayerHighlights';
 import { PendingFreeAgentOffer, Player, Team } from '../../types';
 
+const COLUMNS = ['threePoint', 'defense', 'potential'] as const;
+
+const formatRange = ({ min, max }: ValueRange) => (min === max ? String(min) : `${min}-${max}`);
+
 interface FreeAgentRowProps {
-  p: Player;
+  item: IndexedPlayer;
+  context: PlayerFilterContext;
+  filters: PlayerFilters;
+  sortKey: PlayerSortKey;
   openPlayerProfile: (playerId: string) => void;
-  isScouted: boolean;
-  scoutRating: number;
-  formatEst: (val: number, pid: string, key: string, isScouted: boolean) => string;
   userTeam: Team | undefined;
-  avgDef: number;
-  formatSalaryCell: (p: Player, isScouted: boolean) => string;
   toggleShortlistPlayer: (playerId: string) => void;
-  shortlistIds: string[];
   startScoutingPlayer: (playerId: string, playerName: string, originLabel: string) => void;
   isScouting: boolean;
   isObserver: boolean;
@@ -27,22 +42,23 @@ interface FreeAgentRowProps {
 
 /** Riga di uno svincolato con le azioni. */
 export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
-  p,
+  item,
+  context,
+  filters,
+  sortKey,
   openPlayerProfile,
-  isScouted,
-  scoutRating,
-  formatEst,
   userTeam,
-  avgDef,
-  formatSalaryCell,
   toggleShortlistPlayer,
-  shortlistIds,
   startScoutingPlayer,
   isScouting,
   isObserver,
   pendingByPlayerId,
   setNegotiationPlayer,
 }) => {
+  const p = item.player;
+  const { scoutRating } = context;
+  const isScouted = isPlayerKnown(item, context);
+  const potential = getVisiblePotential(item, context);
   return (
     <tr className="hover:bg-slate-800/40">
       <td className="py-3 px-4">
@@ -83,6 +99,7 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
             compact
           />
         </div>
+        <PlayerHighlights items={getFilterHighlights(item, filters, sortKey, context, COLUMNS)} />
       </td>
       <td className="py-3 px-2">
         <div className="flex items-center gap-1.5">
@@ -110,24 +127,13 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
                 : 'bg-slate-950 text-slate-300 border border-slate-800'
             }`}
           >
-            {formatEst(p.overall, p.id, 'ovr', isScouted)}
+            {formatRange(getVisibleOverall(item, context))}
           </span>
-          {(() => {
-            const truePot = getEffectivePotential(p);
-            if (isScouted) {
-              return truePot > p.overall ? (
-                <span className="font-mono text-[11px] font-bold text-sky-300">
-                  POT {truePot}
-                </span>
-              ) : null;
-            }
-            const est = getPotentialEstimate(p, scoutRating);
-            return est.max > p.overall ? (
-              <span className="font-mono text-[11px] text-sky-300/80">
-                POT {est.min}-{est.max}
-              </span>
-            ) : null;
-          })()}
+          {potential.max > p.overall && (
+            <span className="font-mono text-[11px] font-bold text-sky-300">
+              POT {formatRange(potential)}
+            </span>
+          )}
         </div>
       </td>
       <td className="py-3 px-2 text-center">
@@ -139,13 +145,13 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
         />
       </td>
       <td className="py-3 px-2 text-center whitespace-nowrap text-slate-300">
-        {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}
+        {formatRange(getVisibleAttribute(item, 'threePoint', context))}
       </td>
       <td className="py-3 px-2 text-center whitespace-nowrap text-slate-300">
-        {formatEst(avgDef, p.id, 'def', isScouted)}
+        {formatRange(getVisibleAttribute(item, 'defense', context))}
       </td>
       <td className="py-3 px-3 whitespace-nowrap font-semibold text-emerald-400">
-        {formatSalaryCell(p, isScouted)}
+        {isScouted ? formatEuro(p.salary) : formatSalaryEstimate(getVisibleSalary(item, context))}
       </td>
       <td className="py-3 px-4 text-right">
         <div className="flex items-center justify-end gap-1.5">
@@ -153,7 +159,7 @@ export const FreeAgentRow: React.FC<FreeAgentRowProps> = ({
             onClick={() => toggleShortlistPlayer(p.id)}
             title="Aggiungi/Rimuovi dalla Lista di Monitoraggio"
             className={`p-1.5 rounded-lg cursor-pointer ${
-              shortlistIds.includes(p.id)
+              context.shortlistIds.has(p.id)
                 ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
                 : 'bg-slate-800 hover:bg-slate-700 text-slate-400'
             }`}

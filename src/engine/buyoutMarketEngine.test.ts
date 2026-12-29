@@ -8,6 +8,7 @@ import {
   getBuyoutPrice,
   sortBuyoutTargets,
 } from './buyoutMarketEngine';
+import { EMPTY_PLAYER_FILTERS, PlayerFilterContext } from './playerFilters';
 
 const teams = generateLeagueTeams().filter((t) => t.leagueId === 'ITA_LBA');
 const user = teams[0];
@@ -22,13 +23,16 @@ const build = (scoutedIds: string[] = []) =>
     cash: 600_000,
   });
 const NO_FILTERS: BuyoutFilters = {
-  query: '',
   leagueId: 'ALL',
   teamId: 'ALL',
-  position: 'ALL',
-  minOverall: 0,
-  maxPrice: 0,
   onlyAffordable: false,
+  player: EMPTY_PLAYER_FILTERS,
+};
+const CTX: PlayerFilterContext = {
+  scoutRating: 65,
+  scoutedIds: new Set(),
+  shortlistIds: new Set(),
+  leagueId: 'ITA_LBA',
 };
 
 describe('Mercato buyout', () => {
@@ -67,16 +71,23 @@ describe('Mercato buyout', () => {
     const targets = build();
     const sample = { ...targets[0], player: { ...targets[0].player, lastName: 'Gudurić' } };
     const search = (query: string) =>
-      filterBuyoutTargets([sample], { ...NO_FILTERS, query }).length;
+      filterBuyoutTargets(
+        [sample],
+        { ...NO_FILTERS, player: { ...EMPTY_PLAYER_FILTERS, query } },
+        CTX
+      ).length;
     expect(search('guduric')).toBe(1);
     expect(search('zzz')).toBe(0);
 
-    const filtered = filterBuyoutTargets(targets, {
-      ...NO_FILTERS,
-      position: 'C',
-      maxPrice: 500_000,
-      onlyAffordable: true,
-    });
+    const filtered = filterBuyoutTargets(
+      targets,
+      {
+        ...NO_FILTERS,
+        onlyAffordable: true,
+        player: { ...EMPTY_PLAYER_FILTERS, positions: ['C'], maxBuyout: 500_000 },
+      },
+      CTX
+    );
     expect(filtered.length).toBeGreaterThan(0);
     for (const t of filtered) {
       expect([t.player.primaryPosition, t.player.secondaryPosition]).toContain('C');

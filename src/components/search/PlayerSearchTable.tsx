@@ -1,49 +1,41 @@
 import React from 'react';
 import { ArrowLeftRight, Binoculars, Eye, Handshake } from 'lucide-react';
-import { formatEuro } from '../../engine/ratings';
+import { formatSalaryEstimate, getFilterHighlights } from '../../engine/playerFilterLabels';
 import {
-  getAttributeEstimate,
-  getPlayerBuyoutClause,
-  getSalaryEstimate,
-} from '../../engine/scoutingEngine';
-import { LeagueId, Player } from '../../types';
+  getVisibleAttribute,
+  getVisibleOverall,
+  getVisibleSalary,
+  IndexedPlayer,
+  isPlayerKnown,
+  PlayerFilterContext,
+  PlayerFilters,
+  PlayerSortKey,
+  ValueRange,
+} from '../../engine/playerFilters';
+import { formatEuro } from '../../engine/ratings';
+import { getPlayerBuyoutClause } from '../../engine/scoutingEngine';
+import { Player } from '../../types';
 import { CountryFlag, FormationBadge } from '../CountryFlag';
 import { ShortlistButton } from '../market/MarketTableCells';
+import { PlayerHighlights } from '../players/PlayerHighlights';
 import { RowAction, RowActionsMenu } from '../RowActionsMenu';
 import { PlayerTraitBadges, ScoutScorePill } from '../PlayerTraitBadges';
 import { SortableTh, SortDir } from '../SortableHeader';
 
-export type SearchSortKey =
-  | 'name'
-  | 'team'
-  | 'nationality'
-  | 'position'
-  | 'age'
-  | 'overall'
-  | 'threePoint'
-  | 'defense'
-  | 'rebounding'
-  | 'salary'
-  | 'contract';
+const ATTRIBUTE_COLUMNS = ['threePoint', 'defense', 'rebounding'] as const;
 
-export interface IndexedPlayer {
-  player: Player;
-  clubId: string | null;
-  clubName: string;
-  leagueId: LeagueId | null;
-  isUserClub: boolean;
-}
+const formatRange = ({ min, max }: ValueRange) => (min === max ? String(min) : `${min}-${max}`);
 
 interface PlayerSearchTableProps {
-  visibleRows: IndexedPlayer[];
+  rows: IndexedPlayer[];
   totalMatches: number;
-  sortKey: SearchSortKey;
+  filters: PlayerFilters;
+  context: PlayerFilterContext;
+  onShowMore: () => void;
+  sortKey: PlayerSortKey;
   sortDir: SortDir;
-  scoutRating: number;
-  scoutedSet: Set<string>;
   activeScoutSet: Set<string>;
-  shortlistSet: Set<string>;
-  onSort: (key: SearchSortKey) => void;
+  onSort: (key: PlayerSortKey) => void;
   onToggleShortlist: (playerId: string) => void;
   onOpenProfile: (playerId: string) => void;
   onStartScouting: (playerId: string, fullName: string, clubName: string) => void;
@@ -54,14 +46,14 @@ interface PlayerSearchTableProps {
 }
 
 export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
-  visibleRows,
+  rows,
   totalMatches,
+  filters,
+  context,
+  onShowMore,
   sortKey,
   sortDir,
-  scoutRating,
-  scoutedSet,
   activeScoutSet,
-  shortlistSet,
   onSort,
   onToggleShortlist,
   onOpenProfile,
@@ -71,11 +63,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
   onRequestLoan,
   onProposeTrade,
 }) => {
-  const formatEst = (val: number, pid: string, key: string, known: boolean) => {
-    if (known) return String(val);
-    const est = getAttributeEstimate(val, pid, key, scoutRating);
-    return `${est.min}-${est.max}`;
-  };
+  const { scoutRating } = context;
 
   return (
     <div className="fm-card rounded-2xl overflow-hidden">
@@ -99,20 +87,17 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
-            {visibleRows.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td colSpan={13} className="py-10 text-center text-slate-400">
                   Nessun giocatore corrisponde ai filtri di ricerca impostati.
                 </td>
               </tr>
             ) : (
-              visibleRows.map(({ player: p, clubId, clubName, isUserClub }) => {
-                const isScouted = isUserClub || scoutedSet.has(p.id);
+              rows.map((item) => {
+                const { player: p, clubId, clubName, isUserClub } = item;
+                const isScouted = isPlayerKnown(item, context);
                 const isScouting = activeScoutSet.has(p.id);
-                const avgDef = Math.round(
-                  (p.attributes.perimeterDef + p.attributes.postDef) / 2
-                );
-                const salEst = getSalaryEstimate(p.salary, p.id, scoutRating);
                 const fullName = `${p.firstName} ${p.lastName}`;
                 const actions: RowAction[] = [
                   {
@@ -168,6 +153,9 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                           compact
                         />
                       </div>
+                      <PlayerHighlights
+                        items={getFilterHighlights(item, filters, sortKey, context, ATTRIBUTE_COLUMNS)}
+                      />
                     </td>
                     <td className="py-2.5 px-2">
                       <span
@@ -205,7 +193,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                             : 'bg-slate-950 text-slate-300 border border-slate-800'
                         }`}
                       >
-                        {formatEst(p.overall, p.id, 'ovr', isScouted)}
+                        {formatRange(getVisibleOverall(item, context))}
                       </span>
                     </td>
                     <td className="py-2.5 px-2 text-center">
@@ -215,19 +203,18 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                         scoutRating={scoutRating}
                       />
                     </td>
-                    <td className="py-2.5 px-2 text-center whitespace-nowrap text-slate-300 tabular-nums">
-                      {formatEst(p.attributes.threePoint, p.id, '3pt', isScouted)}
-                    </td>
-                    <td className="py-2.5 px-2 text-center whitespace-nowrap text-slate-300 tabular-nums">
-                      {formatEst(avgDef, p.id, 'def', isScouted)}
-                    </td>
-                    <td className="py-2.5 px-2 text-center whitespace-nowrap text-slate-300 tabular-nums">
-                      {formatEst(p.attributes.rebounding, p.id, 'reb', isScouted)}
-                    </td>
+                    {ATTRIBUTE_COLUMNS.map((key) => (
+                      <td
+                        key={key}
+                        className="py-2.5 px-2 text-center whitespace-nowrap text-slate-300 tabular-nums"
+                      >
+                        {formatRange(getVisibleAttribute(item, key, context))}
+                      </td>
+                    ))}
                     <td className="py-2.5 px-2 whitespace-nowrap font-semibold text-emerald-400 tabular-nums">
                       {isScouted
                         ? formatEuro(p.salary)
-                        : `${Math.round(salEst.min / 1000)}k-${Math.round(salEst.max / 1000)}k €`}
+                        : formatSalaryEstimate(getVisibleSalary(item, context))}
                     </td>
                     <td className="py-2.5 px-2 whitespace-nowrap text-slate-300 text-[11px]">
                       {clubId === null
@@ -238,7 +225,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                       <div className="flex items-center justify-end gap-1">
                         <ShortlistButton
                           playerName={fullName}
-                          isShortlisted={shortlistSet.has(p.id)}
+                          isShortlisted={context.shortlistIds.has(p.id)}
                           onToggle={() => onToggleShortlist(p.id)}
                         />
                         {clubId === null ? (
@@ -269,9 +256,18 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
           </tbody>
         </table>
       </div>
-      {totalMatches > 120 && (
-        <div className="px-4 py-2.5 bg-slate-950/70 border-t border-slate-800 text-[11px] text-slate-400 text-center">
-          Visualizzati i primi 120 risultati su {totalMatches}. Affina i filtri per restringere la ricerca.
+      {totalMatches > rows.length && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-800/60 text-xs text-slate-400">
+          <span>
+            {rows.length} di {totalMatches.toLocaleString('it-IT')} giocatori
+          </span>
+          <button
+            type="button"
+            onClick={onShowMore}
+            className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 font-semibold text-slate-200 cursor-pointer"
+          >
+            Mostra altri
+          </button>
         </div>
       )}
     </div>
