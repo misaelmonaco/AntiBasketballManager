@@ -271,7 +271,12 @@ export const PlayerProfileModal: React.FC = () => {
           />
 
           {/* 3b. Seasonal Shot Chart */}
-          {isScouted && (
+          {isScouted && !player.seasonStats.shotChart?.length && player.seasonStats.fga > 0 && (
+            <p className="fm-card rounded-2xl px-4 py-3 text-xs text-slate-400">
+              La mappa dei tiri è disponibile per i giocatori del tuo campionato.
+            </p>
+          )}
+          {isScouted && Boolean(player.seasonStats.shotChart?.length) && (
             <ShotChartCourt
               shots={player.seasonStats.shotChart ?? []}
               title={`Shot Chart Stagionale — ${player.firstName} ${player.lastName}`}

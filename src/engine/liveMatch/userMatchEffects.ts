@@ -11,8 +11,6 @@ export interface CompletedMatch {
   activeTab: 'calendar' | 'office' | 'playoffs_hub';
   toast?: string;
   firingContext?: FiringOfferContext;
-  /** Le partite di coppa si salvano subito */
-  saveNow?: boolean;
 }
 
 export function formatResult({ home, away }: MatchState): string {

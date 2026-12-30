@@ -1,4 +1,5 @@
 import { SeasonRecap } from '../engine/seasonRecap';
+import { SaveVersion } from '../services/saves/saveStorage';
 import {
   ActiveChatModalState,
   CareerSave,
@@ -144,9 +145,10 @@ export interface GameStore {
     rng?: () => number
   ) => { ok: boolean; accepted: boolean; chancePct: number; message: string };
   resignToObserver: () => { ok: boolean; message: string };
-  loadCareer: (slotId: string) => Promise<void>;
+  loadCareer: (slotId: string, version?: SaveVersion) => Promise<void>;
   loadCareerObject: (career: CareerSave) => void;
-  saveCurrentCareer: () => Promise<void>;
+  /** Falso se non è riuscito. `quiet`: nessun messaggio se va a buon fine */
+  saveCurrentCareer: (quiet?: boolean) => Promise<boolean>;
   deleteSlot: (slotId: string) => Promise<void>;
   exitToMenu: () => void;
 

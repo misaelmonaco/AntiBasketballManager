@@ -72,7 +72,9 @@ function startSeason({ state }: McpContext): McpCommandResult {
 }
 
 async function saveCareer({ state, career }: McpContext): Promise<McpCommandResult> {
-  await state.saveCurrentCareer();
+  if (!(await state.saveCurrentCareer())) {
+    return { ok: false, error: 'Salvataggio non riuscito.' };
+  }
   const saved = useGameStore.getState().career;
   return {
     ok: true,

@@ -25,6 +25,7 @@ import {
   stopMcpBridge,
 } from '../../services/mcpBridgeClient';
 import { isTauriRuntime } from '../../services/saveService';
+import { useSaveStatus } from '../../store/saveStatus';
 
 interface MainMenuSettingsModalProps {
   mcpSnap: McpBridgeSnapshot | null;
@@ -45,6 +46,7 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
   onExitDesktop,
   onToast,
 }) => {
+  const { autosave, setAutosave } = useSaveStatus();
   const [copiedMcpCfg, setCopiedMcpCfg] = useState(false);
   const [soundEnabled, setSoundEnabledState] = useState(
     () => getSoundSettings().enabled
@@ -216,6 +218,28 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
                 {isTauriRuntime() ? 'App Desktop' : 'Browser Web'} •{' '}
                 {saveSlotsCount} slot locali
               </span>
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-white">Salvataggio automatico</div>
+                <div className="text-[11px] text-slate-400">
+                  Dopo ogni partita, ogni settimana di gioco e quando esci
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-pressed={autosave}
+                aria-label="Salvataggio automatico"
+                onClick={() => setAutosave(!autosave)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer shrink-0 ${
+                  autosave
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                    : 'bg-slate-800 text-slate-300 border border-white/10 hover:bg-slate-700'
+                }`}
+              >
+                {autosave ? 'ON' : 'OFF'}
+              </button>
             </div>
 
             <div

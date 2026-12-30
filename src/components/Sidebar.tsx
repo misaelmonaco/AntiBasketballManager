@@ -25,6 +25,7 @@ import {
   Users,
 } from 'lucide-react';
 import { DashboardTab, useGameStore } from '../store/gameStore';
+import { leaveGame } from '../store/leaveGame';
 import { exportCareerToFileDialog } from '../services/saveService';
 import { LEAGUES } from '../data/teams';
 import { LeagueId } from '../types';
@@ -81,7 +82,6 @@ export const Sidebar: React.FC = () => {
     openChatModal,
     takeOverTeamFromObserver,
     saveCurrentCareer,
-    exitToMenu,
     setToast,
   } = useGameStore();
 
@@ -258,7 +258,7 @@ export const Sidebar: React.FC = () => {
       <SidebarSaveDock
         setConfirmSaveOpen={setConfirmSaveOpen}
         handleExport={handleExport}
-        exitToMenu={exitToMenu}
+        exitToMenu={() => void leaveGame('menu')}
       />
 
       {/* Modale conferma salvataggio */}

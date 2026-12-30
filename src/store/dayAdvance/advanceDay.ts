@@ -1,4 +1,5 @@
 import { getRoundDate, isWeekendDate } from '../../engine/calendarUtils';
+import { compactTeamDetails } from '../../engine/saveCompaction';
 import { CareerSave } from '../../types';
 import {
   evaluateBoard,
@@ -24,7 +25,7 @@ function buildNextCareer(day: DayState): CareerSave {
     userTeamId: day.userTeamId,
     boardObjective: day.boardObjective,
     managerProfile: day.managerProfile,
-    teams: day.teams,
+    teams: compactTeamDetails(day.teams, day.userTeamId, career.observerMode),
     freeAgents: day.freeAgents,
     schedule: day.schedule,
     playoffs: day.playoffs,

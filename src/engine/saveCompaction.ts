@@ -1,9 +1,10 @@
-import { CareerSave, GameSummaryBox, Team } from '../types';
+import { CareerSave, GameSummaryBox, Player, PlayerGameLogEntry, Team } from '../types';
 
 /**
  * Riduzione del peso dei salvataggi. Due passaggi distinti:
  * - `compactCareerMatchDetails` toglie cronaca e mappa tiri dalle gare che non riguardano
- *   il campionato o il club dell'utente (il tabellino completo resta sempre);
+ *   il campionato o il club dell'utente (il tabellino completo resta sempre) e, con
+ *   `compactTeamDetails`, registro partite e mappa tiri dei giocatori degli altri campionati;
  * - `packSaveData` / `unpackSaveData` riscrivono senza perdite le liste di oggetti uguali
  *   (tabellini, registri partita, tiri) indicando i nomi dei campi una volta sola.
  */
@@ -24,6 +25,67 @@ export function getDetailLeagueId(
 ): string {
   if (observerMode) return 'ITA_LBA';
   return teams.find((t) => t.id === userTeamId)?.leagueId ?? 'ITA_LBA';
+}
+
+/** Partite recenti sempre conservate nel registro del giocatore. */
+const RECENT_GAMES = 5;
+/** Oltre questa lunghezza il registro si riduce: una volta ridotto resta sempre più corto. */
+const MAX_LOG_GAMES = 20;
+
+const percentage = (made: number, attempts: number) =>
+  attempts > 0 ? Math.round((made / attempts) * 100) : -1;
+
+/** Le voci di `computePlayerSeasonHighs`: per ognuna si tiene la partita del massimo stagionale. */
+const SEASON_HIGHS: ((g: PlayerGameLogEntry) => number)[] = [
+  (g) => g.points,
+  (g) => g.minutes,
+  (g) => g.dreb ?? 0,
+  (g) => g.oreb ?? 0,
+  (g) => g.rebounds,
+  (g) => g.assists,
+  (g) => g.steals,
+  (g) => g.turnovers,
+  (g) => g.blocks,
+  (g) => g.pir,
+  (g) => percentage(g.fgm, g.fga),
+  (g) => percentage(g.tpm, g.tpa),
+  (g) => percentage(g.ftm, g.fta),
+];
+
+/** Riduce il registro (dalla gara più recente) alle ultime partite e a quelle dei massimi stagionali. */
+export function compactGameLog(log: PlayerGameLogEntry[]): PlayerGameLogEntry[] {
+  if (log.length <= MAX_LOG_GAMES) return log;
+  const keep = new Set(log.slice(0, RECENT_GAMES));
+  for (const read of SEASON_HIGHS) {
+    keep.add(log.reduce((best, g) => (read(g) > read(best) ? g : best)));
+  }
+  return log.filter((g) => keep.has(g));
+}
+
+function compactPlayer(player: Player): Player {
+  const gameLog = player.gameLog && compactGameLog(player.gameLog);
+  const dropShots = Boolean(player.seasonStats?.shotChart?.length);
+  if (gameLog === player.gameLog && !dropShots) return player;
+  return {
+    ...player,
+    gameLog,
+    seasonStats: dropShots ? { ...player.seasonStats, shotChart: [] } : player.seasonStats,
+  };
+}
+
+/** Alleggerisce le statistiche dei giocatori; restituisce gli stessi oggetti dove non cambia nulla. */
+export function compactTeamDetails(
+  teams: Team[],
+  userTeamId: string | undefined,
+  observerMode?: boolean
+): Team[] {
+  const detailLeagueId = getDetailLeagueId(teams, userTeamId, observerMode);
+  return teams.map((team) => {
+    if (!team.roster) return team;
+    if (team.id === userTeamId || (team.leagueId ?? 'ITA_LBA') === detailLeagueId) return team;
+    const roster = team.roster.map(compactPlayer);
+    return roster.some((p, i) => p !== team.roster[i]) ? { ...team, roster } : team;
+  });
 }
 
 export function compactCareerMatchDetails(career: CareerSave): CareerSave {
@@ -47,6 +109,7 @@ export function compactCareerMatchDetails(career: CareerSave): CareerSave {
   const euro = career.euroLeagues;
   return {
     ...career,
+    teams: career.teams && compactTeamDetails(career.teams, career.userTeamId, career.observerMode),
     schedule: (career.schedule ?? []).map((g) =>
       (g.leagueId ?? 'ITA_LBA') === detailLeagueId ? g : lighten(g)
     ),

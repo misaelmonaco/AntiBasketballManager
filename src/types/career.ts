@@ -443,4 +443,8 @@ export interface SaveSlotMeta {
   seasonYear: number;
   currentRound: number;
   phase: SeasonPhase;
+  /** Esiste la versione precedente, recuperabile dal menu */
+  hasBackup?: boolean;
+  /** Né il salvataggio né la copia di riserva sono leggibili */
+  damaged?: boolean;
 }

@@ -15,7 +15,6 @@ import {
 } from '../../engine/liveMatch/matchSetup';
 import { buildSeasonRecap, formatSeasonLabel } from '../../engine/seasonRecap';
 import { advanceCareerToNextSeason } from '../../engine/seasonTransition';
-import { saveCareerToSlot } from '../../services/saveService';
 import { GameStore, StoreGet, StoreSet } from '../storeTypes';
 
 type LiveMatchSliceKeys =
@@ -139,11 +138,6 @@ export function createLiveMatchSlice(
         userRetainYouthIds: retainYouthIds && new Set(retainYouthIds),
       });
       const { nextCareer } = transition;
-      try {
-        await saveCareerToSlot(nextCareer);
-      } catch (err) {
-        console.error('Errore salvataggio nuova stagione:', err);
-      }
       set({
         career: nextCareer,
         activeTab: nextCareer.observerMode ? 'calendar' : 'office',
@@ -153,6 +147,7 @@ export function createLiveMatchSlice(
         seasonRecapModalData: buildSeasonRecap(career, transition),
         toast: `Offseason & Mercato Estivo ${formatSeasonLabel(nextCareer.seasonYear)} avviati!`,
       });
+      await get().saveCurrentCareer(true);
     },
 
     completeLiveMatchAndAdvance: () => {
@@ -169,7 +164,6 @@ export function createLiveMatchSlice(
           ? { firingContext: completed.firingContext, fastSimTarget: null }
           : {}),
       });
-      if (completed.saveNow) void saveCareerToSlot(completed.career);
     },
   };
 }

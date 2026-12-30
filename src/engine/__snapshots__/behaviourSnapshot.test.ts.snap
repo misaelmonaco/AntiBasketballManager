@@ -31,7 +31,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > prime se
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "2baa882c-e25121c-2430",
-  "teams": "4359daa0-962431b2-22735516",
+  "teams": "2b82e4d6-a841064-17984560",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "601f321d-9b48f20b-6942",
@@ -73,7 +73,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "3453833f-8ecc41e5-2443",
-  "teams": "1baa8926-a99c6296-19917019",
+  "teams": "d6818140-ba81324-16910159",
   "userTeamId": "basket_7_laghi_gazzada",
   "version": "4",
   "youthLeague": "6fe9934a-2080241a-6976",
@@ -112,14 +112,14 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "3453833f-8ecc41e5-2443",
-  "teams": "888c8959-d6ff772b-21463516",
+  "teams": "279685ac-d3e6fe3e-16566874",
   "userTeamId": "basket_7_laghi_gazzada",
   "version": "4",
   "youthLeague": "2a3a5b31-eb5a3ed5-2808",
 }
 `;
 
-exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > riepilogo 1`] = `"8a2c2d1e-8f42b34e-1124507"`;
+exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > riepilogo 1`] = `"be322d23-d873570b-897012"`;
 
 exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_B2_A > stagione nuova 1`] = `
 {
@@ -198,7 +198,7 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "b83c67ed-a31c045b-2426",
-  "teams": "e4431fa3-a17b129b-19899623",
+  "teams": "36a37adc-2237bc2c-16911576",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "6c86b1e6-cf65447c-6947",
@@ -238,14 +238,14 @@ exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima g
   "slotId": "slot_1788256800000",
   "slotName": "impronta",
   "staffMarket": "b83c67ed-a31c045b-2426",
-  "teams": "afc38df1-af0d7639-21283133",
+  "teams": "7ba07498-bd0dae5e-16559107",
   "userTeamId": "ita_lba_milano_rossi",
   "version": "4",
   "youthLeague": "e9c74a0f-f52c88cb-2695",
 }
 `;
 
-exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > riepilogo 1`] = `"4c4b7e6b-1f673341-1110948"`;
+exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > riepilogo 1`] = `"d273bba1-c14fb1cd-873480"`;
 
 exports[`Il gioco dà lo stesso risultato a parità di numeri casuali > ultima giornata, playoff e stagione nuova in ITA_LBA > stagione nuova 1`] = `
 {

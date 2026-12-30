@@ -75,7 +75,6 @@ export function completeNationalCupMatch(
     toast: wonTrophy
       ? `CAMPIONI! ${cupName} conquistata: ${formatResult(match)}!`
       : `${cupName} (${match.nationalCupStage ?? ''}): ${formatResult(match)}`,
-    saveNow: true,
   };
 }
 
@@ -120,6 +119,5 @@ export function completeEuroMatch(
     },
     activeTab: 'office',
     toast: `${compId === 'EL' ? 'EuroLega' : 'BKT EuroCup'} conclusa: ${formatResult(match)}`,
-    saveNow: true,
   };
 }

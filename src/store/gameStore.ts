@@ -50,7 +50,8 @@ import { CURRENT_SAVE_VERSION, migrateCareerSave } from '../engine/saveMigration
 import {
   deleteSaveSlot,
   listSaveSlots,
-  loadCareerFromSlot,
+  loadSaveSlot,
+  markCareerSaved,
   saveCareerToSlot,
 } from '../services/saveService';
 import {
@@ -60,6 +61,7 @@ import {
   ScreenMode,
   StepDayResult,
 } from './storeTypes';
+import { useSaveStatus } from './saveStatus';
 import { createRosterSlice } from './slices/rosterSlice';
 import { createTacticsAndTrainingSlice } from './slices/tacticsAndTrainingSlice';
 import { createMarketSlice } from './slices/marketSlice';
@@ -238,7 +240,6 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
       teams,
     };
 
-    void saveCareerToSlot(nextCareer).catch(() => {});
     set({
       career: nextCareer,
       coachCardModalOpen: false,
@@ -246,6 +247,7 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
         ? `Tesserino Coach aggiornato e filosofia "${philDef?.title}" applicata alla squadra!`
         : 'Tesserino e attributi allenatore aggiornati!',
     });
+    void get().saveCurrentCareer(true);
   },
   unlockCoachSkillNode: (nodeId) => {
     const { career } = get();
@@ -258,8 +260,8 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
       return { ok: false, message: res.message };
     }
     const nextCareer = { ...career, managerProfile: res.profile };
-    void saveCareerToSlot(nextCareer).catch(() => {});
     set({ career: nextCareer, toast: res.message });
+    void get().saveCurrentCareer(true);
     return { ok: true, message: res.message };
   },
   respecCoachSkillTree: () => {
@@ -286,8 +288,8 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
         t.id === userTeam.id ? { ...t, budget: Math.max(0, t.budget - res.cost) } : t
       ),
     };
-    void saveCareerToSlot(nextCareer).catch(() => {});
     set({ career: nextCareer, toast: res.message });
+    void get().saveCurrentCareer(true);
     return { ok: true, message: res.message };
   },
   setIgnoreFastSimAlerts: (val) => {
@@ -973,22 +975,26 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
     return { ok: true, message };
   },
 
-  loadCareer: async (slotId) => {
-    const loaded = await loadCareerFromSlot(slotId);
+  loadCareer: async (slotId, version) => {
+    const loaded = await loadSaveSlot(slotId, version).catch(() => null);
     if (!loaded) {
       set({ toast: 'Impossibile caricare il salvataggio selezionato.' });
       return;
     }
-    const migrated = migrateCareerSave(loaded);
+    const { career } = loaded;
     set({
-      career: migrated,
+      career,
       screen: 'dashboard',
-      activeTab: migrated.observerMode ? 'calendar' : 'office',
+      activeTab: career.observerMode ? 'calendar' : 'office',
       inspectedTeamId: null,
       firingContext: null,
       activeChatModal: null,
-      toast: `Carriera "${migrated.slotName}" caricata.`,
+      toast:
+        loaded.version === 'backup'
+          ? `Carriera "${career.slotName}" ripresa dalla copia di riserva.`
+          : `Carriera "${career.slotName}" caricata.`,
     });
+    markCareerSaved(get().career);
   },
 
   loadCareerObject: (loaded) => {
@@ -1004,12 +1010,19 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
     });
   },
 
-  saveCurrentCareer: async () => {
+  saveCurrentCareer: async (quiet = false) => {
     const { career } = get();
-    if (!career) return;
-    await saveCareerToSlot(career);
-    const slots = await listSaveSlots();
-    set({ saveSlots: slots, toast: 'Partita salvata su disco (.json).' });
+    if (!career) return false;
+    try {
+      await saveCareerToSlot(career);
+    } catch (err) {
+      console.error('Errore salvataggio carriera:', err);
+      set({ toast: 'Salvataggio non riuscito: controlla lo spazio su disco e riprova.' });
+      return false;
+    }
+    useSaveStatus.setState({ savedAt: new Date().toISOString() });
+    if (!quiet) set({ toast: 'Carriera salvata.' });
+    return true;
   },
 
   deleteSlot: async (slotId) => {
@@ -1020,6 +1033,7 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
 
   exitToMenu: () =>
     set({
+      career: null,
       screen: 'menu',
       liveMatch: null,
       inspectedTeamId: null,

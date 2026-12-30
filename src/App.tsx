@@ -15,6 +15,10 @@ import { OffseasonRosterModal } from './components/OffseasonRosterModal';
 import { CoachFiredModal } from './components/CoachFiredModal';
 import { FreeAgencyOutcomeModal } from './components/market/FreeAgencyOutcomeModal';
 import { InteractionChatModal } from './components/InteractionChatModal';
+import { ErrorRecovery } from './components/ErrorRecovery';
+import { LeaveGameDialog } from './components/LeaveGameDialog';
+import { startAutosave } from './store/autosave';
+import { guardWindowClose } from './store/leaveGame';
 import { isTauriRuntime } from './services/saveService';
 import { useGameStore } from './store/gameStore';
 
@@ -61,6 +65,9 @@ export const App: React.FC = () => {
     return () => clearTimeout(t);
   }, [toast, clearToast]);
 
+  useEffect(() => startAutosave(), []);
+  useEffect(() => guardWindowClose(), []);
+
   const isDesktopApp = isTauriRuntime();
 
   return (
@@ -82,36 +89,40 @@ export const App: React.FC = () => {
               key={activeTab}
               className="flex-1 tactical-grid-bg overflow-hidden animate-view-in flex flex-col"
             >
-              <Suspense fallback={<RouteFallback />}>
-                {activeTab === 'office' && <OfficeView />}
-                {activeTab === 'messages' && <MessagesView />}
-                {activeTab === 'roster' && <RosterView />}
-                {activeTab === 'rotations' && <RotationsView />}
-                {activeTab === 'tactics' && <TacticsView />}
-                {activeTab === 'training' && <TrainingView />}
-                {activeTab === 'staff' && <StaffView />}
-                {activeTab === 'market' && <MarketView />}
-                {activeTab === 'free_agents' && <FreeAgentsView />}
-                {activeTab === 'search' && <PlayerSearchView />}
-                {activeTab === 'opponents' && <OpponentsView />}
-                {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}
-                {activeTab === 'standings' && <CalendarView defaultTab="standings" />}
-                {activeTab === 'stats_center' && <LeagueStatsView />}
-                {activeTab === 'playoffs_hub' && <PlayoffsHubView />}
-                {activeTab === 'euro_cups' && <EuroCupsView />}
-                {activeTab === 'awards' && <AwardsView />}
-                {activeTab === 'facilities' && <FacilitiesView />}
-                {activeTab === 'finances' && <FinancesView />}
-              </Suspense>
+              <ErrorRecovery scope="view">
+                <Suspense fallback={<RouteFallback />}>
+                  {activeTab === 'office' && <OfficeView />}
+                  {activeTab === 'messages' && <MessagesView />}
+                  {activeTab === 'roster' && <RosterView />}
+                  {activeTab === 'rotations' && <RotationsView />}
+                  {activeTab === 'tactics' && <TacticsView />}
+                  {activeTab === 'training' && <TrainingView />}
+                  {activeTab === 'staff' && <StaffView />}
+                  {activeTab === 'market' && <MarketView />}
+                  {activeTab === 'free_agents' && <FreeAgentsView />}
+                  {activeTab === 'search' && <PlayerSearchView />}
+                  {activeTab === 'opponents' && <OpponentsView />}
+                  {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}
+                  {activeTab === 'standings' && <CalendarView defaultTab="standings" />}
+                  {activeTab === 'stats_center' && <LeagueStatsView />}
+                  {activeTab === 'playoffs_hub' && <PlayoffsHubView />}
+                  {activeTab === 'euro_cups' && <EuroCupsView />}
+                  {activeTab === 'awards' && <AwardsView />}
+                  {activeTab === 'facilities' && <FacilitiesView />}
+                  {activeTab === 'finances' && <FinancesView />}
+                </Suspense>
+              </ErrorRecovery>
             </main>
           </div>
         </div>
       )}
 
       {screen === 'match' && (
-        <Suspense fallback={<RouteFallback />}>
-          <MatchLiveView />
-        </Suspense>
+        <ErrorRecovery scope="view">
+          <Suspense fallback={<RouteFallback />}>
+            <MatchLiveView />
+          </Suspense>
+        </ErrorRecovery>
       )}
 
       <PlayerProfileModal />
@@ -124,6 +135,7 @@ export const App: React.FC = () => {
       <OffseasonRosterModal />
       <CoachFiredModal />
       <FreeAgencyOutcomeModal />
+      <LeaveGameDialog />
 
       {toast && (
         <div

@@ -1,124 +1,21 @@
-import { BaseDirectory, exists, mkdir, readDir, readFile, readTextFile, remove, writeTextFile } from '@tauri-apps/plugin-fs';
+import { readFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { open, save } from '@tauri-apps/plugin-dialog';
 import { CareerSave, SaveSlotMeta } from '../types';
 import { packSaveData, unpackSaveData } from '../engine/saveCompaction';
 import { migrateCareerSave } from '../engine/saveMigration';
-
-const SAVES_DIR = 'saves';
-const FALLBACK_STORAGE_KEY = 'basket_manager_italia_saves_v1';
-const IDB_NAME = 'basket_manager_italia_db';
-const IDB_STORE = 'saves';
-const IDB_VERSION = 1;
-
-function hasIndexedDB(): boolean {
-  return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
-}
-
-function openSavesDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(IDB_NAME, IDB_VERSION);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) {
-        db.createObjectStore(IDB_STORE, { keyPath: 'slotId' });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('IndexedDB open error'));
-  });
-}
-
-async function idbGetAllSaves(): Promise<CareerSave[]> {
-  const db = await openSavesDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB_STORE, 'readonly');
-    const store = tx.objectStore(IDB_STORE);
-    const req = store.getAll();
-    req.onsuccess = () => {
-      db.close();
-      resolve((req.result as CareerSave[]) ?? []);
-    };
-    req.onerror = () => {
-      db.close();
-      reject(req.error);
-    };
-  });
-}
-
-async function idbGetSave(slotId: string): Promise<CareerSave | null> {
-  const db = await openSavesDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB_STORE, 'readonly');
-    const store = tx.objectStore(IDB_STORE);
-    const req = store.get(slotId);
-    req.onsuccess = () => {
-      db.close();
-      resolve((req.result as CareerSave | undefined) ?? null);
-    };
-    req.onerror = () => {
-      db.close();
-      reject(req.error);
-    };
-  });
-}
-
-async function idbPutSave(saveData: CareerSave): Promise<void> {
-  const db = await openSavesDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    const store = tx.objectStore(IDB_STORE);
-    const req = store.put(saveData);
-    req.onsuccess = () => {
-      db.close();
-      resolve();
-    };
-    req.onerror = () => {
-      db.close();
-      reject(req.error);
-    };
-  });
-}
-
-async function idbDeleteSave(slotId: string): Promise<void> {
-  const db = await openSavesDB();
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    const store = tx.objectStore(IDB_STORE);
-    const req = store.delete(slotId);
-    req.onsuccess = () => {
-      db.close();
-      resolve();
-    };
-    req.onerror = () => {
-      db.close();
-      reject(req.error);
-    };
-  });
-}
-
-function readLegacyLocalStorageMap(): Record<string, CareerSave> {
-  if (typeof localStorage === 'undefined') return {};
-  try {
-    const raw = localStorage.getItem(FALLBACK_STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as Record<string, CareerSave>;
-  } catch {
-    return {};
-  }
-}
-
-function writeLegacyLocalStorageMap(map: Record<string, CareerSave>): boolean {
-  if (typeof localStorage === 'undefined') return false;
-  try {
-    localStorage.setItem(FALLBACK_STORAGE_KEY, JSON.stringify(map));
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { browserStorage } from './saves/browserStorage';
+import { desktopStorage } from './saves/desktopStorage';
+import { decodeSave, encodeSave } from './saves/saveCodec';
+import { SaveStorage, SaveVersion } from './saves/saveStorage';
 
 export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+/** `null` fuori da app e browser (test): lì non si salva nulla. */
+function getStorage(): SaveStorage | null {
+  if (isTauriRuntime()) return desktopStorage;
+  return typeof window !== 'undefined' && window.indexedDB ? browserStorage : null;
 }
 
 export function parseAndMigrateCareerSave(raw: unknown): CareerSave | null {
@@ -147,58 +44,71 @@ function toMeta(saveData: CareerSave): SaveSlotMeta {
   };
 }
 
-async function ensureSavesDir(): Promise<void> {
-  const dirExists = await exists(SAVES_DIR, { baseDir: BaseDirectory.AppLocalData });
-  if (!dirExists) {
-    await mkdir(SAVES_DIR, { baseDir: BaseDirectory.AppLocalData, recursive: true });
+async function readCareer(
+  storage: SaveStorage,
+  slotId: string,
+  version: SaveVersion
+): Promise<CareerSave | null> {
+  try {
+    const raw = await storage.read(slotId, version);
+    return parseAndMigrateCareerSave(raw instanceof Uint8Array ? await decodeSave(raw) : raw);
+  } catch (err) {
+    console.error(`Salvataggio illeggibile (${slotId}, ${version}):`, err);
+    return null;
   }
 }
 
+/** Elenco delle carriere. Quelle illeggibili restano visibili, segnate come danneggiate. */
 export async function listSaveSlots(): Promise<SaveSlotMeta[]> {
-  if (!isTauriRuntime()) {
-    const byId = new Map<string, CareerSave>();
-    const legacy = readLegacyLocalStorageMap();
-    for (const saveData of Object.values(legacy)) {
-      const migrated = parseAndMigrateCareerSave(saveData);
-      if (migrated) byId.set(migrated.slotId, migrated);
-    }
-
-    if (hasIndexedDB()) {
-      try {
-        const idbSaves = await idbGetAllSaves();
-        for (const saveData of idbSaves) {
-          const migrated = parseAndMigrateCareerSave(saveData);
-          if (migrated) byId.set(migrated.slotId, migrated);
-        }
-      } catch {
-        // Fallback ai salvataggi legacy già caricati
-      }
-    }
-
-    return Array.from(byId.values())
-      .map(toMeta)
-      .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
-  }
-
-  await ensureSavesDir();
-  const entries = await readDir(SAVES_DIR, { baseDir: BaseDirectory.AppLocalData });
+  const storage = getStorage();
+  if (!storage) return [];
   const metas: SaveSlotMeta[] = [];
-
-  for (const entry of entries) {
-    if (entry.isFile && entry.name.endsWith('.json')) {
-      try {
-        const content = await readTextFile(`${SAVES_DIR}/${entry.name}`, {
-          baseDir: BaseDirectory.AppLocalData,
-        });
-        const migrated = parseAndMigrateCareerSave(JSON.parse(content));
-        if (migrated) metas.push(toMeta(migrated));
-      } catch {
-        // Ignora file corrotti
-      }
+  for (const { slotId, meta, hasBackup } of await storage.list()) {
+    if (meta) {
+      metas.push({ ...meta, hasBackup });
+      continue;
+    }
+    const career =
+      (await readCareer(storage, slotId, 'current')) ??
+      (hasBackup ? await readCareer(storage, slotId, 'backup') : null);
+    if (career) {
+      const rebuilt = { ...toMeta(career), slotId, hasBackup };
+      metas.push(rebuilt);
+      await storage.writeMeta(rebuilt).catch(() => {});
+    } else {
+      metas.push({
+        slotId,
+        slotName: 'Salvataggio danneggiato',
+        savedAt: '',
+        managerName: '',
+        teamName: '',
+        seasonYear: 0,
+        currentRound: 0,
+        phase: 'regular',
+        damaged: true,
+      });
     }
   }
-
   return metas.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+}
+
+let lastSaved: CareerSave | null = null;
+/** Slot ripresi dalla copia di riserva perché il salvataggio era rovinato */
+const recoveredSlots = new Set<string>();
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Le scritture vanno una alla volta: due salvataggi ravvicinati non si pestano i piedi. */
+function enqueue<T>(work: () => Promise<T>): Promise<T> {
+  const next = queue.then(work, work);
+  queue = next.catch(() => {});
+  return next;
+}
+
+/** Vero se la carriera, così com'è, è già su disco. */
+export const isCareerSaved = (career: CareerSave) => career === lastSaved;
+
+export function markCareerSaved(career: CareerSave | null): void {
+  lastSaved = career;
 }
 
 export async function saveCareerToSlot(career: CareerSave): Promise<void> {
@@ -206,90 +116,42 @@ export async function saveCareerToSlot(career: CareerSave): Promise<void> {
     ...career,
     savedAt: new Date().toISOString(),
   });
-
-  if (!isTauriRuntime()) {
-    if (hasIndexedDB()) {
-      try {
-        await idbPutSave(payload);
-        // Rimuove eventuale copia legacy in localStorage per liberare quota
-        const legacy = readLegacyLocalStorageMap();
-        if (legacy[payload.slotId]) {
-          delete legacy[payload.slotId];
-          if (Object.keys(legacy).length === 0 && typeof localStorage !== 'undefined') {
-            localStorage.removeItem(FALLBACK_STORAGE_KEY);
-          } else {
-            writeLegacyLocalStorageMap(legacy);
-          }
-        }
-        return;
-      } catch {
-        // Fallback su localStorage se IndexedDB non è scrivibile
-      }
-    }
-
-    const map = readLegacyLocalStorageMap();
-    map[payload.slotId] = payload;
-    writeLegacyLocalStorageMap(map);
-    return;
-  }
-
-  await ensureSavesDir();
-  const fileName = `${SAVES_DIR}/${payload.slotId}.json`;
-  await writeTextFile(fileName, JSON.stringify(packSaveData(payload)), {
-    baseDir: BaseDirectory.AppLocalData,
+  const storage = getStorage();
+  if (!storage) return;
+  await enqueue(async () => {
+    const { slotId } = payload;
+    await storage.write(toMeta(payload), await encodeSave(payload), recoveredSlots.has(slotId));
+    recoveredSlots.delete(slotId);
+    markCareerSaved(career);
   });
 }
 
-export async function loadCareerFromSlot(slotId: string): Promise<CareerSave | null> {
-  if (!isTauriRuntime()) {
-    if (hasIndexedDB()) {
-      try {
-        const fromIdb = await idbGetSave(slotId);
-        if (fromIdb) return parseAndMigrateCareerSave(fromIdb);
-      } catch {
-        // Fallback su localStorage
-      }
-    }
-    const map = readLegacyLocalStorageMap();
-    return parseAndMigrateCareerSave(map[slotId] ?? null);
+/** Carica lo slot; se è illeggibile ripiega sulla copia di riserva. */
+export async function loadSaveSlot(
+  slotId: string,
+  version: SaveVersion = 'current'
+): Promise<{ career: CareerSave; version: SaveVersion } | null> {
+  const storage = getStorage();
+  if (!storage) return null;
+  for (const candidate of version === 'current' ? (['current', 'backup'] as const) : [version]) {
+    const career = await readCareer(storage, slotId, candidate);
+    if (!career) continue;
+    if (candidate !== version) recoveredSlots.add(slotId);
+    return { career, version: candidate };
   }
+  return null;
+}
 
-  const fileName = `${SAVES_DIR}/${slotId}.json`;
-  const fileExists = await exists(fileName, { baseDir: BaseDirectory.AppLocalData });
-  if (!fileExists) return null;
-
-  const content = await readTextFile(fileName, { baseDir: BaseDirectory.AppLocalData });
-  return parseAndMigrateCareerSave(JSON.parse(content));
+export async function loadCareerFromSlot(slotId: string): Promise<CareerSave | null> {
+  return (await loadSaveSlot(slotId))?.career ?? null;
 }
 
 export async function deleteSaveSlot(slotId: string): Promise<void> {
-  if (!isTauriRuntime()) {
-    if (hasIndexedDB()) {
-      try {
-        await idbDeleteSave(slotId);
-      } catch {
-        // Ignora eventuali errori IndexedDB in cancellazione
-      }
-    }
-    const map = readLegacyLocalStorageMap();
-    if (map[slotId]) {
-      delete map[slotId];
-      if (Object.keys(map).length === 0 && typeof localStorage !== 'undefined') {
-        localStorage.removeItem(FALLBACK_STORAGE_KEY);
-      } else {
-        writeLegacyLocalStorageMap(map);
-      }
-    }
-    return;
-  }
-
-  const fileName = `${SAVES_DIR}/${slotId}.json`;
-  const fileExists = await exists(fileName, { baseDir: BaseDirectory.AppLocalData });
-  if (fileExists) {
-    await remove(fileName, { baseDir: BaseDirectory.AppLocalData });
-  }
+  const storage = getStorage();
+  if (storage) await enqueue(() => storage.remove(slotId));
 }
 
+/** Esporta in JSON semplice, leggibile anche dalle versioni precedenti del gioco. */
 export async function exportCareerToFileDialog(career: CareerSave): Promise<boolean> {
   if (!isTauriRuntime()) return false;
   const migrated = migrateCareerSave(career);
@@ -306,11 +168,10 @@ export async function importCareerFromFileDialog(): Promise<CareerSave | null> {
   if (!isTauriRuntime()) return null;
   const selected = await open({
     multiple: false,
-    filters: [{ name: 'Salvataggio Basket Manager', extensions: ['json'] }],
+    filters: [{ name: 'Salvataggio Basket Manager', extensions: ['json', 'sav', 'bak'] }],
   });
   if (!selected || Array.isArray(selected)) return null;
-  const content = await readTextFile(selected);
-  return parseAndMigrateCareerSave(JSON.parse(content));
+  return parseAndMigrateCareerSave(await decodeSave(await readFile(selected)));
 }
 
 export async function pickManagerPhotoDialog(): Promise<string | null> {

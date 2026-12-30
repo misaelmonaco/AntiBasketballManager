@@ -58,7 +58,7 @@ export const MainMenu: React.FC = () => {
 
   useEffect(() => subscribeMcpBridgeStatus(setMcpSnap), []);
 
-  const latestSlot = saveSlots[0] ?? null;
+  const latestSlot = saveSlots.find((s) => !s.damaged) ?? null;
 
   useEffect(() => {
     let active = true;

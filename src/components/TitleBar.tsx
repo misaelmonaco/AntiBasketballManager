@@ -3,6 +3,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Minus, Square, X, Trophy, Radio } from 'lucide-react';
 import { isTauriRuntime } from '../services/saveService';
 import { useGameStore } from '../store/gameStore';
+import { leaveGame } from '../store/leaveGame';
 import { getLeagueConfig, getPlayoffName } from '../data/teams';
 
 export const TitleBar: React.FC = () => {
@@ -26,7 +27,7 @@ export const TitleBar: React.FC = () => {
 
   const handleClose = async () => {
     if (isDesktop) {
-      await getCurrentWindow().close();
+      await leaveGame('close');
     }
   };
 
