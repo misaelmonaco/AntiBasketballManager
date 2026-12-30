@@ -4,7 +4,7 @@ import { Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 import { OpponentTeamMetrics } from './opponentAnalytics';
 
-export type OpponentSubTab = 'overview' | 'roster' | 'stats' | 'club' | 'schedule';
+export type OpponentSubTab = 'overview' | 'roster' | 'stats' | 'club' | 'schedule' | 'transfers';
 
 interface OpponentClubHeaderProps {
   team: Team;
@@ -26,6 +26,7 @@ const SUB_TABS: { id: OpponentSubTab; label: string }[] = [
   { id: 'stats', label: 'Statistiche' },
   { id: 'club', label: 'Tattica & Club' },
   { id: 'schedule', label: 'Partite' },
+  { id: 'transfers', label: 'Movimenti' },
 ];
 
 export const OpponentClubHeader: React.FC<OpponentClubHeaderProps> = ({

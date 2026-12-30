@@ -7,8 +7,8 @@ interface TradeDeadlineBannerProps {
   daysToDeadline: number | null;
   deadlineIso: string;
   incomingTradeProposals: IncomingTradeProposal[];
-  marketTab: "rivals" | "rumors" | "scouting" | "scouted" | "offers";
-  setMarketTab: React.Dispatch<React.SetStateAction<"rivals" | "rumors" | "scouting" | "scouted" | "offers">>;
+  marketTab: "rivals" | "rumors" | "transfers" | "scouting" | "scouted" | "offers";
+  setMarketTab: React.Dispatch<React.SetStateAction<"rivals" | "rumors" | "transfers" | "scouting" | "scouted" | "offers">>;
 }
 
 /** Scadenza degli scambi, dove prevista. */

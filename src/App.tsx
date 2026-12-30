@@ -30,6 +30,7 @@ const StaffView = lazy(() => import('./components/StaffView').then((m) => ({ def
 const TrainingView = lazy(() => import('./components/TrainingView').then((m) => ({ default: m.TrainingView })));
 const MarketView = lazy(() => import('./components/MarketView').then((m) => ({ default: m.MarketView })));
 const FreeAgentsView = lazy(() => import('./components/FreeAgentsView').then((m) => ({ default: m.FreeAgentsView })));
+const TransfersView = lazy(() => import('./components/TransfersView').then((m) => ({ default: m.TransfersView })));
 const PlayerSearchView = lazy(() => import('./components/PlayerSearchView').then((m) => ({ default: m.PlayerSearchView })));
 const OpponentsView = lazy(() => import('./components/OpponentsView').then((m) => ({ default: m.OpponentsView })));
 const CalendarView = lazy(() => import('./components/CalendarView').then((m) => ({ default: m.CalendarView })));
@@ -100,6 +101,7 @@ export const App: React.FC = () => {
                   {activeTab === 'staff' && <StaffView />}
                   {activeTab === 'market' && <MarketView />}
                   {activeTab === 'free_agents' && <FreeAgentsView />}
+                  {activeTab === 'transfers' && <TransfersView />}
                   {activeTab === 'search' && <PlayerSearchView />}
                   {activeTab === 'opponents' && <OpponentsView />}
                   {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}

@@ -19,6 +19,7 @@ import { OpponentRosterTab } from './opponents/OpponentRosterTab';
 import { OpponentStatsTab } from './opponents/OpponentStatsTab';
 import { OpponentClubDetailsTab } from './opponents/OpponentClubDetailsTab';
 import { OpponentScheduleTab } from './opponents/OpponentScheduleTab';
+import { ClubTransfersTab } from './transfers/ClubTransfersTab';
 import { ClubApplicationModal } from './opponents/ClubApplicationModal';
 
 export const OpponentsView: React.FC = () => {
@@ -40,10 +41,8 @@ export const OpponentsView: React.FC = () => {
   const userLeagueId: LeagueId = userTeam?.leagueId ?? 'ITA_LBA';
 
   const initialOpponentId = useMemo(() => {
+    if (inspectedTeamId && inspectedTeamId !== userTeam?.id) return inspectedTeamId;
     if (!career || !userTeam) return null;
-    if (inspectedTeamId && inspectedTeamId !== userTeam.id) {
-      return inspectedTeamId;
-    }
     const nextOppId = getNextScheduledOpponentId(userTeam.id, career.schedule);
     if (nextOppId) return nextOppId;
     return career.teams.find((t) => t.id !== userTeam.id)?.id ?? null;
@@ -285,6 +284,10 @@ export const OpponentsView: React.FC = () => {
                   metrics={metrics}
                   onOpenPlayerProfile={openPlayerProfile}
                 />
+              )}
+
+              {activeSubTab === 'transfers' && (
+                <ClubTransfersTab key={selectedTeam.id} career={career} teamId={selectedTeam.id} />
               )}
 
               {activeSubTab === 'schedule' && (

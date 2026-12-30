@@ -376,7 +376,12 @@ export function runCpuSummerMarket(params: {
   relegatedIds: Set<string>;
   seasonYear: number;
   releasedByTeam?: Map<string, Set<string>>;
-}): { teams: Team[]; freeAgents: Player[]; news: NewsItem[] } {
+}): {
+  teams: Team[];
+  freeAgents: Player[];
+  news: NewsItem[];
+  buyoutFees: Map<string, number>;
+} {
   const { userTeamId, promotedIds, relegatedIds, seasonYear, releasedByTeam } = params;
   const pool = dedupePlayersById(params.freeAgents).sort((a, b) => b.overall - a.overall);
   const news: NewsItem[] = [];
@@ -510,6 +515,7 @@ export function runCpuSummerMarket(params: {
     .slice(0, 90);
 
   let buyoutsCompleted = 0;
+  const buyoutFees = new Map<string, number>();
   for (const rawBuyer of potentialBuyers) {
     if (buyoutsCompleted >= targetBuyouts) break;
     const buyer = teamMapForBuyouts.get(rawBuyer.id);
@@ -640,6 +646,7 @@ export function runCpuSummerMarket(params: {
     });
     sellerPoachedIds.add(seller.id);
     buyoutsCompleted += 1;
+    buyoutFees.set(player.id, buyoutFee);
 
     if (buyoutMoves.length < 6) {
       buyoutMoves.push(
@@ -860,6 +867,7 @@ export function runCpuSummerMarket(params: {
     teams: finalTeams,
     freeAgents: pool.sort((a, b) => b.overall - a.overall),
     news,
+    buyoutFees,
   };
 }
 

@@ -195,6 +195,7 @@ const ALLOWED_TABS: readonly DashboardTab[] = [
   'staff',
   'market',
   'free_agents',
+  'transfers',
   'search',
   'opponents',
   'calendar',

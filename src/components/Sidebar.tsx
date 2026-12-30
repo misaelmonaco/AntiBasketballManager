@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeftRight,
   Award,
   BarChart3,
   Binoculars,
@@ -73,6 +74,12 @@ const WORLD_ITEMS: SidebarItem[] = [
   { key: 'ricerca', tab: 'search', label: 'Ricerca & Scouting', icon: Search },
 ];
 
+/** In simulazione manca il Mercato di un club: il registro dei movimenti ha una voce propria. */
+const OBSERVER_WORLD_ITEMS: SidebarItem[] = [
+  { key: 'movimenti', tab: 'transfers', label: 'Movimenti di Mercato', icon: ArrowLeftRight },
+  ...WORLD_ITEMS,
+];
+
 export const Sidebar: React.FC = () => {
   const {
     activeTab,
@@ -106,7 +113,7 @@ export const Sidebar: React.FC = () => {
 
   const isItemActive = (item: SidebarItem): boolean => {
     if (selectedKey === item.key && activeTab === item.tab) return true;
-    const allItems = [...TOP_ITEMS, ...CLUB_ITEMS, ...LEAGUE_ITEMS, ...WORLD_ITEMS];
+    const allItems = [...TOP_ITEMS, ...CLUB_ITEMS, ...LEAGUE_ITEMS, ...OBSERVER_WORLD_ITEMS];
     const selectedObj = allItems.find((i) => i.key === selectedKey);
     if (selectedObj && selectedObj.tab === activeTab) return false;
     const firstMatch = allItems.find((i) => i.tab === activeTab);
@@ -250,7 +257,7 @@ export const Sidebar: React.FC = () => {
               <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
             )}
           </button>
-          {worldOpen && <div className="space-y-px">{WORLD_ITEMS.map(renderNavItem)}</div>}
+          {worldOpen && <div className="space-y-px">{(isObserver ? OBSERVER_WORLD_ITEMS : WORLD_ITEMS).map(renderNavItem)}</div>}
         </div>
       </div>
 

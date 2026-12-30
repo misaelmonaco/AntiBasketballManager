@@ -12,6 +12,7 @@ import {
   getLeagueRegulationNotice,
   runCpuSummerMarket,
 } from './cpuMarketEngine';
+import { recordTransfers } from './transferLogEngine';
 import { trimFreeAgentPool } from './freeAgentPoolEngine';
 import { getTeamBoardObjective, selectCrossLeagueJobSuitors } from './managerEngine';
 import { createNewSeasonBoardMessage, createSeasonTransitionMessages } from './messagesEngine';
@@ -218,5 +219,12 @@ export function advanceCareerToNextSeason(
     ].slice(0, 40),
   };
 
-  return { nextCareer, movements, releasedUserPlayers: departures.releasedUserPlayers };
+  return {
+    nextCareer: recordTransfers(career, nextCareer, {
+      summerBuyouts: summerMarket.buyoutFees,
+      retiredIds: new Set(departures.retired.map((r) => r.player.id)),
+    }),
+    movements,
+    releasedUserPlayers: departures.releasedUserPlayers,
+  };
 }

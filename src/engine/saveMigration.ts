@@ -3,6 +3,7 @@ import {
   generateStaffMarket,
   generateYouthRoster,
 } from '../data/generator';
+import { rebuildTransferLog } from './transferLogEngine';
 import { getTeamCash, normalizeClubFacilities } from './facilitiesEngine';
 import { getLocalNationalityCodeForLeague } from './ratings';
 import { generateOpponentCoachForTeam } from './opponentCoachesEngine';
@@ -750,6 +751,9 @@ export function migrateCareerSave(rawSave: CareerSave): CareerSave {
       leagueId: normalizeLegacyLeagueId(g.leagueId) ?? 'ITA_LBA',
     })),
     friendlies: save.friendlies ?? [],
+    transferLog: Array.isArray(save.transferLog)
+      ? save.transferLog
+      : rebuildTransferLog(migratedTeams, save.freeAgents ?? [], seasonYear),
     news: save.news ?? [],
     messages: save.messages ?? [],
     awardsHistory: (save.awardsHistory ?? [])

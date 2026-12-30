@@ -382,6 +382,34 @@ export interface YouthLeagueState {
   recentMatches: YouthLeagueMatchResult[];
 }
 
+/** `transfer` è un movimento ricostruito da un vecchio salvataggio, di cui non si sa la formula. */
+export type TransferKind =
+  | 'buyout'
+  | 'free'
+  | 'loan'
+  | 'loan_return'
+  | 'swap'
+  | 'released'
+  | 'transfer';
+
+/** Movimento di mercato con i dati del giocatore al momento del passaggio. */
+export interface TransferRecord {
+  playerId: string;
+  name: string;
+  nationality: Nationality;
+  position: Position;
+  age: number;
+  overall: number;
+  kind: TransferKind;
+  /** Assente se arriva dagli svincolati */
+  fromTeamId?: string;
+  /** Assente se resta svincolato */
+  toTeamId?: string;
+  fee?: number;
+  seasonYear: number;
+  date?: string;
+}
+
 export interface CareerSave {
   version: number;
   slotId: string;
@@ -426,6 +454,8 @@ export interface CareerSave {
   coppaItalia?: CoppaItaliaState;
   nationalCups?: Partial<Record<NationalCupId, NationalCupState>>;
   euroLeagues?: Record<EuropeanCupId, EuroCompetitionState>;
+  /** Movimenti di mercato della stagione in corso e della precedente, dal più recente */
+  transferLog?: TransferRecord[];
   news: NewsItem[];
   messages?: InboxMessage[];
   awardsHistory?: SeasonAwardRecord[];

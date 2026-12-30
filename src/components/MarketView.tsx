@@ -26,6 +26,7 @@ import { MarketScoutedTab, ScoutedPlayerEntry } from './market/MarketScoutedTab'
 import { MarketScoutingTab } from './market/MarketScoutingTab';
 import { MarketInspectPlayerModal } from './market/MarketInspectPlayerModal';
 import { MarketPricingContext } from './market/MarketTableCells';
+import { TransferLogPanel } from './transfers/TransferLogPanel';
 import { TradeDeadlineBanner } from './market/TradeDeadlineBanner';
 
 export const MarketView: React.FC = () => {
@@ -49,7 +50,7 @@ export const MarketView: React.FC = () => {
     setActiveTab,
   } = useGameStore();
 
-  const [marketTab, setMarketTab] = useState<'rivals' | 'rumors' | 'scouting' | 'scouted' | 'offers'>(
+  const [marketTab, setMarketTab] = useState<'rivals' | 'rumors' | 'transfers' | 'scouting' | 'scouted' | 'offers'>(
     'rivals'
   );
   const userLeagueId =
@@ -200,6 +201,7 @@ export const MarketView: React.FC = () => {
                   [
                     ['rivals', 'Altre Squadre (Buyout)'],
                     ['rumors', `Voci (${rumors.length})`],
+                    ['transfers', 'Movimenti'],
                     [
                       'scouting',
                       `Rete Scouting (${career.activeScouting.length + (career.competitionScouting?.length ?? 0)})`,
@@ -280,6 +282,8 @@ export const MarketView: React.FC = () => {
           onOpenLoan={openLoan}
         />
       )}
+
+      {marketTab === 'transfers' && <TransferLogPanel career={career} />}
 
       {marketTab === 'scouting' && (
         <MarketScoutingTab
