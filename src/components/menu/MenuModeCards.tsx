@@ -30,7 +30,7 @@ export const MenuModeCards: React.FC<MenuModeCardsProps> = ({ setMode, startObse
               Nuova Carriera
             </div>
             <div className="text-[11px] text-slate-400 group-hover:text-slate-300 truncate mt-0.5">
-              331 club • 20 gironi
+              373 club • 23 leghe e gironi
             </div>
           </div>
         </button>

@@ -4,7 +4,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
-import { getLocalNationalityCodeForLeague } from '../../engine/ratings';
+import { getLocalCodeLabelForLeague } from '../../engine/ratings';
 import { useGameStore } from '../../store/gameStore';
 import { LeagueDropdown } from '../LeagueDropdown';
 import { MARKET_FIELD, MARKET_SECONDARY_BUTTON } from './MarketTableCells';
@@ -62,7 +62,7 @@ export const MarketScoutingTab: React.FC<MarketScoutingTabProps> = ({
 }) => {
   const career = useGameStore((s) => s.career);
   const userLeagueId = career?.teams.find((t) => t.id === career.userTeamId)?.leagueId;
-  const localNat = getLocalNationalityCodeForLeague(userLeagueId);
+  const localNat = getLocalCodeLabelForLeague(userLeagueId);
   const focusOptions = BASE_FOCUS_OPTIONS.map((opt) =>
     opt.value === 'ita' && localNat !== 'ITA'
       ? { ...opt, label: `Formazione locale (${localNat})` }

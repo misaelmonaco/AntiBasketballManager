@@ -22,6 +22,7 @@ import {
   createIncomingOfferNews,
   getGamesDueForRound,
   markGamePlayed,
+  openAbaSecondStage,
 } from '../seasonRoundEngine';
 import { advanceDailyIndividualTrainingPrograms } from '../trainingProgramEngine';
 import { generateIncomingTransferOffer } from '../transferEvaluationEngine';
@@ -90,7 +91,10 @@ function playRound(state: RoundState): void {
     const result = results.get(g.id);
     return result ? markGamePlayed(g, result, detailLeagueId) : g;
   });
+  const abaStage = openAbaSecondStage(state.teams, state.schedule, round);
+  state.schedule = abaStage.schedule;
   state.news = [
+    ...abaStage.news,
     ...training.news,
     ...generateRoundNews(
       round,

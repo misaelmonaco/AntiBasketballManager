@@ -43,7 +43,7 @@ export const MenuHudOverlay: React.FC = () => {
           ))}
         </div>
         <div className="text-[11px] text-slate-400/90 font-mono">
-          331 Club Reali • 20 Leghe/Gironi • Regolamenti Nazionali &amp; Lavagna 2D Live
+          373 Club Reali • 23 Leghe/Gironi • Regolamenti Nazionali &amp; Lavagna 2D Live
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { Award, Crown, Trophy } from 'lucide-react';
 import React from 'react';
 import { getSerieB2ConferenceForLeague } from '../../data/teams';
 import { LeagueConfig, Team } from '../../types';
+import { getLeaguePlayoffFormat } from '../../engine/playoffFormats';
 
 interface PlayoffStatusBannerProps {
   hasLivePlayoffs: boolean;
@@ -43,7 +44,8 @@ export const PlayoffStatusBanner: React.FC<PlayoffStatusBannerProps> = ({
           <p className="text-xs text-slate-400 mt-0.5">
             {isB2Bracket
               ? `${b2Conf?.label}: tabellone incrociato a 16 squadre (Ottavi → Quarti → Semifinali → Finale) al meglio delle 3 gare (1-1-1). La vincente sale in Serie B Nazionale; le 3 finaliste perdenti si giocano la 4ª promozione.`
-              : 'Formato serie al meglio delle 5 gare (sequenza casa/trasferta 2-2-1). Clicca su qualsiasi serie per esplorare gare, palazzetti e protagonisti.'}
+              : getLeaguePlayoffFormat(leagueCfg.id)?.description ??
+                'Formato serie al meglio delle 5 gare (sequenza casa/trasferta 2-2-1). Clicca su qualsiasi serie per esplorare gare, palazzetti e protagonisti.'}
           </p>
         </div>
       </div>

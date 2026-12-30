@@ -3,6 +3,7 @@ import { CalendarPlus } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { computeStandings } from '../engine/seasonEngine';
 import { getIsoYearMonth, getRoundDate } from '../engine/calendarUtils';
+import { ABA_LEAGUE_ID } from '../data/abaLeague';
 import { getLeagueConfig } from '../data/teams';
 import { LeagueId } from '../types';
 import { LeagueDropdown } from './LeagueDropdown';
@@ -10,12 +11,14 @@ import { MonthlyCalendarPanel } from './calendar/MonthlyCalendarPanel';
 import { collectCalendarGames, findPlayedGame } from './calendar/calendarGames';
 import { CalendarOffseasonFriendliesCard } from './calendar/CalendarOffseasonFriendliesCard';
 import { CalendarRoundSchedulePanel } from './calendar/CalendarRoundSchedulePanel';
+import { AbaStandingsPanel } from './calendar/AbaStandingsPanel';
 import { CalendarStandingsPanel } from './calendar/CalendarStandingsPanel';
 import { FriendlySchedulerModal } from './calendar/FriendlySchedulerModal';
 import { LeaderCategory, LeagueLeadersPanel } from './calendar/LeagueLeadersPanel';
 import { PlayoffBracketPanel } from './calendar/PlayoffBracketPanel';
 import { MatchBoxScoreModal } from './calendar/MatchBoxScoreModal';
 import { PageHeader } from './PageHeader';
+import { getLeaguePlayoffFormat } from '../engine/playoffFormats';
 
 interface CalendarViewProps {
   defaultTab?: 'monthly' | 'standings';
@@ -48,6 +51,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
   const [selectedLeagueId, setSelectedLeagueId] = useState<LeagueId>(userLeagueId);
 
   const selectedLeagueCfg = getLeagueConfig(selectedLeagueId);
+  const isAba = selectedLeagueId === ABA_LEAGUE_ID;
   const userLeagueCfg = getLeagueConfig(userLeagueId);
 
   const [viewRound, setViewRound] = useState<number>(
@@ -116,7 +120,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
       <PageHeader
         eyebrow="Stagione & Risultati"
         title="Calendario & Competizioni"
-        subtitle={`${selectedLeagueCfg.name} (${selectedLeagueCfg.totalRounds} giornate) • Playoff Top 8 al meglio delle 5 gare`}
+        subtitle={`${selectedLeagueCfg.name} (${selectedLeagueCfg.totalRounds} giornate) • ${
+          getLeaguePlayoffFormat(selectedLeagueId)?.summary ?? 'Playoff Top 8 al meglio delle 5 gare'
+        }`}
         right={
           <>
             {(subTab === 'standings' ||
@@ -183,7 +189,17 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         />
       )}
 
-      {subTab === 'standings' && (
+      {subTab === 'standings' && isAba && (
+        <AbaStandingsPanel
+          standings={standings}
+          schedule={leagueSchedule}
+          userTeamId={career.userTeamId}
+          leagueCfg={selectedLeagueCfg}
+          onOpenTeamProfile={openTeamProfile}
+        />
+      )}
+
+      {subTab === 'standings' && !isAba && (
         <CalendarStandingsPanel
           standings={standings}
           userTeamId={career.userTeamId}

@@ -30,7 +30,10 @@ const LOWER_TIER_MAP: Partial<Record<LeagueId, LeagueId[]>> = {
   GRE_A2: ['GRE_A2'],
   TUR_BSL: ['TUR_TBL'],
   TUR_TBL: ['TUR_TBL'],
-  GER_BBL: ['ITA_A2', 'FRA_PROB', 'ESP_FEB1'],
+  GER_BBL: ['GER_PROA'],
+  GER_PROA: ['GER_PROA'],
+  ISR_WL: ['ISR_WL', 'ITA_A2', 'GER_PROA'],
+  ADR_ABA: ['ITA_A2', 'ESP_FEB1', 'FRA_PROB'],
   EUR_REST: ['ITA_A2', 'ESP_FEB1', 'FRA_PROB'],
 };
 

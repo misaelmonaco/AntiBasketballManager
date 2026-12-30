@@ -1,6 +1,7 @@
 import React from 'react';
+import { ABA_LEAGUE_ID } from '../data/abaLeague';
 import {
-  getLocalNationalityCodeForLeague,
+  getLocalCodeLabelForLeague,
   isPlayerForeignForLeague,
   isPlayerLocalForLeague,
 } from '../engine/ratings';
@@ -97,6 +98,7 @@ export const COUNTRY_NAMES: Record<string, string> = {
   ISV: 'Isole Vergini Americane',
   RUS: 'Russia',
   PAN: 'Panama',
+  ADR: 'Lega Adriatica',
 };
 
 interface CountryFlagProps {
@@ -197,6 +199,15 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
             <rect width="5" height="6" x="12.5" y="7" rx="0.8" fill="#FF0000" />
             <rect width="2.5" height="3" x="12.5" y="7" fill="#FFFFFF" />
             <rect width="2.5" height="3" x="15" y="10" fill="#FFFFFF" />
+          </>
+        );
+      case 'ADR':
+        return (
+          <>
+            <rect width="30" height="21" fill="#0B3C6F" />
+            <path d="M0 14 Q5 10.5 10 14 T20 14 T30 14 V21 H0 Z" fill="#38BDF8" />
+            <circle cx="15" cy="7.5" r="4" fill="#F97316" />
+            <path d="M11 7.5 H19 M15 3.5 V11.5" stroke="#0B3C6F" strokeWidth="0.7" />
           </>
         );
       case 'SLO':
@@ -536,7 +547,8 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
   const userLeagueId = useGameStore(
     (s) => s.career?.teams.find((t) => t.id === s.career?.userTeamId)?.leagueId
   );
-  const localNat = getLocalNationalityCodeForLeague(userLeagueId);
+  const localNat = getLocalCodeLabelForLeague(userLeagueId);
+  const isAba = userLeagueId === ABA_LEAGUE_ID;
 
   if (naturalizedNationality && naturalizedNationality === localNat) {
     return (
@@ -563,7 +575,7 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
   const isLocal = isPlayerLocalForLeague(playerDescriptor, userLeagueId);
 
   if (isLocal) {
-    if (nationality && nationality !== localNat) {
+    if (nationality && nationality !== localNat && !isAba) {
       return (
         <span
           title={`Formazione Locale ${localNat} (${nationality})`}
@@ -591,6 +603,8 @@ export const FormationBadge: React.FC<FormationBadgeProps> = ({
       title={
         isEspRule
           ? `Extracomunitario (quota max 2 ${userLeagueId === 'ESP_ACB' ? 'ACB' : 'FEB'})`
+          : isAba
+          ? 'Giocatore Straniero (nessun limite in ABA League)'
           : `Giocatore Straniero (quota stranieri ${localNat})`
       }
       className={`inline-flex items-center px-1.5 py-0.5 rounded font-black text-[11px] tracking-wide uppercase border shrink-0 bg-amber-500/15 text-amber-300 border-amber-500/35 ${className}`}

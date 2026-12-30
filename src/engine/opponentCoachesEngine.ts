@@ -1,3 +1,4 @@
+import { getIsrProaClubCoach } from '../data/israelAndProATeams';
 import {
   Nationality,
   OpponentCoachProfile,
@@ -5,6 +6,7 @@ import {
   Team,
 } from '../types';
 import { clamp } from '../utils/math';
+import { ABA_LEAGUE_ID, getAbaClubCoach } from '../data/abaLeague';
 
 const ITALIAN_COACH_FIRST = [
   'Ettore',
@@ -172,7 +174,12 @@ export function generateOpponentCoachForTeam(params: {
   let lastName: string;
   let nationality: Nationality = 'ITA';
 
-  if (leagueId === 'GRE_GBL' || leagueId === 'GRE_A2') {
+  const realCoach =
+    leagueId === ABA_LEAGUE_ID ? getAbaClubCoach(teamId) : getIsrProaClubCoach(teamId);
+
+  if (realCoach) {
+    ({ firstName, lastName, nationality } = realCoach);
+  } else if (leagueId === 'GRE_GBL' || leagueId === 'GRE_A2') {
     const pick = GREEK_COACHES[h % GREEK_COACHES.length];
     firstName = pick.firstName;
     lastName = pick.lastName;
@@ -222,7 +229,7 @@ export function generateOpponentCoachForTeam(params: {
     firstName = pick.firstName;
     lastName = pick.lastName;
     nationality = pick.nationality;
-  } else if (leagueId === 'GER_BBL') {
+  } else if (leagueId === 'GER_BBL' || leagueId === 'GER_PROA') {
     const germanPool: Array<{ firstName: string; lastName: string; nationality: Nationality }> = [
       { firstName: 'Gordon', lastName: 'Herbert', nationality: 'CAN' },
       { firstName: 'Álex', lastName: 'Mumbrú', nationality: 'ESP' },

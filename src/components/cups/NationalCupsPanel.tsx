@@ -5,6 +5,7 @@ import { NATIONAL_CUPS_CATALOG } from '../../engine/nationalCupEngine';
 import {
   CoppaItaliaState,
   GameSummaryBox,
+  LeagueId,
   NationalCupId,
   NationalCupState,
 } from '../../types';
@@ -29,6 +30,8 @@ interface NationalCupsPanelProps {
   onSelectCup: (id: NationalCupId) => void;
   nationalCups?: Partial<Record<NationalCupId, NationalCupState>>;
   legacyCoppa?: CoppaItaliaState;
+  /** Leghe presenti nella carriera: le altre non hanno coppa da mostrare. */
+  leagueIds: ReadonlySet<LeagueId>;
   onOpenBoxScore: (payload: OpenCupBoxPayload) => void;
 }
 
@@ -40,6 +43,7 @@ export const NationalCupsPanel: React.FC<NationalCupsPanelProps> = ({
   onSelectCup,
   nationalCups,
   legacyCoppa,
+  leagueIds,
   onOpenBoxScore,
 }) => {
   const cupData = nationalCups?.[selectedCupId];
@@ -64,7 +68,9 @@ export const NationalCupsPanel: React.FC<NationalCupsPanelProps> = ({
   return (
     <div className="space-y-4">
       <div className="fm-card rounded-2xl p-3 flex flex-wrap gap-1.5">
-        {NATIONAL_CUPS_CATALOG.map((def) => {
+        {NATIONAL_CUPS_CATALOG.filter((def) =>
+          def.leagueIds.some((id) => leagueIds.has(id))
+        ).map((def) => {
           const st = nationalCups?.[def.id];
           const isUserCup = def.id === defaultCupId;
           const isSelected = def.id === selectedCupId;

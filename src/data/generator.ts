@@ -41,6 +41,8 @@ import {
   getSeasonAgeReferenceDate,
   parseBirthDateToItalian,
 } from '../engine/calendarUtils';
+import { drawAbaGroups, getAbaGamePrefix } from '../engine/abaLeagueFormat';
+import { ABA_LEAGUE_ID } from './abaLeague';
 import { NCAA_PROSPECTS } from './ncaaFreeAgents';
 import { getLeagueConfig } from './teams';
 import { autoBalanceRotationMinutes } from '../engine/ratings';
@@ -453,8 +455,12 @@ export function generateStaffMarket(countPerRole = 4): StaffMember[] {
   return list.sort((a, b) => b.rating - a.rating);
 }
 
-function pickYouthNationality(leagueId: LeagueId | undefined, isLocal: boolean): Nationality {
-  const localNat = getLocalNationalityCodeForLeague(leagueId);
+function pickYouthNationality(
+  leagueId: LeagueId | undefined,
+  isLocal: boolean,
+  teamId?: string
+): Nationality {
+  const localNat = getLocalNationalityCodeForLeague(leagueId, teamId);
   if (isLocal) return localNat;
   const foreignPool = FOREIGN_NATIONALITIES.filter((n) => n !== localNat);
   return pick(foreignPool.length > 0 ? foreignPool : FOREIGN_NATIONALITIES);
@@ -471,7 +477,8 @@ export function generateYouthIntakePlayers(
   count = 2,
   seasonYear = 2026,
   youthLevel = 1,
-  leagueId?: LeagueId
+  leagueId?: LeagueId,
+  teamId?: string
 ): Player[] {
   const positions: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
   const result: Player[] = [];
@@ -482,7 +489,7 @@ export function generateYouthIntakePlayers(
     const position = pick(availablePositions.length > 0 ? availablePositions : positions);
     usedPositions.add(position);
     const isLocal = idx === 0 ? true : Math.random() < 0.8;
-    const nationality = pickYouthNationality(leagueId, isLocal);
+    const nationality = pickYouthNationality(leagueId, isLocal, teamId);
     const age = randInt(17, 18);
     const tier = Math.round(
       52 +
@@ -511,7 +518,7 @@ export function generateYouthIntakePlayers(
       id: `u19_${seasonYear}_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       age,
       potential,
-      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId) : undefined,
+      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId, teamId) : undefined,
       birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${seasonYear - age}`,
       salary,
       contractYears: 2,
@@ -525,7 +532,11 @@ export function generateYouthIntakePlayers(
   return result;
 }
 
-export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Player[] {
+export function generateYouthRoster(
+  prestige: number,
+  leagueId?: LeagueId,
+  teamId?: string
+): Player[] {
   const specs: { position: Position; isLocal: boolean }[] = [
     { position: 'PG', isLocal: true },
     { position: 'SG', isLocal: true },
@@ -538,7 +549,7 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
   ];
 
   return specs.map(({ position, isLocal }, idx) => {
-    const nationality = pickYouthNationality(leagueId, isLocal);
+    const nationality = pickYouthNationality(leagueId, isLocal, teamId);
     const tier = Math.round(
       53 +
         prestige * 0.1 +
@@ -565,7 +576,7 @@ export function generateYouthRoster(prestige: number, leagueId?: LeagueId): Play
       id: `u19_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
       age,
       potential,
-      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId) : undefined,
+      formationCountry: isLocal ? getLocalNationalityCodeForLeague(leagueId, teamId) : undefined,
       birthDate: `${String(randInt(1, 28)).padStart(2, '0')}/${String(randInt(1, 12)).padStart(2, '0')}/${2026 - age}`,
       salary,
       contractYears: 2,
@@ -583,7 +594,7 @@ function buildTeamFromTemplate(tpl: TeamTemplate, editorDb: CustomEditorDatabase
 
   // Se la rosa ha più di 12 giocatori (es. LBA/GBL reale), autoFixRosterLineup seleziona
   // i migliori 12 attivi e il quintetto base posizionale PG-SG-SF-PF-C rispettando le quote.
-  const leagueFormationCountry = getLocalNationalityCodeForLeague(tpl.leagueId);
+  const leagueFormationCountry = getLocalNationalityCodeForLeague(tpl.leagueId, tpl.id);
   const rawRoster = customRoster.map((spec) => ({
     ...createPlayer({
       position: spec.primaryPosition,
@@ -653,7 +664,7 @@ function buildTeamFromTemplate(tpl: TeamTemplate, editorDb: CustomEditorDatabase
     facilities: normalizeClubFacilities(undefined, tpl.leagueId, tpl.prestige),
     tactics: { ...tpl.defaultTactics },
     roster,
-    youthRoster: generateYouthRoster(tpl.prestige, tpl.leagueId),
+    youthRoster: generateYouthRoster(tpl.prestige, tpl.leagueId, tpl.id),
     staff: {
       assistant_coach: createStaffMember('assistant_coach', Math.round(45 + tpl.prestige * 0.4)),
       fitness_coach: createStaffMember('fitness_coach', Math.round(44 + tpl.prestige * 0.4)),
@@ -906,17 +917,122 @@ export function generateNcaaFreeAgents(seasonYear: number): Player[] {
     .sort((a, b) => b.overall - a.overall);
 }
 
+/** Andata e ritorno tra le squadre indicate; `idPrefix` distingue i gironi della stessa lega. */
+function buildDoubleRoundRobin(
+  leagueId: LeagueId,
+  idPrefix: string,
+  ids: string[],
+  priorityAlternatingTeamId?: string
+): ScheduledGame[] {
+  const teamIds = [...ids];
+  if (teamIds.length < 2) return [];
+
+  // Colloca l'eventuale squadra prioritaria (utente) in ultima posizione (slot pivot a 0 break)
+  if (priorityAlternatingTeamId) {
+    const pIdx = teamIds.indexOf(priorityAlternatingTeamId);
+    if (pIdx >= 0 && pIdx !== teamIds.length - 1) {
+      teamIds.splice(pIdx, 1);
+      teamIds.push(priorityAlternatingTeamId);
+    }
+  }
+
+  if (teamIds.length % 2 === 1) {
+    // Se dispari, inserisci BYE prima del pivot così il pivot resta fisso in coda
+    teamIds.splice(teamIds.length - 1, 0, 'BYE');
+  }
+
+  const n = teamIds.length;
+  const m = n - 1;
+  const half = n / 2;
+  const fixed = teamIds[n - 1];
+  const rawRounds: ScheduledGame[][] = [];
+
+  for (let r = 0; r < m; r++) {
+    const startIdx = (r * half) % m;
+    const roundGames: ScheduledGame[] = [];
+    let matchSlot = 1;
+
+    // Coppia pivot (i = 0): il pivot alterna rigorosamente C/T ad ogni giornata
+    const pivotOpp = teamIds[startIdx];
+    if (pivotOpp !== 'BYE' && fixed !== 'BYE') {
+      const fixedIsHome = r % 2 === 0;
+      roundGames.push({
+        id: `${idPrefix}_r${r + 1}_${matchSlot++}`,
+        leagueId,
+        round: r + 1,
+        homeTeamId: fixedIsHome ? fixed : pivotOpp,
+        awayTeamId: fixedIsHome ? pivotOpp : fixed,
+        played: false,
+      });
+    }
+
+    // Altre coppie canoniche di Berger (i = 1 .. half - 1)
+    for (let i = 1; i < half; i++) {
+      const homeId = teamIds[(startIdx + i) % m];
+      const awayId = teamIds[(startIdx - i + m) % m];
+      if (homeId === 'BYE' || awayId === 'BYE') continue;
+      roundGames.push({
+        id: `${idPrefix}_r${r + 1}_${matchSlot++}`,
+        leagueId,
+        round: r + 1,
+        homeTeamId: homeId,
+        awayTeamId: awayId,
+        played: false,
+      });
+    }
+
+    rawRounds.push(roundGames);
+  }
+
+  // Andata in ordine canonico di Berger (0..m-1) e Ritorno speculare inverso (m-1..0) a campi invertiti:
+  // al giro di boa OGNI squadra inverte casa/trasferta -> 0 break totali per il pivot (squadra utente)
+  // su tutto il campionato e nessuna squadra ha mai 3 gare consecutive in casa o in trasferta.
+  const firstOrder = Array.from({ length: m }, (_, idx) => idx);
+  const secondOrder = Array.from({ length: m }, (_, idx) => m - 1 - idx);
+
+  const firstHalfGames: ScheduledGame[] = [];
+  firstOrder.forEach((srcIdx, pos) => {
+    const roundNum = pos + 1;
+    rawRounds[srcIdx].forEach((g, gIdx) => {
+      firstHalfGames.push({
+        ...g,
+        id: `${idPrefix}_r${roundNum}_${gIdx + 1}`,
+        round: roundNum,
+      });
+    });
+  });
+
+  const secondHalfGames: ScheduledGame[] = [];
+  secondOrder.forEach((srcIdx, pos) => {
+    const roundNum = m + pos + 1;
+    rawRounds[srcIdx].forEach((g, gIdx) => {
+      secondHalfGames.push({
+        ...g,
+        id: `${idPrefix}_r${roundNum}_${gIdx + 1}`,
+        round: roundNum,
+        homeTeamId: g.awayTeamId,
+        awayTeamId: g.homeTeamId,
+        played: false,
+      });
+    });
+  });
+
+  return [...firstHalfGames, ...secondHalfGames];
+}
+
 /**
  * Genera calendario Girone all'italiana (Andata + Ritorno) con tabelle di Berger canoniche:
  * - Alternanza stretta Casa / Trasferta per tutto il campionato (al massimo 1 singolo break per girone, mai 3 di fila).
  * - Se `priorityAlternatingTeamId` è specificato, quel club viene collocato nello slot pivot a 0 break
  *   (alternanza perfetta 100% Casa–Trasferta–Casa–Trasferta dall'inizio alla fine della stagione).
+ * - La ABA League parte con due gironi: quelli ufficiali alla prima stagione, sorteggiati dopo.
  */
 export function generateSchedule(
   teams: Team[],
-  priorityAlternatingTeamId?: string
+  priorityAlternatingTeamId?: string,
+  isFirstSeason = true
 ): ScheduledGame[] {
-  const byLeague = new Map<string, Team[]>();
+  const byLeague = new Map<LeagueId, Team[]>();
   for (const t of teams) {
     const lid = t.leagueId ?? 'ITA_LBA';
     const arr = byLeague.get(lid) ?? [];
@@ -925,105 +1041,31 @@ export function generateSchedule(
   }
 
   const allGames: ScheduledGame[] = [];
-
   for (const [leagueId, leagueTeams] of byLeague.entries()) {
     if (leagueId === 'EUR_REST') continue;
-    const teamIds = leagueTeams.map((t) => t.id);
-    if (teamIds.length < 2) continue;
-
-    // Colloca l'eventuale squadra prioritaria (utente) in ultima posizione (slot pivot a 0 break)
-    if (priorityAlternatingTeamId) {
-      const pIdx = teamIds.indexOf(priorityAlternatingTeamId);
-      if (pIdx >= 0 && pIdx !== teamIds.length - 1) {
-        teamIds.splice(pIdx, 1);
-        teamIds.push(priorityAlternatingTeamId);
+    if (leagueId === ABA_LEAGUE_ID) {
+      const groups = drawAbaGroups(leagueTeams, isFirstSeason);
+      for (const group of ['A', 'B'] as const) {
+        allGames.push(
+          ...buildDoubleRoundRobin(
+            leagueId,
+            getAbaGamePrefix(group),
+            groups[group],
+            priorityAlternatingTeamId
+          )
+        );
       }
+      continue;
     }
-
-    if (teamIds.length % 2 === 1) {
-      // Se dispari, inserisci BYE prima del pivot così il pivot resta fisso in coda
-      teamIds.splice(teamIds.length - 1, 0, 'BYE');
-    }
-
-    const n = teamIds.length;
-    const m = n - 1;
-    const half = n / 2;
-    const fixed = teamIds[n - 1];
-    const rawRounds: ScheduledGame[][] = [];
-
-    for (let r = 0; r < m; r++) {
-      const startIdx = (r * half) % m;
-      const roundGames: ScheduledGame[] = [];
-      let matchSlot = 1;
-
-      // Coppia pivot (i = 0): il pivot alterna rigorosamente C/T ad ogni giornata
-      const pivotOpp = teamIds[startIdx];
-      if (pivotOpp !== 'BYE' && fixed !== 'BYE') {
-        const fixedIsHome = r % 2 === 0;
-        roundGames.push({
-          id: `g_${leagueId}_r${r + 1}_${matchSlot++}`,
-          leagueId: leagueId as Team['leagueId'],
-          round: r + 1,
-          homeTeamId: fixedIsHome ? fixed : pivotOpp,
-          awayTeamId: fixedIsHome ? pivotOpp : fixed,
-          played: false,
-        });
-      }
-
-      // Altre coppie canoniche di Berger (i = 1 .. half - 1)
-      for (let i = 1; i < half; i++) {
-        const homeId = teamIds[(startIdx + i) % m];
-        const awayId = teamIds[(startIdx - i + m) % m];
-        if (homeId === 'BYE' || awayId === 'BYE') continue;
-        roundGames.push({
-          id: `g_${leagueId}_r${r + 1}_${matchSlot++}`,
-          leagueId: leagueId as Team['leagueId'],
-          round: r + 1,
-          homeTeamId: homeId,
-          awayTeamId: awayId,
-          played: false,
-        });
-      }
-
-      rawRounds.push(roundGames);
-    }
-
-    // Andata in ordine canonico di Berger (0..m-1) e Ritorno speculare inverso (m-1..0) a campi invertiti:
-    // al giro di boa OGNI squadra inverte casa/trasferta -> 0 break totali per il pivot (squadra utente)
-    // su tutto il campionato e nessuna squadra ha mai 3 gare consecutive in casa o in trasferta.
-    const firstOrder = Array.from({ length: m }, (_, idx) => idx);
-    const secondOrder = Array.from({ length: m }, (_, idx) => m - 1 - idx);
-
-    const firstHalfGames: ScheduledGame[] = [];
-    firstOrder.forEach((srcIdx, pos) => {
-      const roundNum = pos + 1;
-      rawRounds[srcIdx].forEach((g, gIdx) => {
-        firstHalfGames.push({
-          ...g,
-          id: `g_${leagueId}_r${roundNum}_${gIdx + 1}`,
-          round: roundNum,
-        });
-      });
-    });
-
-    const secondHalfGames: ScheduledGame[] = [];
-    secondOrder.forEach((srcIdx, pos) => {
-      const roundNum = m + pos + 1;
-      rawRounds[srcIdx].forEach((g, gIdx) => {
-        secondHalfGames.push({
-          ...g,
-          id: `g_${leagueId}_r${roundNum}_${gIdx + 1}`,
-          round: roundNum,
-          homeTeamId: g.awayTeamId,
-          awayTeamId: g.homeTeamId,
-          played: false,
-        });
-      });
-    });
-
-    allGames.push(...firstHalfGames, ...secondHalfGames);
+    allGames.push(
+      ...buildDoubleRoundRobin(
+        leagueId,
+        `g_${leagueId}`,
+        leagueTeams.map((t) => t.id),
+        priorityAlternatingTeamId
+      )
+    );
   }
-
   return allGames;
 }
 

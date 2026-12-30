@@ -138,6 +138,14 @@ export const NATIONAL_CUPS_CATALOG: NationalCupDefinition[] = [
     leagueIds: ['GER_BBL'],
     prizeCash: 200_000,
   },
+  {
+    id: 'ISR_WL_CUP',
+    name: 'Coppa di Stato (Israele)',
+    shortName: 'ISR Cup',
+    country: 'ISR',
+    leagueIds: ['ISR_WL'],
+    prizeCash: 150_000,
+  },
 ];
 
 export function getNationalCupIdForLeague(

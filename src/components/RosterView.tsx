@@ -3,7 +3,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import {
   calculateWageBill,
-  getLocalNationalityCodeForLeague,
+  getLocalCodeLabelForLeague,
   isContractExpiring,
   isPlayerLocalForLeague,
   validateRoster6Plus6,
@@ -98,7 +98,7 @@ export const RosterView: React.FC = () => {
   const validation = validateRoster6Plus6(userTeam.roster, userTeam.leagueId, lbaFormat);
 
   const expiringCount = userTeam.roster.filter(isContractExpiring).length;
-  const localCode = getLocalNationalityCodeForLeague(userTeam.leagueId);
+  const localCode = getLocalCodeLabelForLeague(userTeam.leagueId);
   const localLabel = localCode === 'ITA' ? 'Formazione ITA' : `Locali (${localCode})`;
 
   const comparePlayers = (

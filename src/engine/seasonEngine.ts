@@ -9,6 +9,14 @@ import {
   StandingRow,
   Team,
 } from '../types';
+import { orderAbaStandings } from './abaLeagueFormat';
+import {
+  advancePlayIn,
+  createOpeningRound,
+  getLeaguePlayoffFormat,
+  isHigherSeedHome,
+  isTwoLegged,
+} from './playoffFormats';
 
 /** Classifica del girone o campionato indicato, a partire da tutte le squadre e partite. */
 export function computeLeagueStandings(
@@ -76,13 +84,14 @@ export function computeStandings(teams: Team[], schedule: ScheduledGame[]): Stan
     }
   }
 
-  return Array.from(map.values()).sort((a, b) => {
+  const rows = Array.from(map.values()).sort((a, b) => {
     if (b.leaguePoints !== a.leaguePoints) return b.leaguePoints - a.leaguePoints;
     const diffA = a.pointsFor - a.pointsAgainst;
     const diffB = b.pointsFor - b.pointsAgainst;
     if (diffB !== diffA) return diffB - diffA;
     return b.pointsFor - a.pointsFor;
   });
+  return orderAbaStandings(rows, schedule);
 }
 
 function mergeTeamLineupStats(
@@ -273,6 +282,8 @@ export function createPlayoffQuarterfinals(
   leagueId?: LeagueId
 ): PlayoffSeries[] {
   if (isSerieB2League(leagueId)) return [];
+  const format = getLeaguePlayoffFormat(leagueId);
+  if (leagueId && format) return createOpeningRound(leagueId, format, standings);
   // In Serie A2 la 1ª sale direttamente in LBA e i playoff coinvolgono i posti 2–9.
   const startIdx = leagueId === 'ITA_A2' ? 1 : 0;
   const top8 = standings.slice(startIdx, startIdx + 8);
@@ -315,17 +326,19 @@ export function createLbaPlayoutSeries(
   };
 }
 
+/** Etichetta della prossima gara di una serie: «Playoff Quarti • Gara 2», «Play-In». */
+export function getSeriesGameLabel(series: PlayoffSeries): string {
+  const stage = series.stage === 'Play-In' ? series.stage : `Playoff ${series.stage}`;
+  if (series.bestOf === 1) return stage;
+  if (isTwoLegged(series)) return `${stage} • ${series.games.length === 0 ? 'Andata' : 'Ritorno'}`;
+  return `${stage} • Gara ${series.games.length + 1}`;
+}
+
 export function getNextPlayoffGameTeams(series: PlayoffSeries): {
   homeTeamId: string;
   awayTeamId: string;
 } {
-  // Formato Bo3: 1-1-1 (G1, G3 in casa della più alta; G2 in casa della più bassa)
-  // Formato Bo5: 2-2-1 (G1, G2, G5 in casa della più alta; G3, G4 in casa della più bassa)
-  const gameNum = series.games.length + 1;
-  const higherIsHome =
-    series.bestOf === 3
-      ? gameNum === 1 || gameNum === 3
-      : gameNum === 1 || gameNum === 2 || gameNum === 5;
+  const higherIsHome = isHigherSeedHome(series, series.games.length);
   return {
     homeTeamId: higherIsHome ? series.higherSeedId : series.lowerSeedId,
     awayTeamId: higherIsHome ? series.lowerSeedId : series.higherSeedId,
@@ -347,6 +360,11 @@ export function checkAndAdvancePlayoffs(
   if (finals.length > 0 && finals[0].winnerId) {
     return { playoffs, championTeamId: finals[0].winnerId };
   }
+  const playIn = advancePlayIn(playoffs, standings);
+  if (playIn) return { playoffs: playIn };
+  const formatLeagueId = qfs[0]?.formatLeagueId;
+  const format = getLeaguePlayoffFormat(formatLeagueId);
+  const formatFields = formatLeagueId ? { formatLeagueId } : {};
 
   const pickSeedOrder = (a: string, b: string) => {
     const higher = (rankMap.get(a) ?? 99) < (rankMap.get(b) ?? 99) ? a : b;
@@ -356,7 +374,7 @@ export function checkAndAdvancePlayoffs(
 
   if (sfs.length === 2 && sfs.every((s) => s.winnerId) && finals.length === 0) {
     const { higher, lower } = pickSeedOrder(sfs[0].winnerId!, sfs[1].winnerId!);
-    const bestOf = sfs[0].bestOf;
+    const bestOf = format?.bestOf.Finale ?? sfs[0].bestOf;
     return {
       playoffs: [
         ...playoffs,
@@ -369,13 +387,14 @@ export function checkAndAdvancePlayoffs(
           higherSeedWins: 0,
           lowerSeedWins: 0,
           games: [],
+          ...formatFields,
         },
       ],
     };
   }
 
   if (qfs.length === 4 && qfs.every((s) => s.winnerId) && sfs.length === 0) {
-    const bestOf = qfs[0].bestOf;
+    const bestOf = format?.bestOf.Semifinali ?? qfs[0].bestOf;
     const makeSf = (id: string, a: string, b: string): PlayoffSeries => {
       const { higher, lower } = pickSeedOrder(a, b);
       return {
@@ -387,6 +406,7 @@ export function checkAndAdvancePlayoffs(
         higherSeedWins: 0,
         lowerSeedWins: 0,
         games: [],
+        ...formatFields,
       };
     };
 

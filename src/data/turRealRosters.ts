@@ -1238,22 +1238,6 @@ export const TUR_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "contractYears": 2
     },
     {
-      "firstName": "Chris",
-      "lastName": "Silva",
-      "jerseyNumber": 30,
-      "primaryPosition": "C",
-      "secondaryPosition": "PF",
-      "birthDate": "19/09/1996",
-      "heightCm": 206,
-      "weightKg": 106,
-      "nationality": "GAB",
-      "isItalianFormation": false,
-      "overall": 84,
-      "potential": 85,
-      "salary": 1250000,
-      "contractYears": 2
-    },
-    {
       "firstName": "Onuralp",
       "lastName": "Bitim",
       "jerseyNumber": 17,
@@ -2087,22 +2071,6 @@ export const TUR_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "overall": 69,
       "potential": 69,
       "salary": 80000,
-      "contractYears": 1
-    },
-    {
-      "firstName": "Justin",
-      "lastName": "Cobbs",
-      "jerseyNumber": 3,
-      "primaryPosition": "PG",
-      "secondaryPosition": "SG",
-      "birthDate": "16/03/1991",
-      "heightCm": 191,
-      "weightKg": 84,
-      "nationality": "USA",
-      "isItalianFormation": false,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
       "contractYears": 1
     },
     {

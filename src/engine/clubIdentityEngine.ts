@@ -73,6 +73,9 @@ const LEAGUE_LEVELS: Partial<Record<LeagueId, [level: number, prestige: number, 
   ESP_ACB: [73, 80, 0.6],
   ESP_FEB1: [68.5, 70, 0.4],
   GER_BBL: [70.5, 74, 0.5],
+  GER_PROA: [65.5, 63.5, 0.5],
+  ADR_ABA: [71, 74, 0.7],
+  ISR_WL: [69, 70, 0.58],
   EUR_REST: [76, 82, 0.65],
 };
 /** Gironi di Serie B2 */

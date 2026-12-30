@@ -1,0 +1,274 @@
+league_id,team_id,team_name,first_name,last_name,jersey_number,primary_position,secondary_position,birth_date,height_cm,weight_kg,nationality,is_local_formation,overall,potential,salary,contract_years
+GER_PROA,proa_artland_dragons,Artland Dragons,Buzz,Anthony,9,PG,SG,04/09/1998,180,83,USA,false,70,71,95000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Naz,Bohannon,32,PF,SF,22/01/1999,198,103,USA,false,70,72,95000,2
+GER_PROA,proa_artland_dragons,Artland Dragons,Jamal,Fuller,33,PF,SF,21/09/2001,195,110,CAN,false,68,71,70000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Jonathan,Klussmann,71,SG,PG,06/10/2002,190,88,DEN,false,68,72,70000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Elijah,Ndi,12,SF,SG,02/09/2004,195,92,GER,true,67,74,60000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Myreon,Jones JR,0,SG,PG,17/03/2000,190,82,USA,false,66,68,50000,2
+GER_PROA,proa_artland_dragons,Artland Dragons,Ralph,Hounnou,55,PG,SG,16/01/2002,192,87,GER,true,65,69,45000,2
+GER_PROA,proa_artland_dragons,Artland Dragons,Danas,Kazakevicius,10,C,PF,23/05/2005,206,102,LTU,false,65,73,45000,3
+GER_PROA,proa_artland_dragons,Artland Dragons,Eliah,Braun,13,C,PF,12/12/2007,208,111,GER,true,64,76,40000,3
+GER_PROA,proa_artland_dragons,Artland Dragons,Dejan,Bruce,7,PF,C,02/09/2002,207,96,GER,true,64,68,40000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Emanuel,Ozike,21,C,PF,22/11/2002,204,99,GER,true,62,66,30000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Grant,Teichmann,6,SG,PG,06/08/1996,191,90,GER,true,62,63,30000,1
+GER_PROA,proa_artland_dragons,Artland Dragons,Dominik,Dolic,3,SG,PG,30/10/2006,194,87,GER,true,61,72,30000,3
+GER_PROA,proa_artland_dragons,Artland Dragons,Djairo,Bernardina,5,SG,PG,12/06/2007,186,82,NED,false,58,70,20000,3
+GER_PROA,proa_artland_dragons,Artland Dragons,Moritz,Grüß,8,SF,SG,30/09/2008,196,92,GER,true,57,71,20000,3
+GER_PROA,proa_artland_dragons,Artland Dragons,Epke,Kruthaup,2,PG,SG,07/09/2008,185,75,GER,true,57,71,20000,3
+GER_PROA,proa_bg_gottingen,BG Göttingen,Zach,Jackson,21,SF,SG,13/08/1997,198,88,USA,false,70,71,95000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Omar,Pajic,29,C,PF,24/08/1999,205,105,BIH,false,69,71,80000,2
+GER_PROA,proa_bg_gottingen,BG Göttingen,Tai,Bibbs,33,PG,SG,21/02/1999,190,86,USA,false,68,70,70000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Radvilas,Kneizys,9,SG,PG,23/01/2003,193,86,LTU,false,68,73,70000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Robin,Lodders,11,PF,C,30/11/1994,205,108,GER,true,68,68,70000,2
+GER_PROA,proa_bg_gottingen,BG Göttingen,Mathis,Mönninghoff,17,SF,PF,17/03/1992,200,91,GER,true,67,67,60000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Daniel,Kirchner,4,PG,SG,26/10/1997,187,83,GER,true,66,67,50000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Nils,Schmitz,0,PG,SG,14/06/2001,188,85,GER,true,65,68,45000,1
+GER_PROA,proa_bg_gottingen,BG Göttingen,Zachary,Watson,2,PF,SF,04/02/2000,201,99,USA,false,63,65,35000,2
+GER_PROA,proa_bg_gottingen,BG Göttingen,Emil,Bode,5,SG,SF,07/11/2006,196,92,GER,true,60,71,25000,3
+GER_PROA,proa_bg_gottingen,BG Göttingen,Gaston,Nguyen,13,PG,SG,12/03/2008,183,75,GER,true,57,71,20000,3
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Dragos-Andrej,Diculescu,31,SF,SG,25/08/1999,196,98,ROU,false,67,69,60000,2
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Chase,Johnson,15,PG,SG,18/06/2001,191,89,USA,false,67,70,60000,2
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Camaron,Tongue,21,C,PF,26/09/2001,201,108,USA,false,67,70,60000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Ferenc,Gille,11,C,PF,10/08/1998,203,106,GER,true,65,66,45000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Mason,Kraus,1,SG,PG,22/03/2002,191,82,GER,true,65,69,45000,2
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Jonas,Niedermanner,9,PF,C,12/12/1996,205,98,GER,true,65,66,45000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Jayden,Williams,7,SF,SG,08/02/2004,196,89,USA,false,65,72,45000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Stephen,Murr,55,PG,SG,29/01/2002,186,85,USA,false,63,67,35000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Jannis,Sonnefeld,14,PF,C,11/08/2002,207,95,GER,true,63,67,35000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Badu,Buck,2,SG,SF,05/04/1999,195,86,GER,true,62,64,30000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Alexander,Möller,22,C,PF,22/01/1998,208,116,GER,true,62,63,30000,2
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,David,Gaspers,17,SG,PG,21/01/1999,188,85,GER,true,59,61,35000,1
+GER_PROA,proa_koblenz,EPG Baskets Koblenz,Ömer,Girgin,6,SF,PF,02/05/2008,205,85,TUR,false,57,71,20000,3
+GER_PROA,proa_etb_miners,ETB Miners,JJ,Mann,35,PF,SF,12/06/1991,196,100,GER,true,68,68,70000,1
+GER_PROA,proa_etb_miners,ETB Miners,Darius,Dawson,13,SF,SG,19/04/2001,195,98,USA,false,67,70,60000,1
+GER_PROA,proa_etb_miners,ETB Miners,Quashawn,Lane,4,PG,SG,28/10/1999,188,82,USA,false,67,69,60000,2
+GER_PROA,proa_etb_miners,ETB Miners,Marc,Friederici,30,PG,SG,30/03/2001,190,84,GER,true,66,69,50000,1
+GER_PROA,proa_etb_miners,ETB Miners,Craig,Moller,6,PF,SF,22/08/1994,203,98,GER,true,66,66,50000,2
+GER_PROA,proa_etb_miners,ETB Miners,Isaiah,Sanders,10,SG,PG,23/03/2000,194,87,USA,false,65,67,45000,2
+GER_PROA,proa_etb_miners,ETB Miners,Benjamin,Uzoma,5,C,,03/11/1998,210,116,GER,true,65,66,45000,2
+GER_PROA,proa_etb_miners,ETB Miners,Tre,Beard,3,PG,SG,09/11/2001,180,72,USA,false,63,66,35000,2
+GER_PROA,proa_etb_miners,ETB Miners,Sahvir,Wheeler,2,PG,SG,17/01/2001,177,88,USA,false,63,66,35000,2
+GER_PROA,proa_etb_miners,ETB Miners,Jonathan,Almstedt,26,C,PF,24/08/1999,208,118,GER,true,62,64,30000,2
+GER_PROA,proa_etb_miners,ETB Miners,Niclas,Sperber,12,PF,SF,15/03/1996,203,98,GER,true,61,62,30000,2
+GER_PROA,proa_etb_miners,ETB Miners,Ronney,Ani,1,PG,SG,20/12/2006,188,90,GER,true,60,71,25000,3
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Dominic,Parolin,9,C,PF,14/12/2002,206,111,GER,true,67,71,60000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Garai,Zeeb,3,PG,SG,06/04/1997,187,86,GER,true,66,67,50000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Carlos,Carter,6,SF,SG,28/10/1999,196,90,USA,false,65,67,45000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Corey,McKeithan,2,PG,SG,07/08/2001,183,79,USA,false,65,68,45000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Vincent,Friederici,30,SG,PG,30/03/2001,190,86,GER,true,64,67,40000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Jeremiah,Oden,25,PF,SF,09/02/2002,203,98,USA,false,64,68,40000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Andrew,Smith,11,C,PF,14/12/1992,205,100,LAT,false,64,64,40000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Tyreese,Blunt,0,PG,SG,03/06/2002,190,86,GER,true,63,67,35000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Nolan,Hodge,32,SG,SF,02/03/2004,201,86,USA,false,63,70,35000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Lukas,Stelmokas,14,C,PF,21/11/2007,204,98,GER,true,62,74,30000,3
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Benjamin,Zintz,5,SF,PF,31/01/2007,202,94,GER,true,61,73,30000,3
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Adrian,Breitlauch,7,SF,SG,14/09/1993,193,92,GER,true,59,59,35000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Sami,Jahan,8,PG,SG,29/06/2000,185,75,CAN,false,59,61,35000,1
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Anton,Meyer,19,SG,PG,22/02/2005,187,79,GER,true,59,67,35000,3
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Jordan,Samare,4,PF,SF,12/01/2002,202,95,GER,true,59,63,35000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Hendrik,Warner,31,C,PF,22/02/2002,208,106,GER,true,59,63,35000,2
+GER_PROA,proa_eisbaren_bremerhaven,Eisbären Bremerhaven,Alen,Blakaj,21,SF,PF,11/06/2007,200,95,GER,true,58,70,20000,3
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Viktor,Kovacevic,25,PF,SF,05/05/1999,203,100,SRB,false,72,74,140000,2
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Robin,Benzing,12,SF,PF,25/01/1989,210,108,GER,true,69,69,80000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Nigel,Scantlebury,1,PG,SG,10/03/2000,182,79,USA,false,68,70,70000,2
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Zachery,Cooks,3,PG,SG,04/03/1999,180,76,USA,false,67,69,60000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Till,Gloger,18,C,PF,26/01/1993,204,105,GER,true,67,67,60000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Luis,König Figge,14,SG,SF,02/06/1997,197,94,GER,true,67,68,60000,2
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Daniel,Norl,13,PG,SG,07/03/1995,184,88,GER,true,66,67,50000,2
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Tyler,Peterson,51,PG,SG,27/11/1997,192,85,USA,false,66,67,50000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Alexander,Williams,6,SF,SG,22/07/2002,196,106,USA,false,66,70,50000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Christopher,Carter,5,PG,SG,07/05/1992,193,94,GER,true,65,65,45000,1
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Kai,Müsse,15,C,PF,04/07/2006,200,90,GER,true,62,73,30000,3
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Milan,Genius,2,PG,SG,13/04/2009,183,75,GER,true,56,71,15000,3
+GER_PROA,proa_giessen_46ers,GIESSEN 46ers,Luca-Noel,Nickel,11,PG,SG,26/02/2009,183,80,GER,true,56,71,15000,3
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Booker,Coplin,6,SG,PG,19/11/1997,191,95,USA,false,72,73,140000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Dylan,Addae-Wusu,7,SG,PG,17/07/2001,193,108,USA,false,71,74,120000,2
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Luc,van Slooten,11,SF,PF,17/04/2002,204,111,GER,true,71,75,120000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Hendrik,Drescher,9,PF,SF,21/03/2000,204,113,GER,true,70,72,95000,2
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Simon,Krajcovic,55,PG,SG,14/02/1994,188,83,SVK,false,69,69,80000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Lucas,Mayer,8,SG,PG,30/08/1999,188,89,GER,true,68,70,70000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Courtney,Alexander,2,C,PF,08/05/1997,203,93,USA,false,67,68,60000,2
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Gianni,Otto,10,PG,SG,28/06/1995,186,79,GER,true,67,68,60000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Peyton,Gerald,13,PF,C,20/01/2003,205,99,USA,false,66,71,50000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Till,Isemann,21,C,,21/10/1996,209,116,GER,true,66,67,50000,2
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Marko,Dordevic,25,PF,SF,23/02/2003,201,101,GER,true,63,68,35000,2
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Nico,Höllerl,5,SF,SG,27/08/2003,197,92,GER,true,63,68,35000,1
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Mathéo,Hermann,4,SG,PG,21/12/2007,194,80,GER,true,58,70,20000,3
+GER_PROA,proa_merlins_crailsheim,HAKRO Merlins Crailsheim,Phil,Ikejiaku,19,C,PF,16/06/2007,203,87,GER,true,58,70,20000,3
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Tyrel,Morgan,11,SG,SF,13/03/2001,195,90,USA,false,72,75,140000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Desmond,Watson,4,SG,SF,15/06/2003,196,95,USA,false,72,77,140000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Corey,Hines Jr,2,PG,SG,18/03/2002,188,86,USA,false,70,74,95000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Philip,Alston,1,PF,SF,07/08/2001,202,102,USA,false,69,72,80000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Christoph,Philipps,5,SF,PF,15/09/1998,201,94,GER,true,69,70,80000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Julius,Wolf,28,C,PF,26/01/1993,205,109,GER,true,68,68,70000,1
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Lukas,Zerner,10,C,PF,18/10/2000,203,103,GER,true,68,70,70000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Paul,Viefhues,3,SG,SF,18/02/2005,199,93,GER,true,67,75,60000,3
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Nicolas,Bretzel,21,C,,29/05/1999,212,110,GER,true,66,68,50000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Johannes,Patrick,6,PG,SG,30/12/2001,185,80,GER,true,65,68,45000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Aleksa,Bulajic,9,PG,SG,29/03/2002,200,95,MNE,false,64,68,40000,1
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Adrian,Worthy,0,PG,SG,28/01/2003,188,84,GER,true,64,69,40000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Alexander,Stief,14,PF,SF,13/08/2004,199,103,GER,true,62,69,30000,2
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Fabian,John,44,PF,SF,18/04/2006,198,99,GER,true,60,71,25000,3
+GER_PROA,proa_kirchheim_knights,Kreisbau Kirchheim Knights,Moritz,Lemke,13,SF,SG,08/07/2008,197,88,GER,true,57,71,20000,3
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Franklin,Champion,55,PF,SF,04/07/2002,201,106,USA,false,72,76,140000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Charles,Harris Jr.,0,SG,PG,21/09/2001,188,86,USA,false,70,73,95000,2
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Nicholas,Muszynski,33,C,,19/11/1998,211,109,USA,false,70,71,95000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Kevin,McClain,3,PG,SG,21/10/1996,191,86,GER,true,68,69,70000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Cantia,Rahming,21,PF,SF,21/11/2001,196,98,GER,true,68,71,70000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Lorenz,Brenneke,19,C,PF,02/01/2000,204,86,GER,true,67,69,60000,2
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Joschka,Ferner,15,PF,SF,05/01/1996,203,92,GER,true,67,68,60000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Erol,Ersek,11,SG,PG,20/04/1999,193,88,GER,true,66,68,50000,2
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Niklas,Würzner,2,SF,SG,02/02/1994,196,85,GER,true,66,66,50000,2
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Paul,Zipser,9,PF,SF,18/02/1994,203,94,GER,true,66,66,50000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Trevor,Lacey,6,SG,PG,13/10/1991,191,94,USA,false,63,63,35000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Lukas,Roth,29,PG,SG,09/04/2002,189,91,GER,true,63,67,35000,2
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Julius,Hoffmann,10,SG,SF,15/02/2005,196,86,GER,true,61,69,30000,3
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Oskar,Humpert,22,SF,PF,03/06/2005,202,98,GER,true,61,69,30000,3
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Felix,Diez,12,PF,C,18/02/2006,206,101,GER,true,60,71,25000,3
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Dominic,Vengert,8,SG,SF,28/04/2006,199,86,GER,true,60,71,25000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Darrell,Davis Jr.,23,PG,SG,09/05/1996,196,91,USA,false,67,68,60000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Collin,Metcalf,45,C,PF,27/06/2003,208,111,GER,true,67,72,60000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Glen,Abram Jr.,28,PG,SG,28/09/1998,188,88,USA,false,66,67,50000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Earl,Timberlake Jr.,25,SF,SG,04/11/2000,198,100,USA,false,65,67,45000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Matt,Frierson,3,SG,PG,02/05/1997,185,68,USA,false,64,65,40000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Simon,Hildebrandt,55,PF,C,17/03/2003,205,108,GER,true,64,69,40000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Kevin,Wohlrath,8,SF,SG,15/02/1995,197,92,GER,true,63,64,35000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Joshua,Bonga,0,PG,SG,13/01/2005,190,86,GER,true,62,70,30000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Taje,Kelly,2,PF,SF,03/01/2003,200,108,USA,false,61,66,30000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Luis,Wulff,7,SG,SF,14/03/2004,199,95,GER,true,61,68,30000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Liam,Holländer,17,SF,SG,17/06/2008,194,79,GER,true,60,74,25000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Emanuel,Prospere II,12,SG,SF,26/07/2001,195,101,USA,false,60,63,25000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Leroy,Ikejiaku,22,C,PF,29/11/2004,208,100,GER,true,59,66,35000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Nic,McClain,1,PG,SG,04/12/2001,191,91,GER,true,59,62,35000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Moritz,Plescher,6,SG,SF,04/10/2000,195,92,GER,true,59,61,35000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Noah,Wabersich,9,PG,SG,06/06/2004,192,81,GER,true,59,66,35000,1
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Chris,Würmseher,44,SF,SG,03/01/1997,193,97,GER,true,59,60,35000,2
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Limana,Adoyi,21,SF,SG,01/10/2007,195,96,GER,true,58,70,20000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Jakub,Krucký,26,SF,SG,31/05/2007,193,86,SVK,false,58,70,20000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Johannes,Gundermann,42,SG,PG,19/06/2008,187,75,GER,true,57,71,20000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Leo,Friedlein,20,SG,PG,01/02/2009,190,81,GER,true,56,71,15000,3
+GER_PROA,proa_bayreuth,Medikamente per Klick Bayreuth,Yannik,Zupfer,24,SG,PG,13/08/2009,192,80,GER,true,56,71,15000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Nate,Heise,33,SG,SF,11/04/2002,196,96,USA,false,69,73,80000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Ty,Allred,10,PF,C,05/07/2002,206,98,USA,false,67,71,60000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Nic,Welp,20,C,PF,20/03/2002,204,102,GER,true,66,70,50000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Larry,Austin Jr,0,PG,SG,18/02/1996,188,83,USA,false,65,66,45000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Christian,Feneberg,7,SG,PG,22/04/2002,190,90,GER,true,64,68,40000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Tim,Köpple,5,PG,SG,03/09/2000,182,84,GER,true,64,66,40000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Trevor,Baskin,22,PF,SF,18/04/2002,203,93,USA,false,63,67,35000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Xavier,Bell,4,PG,SG,04/04/2002,190,84,USA,false,63,67,35000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Daniel,Helterhoff,13,C,PF,14/02/2003,208,110,GER,true,63,68,35000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Jarne,Jürgens,21,C,PF,18/04/2005,208,100,GER,true,63,71,35000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Lars,Lenke,11,SF,SG,08/05/2008,199,87,GER,true,62,76,30000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Jenö,Pildner,37,SF,SG,10/02/2006,198,94,GER,true,61,72,30000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Dominick,von Waaden,9,SG,SF,08/09/1999,195,90,GER,true,60,62,25000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Lars,Lagerpusch,44,C,PF,28/03/1998,207,105,GER,true,59,60,35000,1
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Drew,Stover,42,C,PF,27/02/2003,203,111,USA,false,59,64,35000,2
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Štepán,Ides,32,C,PF,30/04/2008,208,113,GER,true,57,71,20000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Nino,Neubert,8,PG,SG,23/10/2009,194,82,GER,true,56,71,15000,3
+GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Mattis,Stüben,12,PF,SF,13/01/2009,198,86,GER,true,56,71,15000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Lucas,Fischer,43,PG,SG,01/08/2004,194,91,FRA,false,69,76,80000,1
+GER_PROA,proa_orange_academy,OrangeAcademy,CJ,Anthony Jr,25,PG,SG,17/02/2002,186,90,USA,false,67,71,60000,2
+GER_PROA,proa_orange_academy,OrangeAcademy,Juom,Bol Meen,58,C,,08/11/2008,211,91,ESP,false,64,78,40000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Nil,Failenschmid Clavera,15,PF,C,25/10/2005,205,88,GER,true,64,71,40000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Felix,Kiehlneker,6,C,,23/02/2008,212,105,GER,true,64,78,40000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Tobias,Holbach,17,C,PF,07/09/2005,205,103,GER,true,62,70,30000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Namori,Omog,1,PG,SG,23/07/2006,190,82,GER,true,61,72,30000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Zoran,Milicic,44,PG,SG,22/11/2006,194,84,POL,false,59,70,25000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Yanu,Slingerland,3,SG,PG,15/03/2008,194,78,NED,false,59,73,35000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Lennart,Zeuch,8,PF,C,22/06/2009,210,100,GER,true,59,74,35000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Felix,Stoll,13,SF,PF,10/04/2007,200,92,GER,true,58,70,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Joel,Lindsay,28,C,,28/02/2008,211,90,GER,true,57,71,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Teo,Milicic,4,PG,SG,23/05/2008,192,81,GER,true,57,71,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Sean-Paul,Rivera,33,PF,SF,08/12/2008,197,88,GER,true,57,71,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Tom,Sommerfeld,5,SG,PG,10/10/2008,193,75,GER,true,57,71,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Jett,Beard,2,SF,PF,19/09/2009,205,95,GER,true,56,71,15000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Gustavs,Brutans,30,PG,SG,09/04/2009,198,80,LAT,false,56,71,15000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Mateo,Papic,10,PG,SG,01/04/2009,191,88,GER,true,56,71,15000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Marko,Volf,22,SG,PG,30/04/2010,193,80,GER,true,54,69,15000,3
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Wesley,Oba,7,PF,SF,30/09/1999,203,99,GER,true,68,70,70000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Isaiah,Hart,4,PG,SG,05/07/1999,179,83,USA,false,67,69,60000,2
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Maurice,Pluskota,23,C,,30/05/1992,209,113,GER,true,67,67,60000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Kilian,Binapfl,12,SF,SG,01/01/2000,198,96,GER,true,66,68,50000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Robert,Jones,21,C,PF,03/07/2001,208,114,USA,false,65,68,45000,2
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Theo,Seng,33,PF,C,12/08/2002,206,104,USA,false,65,69,45000,2
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Martel,Williams,3,SG,PG,07/11/2001,191,95,USA,false,65,68,45000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Jason,George,11,PF,SF,21/05/2001,203,100,GER,true,64,67,40000,2
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Zac,Owens,2,PG,SG,22/12/1998,183,81,USA,false,64,65,40000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Bazoumana,Koné,22,PG,SG,13/12/1993,193,85,GER,true,63,63,35000,1
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Noah,Koch,1,PG,SG,22/03/2007,187,90,GER,true,62,74,30000,3
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,Julijo,Kendeš,16,SG,SF,03/12/2006,196,87,GER,true,60,71,25000,3
+GER_PROA,proa_karlsruhe_lions,PS Karlsruhe LIONS,David,Scheu,0,PG,SG,29/10/2003,188,89,GER,true,60,65,25000,2
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Eyassu,Worku,24,PG,SG,18/10/1998,188,79,USA,false,68,69,70000,2
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Jon'll,Fugett,0,PG,SG,28/11/1999,183,85,USA,false,67,69,60000,2
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Leonard,Kröger,26,C,PF,02/12/2008,205,101,GER,true,67,81,60000,3
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Nicholas,Spinoso,3,C,PF,13/10/2002,206,111,USA,false,67,71,60000,1
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Christopher,Schultz,13,SF,SG,21/09/2003,195,100,GER,true,66,71,50000,1
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Matej,Silic,5,SG,PG,26/04/2003,188,82,GER,true,66,71,50000,1
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Emmanuel,Ugbo,1,PF,SF,14/04/2003,202,110,NED,false,66,71,50000,1
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Nik,Schlipf,9,SG,SF,09/08/2002,195,88,GER,true,64,68,40000,1
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Nicolas,Marty-Decker,10,SG,PG,28/02/2005,190,84,GER,true,62,70,30000,3
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Kevin,Kollmar,31,PG,SG,07/04/2002,189,86,GER,true,61,65,30000,2
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Hannes,Frischemeier,11,C,PF,15/07/2009,202,93,GER,true,56,71,15000,3
+GER_PROA,proa_paderborn_baskets,Paderborn Baskets,Levy,Koyutürk,12,PG,SG,05/02/2009,188,75,GER,true,56,71,15000,3
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Antonio,Williams,1,PG,SG,12/01/1997,183,84,USA,false,66,67,50000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Kristopher,Monroe,2,PF,SF,24/08/1999,203,107,USA,false,65,67,45000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,James,Patterson III,4,SF,PF,19/02/2003,201,93,USA,false,65,70,45000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Björn,Rohwer,15,C,,22/08/1995,213,115,GER,true,65,66,45000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Cedric,Russell Jr,0,PG,SG,06/03/1999,188,86,USA,false,65,67,45000,2
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Maximilian,Begue,9,PG,SG,26/02/2001,194,92,GER,true,64,67,40000,2
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Karl,Bühner,11,PF,SF,23/05/2005,201,103,GER,true,63,71,35000,3
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Nat,Diallo,8,C,PF,03/02/2000,208,106,GER,true,63,65,35000,2
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Evan,Taylor,55,PG,SG,11/04/1996,196,93,USA,false,63,64,35000,2
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Jasper,Günther,6,PG,SG,31/03/1999,181,75,GER,true,62,64,30000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Haris,Hujic,10,SG,PG,30/04/1997,193,90,GER,true,62,63,30000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Osasere,Otakho,28,C,,28/02/2001,216,105,GER,true,62,65,30000,1
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Marko,Cuvalo,14,C,PF,14/01/2008,206,115,GER,true,57,71,20000,3
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Konstantin,Lehmann,7,SG,SF,01/06/2008,197,95,GER,true,57,71,20000,3
+GER_PROA,proa_rheinstars_koln,RheinStars Köln,Ferdinand,Trefzger,3,PG,SG,21/09/2009,189,67,GER,true,56,71,15000,3
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Brock,Gardner,4,PF,SF,11/11/1997,201,102,USA,false,70,71,95000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Kyndahl,Hill,5,C,PF,21/08/1994,201,102,USA,false,70,70,95000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Sebastian,Brach,10,SG,PG,22/02/2002,190,88,GER,true,69,73,80000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Kenneth,Cooper,22,SG,PG,14/08/1998,180,85,USA,false,69,70,80000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Martin,Bogdanov,6,PG,SG,06/10/1992,186,83,GER,true,68,68,70000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Dennis,Nawrocki,2,SF,SG,08/12/1992,192,92,GER,true,66,66,50000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Jordan,Davis,0,PG,SG,13/12/1998,190,88,USA,false,65,66,45000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Aeneas,Jung,9,PF,SF,13/02/2002,203,100,GER,true,65,69,45000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Akim-Jamal,Jonah,34,C,,16/11/1998,210,110,GER,true,64,65,40000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,John,Bryant,54,C,,13/06/1987,211,127,GER,true,63,63,35000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Alieu,Ceesay,28,SF,SG,09/06/1997,196,96,GER,true,63,64,35000,2
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Oscar,Wolter,23,SF,SG,16/02/1999,195,91,GER,true,62,64,30000,1
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Julius,von Oertzen,36,C,,31/07/2005,210,115,GER,true,61,69,30000,3
+GER_PROA,proa_borde_baskets,SBB Börde Baskets,Paul,Raabe,77,SF,SG,11/03/2006,196,90,GER,true,60,71,25000,3
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,JaMonta,Black,24,SG,PG,26/01/2001,193,82,USA,false,69,72,80000,1
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Niklas,Geske,4,PG,SG,13/04/1994,188,83,GER,true,69,69,80000,2
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Thomas,Kamarad,15,PF,SF,11/02/2001,203,93,USA,false,66,69,50000,2
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Gabriel,Kuku,3,SF,SG,22/11/2001,190,85,GER,true,66,69,50000,2
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Neil,Masnic,10,PF,C,10/05/2000,206,102,GER,true,65,67,45000,2
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Kilian,Dietz,8,C,PF,09/11/1990,202,106,GER,true,64,64,40000,1
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Aitor,Pickett Lazo,7,PF,SF,05/06/1999,203,100,GER,true,64,66,40000,2
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Jaylen,Wesley,23,SG,PG,11/10/2004,193,84,USA,false,64,71,40000,1
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,David,Pisic,5,SG,SF,29/10/2003,200,87,GER,true,61,66,30000,1
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Jonas,Grof,9,PG,SG,03/05/1996,201,90,GER,true,60,61,25000,1
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Dyami,Janeck,21,PG,SG,10/10/2005,188,82,GER,true,60,68,25000,3
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Conrad,Klotz,42,PG,SG,07/12/2005,183,83,GER,true,60,68,25000,3
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Pablo,Estelle,16,PF,SF,30/04/2007,200,93,GER,true,58,70,20000,3
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Mats,Neumann,13,SG,PG,28/04/2009,188,70,GER,true,56,71,15000,3
+GER_PROA,proa_bochum,VfL SparkassenStars Bochum,Neo,Scholz,22,PF,SF,13/01/2009,203,90,GER,true,56,71,15000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Isaac,Haney,11,SG,PG,05/08/2002,188,87,USA,false,69,73,80000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Timothy,Smith,2,SF,PF,07/10/2000,202,95,USA,false,68,70,70000,2
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Lars,Kamp,7,SG,PG,28/03/1996,190,82,GER,true,67,68,60000,2
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Alexander,Richardson,9,C,PF,09/09/2003,206,108,GER,true,67,71,60000,2
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Creighton,Morisch,24,C,PF,01/11/2002,208,104,USA,false,66,70,50000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Kristian,Sjolund,12,PF,SF,10/09/1999,203,95,NOR,false,66,68,50000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Aiden,Warnholtz,3,PG,SG,04/02/2000,188,80,CAN,false,66,68,50000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Simon,Feneberg,20,PG,SG,20/02/2005,191,83,GER,true,65,73,45000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Nico,Santana Mojica,10,SF,SG,07/05/2002,194,86,GER,true,65,69,45000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Jesse,Ani,14,SG,PG,27/01/2002,191,100,GER,true,63,67,35000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Aron,Heberle,17,C,PF,26/05/2006,206,109,GER,true,62,73,30000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Till-Joscha,Jönke,26,SG,PG,04/01/1992,191,88,GER,true,61,61,30000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Fabien,Kondo,34,C,PF,17/05/2002,206,116,GER,true,61,65,30000,1
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Melkisedek,Moreaux,23,PF,SF,23/07/1997,195,97,GER,true,61,62,30000,2
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Neil,Schwanenberg,8,SG,PG,06/02/2006,185,75,GER,true,60,71,25000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Kosta,Bojanic,1,PG,SG,17/09/2008,182,73,GER,true,57,71,20000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Julian,Hilt,4,PG,SG,23/01/2010,186,72,GER,true,54,69,15000,3
+GER_PROA,proa_tigers_tubingen,WGV Tigers Tübingen,Isaac,Schudel,5,SF,SG,13/06/2011,199,88,USA,false,53,68,15000,3

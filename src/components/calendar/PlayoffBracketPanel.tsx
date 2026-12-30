@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Crown, Trophy } from 'lucide-react';
+import { ABA_LEAGUE_ID } from '../../data/abaLeague';
 import { getLeagueConfig, getSerieB2ConferenceForLeague, isSerieB2League } from '../../data/teams';
+import {
+  getLeaguePlayoffFormat,
+  getSeriesPoints,
+  isTwoLegged,
+  projectOpeningRound,
+} from '../../engine/playoffFormats';
 import {
   computeStandings,
   createPlayoffQuarterfinals,
@@ -9,6 +16,7 @@ import {
 import { useGameStore } from '../../store/gameStore';
 import { LeagueId, PlayoffSeries, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
+import { PlayInBracket } from './PlayInBracket';
 import { PlayoffSeriesInspector } from './PlayoffSeriesInspector';
 import { PlayoffStatusBanner } from './PlayoffStatusBanner';
 import { PlayoffRulesNote } from './PlayoffRulesNote';
@@ -16,6 +24,12 @@ import { PlayoffRulesNote } from './PlayoffRulesNote';
 interface PlayoffBracketPanelProps {
   leagueId?: LeagueId;
 }
+
+function formatLabel(series: PlayoffSeries | undefined): string {
+  if (!series) return '';
+  return series.bestOf === 1 ? 'Gara secca' : `Best of ${series.bestOf}`;
+}
+
 
 export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ leagueId }) => {
   const { career, openTeamProfile, openPlayerProfile, openPreMatchModal } = useGameStore();
@@ -99,20 +113,23 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
     return map;
   }, [b2Conf, div1Standings, div2Standings]);
 
+  const format = getLeaguePlayoffFormat(targetLeagueId);
   const effectiveSeries: PlayoffSeries[] = useMemo(() => {
     if (hasLivePlayoffs && career) return career.playoffs;
     if (b2Conf && div1Standings.length >= 8 && div2Standings.length >= 8) {
       return createSerieB2ConferencePlayoffs(div1Standings, div2Standings);
     }
+    if (format) return projectOpeningRound(targetLeagueId, format, standings);
     if (standings.length >= 8) {
       return createPlayoffQuarterfinals(standings, targetLeagueId);
     }
     return [];
-  }, [hasLivePlayoffs, career, b2Conf, div1Standings, div2Standings, standings, targetLeagueId]);
+  }, [hasLivePlayoffs, career, b2Conf, div1Standings, div2Standings, standings, targetLeagueId, format]);
 
   if (!career) return null;
 
   const isB2Bracket = Boolean(b2Conf && isSerieB2League(targetLeagueId));
+  const hasPlayIn = Boolean(format?.hasPlayIn);
   const ofSeries = [0, 1, 2, 3, 4, 5, 6, 7].map(
     (idx) =>
       effectiveSeries.find((s) => s.id === `po_of_${idx + 1}`) ??
@@ -121,7 +138,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
   const qfSeries = [0, 1, 2, 3].map(
     (idx) =>
       effectiveSeries.find((s) => s.id === `po_qf_${idx + 1}`) ??
-      effectiveSeries.filter((s) => s.stage === 'Quarti')[idx]
+      (hasPlayIn ? [] : effectiveSeries).filter((s) => s.stage === 'Quarti')[idx]
   );
   const sfSeries = [0, 1].map(
     (idx) =>
@@ -232,6 +249,10 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
   ) => {
     const hi = series ? teamMap.get(series.higherSeedId) : undefined;
     const lo = series ? teamMap.get(series.lowerSeedId) : undefined;
+    // Andata e ritorno: contano i punti totali, non le vittorie
+    const shownScore = series && isTwoLegged(series)
+      ? getSeriesPoints(series)
+      : { higher: series?.higherSeedWins, lower: series?.lowerSeedWins };
     const isSelected = Boolean(series && activeSelectedSeries?.id === series.id);
     const involvesUser = Boolean(
       series &&
@@ -262,7 +283,13 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
               {series?.winnerId
                 ? 'Conclusa'
                 : hasLivePlayoffs && series
-                ? `Gara ${Math.min(series.bestOf, series.games.length + 1)}/${series.bestOf}`
+                ? series.bestOf === 1
+                  ? 'Gara secca'
+                  : isTwoLegged(series)
+                  ? series.games.length === 0 ? 'Andata' : 'Ritorno'
+                  : `Gara ${Math.min(series.bestOf, series.games.length + 1)}/${series.bestOf}`
+                : format
+                ? formatLabel(series)
                 : isB2Bracket
                 ? 'Best of 3'
                 : 'Best of 5'}
@@ -277,7 +304,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
                 ? confSeedLabelByTeamId.get(hi.id)
                 : seedByTeamId.get(hi.id)
               : undefined,
-            series?.higherSeedWins,
+            shownScore?.higher,
             Boolean(series?.winnerId && series.winnerId === series.higherSeedId),
             Boolean(series?.winnerId && series.winnerId !== series.higherSeedId),
             placeholderHi
@@ -289,7 +316,7 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
                 ? confSeedLabelByTeamId.get(lo.id)
                 : seedByTeamId.get(lo.id)
               : undefined,
-            series?.lowerSeedWins,
+            shownScore?.lower,
             Boolean(series?.winnerId && series.winnerId === series.lowerSeedId),
             Boolean(series?.winnerId && series.winnerId !== series.lowerSeedId),
             placeholderLo
@@ -311,7 +338,17 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
         directPromotedTeam={directPromotedTeam}
       />
 
-      {isB2Bracket && b2Conf ? (
+      {hasPlayIn ? (
+        <PlayInBracket
+          isAba={targetLeagueId === ABA_LEAGUE_ID}
+          leagueName={leagueCfg.name.replace(/ \(.*/, '')}
+          playInSeries={effectiveSeries.filter((s) => s.stage === 'Play-In')}
+          qfSeries={qfSeries}
+          sfSeries={sfSeries}
+          finalSeries={finalSeries}
+          renderSeriesNode={renderSeriesNode}
+        />
+      ) : isB2Bracket && b2Conf ? (
         <PlayoffRulesNote
           ofSeries={ofSeries}
           renderSeriesNode={renderSeriesNode}
@@ -352,7 +389,12 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
             <div className="lg:col-span-4 space-y-4">
               <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-amber-400 px-1 flex items-center gap-1.5">
                 <Trophy className="w-3.5 h-3.5" />
-                Finale {targetLeagueId === 'ITA_LBA' ? 'Scudetto' : 'Promozione'}
+                Finale{' '}
+                {targetLeagueId === 'ITA_LBA'
+                  ? 'Scudetto'
+                  : format
+                  ? `${leagueCfg.shortName} (andata e ritorno)`
+                  : 'Promozione'}
               </div>
               {renderSeriesNode(
                 finalSeries,

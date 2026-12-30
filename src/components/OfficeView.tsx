@@ -20,7 +20,7 @@ import {
 import { formatItalianDate } from '../engine/calendarUtils';
 import { getNextUserEuroMatch } from '../engine/competitionsEngine';
 import { getNextUserNationalCupMatch } from '../engine/nationalCupEngine';
-import { computeLeagueStandings, getNextPlayoffGameTeams } from '../engine/seasonEngine';
+import { computeLeagueStandings, getNextPlayoffGameTeams, getSeriesGameLabel } from '../engine/seasonEngine';
 import {
   OfficeManagerConfidenceBar,
   OfficeOffseasonBanner,
@@ -105,7 +105,7 @@ export const OfficeView: React.FC = () => {
       isHome = homeTeamId === userTeam.id;
       const oppId = isHome ? awayTeamId : homeTeamId;
       nextOpponent = career.teams.find((t) => t.id === oppId) ?? null;
-      matchLabel = `Playoff ${series.stage} • Gara ${series.games.length + 1}`;
+      matchLabel = getSeriesGameLabel(series);
     }
   }
 

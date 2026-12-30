@@ -254,12 +254,12 @@ describe('Meccanica Ritiri (35-38 anni) & Regen', () => {
     }
   });
 
-  it('EuroLega (20) ed EuroCup (32) includono le 18 squadre Resto d-Europa, completano playoff/Final Four e promuovono la vincente EC', async () => {
+  it('EuroLega (20) ed EuroCup (32) includono gli 8 club Resto d-Europa, completano playoff/Final Four e promuovono la vincente EC', async () => {
     await useGameStore.getState().startObserverCareer('EuroCups Test');
     const career = useGameStore.getState().career!;
 
     const eurRestTeams = career.teams.filter((t) => t.leagueId === 'EUR_REST');
-    expect(eurRestTeams.length).toBe(18);
+    expect(eurRestTeams.length).toBe(8);
     expect(eurRestTeams.every((t) => t.roster.length >= 12)).toBe(true);
 
     const besiktas = career.teams.find((t) => t.id === 'tur_besiktas');

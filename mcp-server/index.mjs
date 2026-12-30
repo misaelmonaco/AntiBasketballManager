@@ -45,7 +45,7 @@ const TOOLS = [
         leagueId: {
           type: 'string',
           description:
-            'ID lega nazionale (es. ITA_LBA, ITA_A2, ITA_B, ITA_B2, ITA_B_INT, ESP_ACB, GRE_GBL, FRA_LNB, TUR_BSL, GER_BBL).',
+            'ID lega nazionale (es. ITA_LBA, ITA_A2, ITA_B, ITA_B2, ITA_B_INT, ESP_ACB, GRE_GBL, FRA_LNB, TUR_BSL, GER_BBL, GER_PROA, ADR_ABA, ISR_WL).',
         },
         euroCup: {
           type: 'string',

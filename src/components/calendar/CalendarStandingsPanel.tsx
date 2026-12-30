@@ -7,6 +7,9 @@ interface CalendarStandingsPanelProps {
   userTeamId: string;
   leagueCfg: LeagueConfig;
   onOpenTeamProfile: (teamId: string) => void;
+  /** Per le leghe a gironi: nome della tabella e significato della zona verde */
+  title?: string;
+  playoffLegend?: string;
 }
 
 export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
@@ -14,13 +17,22 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
   userTeamId,
   leagueCfg,
   onOpenTeamProfile,
+  title,
+  playoffLegend,
 }) => {
   const directPromoCount = leagueCfg.directPromotionSpots ?? 0;
   const playoffStartIdx = (leagueCfg.playoffStartRank ?? 1) - 1;
+  const playInStartIdx = playoffStartIdx + leagueCfg.playoffTeams;
+  const playInCount = leagueCfg.playInTeams ?? 0;
   const playoutCount = leagueCfg.playoutTeams ?? 0;
 
   return (
     <div className="fm-card rounded-2xl overflow-hidden">
+      {title && (
+        <h2 className="px-4 py-3 font-display text-sm font-bold text-white uppercase tracking-wider">
+          {title}
+        </h2>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-xs text-left">
           <thead className="fm-table-head">
@@ -46,6 +58,7 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
                 leagueCfg.playoffTeams > 0 &&
                 idx >= playoffStartIdx &&
                 idx < playoffStartIdx + leagueCfg.playoffTeams;
+              const isPlayInZone = idx >= playInStartIdx && idx < playInStartIdx + playInCount;
               const isRelegation =
                 leagueCfg.relegationSpots > 0 &&
                 idx >= standings.length - leagueCfg.relegationSpots;
@@ -70,6 +83,8 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
                           ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                           : isPlayoffZone
                           ? 'bg-emerald-500/15 text-emerald-400'
+                          : isPlayInZone
+                          ? 'bg-violet-500/20 text-violet-300'
                           : isPlayoutZone
                           ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                           : isRelegation
@@ -144,8 +159,10 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
         {leagueCfg.playoffTeams > 0 && (
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded bg-emerald-500/40" />
-            Playoff ({leagueCfg.playoffStartRank ?? 1}°–
-            {(leagueCfg.playoffStartRank ?? 1) + leagueCfg.playoffTeams - 1}°)
+            {playoffLegend ??
+              `Playoff (${leagueCfg.playoffStartRank ?? 1}°–${
+                (leagueCfg.playoffStartRank ?? 1) + leagueCfg.playoffTeams - 1
+              }°)`}
             {leagueCfg.id === 'ITA_A2'
               ? ' • Vincente sale in LBA'
               : leagueCfg.id === 'ITA_B' || leagueCfg.id === 'ITA_B2'
@@ -153,6 +170,12 @@ export const CalendarStandingsPanel: React.FC<CalendarStandingsPanelProps> = ({
               : isSerieB2League(leagueCfg.id)
               ? ' • Incrocio Conference Bo3 (3+1 promozioni in Serie B)'
               : ''}
+          </span>
+        )}
+        {playInCount > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded bg-violet-500/40" />
+            {`Play-In (${playInStartIdx + 1}°–${playInStartIdx + playInCount}°)`}
           </span>
         )}
         {playoutCount > 0 && (

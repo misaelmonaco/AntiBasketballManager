@@ -6,7 +6,7 @@ import { buildUnrestrictedEuroTeam, getNextUserEuroMatch } from '../engine/compe
 import { getNextUserNationalCupMatch } from '../engine/nationalCupEngine';
 import { buildOpponentTacticalReport } from '../engine/opponentReportEngine';
 import { validateRoster6Plus6 } from '../engine/ratings';
-import { getNextPlayoffGameTeams } from '../engine/seasonEngine';
+import { getNextPlayoffGameTeams, getSeriesGameLabel } from '../engine/seasonEngine';
 import { useGameStore } from '../store/gameStore';
 import { Player, Position, Team } from '../types';
 import { PreMatchAssistantSidebar } from './match/PreMatchAssistantSidebar';
@@ -179,7 +179,10 @@ export const PreMatchBriefingModal: React.FC = () => {
         opponent: opp,
         isHome,
         isEuroMatch: false,
-        label: `Playoff ${s.stage} • Gara ${s.games.length + 1} (Serie ${s.higherSeedWins}-${s.lowerSeedWins})`,
+        label:
+          s.bestOf === 1
+            ? getSeriesGameLabel(s)
+            : `${getSeriesGameLabel(s)} (Serie ${s.higherSeedWins}-${s.lowerSeedWins})`,
         arena: (isHome ? userTeam : opp).arena,
       };
     }

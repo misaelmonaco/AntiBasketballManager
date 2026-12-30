@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { CareerSave, CustomPlay, LeagueId, ManagerProfile, NewsItem, ScheduledGame, Team } from '../types';
-import { getLeagueConfig, isSerieB2League } from '../data/teams';
+import { getLeagueConfig, isSerieB2League, LEAGUES } from '../data/teams';
 import {
   addDays,
   formatItalianDate,
@@ -612,7 +612,7 @@ export const useGameStore = create<GameStore>(withUniqueJerseys((set, get) => ({
           id: `news_obs_${Date.now()}`,
           round: 1,
           category: 'Lega',
-          title: 'Modalità Simulazione avviata (14 leghe • 237 club)',
+          title: `Modalità Simulazione avviata (${LEAGUES.length} leghe e gironi • ${teams.length} club)`,
           body: 'Tutte le squadre sono gestite dalla CPU. Avanza il calendario, consulta tabellini, classifiche, coppe, trasferimenti e regen, oppure prendi una panchina in qualsiasi momento.',
         },
       ],

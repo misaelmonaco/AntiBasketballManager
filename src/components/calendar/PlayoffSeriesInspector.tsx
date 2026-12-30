@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BarChart3, Eye, Flame, Play, Sparkles } from 'lucide-react';
+import { getSeriesPoints, isHigherSeedHome, isTwoLegged } from '../../engine/playoffFormats';
 import { getNextPlayoffGameTeams } from '../../engine/seasonEngine';
 import { PlayoffSeries, ScheduledGame, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
@@ -37,6 +38,8 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
   const loSeed = seedByTeamId.get(loTeam.id) ?? 8;
   const hiStar = [...hiTeam.roster].sort((a, b) => b.overall - a.overall)[0];
   const loStar = [...loTeam.roster].sort((a, b) => b.overall - a.overall)[0];
+  const twoLegged = isTwoLegged(series);
+  const points = getSeriesPoints(series);
   const isUserActiveSeries =
     hasLivePlayoffs &&
     isPlayoffPhase &&
@@ -48,7 +51,13 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-white/10">
         <div className="flex items-center gap-2 text-xs font-semibold text-orange-400">
           <Sparkles strokeWidth={1.5} className="w-4 h-4" />
-          Dettaglio Serie Selezionata • {series.stage} (Al meglio delle {series.bestOf})
+          Dettaglio Serie Selezionata • {series.stage} (
+          {series.bestOf === 1
+            ? 'Gara secca'
+            : twoLegged
+            ? 'Andata e ritorno'
+            : `Al meglio delle ${series.bestOf}`}
+          )
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -112,11 +121,13 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
 
         <div className="mx-auto px-5 py-2.5 rounded-xl bg-[#0f1218] border border-white/10 text-center">
           <div className="text-[11px] font-medium text-slate-500">
-            {hasLivePlayoffs ? 'Serie' : 'Proiezione'}
+            {!hasLivePlayoffs ? 'Proiezione' : twoLegged ? 'Punti totali' : 'Serie'}
           </div>
           <div className="font-broadcast text-3xl font-bold text-white leading-none mt-0.5 tabular-nums">
             {hasLivePlayoffs
-              ? `${series.higherSeedWins} - ${series.lowerSeedWins}`
+              ? twoLegged
+                ? `${points.higher} - ${points.lower}`
+                : `${series.higherSeedWins} - ${series.lowerSeedWins}`
               : 'VS'}
           </div>
         </div>
@@ -153,7 +164,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-2">
         {Array.from({ length: series.bestOf }, (_, gIdx) => {
           const playedGame = series.games[gIdx];
-          const higherHome = series.bestOf === 3 ? gIdx !== 1 : gIdx === 0 || gIdx === 1 || gIdx === 4;
+          const higherHome = isHigherSeedHome(series, gIdx);
           const scheduledHome = higherHome ? hiTeam : loTeam;
           const scheduledAway = higherHome ? loTeam : hiTeam;
           const isNextGame =
@@ -192,7 +203,7 @@ export const PlayoffSeriesInspector: React.FC<PlayoffSeriesInspectorProps> = ({
                   )}
                 </span>
                 <span>
-                  {gIdx >= Math.ceil(series.bestOf / 2) && !playedGame
+                  {!twoLegged && gIdx >= Math.ceil(series.bestOf / 2) && !playedGame
                     ? 'Ev.'
                     : `@${dispHome.shortName}`}
                 </span>

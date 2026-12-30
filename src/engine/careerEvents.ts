@@ -28,6 +28,8 @@ const EURO_CROSS_LEAGUES: LeagueId[] = [
   'FRA_LNB',
   'GRE_GBL',
   'GER_BBL',
+  'ADR_ABA',
+  'ISR_WL',
 ];
 
 export function buildRecommendedTeamsAfterFiring(

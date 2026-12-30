@@ -1,0 +1,314 @@
+team_name,giocatore,overall_potenziale_stipendio_peso_ruolo,ruolo_sul_sito,partite_aba,minuti,punti,valutazione,note
+BC Vienna,Aleksandar Langović,stimato,Power Forward,12,24.9,12.7,15.5,
+BC Vienna,Grant Sherfield,stimato,Guard,12,30.8,16.8,14.9,
+BC Vienna,Aleksa Novaković,stimato,Forward,12,29.2,10.8,12.0,
+BC Vienna,Nikola Jovanović,stimato,Center,12,18.7,9.2,12.8,
+BC Vienna,Alagie Barra Njie,stimato,Guard,11,22.8,7.0,7.8,
+BC Vienna,Rodney Gunn,stimato,Forward,12,20.3,6.5,4.0,
+BC Vienna,Jean-David Muila-Mwaka,stimato,Center,9,15.0,4.0,4.1,
+BC Vienna,Krešimir Radovčić,stimato,Guard,9,11.8,5.0,6.0,
+BC Vienna,Luka Kureš,stimato,Shooting Guard,12,11.8,3.3,2.2,
+BC Vienna,D'Mitrik Trice,gioco,Guard,6,22.3,8.8,6.7,nel gioco è già in ger_rasta_vechta
+BC Vienna,Bogdan Zimonjić,stimato,Guard,8,6.1,2.1,1.5,"omonimo in robur_saronno, da verificare"
+BC Vienna,Lukas Cvetkova,stimato,Guard,1,1.0,0.0,-3.0,poche presenze: overall da età
+BC Vienna,Aron Stazić,stimato,Forward,5,6.0,1.6,2.4,poche presenze: overall da età
+BOSNA BH Telecom Sarajevo,James Banks,gioco,Center,8,8.0,2.9,4.2,
+BOSNA BH Telecom Sarajevo,Marcus Domask,gioco,Shooting Guard,9,11.6,3.8,3.7,
+BOSNA BH Telecom Sarajevo,Deandre Gholston,gioco,Shooting Guard,11,25.8,11.7,9.5,
+BOSNA BH Telecom Sarajevo,Ryan Hawkins,gioco,Power Forward,11,19.4,4.9,2.6,
+BOSNA BH Telecom Sarajevo,Shawn Pipes Jr,gioco,Guard,11,20.6,13.1,11.1,"altezza: gioco 193, sito 188"
+BOSNA BH Telecom Sarajevo,Gary Browne,gioco,Guard,9,17.7,6.6,9.2,
+BOSNA BH Telecom Sarajevo,Edin Atic,gioco,Forward,11,20.3,7.6,10.1,
+BOSNA BH Telecom Sarajevo,Alija Islamovic,gioco,Center,3,5.3,1.7,1.0,
+BOSNA BH Telecom Sarajevo,Nikola Popovic,gioco,Center,8,20.1,11.4,13.4,"nazionalità: gioco BIH, sito SRB"
+BOSNA BH Telecom Sarajevo,Darko Talic,gioco,Guard,11,23.8,7.5,8.9,"altezza: gioco 192, sito 186"
+BOSNA BH Telecom Sarajevo,Adin Vrabac,gioco,Forward,11,17.8,4.4,5.5,"altezza: gioco 202, sito 206"
+BOSNA BH Telecom Sarajevo,Tyrese Hunter,stimato,Guard,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+BOSNA BH Telecom Sarajevo,Miljan Kljestan,gioco,Guard,0,0,0,0,
+BOSNA BH Telecom Sarajevo,Daut Livadic,gioco,Center,0,0,0,0,
+Borac Mozzart Čačak,Kahliel Spear,stimato,Center,8,29.8,18.4,23.0,
+Borac Mozzart Čačak,Jovan Novak,stimato,Guard,10,31.7,9.6,16.2,
+Borac Mozzart Čačak,Ranko Simović,stimato,Forward,10,25.9,9.8,12.7,
+Borac Mozzart Čačak,Anthony Roy Jr,stimato,Shooting Guard,11,23.8,14.8,9.2,
+Borac Mozzart Čačak,Marko Radovanović,stimato,Power Forward,11,21.0,9.4,7.7,
+Borac Mozzart Čačak,Marko Jošilo,stimato,Forward,8,21.1,7.6,6.6,
+Borac Mozzart Čačak,Mihailo Mušikić,stimato,Center,10,15.7,5.2,7.9,
+Borac Mozzart Čačak,Uroš Čarapić,stimato,Shooting Guard,10,23.3,8.4,5.8,
+Borac Mozzart Čačak,Balša Živanović,stimato,Guard,10,12.7,4.1,2.2,
+Borac Mozzart Čačak,Đorđe Ćurčić,stimato,Shooting Guard,10,15.2,4.1,0.2,
+Borac Mozzart Čačak,Aleksandar Krunić,stimato,Shooting Guard,0,0,0,0,nessuna partita ABA: overall da età
+Borac Mozzart Čačak,Aleksa Obrenić,stimato,Guard,1,3.0,0.0,-1.0,poche presenze: overall da età
+Borac Mozzart Čačak,Luka Roganović,stimato,Power Forward,4,5.5,0.5,0.5,poche presenze: overall da età
+Borac Mozzart Čačak,Martin Đinović,stimato,Center,0,0,0,0,nessuna partita ABA: overall da età
+Budućnost VOLI Podgorica,Stefan Dordevic,gioco,Center,12,14.0,9.5,9.8,"altezza: gioco 203, sito 207"
+Budućnost VOLI Podgorica,Oleksandr Kovliar,gioco,Guard,10,23.3,8.5,12.2,
+Budućnost VOLI Podgorica,Fletcher Magee,gioco,Shooting Guard,11,20.7,9.3,8.3,
+Budućnost VOLI Podgorica,Iverson Molinar,gioco,Guard,10,21.6,16.4,16.4,
+Budućnost VOLI Podgorica,Juwan Morgan,gioco,Power Forward,11,23.1,8.9,13.1,
+Budućnost VOLI Podgorica,Justin Smith,gioco,Power Forward,12,21.0,10.5,12.0,altezza errata sul sito (2 cm): usata quella del gioco
+Budućnost VOLI Podgorica,Axel Bouteille,gioco,Forward,11,21.2,8.2,9.3,
+Budućnost VOLI Podgorica,Jerry Boutsiele,gioco,Center,12,14.1,3.8,6.6,
+Budućnost VOLI Podgorica,Yogi Ferrell,gioco,Guard,8,23.1,10.4,11.2,
+Budućnost VOLI Podgorica,Nate Mason,gioco,Guard,3,19.0,8.0,8.7,
+Budućnost VOLI Podgorica,Emir Hadzibegovic,gioco,Forward,6,10.7,2.2,2.7,
+Budućnost VOLI Podgorica,Andrija Slavkovic,gioco,Forward,3,9.7,1.7,-1.0,
+Budućnost VOLI Podgorica,Dordije Jovanovic,gioco,Shooting Guard,12,19.9,6.9,6.8,
+Cedevita Olimpija Ljubljana,Anthony Cowan Jr,gioco,Guard,11,25.2,15.1,19.0,
+Cedevita Olimpija Ljubljana,Jordan Gainey,gioco,Shooting Guard,9,20.8,8.9,6.8,
+Cedevita Olimpija Ljubljana,Matthew Hurt,gioco,Power Forward,11,24.8,14.1,13.5,
+Cedevita Olimpija Ljubljana,Jayce Johnson,gioco,Center,10,13.9,4.1,5.3,
+Cedevita Olimpija Ljubljana,Noah Kirkwood,gioco,Forward,5,20.2,8.0,7.0,
+Cedevita Olimpija Ljubljana,Rihards Lomazs,gioco,Shooting Guard,10,23.6,9.9,9.7,
+Cedevita Olimpija Ljubljana,Brandon Murray,gioco,Shooting Guard,0,0,0,0,
+Cedevita Olimpija Ljubljana,David Skara,gioco,Forward,8,19.6,7.5,8.1,"altezza: gioco 201, sito 205"
+Cedevita Olimpija Ljubljana,Miha Cerkvenik,gioco,Shooting Guard,10,12.6,4.5,4.5,
+Cedevita Olimpija Ljubljana,Rok Radovic,gioco,Forward,9,18.2,3.0,3.1,
+Cedevita Olimpija Ljubljana,Jaka Blazic,gioco,Shooting Guard,11,8.8,2.4,0.5,
+Cedevita Olimpija Ljubljana,Cameron Houindo,gioco,Center,6,15.7,4.2,4.2,
+Cedevita Olimpija Ljubljana,Urban Kroflic,gioco,Shooting Guard,9,20.2,10.1,9.1,
+Cedevita Olimpija Ljubljana,Uros Stjepanovic,gioco,Guard,2,5.0,0.5,0.0,
+Cedevita Olimpija Ljubljana,Maks Ciperle,stimato,Shooting Guard,2,12.5,8.5,4.5,poche presenze: overall da età
+Cedevita Olimpija Ljubljana,Besir Briant,stimato,Power Forward,3,5.0,1.7,1.3,poche presenze: overall da età
+Cedevita Olimpija Ljubljana,Jaka Jagodnik,stimato,Shooting Guard,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Nejc Rožnik,stimato,Center,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Tim Hegić,stimato,Center,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Lamin Keita,stimato,Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Roman Kolka,stimato,Power Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Benjamin Kuranović,stimato,Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cedevita Olimpija Ljubljana,Dan Matondo Lukanu,stimato,Power Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Cibona Zagreb,Lovro Mazalin,stimato,Power Forward,12,26.7,14.9,18.6,
+Cibona Zagreb,Rickey Mc Gill,stimato,Guard,12,27.9,14.1,17.8,
+Cibona Zagreb,Roko Badžim,stimato,Shooting Guard,12,28.8,12.9,12.2,
+Cibona Zagreb,Khalif Battle,stimato,Shooting Guard,10,24.7,12.6,10.5,
+Cibona Zagreb,Vincent Mitchell,stimato,Power Forward,12,20.9,10.9,12.9,
+Cibona Zagreb,Kamaka Hepa,stimato,Power Forward,12,20.1,6.0,6.3,
+Cibona Zagreb,Antonio Sikirić,stimato,Forward,11,21.4,6.5,6.0,
+Cibona Zagreb,Borna Kapusta,stimato,Guard,7,12.1,5.6,6.6,
+Cibona Zagreb,Markus Lončar,stimato,Center,12,8.9,4.1,4.6,
+Cibona Zagreb,Lovro Gnjidić,stimato,Guard,6,10.0,3.3,4.2,
+Cibona Zagreb,Renato Serdarušić,stimato,Forward,8,9.5,3.2,1.9,
+Cibona Zagreb,Jan Palokaj,stimato,Shooting Guard,0,0,0,0,nessuna partita ABA: overall da età
+Cibona Zagreb,Domagoj Vuković,stimato,Power Forward,0,0,0,0,nessuna partita ABA: overall da età
+Cibona Zagreb,Marjan Čakarun,stimato,Power Forward,0,0,0,0,nessuna partita ABA: overall da età
+Cibona Zagreb,Vigo Bart,stimato,Guard,7,4.7,0.6,-0.7,poche presenze: overall da età
+Cibona Zagreb,Bruno Bubalo,stimato,Guard,0,0,0,0,nessuna partita ABA: overall da età
+Cibona Zagreb,Borna Katanović,stimato,Forward,1,7.0,0.0,-2.0,poche presenze: overall da età
+Cibona Zagreb,Zdravko Perić,stimato,Guard,0,0,0,0,nessuna partita ABA: overall da età
+Crvena Zvezda Meridianbet Belgrade,Patrick Baldwin,gioco,Power Forward,10,13.2,6.3,7.1,
+Crvena Zvezda Meridianbet Belgrade,Jared Butler,gioco,Guard,8,17.9,14.5,16.0,
+Crvena Zvezda Meridianbet Belgrade,Tyson Carter,gioco,Guard,8,19.1,10.5,10.4,
+Crvena Zvezda Meridianbet Belgrade,Christian Koloko,gioco,Center,2,14.5,4.0,10.0,
+Crvena Zvezda Meridianbet Belgrade,David Kramer,gioco,Shooting Guard,11,16.0,8.2,7.5,
+Crvena Zvezda Meridianbet Belgrade,Chima Moneke,gioco,Power Forward,6,17.2,10.7,16.7,
+Crvena Zvezda Meridianbet Belgrade,Jordan Nwora,gioco,Forward,7,20.1,12.9,14.4,"nazionalità: gioco USA, sito NGA"
+Crvena Zvezda Meridianbet Belgrade,Nick Weiler-Babb,gioco,Shooting Guard,7,17.3,2.0,5.3,
+Crvena Zvezda Meridianbet Belgrade,Chris Jones,gioco,Guard,9,20.8,7.3,10.9,
+Crvena Zvezda Meridianbet Belgrade,Johnathan Motley,gioco,Power Forward,7,14.3,7.6,11.7,
+Crvena Zvezda Meridianbet Belgrade,Semi Ojeleye,gioco,Forward,7,19.4,7.3,6.4,"nazionalità: gioco USA, sito NGA"
+Crvena Zvezda Meridianbet Belgrade,Ebuka Izundu,gioco,Center,11,12.4,4.3,4.5,"nazionalità: gioco SRB, sito NGA"
+Crvena Zvezda Meridianbet Belgrade,Stefan Miljenovic,gioco,Guard,2,9.5,2.0,1.5,
+Crvena Zvezda Meridianbet Belgrade,Dejan Davidovac,gioco,Forward,9,15.3,3.9,7.2,
+Crvena Zvezda Meridianbet Belgrade,Ognjen Dobric,gioco,Shooting Guard,9,17.3,12.6,12.8,
+Crvena Zvezda Meridianbet Belgrade,Nikola Djurisic,gioco,Shooting Guard,8,12.8,4.8,3.4,
+Crvena Zvezda Meridianbet Belgrade,Vojin Medarević,stimato,Power Forward,10,16.3,6.7,7.7,
+Crvena Zvezda Meridianbet Belgrade,Andrej Bjelic,gioco,Guard,0,0,0,0,
+Crvena Zvezda Meridianbet Belgrade,Aleksej Nedeljkovic,gioco,Shooting Guard,0,0,0,0,
+Crvena Zvezda Meridianbet Belgrade,Ognjen Simjanovski,gioco,Guard,0,0,0,0,
+Dubai Basketball,Mamadi Diakite,gioco,Center,11,13.4,5.9,7.6,
+Dubai Basketball,Mfiondu Kabengele,gioco,Power Forward,10,19.1,14.0,16.5,
+Dubai Basketball,Kosta Kondic,gioco,Guard,9,16.2,8.6,7.7,"nazionalità: gioco SRB, sito BIH"
+Dubai Basketball,Davion Mintz,gioco,Guard,9,14.3,7.8,9.2,
+Dubai Basketball,Dzanan Musa,gioco,Shooting Guard,7,15.3,8.0,9.1,
+Dubai Basketball,Elie Okobo,gioco,Shooting Guard,10,18.7,10.3,13.4,
+Dubai Basketball,Filip Petrusev,gioco,Power Forward,11,20.5,11.4,16.5,
+Dubai Basketball,McKinley Wright IV,gioco,Guard,8,20.9,6.4,8.6,
+Dubai Basketball,Dwayne Bacon,gioco,Forward,8,19.4,8.8,7.8,
+Dubai Basketball,Davis Bertans,gioco,Forward,3,9.0,3.7,2.3,
+Dubai Basketball,Jaron Blossomgame,gioco,Power Forward,11,16.6,6.3,6.6,
+Dubai Basketball,Nemanja Dangubic,gioco,Forward,11,19.3,5.0,3.8,
+Dubai Basketball,Marcelinho Huertas,gioco,Guard,5,20.2,7.4,7.6,
+Dubai Basketball,Klemen Prepelic,gioco,Shooting Guard,5,9.0,4.2,4.4,
+Dubai Basketball,Tornike Shengelia,gioco,Center,9,16.9,9.1,13.7,
+Dubai Basketball,Thomas Walkup,gioco,Guard,7,14.4,1.9,5.7,
+FMP MrBit Beograd,Nikola Gašić,stimato,Center,11,25.1,6.6,12.4,
+FMP MrBit Beograd,Marko Kovačević,stimato,Shooting Guard,10,24.8,13.2,12.8,
+FMP MrBit Beograd,Jamiya Neal,stimato,Shooting Guard,10,28.8,13.6,12.1,
+FMP MrBit Beograd,Filip Rebrača,stimato,Power Forward,11,23.5,9.6,11.4,
+FMP MrBit Beograd,Brandon Rush,stimato,Shooting Guard,11,22.3,13.7,10.1,
+FMP MrBit Beograd,Nikola Rebić,stimato,Guard,11,22.1,7.4,6.4,
+FMP MrBit Beograd,Matija Belić,stimato,Forward,10,17.6,5.1,4.4,
+FMP MrBit Beograd,Aleksa Stanojević,stimato,Power Forward,10,17.4,4.6,3.4,
+FMP MrBit Beograd,Petar Grojić,stimato,Shooting Guard,8,8.4,2.0,1.8,
+FMP MrBit Beograd,Petar Radović,stimato,Guard,7,9.1,4.1,4.4,
+FMP MrBit Beograd,John Ojiako,stimato,Forward,4,16.0,4.2,0.0,
+FMP MrBit Beograd,Matic Rebec,stimato,Guard,1,22.0,5.0,-1.0,poche presenze: overall da età
+FMP MrBit Beograd,Ognjen Radošić,stimato,Shooting Guard,1,17.0,9.0,8.0,poche presenze: overall da età
+FMP MrBit Beograd,Kyllian Michee,stimato,Guard,1,0.0,0.0,1.0,poche presenze: overall da età
+FMP MrBit Beograd,Rastko Obradović,stimato,Shooting Guard,0,0,0,0,nessuna partita ABA: overall da età
+FMP MrBit Beograd,Petar Ostojić,stimato,Center,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+FMP MrBit Beograd,Matija Popović,stimato,Guard,0,0,0,0,nessuna partita ABA: overall da età
+HKK Široki TT Kabeli,Chavaughn Lewis,stimato,Shooting Guard,12,29.1,20.9,20.9,
+HKK Široki TT Kabeli,Matej Bošnjak,stimato,Center,12,25.1,12.5,13.9,
+HKK Široki TT Kabeli,Tayler Persons,stimato,Guard,11,28.6,15.5,15.3,
+HKK Široki TT Kabeli,Karlo Žganec,stimato,Power Forward,12,22.2,8.0,15.2,
+HKK Široki TT Kabeli,Joshua Ola-Joseph,stimato,Power Forward,12,24.0,9.8,8.4,
+HKK Široki TT Kabeli,Jure Zubac,stimato,Forward,12,27.2,7.3,6.8,
+HKK Široki TT Kabeli,Josip Bilinovac,stimato,Guard,10,27.4,7.3,4.9,
+HKK Široki TT Kabeli,Ivan Karačić,stimato,Forward,7,7.7,1.3,0.0,
+HKK Široki TT Kabeli,Dominik Vujanović,stimato,Shooting Guard,11,7.7,1.5,0.5,
+HKK Široki TT Kabeli,Josip Čović,stimato,Forward,8,6.5,2.0,1.2,
+HKK Široki TT Kabeli,Matej Galić,stimato,Forward,7,4.6,0.3,-0.6,poche presenze: overall da età
+HKK Široki TT Kabeli,David Ljubić,stimato,Power Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+HKK Široki TT Kabeli,Antonio Reher,stimato,Forward,1,1.0,0.0,0.0,poche presenze: overall da età
+Igokea m:tel,Lazar Stefanović,stimato,Forward,12,25.5,14.8,14.6,
+Igokea m:tel,Petar Kovačević,stimato,Power Forward,12,19.2,13.8,15.0,
+Igokea m:tel,Roman Penn,stimato,Guard,12,24.2,10.8,12.2,
+Igokea m:tel,Nikola Manojlović,stimato,Shooting Guard,12,19.9,6.1,7.8,
+Igokea m:tel,Joel Armotrading,stimato,Center,11,19.5,4.9,6.1,
+Igokea m:tel,Strahinja Gavrilović,stimato,Power Forward,4,23.8,10.8,10.8,
+Igokea m:tel,Jayden Pierre,stimato,Guard,4,20.0,11.5,10.8,
+Igokea m:tel,Aleksandar Lazić,stimato,Forward,12,17.3,3.8,3.8,
+Igokea m:tel,Dragan Milosavljević,stimato,Shooting Guard,9,16.9,5.9,6.6,
+Igokea m:tel,Đorđe Topolović,stimato,Center,11,13.1,7.0,5.8,
+Igokea m:tel,Haris Delalić,stimato,Forward,12,14.4,5.0,1.7,
+Igokea m:tel,Sandro Antunović,stimato,Power Forward,7,7.0,1.9,0.0,
+Igokea m:tel,Armin Hrštić,stimato,Shooting Guard,1,10.0,3.0,4.0,poche presenze: overall da età
+Igokea m:tel,Uroš Paunović,stimato,Guard,5,7.4,2.4,2.0,poche presenze: overall da età
+Igokea m:tel,Milutin Vujičić,stimato,Guard,6,7.7,1.3,-2.7,
+Krka Novo Mesto,Diante Baldwin,stimato,Guard,12,30.2,13.8,14.9,
+Krka Novo Mesto,Blaž Mahkovic,stimato,Forward,11,21.9,13.4,12.3,
+Krka Novo Mesto,Galin Smith,stimato,Center,11,20.2,11.5,12.6,
+Krka Novo Mesto,Jan Rebec,stimato,Shooting Guard,12,24.1,10.2,7.9,
+Krka Novo Mesto,Urban Oman,stimato,Forward,11,24.4,3.7,4.7,
+Krka Novo Mesto,Naje Smith,stimato,Power Forward,12,20.8,6.2,7.2,
+Krka Novo Mesto,Jon Dolničar,stimato,Guard,12,17.5,6.2,4.5,
+Krka Novo Mesto,Jaka Klobučar,stimato,Forward,8,15.4,6.1,6.5,
+Krka Novo Mesto,Đorđe Božić,stimato,Guard,12,14.7,4.4,3.1,
+Krka Novo Mesto,Lenart Sirc,stimato,Power Forward,11,10.0,3.0,3.7,
+Krka Novo Mesto,Uroš Šikanić,stimato,Power Forward,10,10.2,2.5,2.4,
+Krka Novo Mesto,Timotej Balažić,stimato,Shooting Guard,0,0,0,0,nessuna partita ABA: overall da età
+Krka Novo Mesto,Jazon Krošelj,stimato,Guard,4,6.0,2.5,3.2,poche presenze: overall da età
+Mega Superbet Beograd,Pavle Bačko,stimato,Center,11,19.6,13.2,12.5,
+Mega Superbet Beograd,Andrej Lučić,stimato,Guard,10,25.6,13.8,11.6,
+Mega Superbet Beograd,Mihailo Bošković,stimato,Forward,10,22.5,9.4,10.3,
+Mega Superbet Beograd,Ognjen Srzentić,stimato,Shooting Guard,10,25.1,7.8,9.9,
+Mega Superbet Beograd,Ognjen Nikolić,stimato,Forward,9,20.8,8.7,8.3,
+Mega Superbet Beograd,Lucas Nzambi Maniema,stimato,Shooting Guard,11,27.6,7.9,5.8,
+Mega Superbet Beograd,Luka Paunov,stimato,Center,11,19.2,7.7,6.4,
+Mega Superbet Beograd,Aleksandar Vojinović,stimato,Guard,11,19.3,7.8,5.9,
+Mega Superbet Beograd,Andrej Mušicki,stimato,Guard,11,11.5,2.6,4.2,
+Mega Superbet Beograd,Uroš Šuput,stimato,Guard,11,10.5,4.1,2.5,
+Mega Superbet Beograd,Milan Šuput,stimato,Forward,4,0.5,0.0,-0.2,poche presenze: overall da età
+Mega Superbet Beograd,Tarik Hrelja,stimato,Forward,5,5.8,1.8,0.8,poche presenze: overall da età
+Mega Superbet Beograd,Vladimir Kontić,stimato,Forward,2,1.5,1.5,1.5,poche presenze: overall da età
+Mega Superbet Beograd,Nikola Karalić,stimato,Forward,0,0,0,0,numero di maglia non pubblicato; nessuna partita ABA: overall da età
+Mega Superbet Beograd,Petar Bjelica,stimato,Center,5,5.4,2.4,2.2,poche presenze: overall da età
+Partizan Mozzart Bet Belgrade,Kyle Allman,gioco,Guard,11,18.5,5.8,7.2,
+Partizan Mozzart Bet Belgrade,Robert Franks,gioco,Power Forward,6,19.3,6.8,7.0,
+Partizan Mozzart Bet Belgrade,Kevarrius Hayes,gioco,Center,7,13.6,7.7,10.9,
+Partizan Mozzart Bet Belgrade,Carlik Jones,gioco,Guard,6,18.7,12.0,13.5,"nazionalità: gioco USA, sito SSD"
+Partizan Mozzart Bet Belgrade,Alessandro Pajola,gioco,Guard,9,17.1,4.6,7.6,
+Partizan Mozzart Bet Belgrade,Antonio Reeves,gioco,Shooting Guard,8,19.9,10.0,9.4,
+Partizan Mozzart Bet Belgrade,Chris Silva,gioco,Center,4,17.5,10.0,13.5,
+Partizan Mozzart Bet Belgrade,Lamar Stevens,gioco,Forward,5,14.2,7.0,6.8,
+Partizan Mozzart Bet Belgrade,Ethan Thompson,gioco,Shooting Guard,9,21.6,12.9,11.7,
+Partizan Mozzart Bet Belgrade,Tonye Jekiri,gioco,Center,4,9.8,4.5,5.8,
+Partizan Mozzart Bet Belgrade,Joffrey Lauvergne,gioco,Center,10,12.1,7.7,9.8,
+Partizan Mozzart Bet Belgrade,Luca Vildoza,gioco,Guard,5,15.4,9.0,12.2,"nazionalità: gioco ITA, sito ARG"
+Partizan Mozzart Bet Belgrade,Derek Willis,gioco,Power Forward,3,20.7,8.0,11.0,
+Partizan Mozzart Bet Belgrade,Arijan Lakic,gioco,Guard,10,14.2,3.1,3.8,
+Partizan Mozzart Bet Belgrade,Vanja Marinkovic,gioco,Shooting Guard,4,18.2,11.8,9.8,
+Partizan Mozzart Bet Belgrade,Mario Nakic,gioco,Forward,11,17.9,5.7,5.5,
+Partizan Mozzart Bet Belgrade,Nikola Tanaskovic,gioco,Power Forward,10,18.3,9.4,11.9,
+Partizan Mozzart Bet Belgrade,Uros Danilovic,gioco,Shooting Guard,0,0,0,0,
+Perspektiva Ilirija Ljubljana,Cameron Shelton,stimato,Guard,12,28.2,10.8,14.1,
+Perspektiva Ilirija Ljubljana,Stefan Todorović,stimato,Forward,11,29.7,17.6,15.6,
+Perspektiva Ilirija Ljubljana,Edo Murić,stimato,Forward,11,27.1,11.9,11.9,
+Perspektiva Ilirija Ljubljana,Hunter Dean,stimato,Power Forward,11,20.5,7.6,9.5,
+Perspektiva Ilirija Ljubljana,Vit Hrabar,stimato,Power Forward,12,25.5,9.4,7.3,
+Perspektiva Ilirija Ljubljana,Lian Boisa,stimato,Shooting Guard,9,19.9,6.3,6.6,
+Perspektiva Ilirija Ljubljana,Cole Hargrove,stimato,Power Forward,11,18.1,6.3,6.7,
+Perspektiva Ilirija Ljubljana,Lovro Faganel,stimato,Shooting Guard,8,13.0,1.4,3.6,
+Perspektiva Ilirija Ljubljana,Matej Čibej,stimato,Guard,11,11.0,3.5,3.2,
+Perspektiva Ilirija Ljubljana,Jan Copot,stimato,Forward,8,11.0,1.5,2.6,
+Perspektiva Ilirija Ljubljana,Bine Gabrijel,stimato,Guard,8,9.0,2.8,-0.8,
+Perspektiva Ilirija Ljubljana,Gal Čop,stimato,Guard,5,11.6,2.4,-1.8,
+Perspektiva Ilirija Ljubljana,Radoslav Stanislav Raykov,stimato,Forward,0,0,0,0,nessuna partita ABA: overall da età
+Perspektiva Ilirija Ljubljana,Gaber Kisin,stimato,Guard,1,2.0,0.0,0.0,poche presenze: overall da età
+SC Derby Podgorica,Sukhmail Mathon,gioco,Center,3,21.7,9.3,12.7,nel gioco è già in eur_balkan_botevgrad
+SC Derby Podgorica,Aleksa Uskoković,stimato,Guard,11,25.0,14.0,15.5,
+SC Derby Podgorica,Antonio Jordano,stimato,Guard,11,28.8,14.2,11.1,
+SC Derby Podgorica,Dontay Caruthers,stimato,Guard,6,23.8,12.2,12.2,
+SC Derby Podgorica,Jyare Davis,stimato,Forward,11,24.6,10.8,9.4,
+SC Derby Podgorica,Marko Pavićević,stimato,Center,7,21.6,11.1,13.9,
+SC Derby Podgorica,Filip Anđušić,stimato,Center,11,17.1,8.0,10.5,
+SC Derby Podgorica,Keith Wesson Jr,stimato,Forward,7,23.9,8.4,3.9,
+SC Derby Podgorica,Nikola Šaranović,stimato,Forward,11,18.6,4.6,6.6,
+SC Derby Podgorica,Nikola Pavlićević,stimato,Guard,9,13.8,5.1,3.6,
+SC Derby Podgorica,Marko Kljajević,stimato,Forward,2,16.5,4.0,5.5,poche presenze: overall da età
+SC Derby Podgorica,Lazar Rakočević,stimato,Power Forward,4,0.8,0.8,0.5,poche presenze: overall da età
+SC Derby Podgorica,Vuk Šćepanović,stimato,Shooting Guard,0,0,0,0,nessuna partita ABA: overall da età
+SC Derby Podgorica,Zvonimir Dujaković,stimato,Forward,0,0,0,0,nessuna partita ABA: overall da età
+SC Derby Podgorica,Vuk Ivelja,stimato,Guard,2,2.0,1.0,0.5,poche presenze: overall da età
+SC Derby Podgorica,Marko Popović,stimato,Forward,3,1.7,1.0,0.7,poche presenze: overall da età
+SC Derby Podgorica,Ilija Radović,stimato,Shooting Guard,4,2.5,1.0,1.2,poche presenze: overall da età
+Slovan Bratislava,Traveon Buchanan,stimato,Shooting Guard,11,25.5,19.1,18.1,
+Slovan Bratislava,Niko Bačvić,stimato,Guard,11,23.8,5.5,12.0,
+Slovan Bratislava,Quincy Ford,stimato,Power Forward,12,26.0,9.1,10.9,
+Slovan Bratislava,Zoran Nikolić,stimato,Center,12,18.3,9.2,11.9,
+Slovan Bratislava,Brady Skeens,stimato,Power Forward,10,19.4,6.6,11.8,
+Slovan Bratislava,Trevon Bluiett,stimato,Forward,12,23.7,10.8,8.2,
+Slovan Bratislava,Mateo Drežnjak,stimato,Shooting Guard,12,21.9,7.2,6.8,
+Slovan Bratislava,Desure Buie,stimato,Guard,9,18.7,7.6,5.3,
+Slovan Bratislava,Ben Kováč,stimato,Forward,9,13.8,4.2,3.0,
+Slovan Bratislava,David Abrhám,stimato,Forward,11,12.7,3.1,1.4,
+Slovan Bratislava,Tomáš Pavelka,stimato,Center,11,7.4,3.4,3.0,
+Slovan Bratislava,Matej Majerčák,stimato,Guard,0,0,0,0,nessuna partita ABA: overall da età
+Slovan Bratislava,Róbert Rožánek,stimato,Guard,2,2.5,0.0,-0.5,poche presenze: overall da età
+Slovan Bratislava,Milan Szabó,stimato,Forward,6,4.7,1.2,0.0,poche presenze: overall da età
+Spartak Office Shoes Subotica,Danilo Nikolić,stimato,Power Forward,11,23.1,12.5,15.4,
+Spartak Office Shoes Subotica,Igor Drobnjak,stimato,Guard,9,21.6,10.9,14.9,
+Spartak Office Shoes Subotica,Dalibor Ilić,stimato,Power Forward,11,20.0,11.4,15.6,
+Spartak Office Shoes Subotica,Alen Omić,stimato,Center,11,18.5,7.5,11.2,
+Spartak Office Shoes Subotica,Jalon Pipkins,stimato,Shooting Guard,10,23.3,10.0,7.9,
+Spartak Office Shoes Subotica,Luka Cerovina,stimato,Forward,11,16.4,6.4,7.0,
+Spartak Office Shoes Subotica,Clifford Coleman III,stimato,Guard,8,21.6,8.0,6.2,
+Spartak Office Shoes Subotica,Amar Gegić,stimato,Forward,11,19.0,7.5,7.1,
+Spartak Office Shoes Subotica,Stefan Lazarević,stimato,Forward,11,16.5,5.2,3.9,
+Spartak Office Shoes Subotica,Marko Jeremić,stimato,Shooting Guard,11,17.5,5.0,0.4,
+Spartak Office Shoes Subotica,Marko Tofoski,stimato,Guard,10,10.7,3.8,3.3,
+Spartak Office Shoes Subotica,Nikola Kočović,stimato,Guard,1,0.0,0.0,0.0,poche presenze: overall da età
+Spartak Office Shoes Subotica,Boris Bodrožić,stimato,Center,2,6.5,1.0,2.5,poche presenze: overall da età
+Spartak Office Shoes Subotica,Danilo Lacmanović,stimato,Forward,1,2.0,0.0,3.0,poche presenze: overall da età
+Spartak Office Shoes Subotica,Vukašin Kovačević,stimato,Center,1,2.0,2.0,4.0,poche presenze: overall da età
+U-BT Cluj-Napoca,Dusan Beslac,gioco,Forward,1,12.0,6.0,2.0,
+U-BT Cluj-Napoca,Christian Bishop,gioco,Center,11,16.5,7.7,6.8,
+U-BT Cluj-Napoca,Kristian Kullamae,gioco,Guard,11,23.2,10.9,10.4,
+U-BT Cluj-Napoca,Jalyn Mc Creary,gioco,Power Forward,11,24.6,12.9,13.0,
+U-BT Cluj-Napoca,Uros Plavsic,gioco,Center,11,23.7,9.6,17.6,
+U-BT Cluj-Napoca,Javonte Smart,gioco,Shooting Guard,10,26.1,15.9,12.9,
+U-BT Cluj-Napoca,Leland Walker,gioco,Guard,6,26.8,11.5,11.7,
+U-BT Cluj-Napoca,Malcolm Hill,gioco,Forward,11,19.1,7.4,8.7,
+U-BT Cluj-Napoca,Ilimane Diop Gaye,stimato,Center,2,20.0,6.5,11.5,
+U-BT Cluj-Napoca,Bobe Nicolescu,gioco,Forward,11,11.3,3.2,0.5,
+U-BT Cluj-Napoca,Patrick Richard,gioco,Shooting Guard,10,7.2,0.7,0.4,
+U-BT Cluj-Napoca,Andrei Cepoi,gioco,Guard,1,2.0,2.0,2.0,
+U-BT Cluj-Napoca,Luca-Ionut Illes,gioco,Guard,6,3.3,0.8,0.3,
+U-BT Cluj-Napoca,Thomas Bernat,gioco,Guard,0,0,0,0,
+U-BT Cluj-Napoca,Alexandru Campean,gioco,Forward,0,0,0,0,
+U-BT Cluj-Napoca,Tudor Tancau,gioco,Center,0,0,0,0,
+Zadar,Vladimir Mihailović,stimato,Guard,9,25.3,13.6,11.9,
+Zadar,Ivan Vraneš,stimato,Center,10,22.8,11.6,12.6,
+Zadar,Mark Ogden Jr,stimato,Center,12,17.8,9.1,11.3,
+Zadar,Ross Williams,stimato,Shooting Guard,12,23.9,11.3,8.2,
+Zadar,Niko Šare,stimato,Shooting Guard,12,21.4,9.4,11.0,
+Zadar,Dario Drežnjak,stimato,Forward,12,23.2,8.1,7.8,
+Zadar,Marko Ramljak,stimato,Forward,12,25.5,6.2,6.4,
+Zadar,Lovro Buljević,stimato,Center,10,13.9,7.6,7.5,
+Zadar,Krševan Klarica,stimato,Forward,12,18.8,6.6,6.1,
+Zadar,Ivan Vučić,stimato,Power Forward,12,12.1,2.0,2.8,
+Zadar,Andro Mirčeta,stimato,Guard,7,2.1,1.1,0.6,poche presenze: overall da età
+Zadar,Luka Bičić,stimato,Guard,6,2.0,0.0,-0.3,poche presenze: overall da età
+Zadar,Frane Bajković,stimato,Forward,0,0,0,0,nessuna partita ABA: overall da età
+Zadar,Bruno Baričević,stimato,Guard,0,0,0,0,nessuna partita ABA: overall da età
+Zadar,Luka Jerak,stimato,Forward,0,0,0,0,nessuna partita ABA: overall da età

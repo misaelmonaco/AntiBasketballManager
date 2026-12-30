@@ -12,7 +12,7 @@ export function settleYouthContracts(season: TeamSeason, departures: SeasonDepar
   const clubFormationCountry =
     nextLeagueId === 'EUR_REST'
       ? undefined
-      : getLocalNationalityCodeForLeague(nextLeagueId);
+      : getLocalNationalityCodeForLeague(nextLeagueId, team.id);
   const agedYouth: Player[] = [];
   let cpuExpiringYouthKept = 0;
 
@@ -96,7 +96,8 @@ export function createYouthIntake(season: TeamSeason): Player[] {
     2,
     ctx.nextSeasonYear,
     team.facilities?.youthLevel ?? 1,
-    nextLeagueId
+    nextLeagueId,
+    team.id
   );
   const ovrBonus = treeBonuses?.youthIntakeOvrBonus ?? 0;
   if (ovrBonus <= 0) return intake;

@@ -81,10 +81,13 @@ function getLeagueBaseLocalSponsorValue(leagueId: LeagueId): number {
     case 'FRA_LNB':
     case 'GER_BBL':
     case 'GRE_GBL':
+    case 'ADR_ABA':
+    case 'ISR_WL':
     case 'EUR_REST':
       return 165_000;
     case 'ITA_A2':
     case 'GRE_A2':
+    case 'GER_PROA':
       return 95_000;
     case 'ITA_B':
     case 'ITA_B2':

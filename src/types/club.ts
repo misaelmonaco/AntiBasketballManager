@@ -22,6 +22,9 @@ export type LeagueId =
   | 'ESP_ACB'
   | 'ESP_FEB1'
   | 'GER_BBL'
+  | 'GER_PROA'
+  | 'ADR_ABA'
+  | 'ISR_WL'
   | 'EUR_REST';
 
 export type EuropeanCupId = 'EL' | 'EC';
@@ -37,6 +40,8 @@ export interface LeagueConfig {
   totalRounds: number;
   playoffStartRank?: number;
   playoffTeams: number;
+  /** Squadre subito dopo la zona playoff che si giocano gli ultimi posti nel Play-In */
+  playInTeams?: number;
   directPromotionSpots?: number;
   playoutTeams?: number;
   relegationSpots: number;
@@ -303,7 +308,8 @@ export type NationalCupId =
   | 'TUR_TBL_CUP'
   | 'ESP_ACB_CUP'
   | 'ESP_FEB1_CUP'
-  | 'GER_BBL_CUP';
+  | 'GER_BBL_CUP'
+  | 'ISR_WL_CUP';
 
 export interface CupMatch {
   id: string;

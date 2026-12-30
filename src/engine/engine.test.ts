@@ -93,18 +93,21 @@ import {
 } from '../components/opponents/opponentAnalytics';
 
 describe('Database & Regola 6+6', () => {
-  it('genera 331 squadre su 20 leghe/pool (10 ITA tra cui 6 gironi Serie B2 + 9 esteri + Resto d-Europa), 60 free agent e calendari completi', () => {
+  it('genera 373 squadre su 23 leghe/pool (10 ITA tra cui 6 gironi Serie B2 + 10 esteri + ABA + Israele + Resto d-Europa), 60 free agent e calendari completi', () => {
     const teams = generateLeagueTeams();
     const fas = generateFreeAgents(60);
     const schedule = generateSchedule(teams);
 
-    expect(teams).toHaveLength(331);
+    expect(teams).toHaveLength(373);
     expect(teams.reduce((s, t) => s + t.roster.length, 0)).toBe(
-      221 + 230 + 501 + 1400 + 177 + 244 + 251 + 281 + 251 + 275 + 222 + 224 + 261 + 289
+      221 + 230 + 501 + 1400 + 177 + 244 + 251 + 281 + 251 + 275 + 222 + 224 + 261 + 289 + 313 - 120 - 4
+      // Winner League (236) e ProA (273), meno i 3 vecchi roster israeliani e chi ha cambiato club
+      + 236 + 273 - 49 - 8
     );
     expect(fas).toHaveLength(60);
+    // + 180 della prima fase ABA (2 gironi da 10), 182 Winner League e 306 ProA
     // 3836 - 182 (vecchio girone B2 da 14) + 1262 (6 gironi B2: 4x210 + 240 + 182) = 4916
-    expect(schedule).toHaveLength(4916);
+    expect(schedule).toHaveLength(4916 + 180 + 182 + 306);
 
     for (const lg of LEAGUES) {
       const lgTeams = teams.filter((t) => t.leagueId === lg.id);
@@ -136,7 +139,9 @@ describe('Database & Regola 6+6', () => {
         t.leagueId === 'FRA_PROB' ||
         t.leagueId === 'TUR_BSL' ||
         t.leagueId === 'TUR_TBL' ||
-        t.leagueId === 'GER_BBL'
+        t.leagueId === 'GER_BBL' ||
+        t.leagueId === 'GER_PROA' ||
+        t.leagueId === 'ISR_WL'
       ) {
         const expectedMax =
           t.leagueId === 'TUR_BSL'
@@ -155,7 +160,7 @@ describe('Database & Regola 6+6', () => {
           expect(check.valid).toBe(true);
           expect(check.itaCount).toBeGreaterThanOrEqual(5);
         }
-      } else if (t.leagueId === 'EUR_REST') {
+      } else if (t.leagueId === 'EUR_REST' || t.leagueId === 'ADR_ABA') {
         expect(check.valid).toBe(true);
       } else {
         expect(check.valid).toBe(true);

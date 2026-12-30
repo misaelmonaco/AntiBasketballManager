@@ -28,7 +28,7 @@ export const PlayoffsHubView: React.FC = () => {
       <PageHeader
         eyebrow="Post-Season & Trofei"
         title="Tabellone Playoff"
-        subtitle="Albero interattivo delle serie Playoff al meglio delle 5 gare e proiezione accoppiamenti"
+        subtitle="Albero interattivo delle serie Playoff e proiezione accoppiamenti"
         right={
           <LeagueDropdown
             value={selectedLeagueId}

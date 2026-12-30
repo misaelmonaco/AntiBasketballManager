@@ -106,7 +106,7 @@ export function advanceCareerToNextSeason(
 
   // 4. Stagione nuova
   const scheduleOwnerId = career.observerMode ? undefined : career.userTeamId;
-  const schedule = generateSchedule(summerMarket.teams, scheduleOwnerId);
+  const schedule = generateSchedule(summerMarket.teams, scheduleOwnerId, false);
   const nextUserTeam =
     summerMarket.teams.find((t) => t.id === career.userTeamId) ?? summerMarket.teams[0];
   const nextUserLeagueId: LeagueId = nextUserTeam.leagueId ?? 'ITA_LBA';

@@ -1,3 +1,4 @@
+import { ABA_LEAGUE_ID, ABA_NATIONALITIES, getAbaClubCountry } from '../data/abaLeague';
 import type {
   LbaRosterFormat,
   LeagueId,
@@ -204,8 +205,14 @@ export function getNaturalizedNationalityForPlayer(
   return NATURALIZED_NATIONALITIES[key];
 }
 
-export function getLocalNationalityCodeForLeague(leagueId?: LeagueId): Nationality {
+/** Paese dei giocatori locali; nella ABA, che unisce più paesi, dipende dal club. */
+export function getLocalNationalityCodeForLeague(
+  leagueId?: LeagueId,
+  teamId?: string
+): Nationality {
   switch (leagueId) {
+    case ABA_LEAGUE_ID:
+      return getAbaClubCountry(teamId);
     case 'GRE_GBL':
     case 'GRE_A2':
       return 'GRE';
@@ -219,7 +226,10 @@ export function getLocalNationalityCodeForLeague(leagueId?: LeagueId): Nationali
     case 'ESP_FEB1':
       return 'ESP';
     case 'GER_BBL':
+    case 'GER_PROA':
       return 'GER';
+    case 'ISR_WL':
+      return 'ISR';
     default:
       return 'ITA';
   }
@@ -306,6 +316,13 @@ export function isPlayerLocalForLeague(
   >,
   leagueId?: LeagueId
 ): boolean {
+  if (leagueId === ABA_LEAGUE_ID) {
+    return [
+      player.nationality,
+      player.naturalizedNationality,
+      player.isItalianFormation ? player.formationCountry : undefined,
+    ].some((n) => n !== undefined && ABA_NATIONALITIES.has(n));
+  }
   const localNat = getLocalNationalityCodeForLeague(leagueId);
   if (player.nationality === localNat || player.naturalizedNationality === localNat) {
     return true;
@@ -338,8 +355,13 @@ export function isPlayerForeignForLeague(
   return !isPlayerLocalForLeague(player, leagueId);
 }
 
+/** Sigla da mostrare per i locali: il paese, o ABA per la lega che ne unisce otto. */
+export function getLocalCodeLabelForLeague(leagueId?: LeagueId): string {
+  return leagueId === ABA_LEAGUE_ID ? 'ABA' : getLocalNationalityCodeForLeague(leagueId);
+}
+
 export function getLocalFilterLabelForLeague(leagueId?: LeagueId): string {
-  const localNat = getLocalNationalityCodeForLeague(leagueId);
+  const localNat = getLocalCodeLabelForLeague(leagueId);
   return localNat === 'ITA'
     ? 'Solo Formazione ITA'
     : `Solo Formazione Locale (${localNat})`;
@@ -362,6 +384,15 @@ export function getForeignLimitForLeague(
       minActive: 7,
       maxActive: 12,
       ruleLabel: "Regola Club Europei (Resto d'Europa — rosa libera)",
+    };
+  }
+  if (leagueId === ABA_LEAGUE_ID) {
+    return {
+      maxForeign: 12,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: 'Regola ABA League (7-12 a referto, rosa libera)',
     };
   }
   if (leagueId === 'GRE_GBL') {
@@ -428,6 +459,17 @@ export function getForeignLimitForLeague(
         leagueId === 'ESP_ACB'
           ? 'Regola Liga Endesa ACB (min 4 formati, max 2 extracomunitari)'
           : 'Regola Primera FEB Spagna (min 4 formati, max 2 extracomunitari)',
+    };
+  }
+  if (leagueId === 'GER_PROA' || leagueId === 'ISR_WL') {
+    return {
+      maxForeign: 6,
+      minIta: 0,
+      minActive: 7,
+      maxActive: 12,
+      ruleLabel: `Regola ${
+        leagueId === 'ISR_WL' ? 'Winner League Israele' : 'ProA Germania'
+      } (max 6 stranieri a referto)`,
     };
   }
   if (leagueId === 'GER_BBL') {

@@ -9,6 +9,9 @@ import { FRA_REAL_ROSTERS } from '../data/fraRealRosters';
 import { TUR_REAL_ROSTERS } from '../data/turRealRosters';
 import { ESP_REAL_ROSTERS } from '../data/espRealRosters';
 import { GER_BBL_REAL_ROSTERS } from '../data/gerBblRealRosters';
+import { ABA_REAL_ROSTERS } from '../data/abaRealRosters';
+import { GER_PROA_REAL_ROSTERS } from '../data/gerProaRealRosters';
+import { ISR_WL_REAL_ROSTERS } from '../data/isrRealRosters';
 import { EURO_REST_REAL_ROSTERS } from '../data/euroRestRealRosters';
 import { FRA_PROB_REAL_ROSTERS } from '../data/fraProBRealRosters';
 import { ESP_FEB1_REAL_ROSTERS } from '../data/espFeb1RealRosters';
@@ -217,6 +220,9 @@ export function getDefaultRosterTemplatesForTeam(
     ESP_REAL_ROSTERS[teamId] ??
     GER_BBL_REAL_ROSTERS[teamId] ??
     EURO_REST_REAL_ROSTERS[teamId] ??
+    ABA_REAL_ROSTERS[teamId] ??
+    ISR_WL_REAL_ROSTERS[teamId] ??
+    GER_PROA_REAL_ROSTERS[teamId] ??
     FRA_PROB_REAL_ROSTERS[teamId] ??
     ESP_FEB1_REAL_ROSTERS[teamId] ??
     GRE_A2_REAL_ROSTERS[teamId] ??

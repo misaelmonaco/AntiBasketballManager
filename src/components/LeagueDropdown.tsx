@@ -7,6 +7,7 @@ import { COUNTRY_NAMES, CountryFlag } from './CountryFlag';
 import { LeagueDropdownExtraOption, LeagueDropdownTrigger } from './league/LeagueDropdownTrigger';
 import { SerieBNazionaleGroup } from './league/SerieBNazionaleGroup';
 import { SerieB2Group } from './league/SerieB2Group';
+import { useAvailableLeagues } from './league/useAvailableLeagues';
 
 export interface LeagueDropdownProps<T extends string = LeagueId> {
   value: T;
@@ -34,7 +35,7 @@ interface MenuCoords {
 export function LeagueDropdown<T extends string = LeagueId>({
   value,
   onChange,
-  leagues = LEAGUES,
+  leagues: sourceLeagues = LEAGUES,
   extraOptions,
   leagueCounts,
   hideEmptyLeagues = false,
@@ -45,6 +46,7 @@ export function LeagueDropdown<T extends string = LeagueId>({
   className = '',
   ariaLabel,
 }: LeagueDropdownProps<T>) {
+  const leagues = useAvailableLeagues(sourceLeagues);
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<MenuCoords | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);

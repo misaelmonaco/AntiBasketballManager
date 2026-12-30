@@ -815,22 +815,6 @@ export const ESP_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "potential": 69,
       "salary": 60000,
       "contractYears": 2
-    },
-    {
-      "firstName": "Marcelinho",
-      "lastName": "Huertas",
-      "jerseyNumber": 9,
-      "primaryPosition": "PG",
-      "secondaryPosition": "SG",
-      "birthDate": "25/05/1983",
-      "heightCm": 191,
-      "weightKg": 84,
-      "nationality": "ITA",
-      "isItalianFormation": false,
-      "overall": 76,
-      "potential": 76,
-      "salary": 300000,
-      "contractYears": 1
     }
   ],
   "esp_unicaja": [
@@ -3253,21 +3237,6 @@ export const ESP_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "potential": 72,
       "salary": 45000,
       "contractYears": 2
-    },
-    {
-      "firstName": "Stanley",
-      "lastName": "Whittaker",
-      "jerseyNumber": 11,
-      "primaryPosition": "PG",
-      "birthDate": "21/10/1994",
-      "heightCm": 183,
-      "weightKg": 77,
-      "nationality": "USA",
-      "isItalianFormation": false,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
-      "contractYears": 1
     },
     {
       "firstName": "Martinas",

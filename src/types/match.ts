@@ -75,7 +75,7 @@ export interface FriendlyMatch {
   summary?: GameSummaryBox;
 }
 
-export type PlayoffStage = 'Ottavi' | 'Quarti' | 'Semifinali' | 'Finale' | 'Playout';
+export type PlayoffStage = 'Play-In' | 'Ottavi' | 'Quarti' | 'Semifinali' | 'Finale' | 'Playout';
 
 export interface PlayoffGameRecord {
   id?: string;
@@ -97,6 +97,8 @@ export interface PlayoffSeries {
   lowerSeedWins: number;
   winnerId?: string;
   games: PlayoffGameRecord[];
+  /** Lega con formula playoff propria (`playoffFormats.ts`); assente per quella comune */
+  formatLeagueId?: LeagueId;
 }
 
 export type CourtActionType =

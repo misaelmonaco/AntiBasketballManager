@@ -448,6 +448,8 @@ const EURO_TOP_LEAGUES: LeagueId[] = [
   'FRA_LNB',
   'GRE_GBL',
   'GER_BBL',
+  'ADR_ABA',
+  'ISR_WL',
 ];
 
 /**

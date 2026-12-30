@@ -8,7 +8,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
-import { formatEuro, getLocalNationalityCodeForLeague } from '../../engine/ratings';
+import { formatEuro, getLocalCodeLabelForLeague } from '../../engine/ratings';
 import { SCOUT_ATTR_LABELS } from '../../engine/scoutingEngine';
 import { useGameStore } from '../../store/gameStore';
 import { Position, ScoutAttributeCriterion, ScoutAttrKey } from '../../types';
@@ -40,7 +40,7 @@ export const ScoutAttributeSearchPanel: React.FC = () => {
   if (!career) return null;
   const userTeam = career.teams.find((t) => t.id === career.userTeamId);
   const scoutMember = userTeam?.staff?.scout ?? null;
-  const localNat = getLocalNationalityCodeForLeague(userTeam?.leagueId);
+  const localNat = getLocalCodeLabelForLeague(userTeam?.leagueId);
   const searches = career.scoutAttributeSearches ?? [];
   const shortlistIds = career.shortlistPlayerIds ?? [];
 

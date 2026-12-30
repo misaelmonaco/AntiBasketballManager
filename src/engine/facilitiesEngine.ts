@@ -159,6 +159,9 @@ export function getTicketPriceBoundsForLeague(leagueId?: LeagueId): {
       return { reference: 23, min: 8, max: 58 };
     case 'ESP_ACB':
       return { reference: 26, min: 10, max: 64 };
+    case 'ADR_ABA':
+    case 'ISR_WL':
+      return { reference: 16, min: 7, max: 45 };
     case 'GER_BBL':
       return { reference: 23, min: 9, max: 56 };
     case 'EUR_REST':
@@ -169,6 +172,7 @@ export function getTicketPriceBoundsForLeague(leagueId?: LeagueId): {
       return { reference: 15, min: 7, max: 36 };
     case 'GRE_A2':
     case 'TUR_TBL':
+    case 'GER_PROA':
       return { reference: 13, min: 6, max: 32 };
     case 'ITA_B':
     case 'ITA_B2':
@@ -211,6 +215,9 @@ export function getLeagueCostMultiplier(leagueId?: LeagueId): number {
       return 1.05;
     case 'ESP_ACB':
       return 1.15;
+    case 'ADR_ABA':
+    case 'ISR_WL':
+      return 0.9;
     case 'GER_BBL':
       return 1.0;
     case 'EUR_REST':
@@ -221,6 +228,7 @@ export function getLeagueCostMultiplier(leagueId?: LeagueId): number {
       return 0.45;
     case 'GRE_A2':
     case 'TUR_TBL':
+    case 'GER_PROA':
       return 0.35;
     case 'ITA_B':
     case 'ITA_B2':

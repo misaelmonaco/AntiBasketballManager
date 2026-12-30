@@ -85,7 +85,7 @@ export const EuroCupsView: React.FC = () => {
       <PageHeader
         eyebrow="Coppe Europee & Coppe Nazionali"
         title="EuroLega, BKT EuroCup & Coppe Nazionali"
-        subtitle={`Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)} — 52 club europei (EuroLega 20 • EuroCup 32) & 13 Coppe Nazionali Final Eight`}
+        subtitle={`Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)} — 52 club europei (EuroLega 20 • EuroCup 32) & Coppe Nazionali con Final Eight`}
         right={
           <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1 text-xs font-bold">
             <button
@@ -358,6 +358,7 @@ export const EuroCupsView: React.FC = () => {
           onSelectCup={setSelectedCupId}
           nationalCups={nationalCups}
           legacyCoppa={coppa}
+          leagueIds={new Set(career.teams.map((t) => t.leagueId ?? 'ITA_LBA'))}
           onOpenBoxScore={openBoxScore}
         />
       )}

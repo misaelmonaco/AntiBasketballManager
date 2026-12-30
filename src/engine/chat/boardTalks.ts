@@ -31,13 +31,16 @@ function requestFacilitiesInvestment({
       userTeam.leagueId === 'FRA_LNB' ||
       userTeam.leagueId === 'TUR_BSL' ||
       userTeam.leagueId === 'ESP_ACB' ||
-      userTeam.leagueId === 'GER_BBL'
+      userTeam.leagueId === 'GER_BBL' ||
+      userTeam.leagueId === 'ADR_ABA' ||
+      userTeam.leagueId === 'ISR_WL'
         ? 180000
         : userTeam.leagueId === 'ITA_A2' ||
           userTeam.leagueId === 'FRA_PROB' ||
           userTeam.leagueId === 'ESP_FEB1' ||
           userTeam.leagueId === 'GRE_A2' ||
-          userTeam.leagueId === 'TUR_TBL'
+          userTeam.leagueId === 'TUR_TBL' ||
+          userTeam.leagueId === 'GER_PROA'
         ? 95000
         : 55000;
     return {

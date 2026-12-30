@@ -11,6 +11,7 @@ import {
 } from '../data/teams';
 import { LeagueConfig, LeagueId } from '../types';
 import { COUNTRY_NAMES, CountryFlag } from './CountryFlag';
+import { useAvailableLeagues } from './league/useAvailableLeagues';
 
 export interface LeaguePillSelectorProps {
   activeLeague: LeagueId;
@@ -48,11 +49,12 @@ function countLogicalLeagues(countryLeagues: LeagueConfig[]): number {
 export const LeaguePillSelector: React.FC<LeaguePillSelectorProps> = ({
   activeLeague,
   onSelectLeague,
-  leagues = LEAGUES,
+  leagues: sourceLeagues = LEAGUES,
   teamCountByLeague,
   showAvgOverall = false,
   compact = false,
 }) => {
+  const leagues = useAvailableLeagues(sourceLeagues);
   const [lastBNazLeague, setLastBNazLeague] = useState<SerieBNazionaleLeagueId>(
     isSerieBNazionaleLeague(activeLeague) ? activeLeague : 'ITA_B'
   );

@@ -18,6 +18,7 @@ import {
   createIncomingOfferNews,
   getGamesDueForRound,
   markGamePlayed,
+  openAbaSecondStage,
 } from '../../engine/seasonRoundEngine';
 import { generateIncomingTransferOffer } from '../../engine/transferEvaluationEngine';
 import { MatchState, PlayoffSeries, Team } from '../../types';
@@ -126,7 +127,10 @@ function playRoundGames(day: DayState, round: number): void {
     const match = results.get(g.id);
     return match ? markGamePlayed(g, match, detailLeagueId) : g;
   });
+  const abaStage = openAbaSecondStage(day.teams, day.schedule, round);
+  day.schedule = abaStage.schedule;
   prependNews(day, [
+    ...abaStage.news,
     ...trainingOutcome.news,
     ...generateRoundNews(
       round,
@@ -216,8 +220,13 @@ export function playPlayoffRound(day: DayState): void {
       true,
       series.id
     );
-    const stageLabel = series.stage === 'Playout' ? 'Playout' : `Playoff ${series.stage}`;
-    const userWon = recordLeagueMatch(day, match, home, away, `${stageLabel} G${gameNumber}`);
+    const roundLabel =
+      series.stage === 'Playout'
+        ? `Playout G${gameNumber}`
+        : series.stage === 'Play-In'
+        ? 'Play-In'
+        : `Playoff ${series.stage}${series.bestOf === 1 ? '' : ` G${gameNumber}`}`;
+    const userWon = recordLeagueMatch(day, match, home, away, roundLabel);
     if (userWon !== undefined) day.playoffWon = userWon;
     return appendGameToSeries(series, match, match.gameId, currentDate);
   };

@@ -741,38 +741,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "contractYears": 2
     },
     {
-      "firstName": "Nil",
-      "lastName": "Failenschmid Clavera",
-      "jerseyNumber": 15,
-      "primaryPosition": "PF",
-      "secondaryPosition": "C",
-      "birthDate": "25/10/2005",
-      "heightCm": 205,
-      "weightKg": 88,
-      "nationality": "GER",
-      "isItalianFormation": true,
-      "overall": 64,
-      "potential": 71,
-      "salary": 40000,
-      "contractYears": 3
-    },
-    {
-      "firstName": "Zoran",
-      "lastName": "Milicic",
-      "jerseyNumber": 44,
-      "primaryPosition": "PG",
-      "secondaryPosition": "SG",
-      "birthDate": "22/11/2006",
-      "heightCm": 194,
-      "weightKg": 84,
-      "nationality": "POL",
-      "isItalianFormation": false,
-      "overall": 59,
-      "potential": 70,
-      "salary": 25000,
-      "contractYears": 3
-    },
-    {
       "firstName": "Meissa",
       "lastName": "Faye",
       "jerseyNumber": 11,
@@ -883,22 +851,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "potential": 69,
       "salary": 60000,
       "contractYears": 2
-    },
-    {
-      "firstName": "Lucas",
-      "lastName": "Fischer",
-      "jerseyNumber": 43,
-      "primaryPosition": "PG",
-      "secondaryPosition": "SG",
-      "birthDate": "01/08/2004",
-      "heightCm": 194,
-      "weightKg": 91,
-      "nationality": "FRA",
-      "isItalianFormation": false,
-      "overall": 69,
-      "potential": 76,
-      "salary": 80000,
-      "contractYears": 1
     }
   ],
   "ger_bma365_bamberg_bas": [
@@ -2654,22 +2606,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "contractYears": 2
     },
     {
-      "firstName": "Alexander",
-      "lastName": "Richardson",
-      "jerseyNumber": 9,
-      "primaryPosition": "C",
-      "secondaryPosition": "PF",
-      "birthDate": "09/09/2003",
-      "heightCm": 206,
-      "weightKg": 108,
-      "nationality": "GER",
-      "isItalianFormation": true,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
-      "contractYears": 2
-    },
-    {
       "firstName": "Darion",
       "lastName": "Atkins",
       "jerseyNumber": 17,
@@ -3019,21 +2955,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 81,
       "potential": 83,
-      "salary": 750000,
-      "contractYears": 2
-    },
-    {
-      "firstName": "Kamar",
-      "lastName": "Baldwin",
-      "jerseyNumber": 44,
-      "primaryPosition": "PG",
-      "birthDate": "15/09/1997",
-      "heightCm": 185,
-      "weightKg": 86,
-      "nationality": "USA",
-      "isItalianFormation": false,
-      "overall": 81,
-      "potential": 82,
       "salary": 750000,
       "contractYears": 2
     },
@@ -3456,22 +3377,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "contractYears": 1
     },
     {
-      "firstName": "Dominik",
-      "lastName": "Dolic",
-      "jerseyNumber": 8,
-      "primaryPosition": "SG",
-      "secondaryPosition": "PG",
-      "birthDate": "30/10/2006",
-      "heightCm": 194,
-      "weightKg": 87,
-      "nationality": "GER",
-      "isItalianFormation": true,
-      "overall": 61,
-      "potential": 72,
-      "salary": 30000,
-      "contractYears": 3
-    },
-    {
       "firstName": "Lloyd",
       "lastName": "Pandi",
       "jerseyNumber": 2,
@@ -3533,22 +3438,6 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "overall": 71,
       "potential": 73,
       "salary": 120000,
-      "contractYears": 1
-    },
-    {
-      "firstName": "D'Mitrik",
-      "lastName": "Trice",
-      "jerseyNumber": 0,
-      "primaryPosition": "SG",
-      "secondaryPosition": "PG",
-      "birthDate": "02/05/1996",
-      "heightCm": 182,
-      "weightKg": 88,
-      "nationality": "USA",
-      "isItalianFormation": false,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
       "contractYears": 1
     },
     {

@@ -1,3 +1,4 @@
+import { ABA_LEAGUE_ID } from '../data/abaLeague';
 import { getSerieB2ConferenceForLeague } from '../data/teams';
 import {
   TransferOffer,
@@ -9,6 +10,7 @@ import {
   StandingRow,
   Team,
 } from '../types';
+import { ABA_TOTAL_ROUNDS, createAbaSecondStage } from './abaLeagueFormat';
 import { buildGameSummaryBox } from './gameSummary';
 import { stripMatchDetails } from './saveCompaction';
 import { simulateFullMatch } from './matchSimulator';
@@ -20,6 +22,7 @@ import {
   createSerieB2ConferencePlayoffs,
   mergeConferenceStandings,
 } from './seasonEngine';
+import { getLeaguePlayoffFormat, resolveSeriesWinner } from './playoffFormats';
 
 /**
  * Passaggi di giornata condivisi fra partita live (`liveMatchSlice`) e avanzamento
@@ -49,7 +52,8 @@ export function getGamesDueForRound(
   round: number,
   userTotalRounds: number
 ): ScheduledGame[] {
-  const totalByLeague = new Map<string, number>();
+  // La seconda fase della ABA entra in calendario solo a gironi finiti
+  const totalByLeague = new Map<string, number>([[ABA_LEAGUE_ID, ABA_TOTAL_ROUNDS]]);
   for (const g of schedule) {
     const lid = g.leagueId ?? 'ITA_LBA';
     totalByLeague.set(lid, Math.max(totalByLeague.get(lid) ?? 0, g.round));
@@ -61,6 +65,31 @@ export function getGamesDueForRound(
       total > userTotalRounds ? Math.ceil((round * total) / userTotalRounds) : round;
     return g.round <= due;
   });
+}
+
+/** A gironi ABA conclusi aggiunge al calendario Top 8 e Play-Out. */
+export function openAbaSecondStage(
+  teams: Team[],
+  schedule: ScheduledGame[],
+  round: number
+): { schedule: ScheduledGame[]; news: NewsItem[] } {
+  const games = createAbaSecondStage(
+    computeLeagueStandings(teams, schedule, ABA_LEAGUE_ID),
+    schedule
+  );
+  if (!games) return { schedule, news: [] };
+  return {
+    schedule: [...schedule, ...games],
+    news: [
+      {
+        id: `news_aba_stage2_${Date.now()}`,
+        round,
+        category: 'Lega',
+        title: 'ABA League: al via Top 8 e Play-Out',
+        body: 'Le prime 4 di ogni girone si giocano la Top 8, le altre 12 il Play-Out. I punti dei gironi restano validi.',
+      },
+    ],
+  };
 }
 
 /** `detailLeagueId`: solo per quel campionato si conservano cronaca e mappa tiri. */
@@ -92,17 +121,10 @@ export function appendGameToSeries(
     result.home.score > result.away.score ? result.home.teamId : result.away.teamId;
   const higherSeedWins = series.higherSeedWins + (winnerTeamId === series.higherSeedId ? 1 : 0);
   const lowerSeedWins = series.lowerSeedWins + (winnerTeamId === series.lowerSeedId ? 1 : 0);
-  const needed = Math.ceil(series.bestOf / 2);
-  return {
+  const updated: PlayoffSeries = {
     ...series,
     higherSeedWins,
     lowerSeedWins,
-    winnerId:
-      higherSeedWins >= needed
-        ? series.higherSeedId
-        : lowerSeedWins >= needed
-        ? series.lowerSeedId
-        : undefined,
     games: [
       ...series.games,
       {
@@ -116,6 +138,7 @@ export function appendGameToSeries(
       },
     ],
   };
+  return { ...updated, winnerId: resolveSeriesWinner(updated) };
 }
 
 function regularSeasonEndBody(leagueId: LeagueId, winnerName: string | undefined): string {
@@ -124,6 +147,8 @@ function regularSeasonEndBody(leagueId: LeagueId, winnerName: string | undefined
       winnerName ?? 'la 1ª classificata'
     } è promossa direttamente in Serie A LBA! I posti dal 2° al 9° si sfidano ai Playoff per la seconda promozione. Le ultime 2 retrocedono in Serie B.`;
   }
+  const format = getLeaguePlayoffFormat(leagueId);
+  if (format) return format.newsBody;
   if (leagueId === 'ITA_LBA') {
     return 'Conclusa la Regular Season: le prime 8 si sfidano ai Playoff (al meglio delle 5 gare). La 16ª retrocede in A2; 14ª vs 15ª al Playout salvezza!';
   }
@@ -161,7 +186,7 @@ export function closeRegularSeason(params: {
       lbaPlayout: leagueId === 'ITA_LBA' ? createLbaPlayoutSeries(standings) : undefined,
       news: {
         ...newsBase,
-        title: 'Iniziano i Playoff!',
+        title: getLeaguePlayoffFormat(leagueId)?.newsTitle ?? 'Iniziano i Playoff!',
         body: regularSeasonEndBody(leagueId, standings[0]?.teamName),
       },
     };

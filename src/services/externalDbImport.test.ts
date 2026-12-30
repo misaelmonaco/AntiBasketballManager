@@ -8,12 +8,12 @@ import {
 } from './externalDbImport';
 
 describe('externalDbImport', () => {
-  it('esporta il template completo JSON v2 con tutte le 331 squadre', () => {
+  it('esporta il template completo JSON v2 con tutte le 373 squadre', () => {
     const db = createEmptyEditorDatabase();
     const pack = buildFullExternalPackJson(db);
     expect(pack.format).toBe('basket-manager-italia-db');
     expect(pack.version).toBe(2);
-    expect(pack.teams.length).toBe(331);
+    expect(pack.teams.length).toBe(373);
     expect(pack.teams[0].roster?.length).toBe(16);
   });
 

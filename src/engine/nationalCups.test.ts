@@ -131,7 +131,7 @@ describe('Coppe Nazionali di Categoria — Sosta Settimanale & Final Eight LIVE'
   });
 
   it('3. Progressione Mar -> Gio -> Dom e giocabilità LIVE con stesse regole di referto del campionato', () => {
-    expect(NATIONAL_CUPS_CATALOG.length).toBe(13);
+    expect(NATIONAL_CUPS_CATALOG.length).toBe(14);
 
     const teams = generateLeagueTeams();
     const lbaTeams = teams.filter((t) => (t.leagueId ?? 'ITA_LBA') === 'ITA_LBA');

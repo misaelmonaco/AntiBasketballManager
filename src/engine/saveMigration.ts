@@ -18,6 +18,9 @@ import { FRA_PROB_REAL_BIRTHDATES_BY_NAME } from '../data/fraProBRealRosters';
 import { ESP_FEB1_REAL_BIRTHDATES_BY_NAME } from '../data/espFeb1RealRosters';
 import { GRE_A2_REAL_BIRTHDATES_BY_NAME } from '../data/greA2RealRosters';
 import { TUR_TBL_REAL_BIRTHDATES_BY_NAME } from '../data/turTblRealRosters';
+import { ABA_REAL_BIRTHDATES_BY_NAME } from '../data/abaRealRosters';
+import { GER_PROA_REAL_BIRTHDATES_BY_NAME } from '../data/gerProaRealRosters';
+import { ISR_WL_REAL_BIRTHDATES_BY_NAME } from '../data/isrRealRosters';
 import { LBA_REAL_BIRTHDATES_BY_NAME } from '../data/lbaRealRosters';
 import { SERIE_B_REAL_BIRTHDATES_BY_NAME } from '../data/serieBRealRosters';
 import { SERIE_B2_REAL_BIRTHDATES_BY_NAME } from '../data/serieB2RealRosters';
@@ -33,6 +36,9 @@ const REAL_BIRTHDATES_BY_NAME: Record<string, string> = {
   ...ESP_REAL_BIRTHDATES_BY_NAME,
   ...GER_BBL_REAL_BIRTHDATES_BY_NAME,
   ...EURO_REST_REAL_BIRTHDATES_BY_NAME,
+  ...ABA_REAL_BIRTHDATES_BY_NAME,
+  ...ISR_WL_REAL_BIRTHDATES_BY_NAME,
+  ...GER_PROA_REAL_BIRTHDATES_BY_NAME,
   ...FRA_PROB_REAL_BIRTHDATES_BY_NAME,
   ...ESP_FEB1_REAL_BIRTHDATES_BY_NAME,
   ...GRE_A2_REAL_BIRTHDATES_BY_NAME,
@@ -330,6 +336,15 @@ function normalizePlayoffSeries(series: PlayoffSeries): PlayoffSeries {
   };
 }
 
+/** I primi tabelloni ABA non indicavano la lega della formula: li si riconosce dal Play-In. */
+function normalizeBracket(playoffs: PlayoffSeries[]): PlayoffSeries[] {
+  const isOldAbaBracket =
+    playoffs.some((s) => s.stage === 'Play-In') && playoffs.every((s) => !s.formatLeagueId);
+  return playoffs.map((s) =>
+    normalizePlayoffSeries(isOldAbaBracket ? { ...s, formatLeagueId: 'ADR_ABA' } : s)
+  );
+}
+
 function migrateAwardRecord(rec: SeasonAwardRecord): SeasonAwardRecord {
   const inferredLeagueId =
     rec.leagueId ??
@@ -369,7 +384,7 @@ export function migrateCareerSave(rawSave: CareerSave): CareerSave {
   const releasedB2Foreigners: Player[] = [];
   const migratedTeams = rawTeams.map((t) => {
     const normalizedLeagueId = normalizeLegacyLeagueId(t.leagueId) ?? ('ITA_LBA' as const);
-    const teamLocalNat = getLocalNationalityCodeForLeague(normalizedLeagueId);
+    const teamLocalNat = getLocalNationalityCodeForLeague(normalizedLeagueId, t.id);
     const applyTeamFormationCountry = (mp: Player): Player =>
       mp.isItalianFormation && !mp.formationCountry
         ? { ...mp, formationCountry: teamLocalNat }
@@ -417,9 +432,9 @@ export function migrateCareerSave(rawSave: CareerSave): CareerSave {
     const existingYouth = t.youthRoster;
     let youthRoster: Player[];
     if (!existingYouth) {
-      youthRoster = generateYouthRoster(t.prestige, t.leagueId);
+      youthRoster = generateYouthRoster(t.prestige, t.leagueId, t.id);
     } else if (!existingYouth.some((p) => !p.isItalianFormation)) {
-      const foreignProspects = generateYouthRoster(t.prestige, t.leagueId).filter(
+      const foreignProspects = generateYouthRoster(t.prestige, t.leagueId, t.id).filter(
         (p) => !p.isItalianFormation
       );
       youthRoster = [...existingYouth, ...foreignProspects].map((p, idx) =>
@@ -725,7 +740,7 @@ export function migrateCareerSave(rawSave: CareerSave): CareerSave {
     recentFreeAgentOutcomes: Array.isArray(save.recentFreeAgentOutcomes)
       ? save.recentFreeAgentOutcomes
       : [],
-    playoffs: (save.playoffs ?? []).map(normalizePlayoffSeries),
+    playoffs: normalizeBracket(save.playoffs ?? []),
     lbaPlayout: save.lbaPlayout ? normalizePlayoffSeries(save.lbaPlayout) : undefined,
     nationalCups: migratedNationalCups,
     coppaItalia: syncLegacyCoppaItalia(migratedNationalCups, seasonYear),
