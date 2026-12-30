@@ -81,6 +81,11 @@ const LEAGUE_LEVELS: Partial<Record<LeagueId, [level: number, prestige: number, 
 /** Gironi di Serie B2 */
 const DEFAULT_LEVEL: [number, number, number] = [54.5, 47, 0.15];
 
+/** Livello di un campionato, per capire se una chiamata arriva dall'alto. */
+export function getLeagueLevel(leagueId: Team['leagueId']): number {
+  return (LEAGUE_LEVELS[leagueId ?? 'ITA_LBA'] ?? DEFAULT_LEVEL)[0];
+}
+
 /** Distanza dal livello del club per ogni posto in rosa, dal più forte al dodicesimo. */
 const LADDER = [4.5, 3.4, 2.3, 1.4, 0.6, -0.2, -1.1, -2.2, -3.4, -4.6, -6.5, -8];
 

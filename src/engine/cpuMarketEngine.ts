@@ -27,6 +27,13 @@ import {
   isRosterBelowLevel,
 } from './clubIdentityEngine';
 import { runCpuTransferMarket } from './cpuTransferEngine';
+import {
+  acceptsKeyPlayerSale,
+  countForeigners,
+  getForeignQuota,
+  getMinForeignOverall,
+  isKeyPlayer,
+} from './squadProtectionEngine';
 import { getPlayerBuyoutClause } from './scoutingEngine';
 
 const ALL_POSITIONS: Position[] = ['PG', 'SG', 'SF', 'PF', 'C'];
@@ -565,6 +572,14 @@ export function runCpuSummerMarket(params: {
           continue;
         }
 
+        // I migliori partono solo per un campionato superiore
+        if (
+          isKeyPlayer(p, candidateSeller.roster) &&
+          !acceptsKeyPlayerSale(p, candidateSeller, buyer)
+        ) {
+          continue;
+        }
+
         // Le bandiere lasciano il club solo per un salto netto
         if (
           p.personality === 'Fedele alla maglia' &&
@@ -705,6 +720,11 @@ export function runCpuSummerMarket(params: {
         (!isPromoted && curIta < profile.minClubIta && openSlotsBeforeFull <= profile.minClubIta - curIta) ||
         (openSlotsBeforeFull > 0 && openSlotsBeforeFull <= missingMandatoryIta);
 
+      // Gli ultimi posti liberi sono riservati agli stranieri che mancano alla quota
+      const missingForeign = getForeignQuota(team) - curForeign;
+      const reservedForForeigner =
+        !mustSignItalian && missingForeign > 0 && openSlotsBeforeFull <= missingForeign;
+
       const replaceable =
         roster.length >= profile.targetRosterSize
           ? findWeakestReplaceablePlayer(
@@ -749,6 +769,8 @@ export function runCpuSummerMarket(params: {
         ) {
           score += 3;
         }
+        // Preferenza netta ma non assoluta: senza stranieri alla portata si firma comunque un locale
+        if (reservedForForeigner && isPlayerForeignForLeague(fa, leagueId)) score += 100;
         if (score > bestScore) {
           bestScore = score;
           candidateIdx = i;
@@ -1012,6 +1034,12 @@ export function runCpuInSeasonMarket(
     const currentValid = validateRoster6Plus6(team.roster, leagueId, lbaFormat).valid;
     const needsCompliance = !currentValid || healthyIta < minIta || healthyCount < 10;
     const needsDepth = healthyCount < 11;
+    // Chi è sotto quota cerca subito uno straniero tra gli svincolati, senza aspettare il turno della lega
+    const needsForeigner =
+      !needsCompliance &&
+      team.roster.length < 15 &&
+      countForeigners(team, team.roster) < getForeignQuota(team) &&
+      Math.random() < 0.5;
     const wantsUpgrade =
       team.roster.length < 14 &&
       isRosterBelowLevel(team, team.roster) &&
@@ -1019,7 +1047,7 @@ export function runCpuInSeasonMarket(
       freeCap > 45000 &&
       Math.random() < 0.35;
 
-    if (!needsCompliance && ((!needsDepth && !wantsUpgrade) ||
+    if (!needsCompliance && !needsForeigner && ((!needsDepth && !wantsUpgrade) ||
         signingsThisRound >= 8 ||
         upgradedLeagues.has(leagueId))
     ) {
@@ -1028,10 +1056,14 @@ export function runCpuInSeasonMarket(
 
     const curIta = team.roster.filter((p) => isPlayerLocalForLeague(p, leagueId)).length;
     const curForeign = team.roster.filter((p) => !isPlayerLocalForLeague(p, leagueId)).length;
-    const needItaOnly = curIta < minIta || healthyIta < minIta || curForeign >= maxForeign;
+    // Dove i comunitari non contano come stranieri la quota può essere scoperta anche con molti non locali
+    const needItaOnly =
+      !needsForeigner &&
+      (curIta < minIta || healthyIta < minIta || curForeign >= maxForeign);
 
     // A stagione in corso i FA accettano fino al 35% di sconto pur di rientrare in campo
     const maxRealisticOvr = getClubMaxOverall(team);
+    const minForeignOvr = getMinForeignOverall(team, team.roster);
     let idx = findBestIndex(
       pool,
       createClubFitScorer(team, team.roster),
@@ -1039,6 +1071,9 @@ export function runCpuInSeasonMarket(
         !team.roster.some((rp) => rp.id === fa.id) &&
         fa.injuryWeeks === 0 &&
         fa.overall <= maxRealisticOvr &&
+        (!needsForeigner ||
+          (isPlayerForeignForLeague(fa, leagueId) &&
+            fa.overall >= minForeignOvr)) &&
         (!needItaOnly || isPlayerLocalForLeague(fa, leagueId)) &&
         Math.round(fa.salary * 0.65) <= freeCap
     );
@@ -1069,8 +1104,8 @@ export function runCpuInSeasonMarket(
       return team;
     }
 
-    signingsThisRound++;
-    if (!needsCompliance) upgradedLeagues.add(leagueId);
+    if (!needsForeigner) signingsThisRound++;
+    if (!needsCompliance && !needsForeigner) upgradedLeagues.add(leagueId);
 
     const nextRoster = autoBalanceRotationMinutes(
       autoFixRosterLineup(
@@ -1109,12 +1144,14 @@ export function runCpuInSeasonMarket(
   const transfers = runCpuTransferMarket(
     teams.map((t) => updatedById.get(t.id) ?? t),
     userTeamId,
-    round
+    round,
+    pool
   );
 
-  pushUniqueToPool(pool, transfers.released);
+  const remainingPool = pool.filter((p) => !transfers.signedIds.has(p.id));
+  pushUniqueToPool(remainingPool, transfers.released);
 
-  return { teams: transfers.teams, freeAgents: pool, news: [...transfers.news, ...news] };
+  return { teams: transfers.teams, freeAgents: remainingPool, news: [...transfers.news, ...news] };
 }
 
 /**

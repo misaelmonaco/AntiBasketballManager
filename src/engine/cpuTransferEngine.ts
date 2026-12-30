@@ -8,17 +8,25 @@ import {
   getPlayerMobility,
   isRosterBelowLevel,
 } from './clubIdentityEngine';
+import { buildTransferNews } from './cpuTransferNews';
 import { getTeamCash } from './facilitiesEngine';
 import {
   autoBalanceRotationMinutes,
   autoFixRosterLineup,
   calculateWageBill,
-  formatEuro,
   getForeignLimitForLeague,
   isPlayerForeignForLeague,
   isPlayerLocalForLeague,
   validateRoster6Plus6,
 } from './ratings';
+import {
+  acceptsKeyPlayerSale,
+  countForeigners,
+  countSeasonSales,
+  findForeignReplacement,
+  getForeignQuota,
+  isKeyPlayer,
+} from './squadProtectionEngine';
 import { getPlayerBuyoutClause } from './transferEvaluationEngine';
 
 /** Mercato in stagione tra club CPU: acquisti (annunciati dalle voci), prestiti e scambi. */
@@ -40,13 +48,14 @@ export interface CpuTransferMove {
   swappedPlayer?: Player;
   /** Giocatore che il compratore svincola per fare posto */
   released?: Player;
+  /** Straniero svincolato che il venditore firma al posto di chi parte */
+  replacement?: Player;
   fee: number;
 }
 
 const leagueOf = (team: Team): LeagueId => team.leagueId ?? 'ITA_LBA';
 const formatOf = (team: Team): LbaRosterFormat =>
   leagueOf(team) === 'ITA_LBA' ? (team.lbaRosterFormat ?? '6+6') : '6+6';
-const shortName = (p: Player) => `${p.firstName[0]}. ${p.lastName}`;
 const canMove = (p: Player) =>
   !p.loanedFromTeamId && p.injuryWeeks === 0 && !p.seasonStints?.length;
 
@@ -78,14 +87,23 @@ function arrive(player: Player, from: Team, to: Team): Player {
   };
 }
 
+/** Vero se la partenza lascerebbe il club sotto la sua quota di stranieri. */
+function leavesForeignGap(player: Player, club: Team): boolean {
+  return (
+    isPlayerForeignForLeague(player, leagueOf(club)) &&
+    countForeigners(club, club.roster) <= getForeignQuota(club)
+  );
+}
+
 const isFringe = (player: Player, team: Team) =>
   team.roster.filter((p) => p.overall > player.overall).length >= 7;
 
-/** Un club accetta un'offerta se il giocatore non è centrale o se il salto di livello è netto. */
+/** I big partono solo per un campionato superiore; gli altri se il compratore ha abbastanza prestigio. */
 function wouldSell(player: Player, seller: Team, buyer: Team): boolean {
   if (seller.roster.length <= MIN_SELLER_ROSTER) return false;
   const rank = seller.roster.filter((p) => p.overall > player.overall).length;
-  return buyer.prestige >= seller.prestige + (rank < 3 ? 6 : rank < 7 ? -4 : -12);
+  if (isKeyPlayer(player, seller.roster)) return acceptsKeyPlayerSale(player, seller, buyer);
+  return buyer.prestige >= seller.prestige + (rank < 7 ? -4 : -12);
 }
 
 /**
@@ -154,13 +172,25 @@ function shuffled<T>(items: T[]): T[] {
 export function runCpuTransferMarket(
   teams: Team[],
   userTeamId: string,
-  round: number
-): { teams: Team[]; released: Player[]; news: NewsItem[]; moves: CpuTransferMove[] } {
+  round: number,
+  freeAgents: Player[] = []
+): { teams: Team[]; released: Player[]; signedIds: Set<string>; news: NewsItem[]; moves: CpuTransferMove[] } {
   const byId = new Map(teams.map((t) => [t.id, t]));
   const cpuIds = teams.filter((t) => t.id !== userTeamId).map((t) => t.id);
   const isHot = round >= HOT_ROUNDS.from && round <= HOT_ROUNDS.to;
   const moves: CpuTransferMove[] = [];
   const busy = new Set<string>();
+  const signedIds = new Set<string>();
+  const seasonSales = countSeasonSales(teams);
+  /** Al massimo un big e uno straniero ceduti a stagione: nessuna squadra viene smontata. */
+  const canStillSell = (player: Player, seller: Team) => {
+    const sales = seasonSales.get(seller.id);
+    if (!sales) return true;
+    return (
+      (sales.key === 0 || !isKeyPlayer(player, seller.roster)) &&
+      (sales.foreign === 0 || !isPlayerForeignForLeague(player, leagueOf(seller)))
+    );
+  };
 
   const complete = (move: CpuTransferMove, nextBuyer: Team, nextSeller: Team) => {
     byId.set(nextBuyer.id, nextBuyer);
@@ -181,7 +211,7 @@ export function runCpuTransferMarket(
     const outcome = Math.random();
     const check =
       seller && player && seller.id !== buyerId ? createBuyerCheck(buyer)(player, seller) : null;
-    const stillOpen = seller && player && check?.ok;
+    const stillOpen = seller && player && check?.ok && canStillSell(player, seller);
     if (stillOpen && outcome < 0.35) continue;
 
     const freedBuyer: Team = { ...buyer, marketTargetId: undefined };
@@ -197,13 +227,43 @@ export function runCpuTransferMarket(
       ],
       player
     );
+    // Uno straniero parte solo se il sostituto è già pronto a firmare
+    const needsReplacement = leavesForeignGap(player, seller);
+    const replacement = needsReplacement
+      ? findForeignReplacement(
+          seller,
+          player,
+          freeAgents.filter((p) => !signedIds.has(p.id))
+        )
+      : null;
+    if (needsReplacement && !replacement) continue;
+    const remaining = seller.roster.filter((p) => p.id !== player.id);
     const sellerRoster = buildLegalRoster(
       seller,
-      seller.roster.filter((p) => p.id !== player.id)
+      replacement
+        ? [
+            ...remaining,
+            {
+              ...replacement,
+              contractYears: 1,
+              rosterSlot: 'bench',
+              promisedRole: player.promisedRole ?? 'Giocatore di rotazione',
+            },
+          ]
+        : remaining
     );
     if (!buyerRoster || !sellerRoster) continue;
+    if (replacement) signedIds.add(replacement.id);
     complete(
-      { kind: 'buyout', buyer, seller, player, released: check.released, fee },
+      {
+        kind: 'buyout',
+        buyer,
+        seller,
+        player,
+        released: check.released,
+        replacement: replacement ?? undefined,
+        fee,
+      },
       { ...freedBuyer, roster: buyerRoster, cash: getTeamCash(buyer) - fee },
       { ...seller, roster: sellerRoster, cash: getTeamCash(seller) + fee }
     );
@@ -215,7 +275,9 @@ export function runCpuTransferMarket(
     if (loansLeft <= 0) break;
     const seller = byId.get(sellerId)!;
     if (busy.has(sellerId) || seller.roster.length <= MIN_SELLER_ROSTER) continue;
-    const player = seller.roster.find((p) => canMove(p) && p.age <= 23 && isFringe(p, seller));
+    const player = seller.roster.find(
+      (p) => canMove(p) && p.age <= 23 && isFringe(p, seller) && !leavesForeignGap(p, seller)
+    );
     if (!player) continue;
     const buyerId = shuffled(cpuIds).find((id) => {
       const club = byId.get(id)!;
@@ -270,10 +332,12 @@ export function runCpuTransferMarket(
     const [fitA, fitB] = [createClubFitScorer(a, a.roster), createClubFitScorer(b, b.roster)];
     const capA = a.budget - calculateWageBill(a.roster);
     const capB = b.budget - calculateWageBill(b.roster);
-    const willing = (p: Player) =>
-      canMove(p) && Math.random() * 100 < getPlayerMobility(p, leagueId);
-    const fromA = a.roster.filter(willing);
-    const fromB = b.roster.filter(willing);
+    // I big non entrano negli scambi alla pari
+    const willing = (p: Player, club: Team) =>
+      canMove(p) &&
+      !isKeyPlayer(p, club.roster) && Math.random() * 100 < getPlayerMobility(p, leagueId);
+    const fromA = a.roster.filter((p) => willing(p, a));
+    const fromB = b.roster.filter((p) => willing(p, b));
     let best: { x: Player; y: Player; gain: number } | null = null;
     for (const x of fromA) {
       for (const y of fromB) {
@@ -333,7 +397,7 @@ export function runCpuTransferMarket(
       const current = byId.get(seller.id)!;
       for (const player of current.roster) {
         if (targeted.has(player.id) || player.overall < (core?.overall ?? 0)) continue;
-        if (!check(player, current).ok) continue;
+        if (!check(player, current).ok || !canStillSell(player, current)) continue;
         // Al quadrato: in stagione i locali e le bandiere si muovono molto meno degli stranieri
         if (Math.random() > (getPlayerMobility(player, current.leagueId) / 100) ** 2) continue;
         const score = fit(player);
@@ -351,6 +415,7 @@ export function runCpuTransferMarket(
   }
 
   return {
+    signedIds,
     teams: teams.map((t) => byId.get(t.id) ?? t),
     released: moves.flatMap((m) =>
       m.released
@@ -371,48 +436,4 @@ export function runCpuTransferMarket(
     news: buildTransferNews(moves, byId.get(userTeamId)?.leagueId, round),
     moves,
   };
-}
-
-function describeMove({ kind, buyer, seller, player, swappedPlayer, fee }: CpuTransferMove): string {
-  if (kind === 'buyout') {
-    return `${buyer.name} acquista ${shortName(player)} da ${seller.name} per ${formatEuro(fee)}`;
-  }
-  if (kind === 'loan') {
-    return `${seller.name} presta ${shortName(player)} a ${buyer.name}`;
-  }
-  return `${buyer.name} e ${seller.name} si scambiano ${shortName(swappedPlayer!)} e ${shortName(player)}`;
-}
-
-/** Una notizia per i movimenti nella lega dell'utente, un solo riepilogo per tutti gli altri. */
-function buildTransferNews(
-  moves: CpuTransferMove[],
-  userLeagueId: LeagueId | undefined,
-  round: number
-): NewsItem[] {
-  const isNearby = (m: CpuTransferMove) =>
-    m.buyer.leagueId === userLeagueId || m.seller.leagueId === userLeagueId;
-  const nearby = moves.filter(isNearby);
-  const others = moves
-    .filter((m) => !isNearby(m))
-    .sort((a, b) => b.player.overall - a.player.overall)
-    .slice(0, 5);
-  const news: NewsItem[] = nearby.map((m) => ({
-    id: `news_cpu_move_${round}_${m.player.id}`,
-    round,
-    category: 'Mercato',
-    title: describeMove(m),
-    body: `${m.player.firstName} ${m.player.lastName} (${m.player.primaryPosition}, ${m.player.age} anni, OVR ${m.player.overall}) lascia ${m.seller.name} e va a ${m.buyer.name}.${
-      m.released ? ` Per fargli posto il club svincola ${shortName(m.released)}.` : ''
-    }`,
-  }));
-  if (others.length > 0) {
-    news.push({
-      id: `news_cpu_moves_${round}_${others[0].player.id}`,
-      round,
-      category: 'Mercato',
-      title: 'Mercato: i movimenti negli altri campionati',
-      body: `${others.map(describeMove).join(' • ')}.`,
-    });
-  }
-  return news;
 }
