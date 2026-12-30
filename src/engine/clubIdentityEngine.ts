@@ -60,23 +60,23 @@ export function getSummerTurnoverTarget(team: Pick<Team, 'id'>, changedLeague: b
  * e punti OVR per ogni punto di prestigio. È il riferimento che impedisce alle categorie di gonfiarsi.
  */
 const LEAGUE_LEVELS: Partial<Record<LeagueId, [level: number, prestige: number, slope: number]>> = {
-  ITA_LBA: [76, 80, 0.2],
+  ITA_LBA: [76.5, 80, 0.22],
   ITA_A2: [70, 63, 0.15],
   ITA_B: [65, 54, 0.15],
   ITA_B2: [65, 54, 0.15],
-  GRE_GBL: [71.5, 77, 0.55],
+  GRE_GBL: [74, 77, 0.45],
   GRE_A2: [65.5, 60, 0.4],
-  FRA_LNB: [75, 76, 0.55],
+  FRA_LNB: [75, 76, 0.35],
   FRA_PROB: [69, 69, 0.5],
-  TUR_BSL: [74, 78, 0.55],
-  TUR_TBL: [65.5, 61, 0.45],
-  ESP_ACB: [73, 80, 0.6],
+  TUR_BSL: [75.5, 78, 0.45],
+  TUR_TBL: [65.5, 61, 0.4],
+  ESP_ACB: [75.5, 80, 0.45],
   ESP_FEB1: [68.5, 70, 0.4],
-  GER_BBL: [70.5, 74, 0.5],
+  GER_BBL: [71, 74, 0.4],
   GER_PROA: [65.5, 63.5, 0.5],
-  ADR_ABA: [71, 74, 0.7],
-  ISR_WL: [69, 70, 0.58],
-  EUR_REST: [76, 82, 0.65],
+  ADR_ABA: [74, 74, 0.5],
+  ISR_WL: [69.5, 70, 0.55],
+  EUR_REST: [76.5, 82, 0.45],
 };
 /** Gironi di Serie B2 */
 const DEFAULT_LEVEL: [number, number, number] = [54.5, 47, 0.15];

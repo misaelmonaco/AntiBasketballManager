@@ -1961,9 +1961,9 @@ export const GER_PROA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 63,
-      "salary": 35000,
+      "overall": 66,
+      "potential": 66,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -2705,7 +2705,7 @@ export const GER_PROA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 76,
-      "salary": 80000,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -2892,9 +2892,9 @@ export const GER_PROA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 57,
-      "potential": 71,
-      "salary": 20000,
+      "overall": 63,
+      "potential": 77,
+      "salary": 40000,
       "contractYears": 3
     },
     {

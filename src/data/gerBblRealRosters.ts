@@ -13,9 +13,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -28,9 +28,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 69,
+      "potential": 71,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -44,9 +44,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 69,
+      "potential": 71,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -60,9 +60,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "ISL",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 72,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -76,9 +76,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
+      "overall": 66,
       "potential": 71,
-      "salary": 60000,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -92,9 +92,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 72,
+      "overall": 71,
       "potential": 83,
-      "salary": 140000,
+      "salary": 130000,
       "contractYears": 3
     },
     {
@@ -108,9 +108,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 110000,
       "contractYears": 2
     },
     {
@@ -124,9 +124,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 74,
-      "salary": 170000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 155000,
       "contractYears": 1
     },
     {
@@ -172,9 +172,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 155000,
       "contractYears": 1
     },
     {
@@ -188,9 +188,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 75,
-      "salary": 210000,
+      "overall": 75,
+      "potential": 76,
+      "salary": 260000,
       "contractYears": 1
     },
     {
@@ -204,9 +204,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 260000,
       "contractYears": 1
     },
     {
@@ -220,9 +220,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "ESP",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 110000,
       "contractYears": 1
     }
   ],
@@ -238,8 +238,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 115,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 63,
+      "overall": 67,
+      "potential": 67,
       "salary": 35000,
       "contractYears": 1
     },
@@ -254,9 +254,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -270,9 +270,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 70,
-      "salary": 70000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -286,8 +286,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
+      "overall": 67,
+      "potential": 71,
       "salary": 35000,
       "contractYears": 2
     },
@@ -302,9 +302,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 73,
-      "salary": 140000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -317,9 +317,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 73,
-      "salary": 140000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -333,9 +333,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -349,9 +349,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -365,8 +365,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "IRN",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 64,
+      "overall": 67,
+      "potential": 68,
       "salary": 35000,
       "contractYears": 1
     },
@@ -381,8 +381,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 64,
+      "overall": 67,
+      "potential": 68,
       "salary": 35000,
       "contractYears": 1
     },
@@ -399,7 +399,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 67,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 3
     },
     {
@@ -412,9 +412,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 75,
-      "salary": 210000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 165000,
       "contractYears": 1
     },
     {
@@ -428,9 +428,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -444,9 +444,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 65000,
       "contractYears": 1
     }
   ],
@@ -462,8 +462,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 71,
+      "overall": 72,
+      "potential": 72,
       "salary": 120000,
       "contractYears": 1
     },
@@ -478,9 +478,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 70000,
       "contractYears": 2
     },
     {
@@ -494,8 +494,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 74,
+      "overall": 74,
+      "potential": 75,
       "salary": 170000,
       "contractYears": 2
     },
@@ -510,8 +510,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 70,
+      "overall": 71,
+      "potential": 71,
       "salary": 95000,
       "contractYears": 1
     },
@@ -526,8 +526,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 69,
+      "overall": 68,
+      "potential": 70,
       "salary": 60000,
       "contractYears": 2
     },
@@ -542,8 +542,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
+      "overall": 68,
+      "potential": 72,
       "salary": 60000,
       "contractYears": 1
     },
@@ -558,8 +558,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 74,
+      "overall": 68,
+      "potential": 75,
       "salary": 60000,
       "contractYears": 2
     },
@@ -574,8 +574,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 75,
+      "overall": 75,
+      "potential": 76,
       "salary": 210000,
       "contractYears": 1
     },
@@ -590,8 +590,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
+      "overall": 74,
+      "potential": 76,
       "salary": 170000,
       "contractYears": 1
     },
@@ -608,7 +608,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 59,
       "potential": 70,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 3
     },
     {
@@ -622,8 +622,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
+      "overall": 73,
+      "potential": 75,
       "salary": 140000,
       "contractYears": 1
     },
@@ -638,8 +638,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 77,
+      "overall": 74,
+      "potential": 78,
       "salary": 170000,
       "contractYears": 1
     },
@@ -653,8 +653,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
+      "overall": 75,
+      "potential": 77,
       "salary": 210000,
       "contractYears": 1
     }
@@ -671,9 +671,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -687,9 +687,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 120,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -703,9 +703,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 78,
+      "overall": 76,
       "potential": 82,
-      "salary": 430000,
+      "salary": 285000,
       "contractYears": 2
     },
     {
@@ -719,9 +719,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 75,
-      "salary": 210000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -735,9 +735,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 74,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 76,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -751,9 +751,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "FRA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 84,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 85,
+      "salary": 125000,
       "contractYears": 3
     },
     {
@@ -767,9 +767,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -783,9 +783,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 68,
-      "salary": 70000,
+      "overall": 70,
+      "potential": 70,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -799,9 +799,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 77,
-      "salary": 250000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 305000,
       "contractYears": 1
     },
     {
@@ -815,9 +815,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "FRA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 84,
-      "salary": 95000,
+      "overall": 73,
+      "potential": 87,
+      "salary": 135000,
       "contractYears": 3
     },
     {
@@ -831,9 +831,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "FRA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 78,
-      "salary": 210000,
+      "overall": 77,
+      "potential": 81,
+      "salary": 300000,
       "contractYears": 1
     },
     {
@@ -847,9 +847,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 65000,
       "contractYears": 2
     }
   ],
@@ -865,8 +865,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 64,
+      "overall": 67,
+      "potential": 68,
       "salary": 35000,
       "contractYears": 1
     },
@@ -881,8 +881,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
+      "overall": 70,
+      "potential": 71,
       "salary": 50000,
       "contractYears": 1
     },
@@ -897,9 +897,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 70,
-      "salary": 70000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -913,8 +913,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 70,
+      "overall": 67,
+      "potential": 74,
       "salary": 35000,
       "contractYears": 3
     },
@@ -929,9 +929,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "CZE",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 74,
+      "potential": 78,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -945,8 +945,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 72,
+      "overall": 69,
+      "potential": 76,
       "salary": 45000,
       "contractYears": 2
     },
@@ -961,8 +961,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
+      "overall": 67,
+      "potential": 71,
       "salary": 35000,
       "contractYears": 2
     },
@@ -977,9 +977,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -993,9 +993,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1009,9 +1009,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 75,
+      "potential": 76,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -1024,9 +1024,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1040,9 +1040,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "BRB",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 1
     }
   ],
@@ -1058,9 +1058,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1074,9 +1074,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1090,9 +1090,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 70,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -1106,9 +1106,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 70,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -1122,9 +1122,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1154,9 +1154,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 120,
       "nationality": "SWE",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1170,9 +1170,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1218,9 +1218,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "CHI",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1234,9 +1234,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
+      "overall": 73,
       "potential": 78,
-      "salary": 210000,
+      "salary": 165000,
       "contractYears": 1
     },
     {
@@ -1250,9 +1250,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -1266,9 +1266,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1281,9 +1281,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 85000,
       "contractYears": 1
     }
   ],
@@ -1299,9 +1299,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1315,9 +1315,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 64,
-      "salary": 35000,
+      "overall": 64,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -1331,9 +1331,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -1347,9 +1347,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 64,
-      "salary": 40000,
+      "overall": 69,
+      "potential": 69,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -1363,9 +1363,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -1379,9 +1379,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 66,
-      "salary": 40000,
+      "overall": 69,
+      "potential": 71,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -1395,9 +1395,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1411,9 +1411,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 71,
-      "salary": 25000,
+      "overall": 61,
+      "potential": 72,
+      "salary": 15000,
       "contractYears": 3
     },
     {
@@ -1427,9 +1427,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 59,
-      "potential": 74,
-      "salary": 25000,
+      "overall": 63,
+      "potential": 78,
+      "salary": 30000,
       "contractYears": 3
     },
     {
@@ -1442,9 +1442,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 77,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 76,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1458,9 +1458,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1474,9 +1474,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1490,9 +1490,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 77,
-      "salary": 170000,
+      "overall": 76,
+      "potential": 80,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -1506,9 +1506,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 65,
-      "salary": 45000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 70000,
       "contractYears": 1
     }
   ],
@@ -1524,9 +1524,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1539,8 +1539,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 65,
+      "overall": 64,
+      "potential": 66,
       "salary": 35000,
       "contractYears": 1
     },
@@ -1554,9 +1554,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 65,
-      "salary": 35000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -1570,8 +1570,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 64,
+      "overall": 64,
+      "potential": 65,
       "salary": 35000,
       "contractYears": 1
     },
@@ -1586,9 +1586,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 175000,
       "contractYears": 1
     },
     {
@@ -1602,8 +1602,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
+      "overall": 67,
+      "potential": 69,
       "salary": 50000,
       "contractYears": 1
     },
@@ -1618,8 +1618,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
+      "overall": 66,
+      "potential": 67,
       "salary": 45000,
       "contractYears": 1
     },
@@ -1634,9 +1634,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "IRL",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 60000,
       "contractYears": 1
     },
     {
@@ -1650,9 +1650,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -1666,9 +1666,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "CRO",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 165000,
       "contractYears": 1
     },
     {
@@ -1681,9 +1681,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -1697,9 +1697,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 105000,
       "contractYears": 1
     }
   ],
@@ -1715,9 +1715,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 62,
+      "potential": 63,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -1731,9 +1731,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 77,
-      "salary": 250000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 180000,
       "contractYears": 2
     },
     {
@@ -1747,9 +1747,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 72,
-      "salary": 140000,
+      "overall": 65,
+      "potential": 65,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -1763,9 +1763,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 65,
+      "potential": 67,
+      "salary": 100000,
       "contractYears": 2
     },
     {
@@ -1779,9 +1779,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
+      "overall": 62,
       "potential": 73,
-      "salary": 80000,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -1795,8 +1795,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
+      "overall": 70,
+      "potential": 71,
       "salary": 250000,
       "contractYears": 1
     },
@@ -1811,9 +1811,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 112,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 64,
+      "potential": 66,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1827,9 +1827,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 59,
-      "potential": 70,
-      "salary": 25000,
+      "overall": 56,
+      "potential": 68,
+      "salary": 35000,
       "contractYears": 3
     },
     {
@@ -1843,9 +1843,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -1859,9 +1859,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 63,
+      "potential": 65,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -1875,9 +1875,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 60,
+      "potential": 61,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -1891,9 +1891,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 74,
-      "salary": 170000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 425000,
       "contractYears": 1
     },
     {
@@ -1907,9 +1907,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 60000,
       "contractYears": 1
     },
     {
@@ -1923,9 +1923,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 220000,
       "contractYears": 1
     }
   ],
@@ -1991,7 +1991,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -2007,7 +2007,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 73,
       "potential": 75,
-      "salary": 170000,
+      "salary": 175000,
       "contractYears": 1
     },
     {
@@ -2055,7 +2055,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 73,
       "potential": 74,
-      "salary": 170000,
+      "salary": 175000,
       "contractYears": 1
     },
     {
@@ -2071,7 +2071,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 70,
       "potential": 72,
-      "salary": 95000,
+      "salary": 100000,
       "contractYears": 2
     },
     {
@@ -2085,9 +2085,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 77,
-      "potential": 79,
-      "salary": 360000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 270000,
       "contractYears": 1
     },
     {
@@ -2103,7 +2103,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 75,
       "potential": 76,
-      "salary": 250000,
+      "salary": 260000,
       "contractYears": 1
     },
     {
@@ -2117,9 +2117,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 77,
+      "salary": 170000,
       "contractYears": 1
     },
     {
@@ -2135,7 +2135,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 75,
-      "salary": 210000,
+      "salary": 215000,
       "contractYears": 1
     }
   ],
@@ -2185,7 +2185,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -2293,9 +2293,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -2309,9 +2309,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 123,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 170000,
       "contractYears": 1
     },
     {
@@ -2327,7 +2327,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 68,
       "potential": 70,
-      "salary": 70000,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -2343,7 +2343,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -2375,8 +2375,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 66,
+      "overall": 63,
+      "potential": 65,
       "salary": 40000,
       "contractYears": 1
     },
@@ -2391,7 +2391,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
+      "overall": 63,
       "potential": 71,
       "salary": 40000,
       "contractYears": 2
@@ -2407,8 +2407,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 68,
+      "overall": 66,
+      "potential": 67,
       "salary": 60000,
       "contractYears": 1
     },
@@ -2423,8 +2423,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 113,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 66,
+      "overall": 65,
+      "potential": 65,
       "salary": 50000,
       "contractYears": 1
     },
@@ -2439,8 +2439,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 66,
+      "overall": 63,
+      "potential": 65,
       "salary": 40000,
       "contractYears": 2
     },
@@ -2455,7 +2455,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
+      "overall": 63,
       "potential": 71,
       "salary": 40000,
       "contractYears": 3
@@ -2471,8 +2471,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 69,
+      "overall": 67,
+      "potential": 68,
       "salary": 70000,
       "contractYears": 1
     },
@@ -2489,7 +2489,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 58,
       "potential": 69,
-      "salary": 20000,
+      "salary": 25000,
       "contractYears": 3
     },
     {
@@ -2503,8 +2503,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
+      "overall": 70,
+      "potential": 71,
       "salary": 120000,
       "contractYears": 1
     },
@@ -2519,7 +2519,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
       "salary": 80000,
       "contractYears": 1
@@ -2535,7 +2535,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
+      "overall": 64,
       "potential": 69,
       "salary": 45000,
       "contractYears": 1
@@ -2551,8 +2551,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 67,
+      "overall": 65,
+      "potential": 66,
       "salary": 50000,
       "contractYears": 1
     },
@@ -2566,8 +2566,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 67,
+      "overall": 64,
+      "potential": 66,
       "salary": 45000,
       "contractYears": 1
     },
@@ -2582,8 +2582,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 73,
+      "overall": 72,
+      "potential": 72,
       "salary": 170000,
       "contractYears": 1
     }
@@ -2600,9 +2600,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 155000,
       "contractYears": 2
     },
     {
@@ -2616,9 +2616,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 69,
-      "salary": 80000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -2648,9 +2648,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -2664,9 +2664,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 78,
-      "potential": 80,
-      "salary": 430000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 345000,
       "contractYears": 1
     },
     {
@@ -2680,9 +2680,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -2696,9 +2696,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 105000,
       "contractYears": 2
     },
     {
@@ -2712,9 +2712,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 78,
-      "salary": 300000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 240000,
       "contractYears": 1
     },
     {
@@ -2727,9 +2727,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 185000,
       "contractYears": 1
     },
     {
@@ -2745,7 +2745,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 73,
       "potential": 73,
-      "salary": 170000,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -2759,9 +2759,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 79,
-      "salary": 250000,
+      "overall": 78,
+      "potential": 82,
+      "salary": 375000,
       "contractYears": 1
     },
     {
@@ -2791,9 +2791,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 77,
-      "potential": 79,
-      "salary": 360000,
+      "overall": 76,
+      "potential": 78,
+      "salary": 290000,
       "contractYears": 1
     }
   ],
@@ -2809,9 +2809,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 84,
-      "potential": 86,
-      "salary": 1250000,
+      "overall": 81,
+      "potential": 83,
+      "salary": 1075000,
       "contractYears": 3
     },
     {
@@ -2825,9 +2825,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 80,
-      "salary": 600000,
+      "overall": 77,
+      "potential": 77,
+      "salary": 525000,
       "contractYears": 1
     },
     {
@@ -2841,9 +2841,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 83,
-      "potential": 83,
-      "salary": 1050000,
+      "overall": 78,
+      "potential": 78,
+      "salary": 675000,
       "contractYears": 1
     },
     {
@@ -2857,9 +2857,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 80,
-      "salary": 600000,
+      "overall": 79,
+      "potential": 79,
+      "salary": 700000,
       "contractYears": 2
     },
     {
@@ -2873,9 +2873,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 82,
-      "potential": 83,
-      "salary": 900000,
+      "overall": 81,
+      "potential": 82,
+      "salary": 1075000,
       "contractYears": 2
     },
     {
@@ -2889,9 +2889,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 87,
-      "potential": 88,
-      "salary": 1900000,
+      "overall": 80,
+      "potential": 81,
+      "salary": 875000,
       "contractYears": 2
     },
     {
@@ -2905,9 +2905,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 81,
-      "potential": 81,
-      "salary": 750000,
+      "overall": 80,
+      "potential": 80,
+      "salary": 900000,
       "contractYears": 1
     },
     {
@@ -2921,8 +2921,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 79,
-      "potential": 81,
+      "overall": 77,
+      "potential": 79,
       "salary": 500000,
       "contractYears": 2
     },
@@ -2937,9 +2937,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "DEN",
       "isItalianFormation": false,
-      "overall": 77,
+      "overall": 76,
       "potential": 84,
-      "salary": 360000,
+      "salary": 425000,
       "contractYears": 2
     },
     {
@@ -2953,9 +2953,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 118,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 81,
-      "potential": 83,
-      "salary": 750000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 650000,
       "contractYears": 2
     },
     {
@@ -2969,9 +2969,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 83,
-      "potential": 84,
-      "salary": 1050000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 775000,
       "contractYears": 2
     },
     {
@@ -2987,7 +2987,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 62,
       "potential": 73,
-      "salary": 30000,
+      "salary": 60000,
       "contractYears": 3
     },
     {
@@ -3001,9 +3001,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "LTU",
       "isItalianFormation": false,
-      "overall": 82,
-      "potential": 84,
-      "salary": 900000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 675000,
       "contractYears": 3
     },
     {
@@ -3017,9 +3017,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 83,
-      "potential": 85,
-      "salary": 1050000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 575000,
       "contractYears": 3
     },
     {
@@ -3033,9 +3033,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 82,
-      "potential": 84,
-      "salary": 900000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 675000,
       "contractYears": 3
     }
   ],
@@ -3051,9 +3051,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -3067,9 +3067,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 90000,
       "contractYears": 2
     },
     {
@@ -3083,9 +3083,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 65,
+      "potential": 67,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -3099,9 +3099,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 160000,
       "contractYears": 2
     },
     {
@@ -3115,9 +3115,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -3131,9 +3131,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 77,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 76,
+      "salary": 35000,
       "contractYears": 3
     },
     {
@@ -3147,9 +3147,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -3163,9 +3163,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -3181,7 +3181,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 58,
       "potential": 73,
-      "salary": 20000,
+      "salary": 25000,
       "contractYears": 3
     },
     {
@@ -3195,9 +3195,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 200000,
       "contractYears": 1
     },
     {
@@ -3211,9 +3211,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
+      "overall": 69,
       "potential": 75,
-      "salary": 120000,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3229,7 +3229,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 76,
-      "salary": 210000,
+      "salary": 270000,
       "contractYears": 1
     },
     {
@@ -3242,9 +3242,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 130000,
       "contractYears": 1
     }
   ],
@@ -3261,7 +3261,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 72,
       "potential": 72,
-      "salary": 140000,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -3291,9 +3291,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -3371,9 +3371,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -3389,7 +3389,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -3403,9 +3403,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -3419,9 +3419,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -3435,9 +3435,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -3484,9 +3484,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 64,
-      "salary": 40000,
+      "overall": 68,
+      "potential": 68,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -3500,9 +3500,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 66,
-      "salary": 50000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3515,9 +3515,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 64,
-      "salary": 35000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -3531,9 +3531,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 117,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 66,
-      "salary": 50000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3547,8 +3547,8 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 66,
+      "overall": 71,
+      "potential": 71,
       "salary": 50000,
       "contractYears": 1
     },
@@ -3562,9 +3562,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -3578,9 +3578,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 76,
+      "potential": 78,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3594,9 +3594,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -3610,9 +3610,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 77,
+      "potential": 78,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -3626,9 +3626,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "EST",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 73,
-      "salary": 120000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -3641,9 +3641,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 120,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 74,
+      "potential": 78,
+      "salary": 80000,
       "contractYears": 2
     },
     {
@@ -3659,7 +3659,7 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 58,
       "potential": 69,
-      "salary": 20000,
+      "salary": 15000,
       "contractYears": 3
     },
     {
@@ -3673,9 +3673,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 65000,
       "contractYears": 1
     }
   ],
@@ -3691,9 +3691,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 69,
-      "salary": 80000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3707,9 +3707,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 63,
-      "salary": 35000,
+      "overall": 62,
+      "potential": 62,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3723,9 +3723,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3739,9 +3739,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3755,9 +3755,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -3771,9 +3771,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "GER",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 65,
-      "salary": 35000,
+      "overall": 62,
+      "potential": 64,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3819,9 +3819,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3834,9 +3834,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 76,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3850,9 +3850,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 64,
+      "potential": 65,
+      "salary": 40000,
       "contractYears": 1
     },
     {
@@ -3866,9 +3866,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "FRA",
       "isItalianFormation": false,
-      "overall": 66,
+      "overall": 65,
       "potential": 70,
-      "salary": 50000,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -3882,9 +3882,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "FRA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 76,
-      "salary": 80000,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -3898,9 +3898,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 65,
+      "potential": 67,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -3914,9 +3914,9 @@ export const GER_BBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 74,
-      "salary": 170000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 130000,
       "contractYears": 1
     }
   ]

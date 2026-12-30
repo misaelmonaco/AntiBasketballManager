@@ -12,8 +12,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 82,
+      "overall": 82,
+      "potential": 84,
       "salary": 600000,
       "contractYears": 1
     },
@@ -28,9 +28,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 77,
-      "potential": 79,
-      "salary": 360000,
+      "overall": 81,
+      "potential": 83,
+      "salary": 500000,
       "contractYears": 1
     },
     {
@@ -44,9 +44,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 76,
-      "potential": 84,
-      "salary": 300000,
+      "overall": 78,
+      "potential": 86,
+      "salary": 305000,
       "contractYears": 2
     },
     {
@@ -60,9 +60,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "GER",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 78,
-      "salary": 210000,
+      "overall": 78,
+      "potential": 82,
+      "salary": 290000,
       "contractYears": 1
     },
     {
@@ -76,9 +76,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 78,
+      "potential": 78,
+      "salary": 275000,
       "contractYears": 2
     },
     {
@@ -92,9 +92,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 77,
-      "salary": 170000,
+      "overall": 78,
+      "potential": 82,
+      "salary": 275000,
       "contractYears": 1
     },
     {
@@ -108,9 +108,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 225000,
       "contractYears": 1
     },
     {
@@ -124,9 +124,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 77,
-      "salary": 250000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 295000,
       "contractYears": 1
     },
     {
@@ -140,9 +140,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 76,
+      "potential": 76,
+      "salary": 180000,
       "contractYears": 1
     },
     {
@@ -156,9 +156,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 180000,
       "contractYears": 2
     },
     {
@@ -172,9 +172,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 78,
-      "potential": 85,
-      "salary": 430000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 90000,
       "contractYears": 2
     },
     {
@@ -188,9 +188,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 76,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 79,
-      "potential": 85,
-      "salary": 500000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 90000,
       "contractYears": 2
     }
   ],
@@ -206,9 +206,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 88,
+      "overall": 85,
       "potential": 88,
-      "salary": 2200000,
+      "salary": 2125000,
       "contractYears": 2
     },
     {
@@ -222,9 +222,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 88,
-      "potential": 89,
-      "salary": 2200000,
+      "overall": 82,
+      "potential": 83,
+      "salary": 1325000,
       "contractYears": 2
     },
     {
@@ -238,9 +238,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 86,
-      "potential": 88,
-      "salary": 1650000,
+      "overall": 81,
+      "potential": 83,
+      "salary": 1175000,
       "contractYears": 2
     },
     {
@@ -254,9 +254,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 87,
-      "potential": 88,
-      "salary": 1900000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 850000,
       "contractYears": 2
     },
     {
@@ -270,9 +270,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 83,
-      "potential": 83,
-      "salary": 1050000,
+      "overall": 81,
+      "potential": 81,
+      "salary": 1200000,
       "contractYears": 1
     },
     {
@@ -286,9 +286,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 86,
-      "potential": 88,
-      "salary": 1650000,
+      "overall": 80,
+      "potential": 82,
+      "salary": 1000000,
       "contractYears": 2
     },
     {
@@ -302,9 +302,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 83,
-      "potential": 84,
-      "salary": 1050000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 875000,
       "contractYears": 2
     },
     {
@@ -318,9 +318,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 83,
-      "potential": 84,
-      "salary": 1050000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 875000,
       "contractYears": 2
     },
     {
@@ -334,9 +334,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "GER",
       "isItalianFormation": false,
-      "overall": 82,
-      "potential": 83,
-      "salary": 900000,
+      "overall": 80,
+      "potential": 81,
+      "salary": 1025000,
       "contractYears": 2
     },
     {
@@ -350,9 +350,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 85,
-      "potential": 87,
-      "salary": 1450000,
+      "overall": 81,
+      "potential": 83,
+      "salary": 1200000,
       "contractYears": 2
     },
     {
@@ -366,9 +366,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "SEN",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 86,
-      "salary": 600000,
+      "overall": 81,
+      "potential": 87,
+      "salary": 1100000,
       "contractYears": 2
     },
     {
@@ -382,9 +382,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 83,
-      "potential": 83,
-      "salary": 1050000,
+      "overall": 79,
+      "potential": 79,
+      "salary": 875000,
       "contractYears": 2
     },
     {
@@ -398,9 +398,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 81,
-      "potential": 82,
-      "salary": 750000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 850000,
       "contractYears": 2
     },
     {
@@ -414,9 +414,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "BRA",
       "isItalianFormation": false,
-      "overall": 79,
-      "potential": 81,
-      "salary": 500000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 300000,
       "contractYears": 2
     },
     {
@@ -430,9 +430,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 81,
-      "potential": 82,
-      "salary": 750000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 850000,
       "contractYears": 2
     },
     {
@@ -446,9 +446,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 76,
-      "potential": 76,
-      "salary": 300000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 250000,
       "contractYears": 1
     }
   ],
@@ -466,7 +466,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 74,
-      "salary": 210000,
+      "salary": 280000,
       "contractYears": 1
     },
     {
@@ -479,9 +479,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 77,
+      "potential": 78,
+      "salary": 460000,
       "contractYears": 1
     },
     {
@@ -495,9 +495,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 265000,
       "contractYears": 1
     },
     {
@@ -511,8 +511,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 72,
+      "overall": 70,
+      "potential": 70,
       "salary": 140000,
       "contractYears": 1
     },
@@ -527,9 +527,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
+      "overall": 72,
       "potential": 79,
-      "salary": 250000,
+      "salary": 210000,
       "contractYears": 1
     },
     {
@@ -543,9 +543,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 68,
+      "potential": 68,
+      "salary": 95000,
       "contractYears": 1
     },
     {
@@ -559,9 +559,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 71,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -575,9 +575,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -591,9 +591,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "COD",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 62,
+      "potential": 63,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -609,7 +609,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 64,
       "potential": 65,
-      "salary": 40000,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -625,7 +625,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 63,
       "potential": 70,
-      "salary": 35000,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -639,9 +639,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 84,
-      "salary": 250000,
+      "overall": 63,
+      "potential": 75,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -655,9 +655,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 85,
-      "salary": 250000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 155000,
       "contractYears": 2
     },
     {
@@ -670,9 +670,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 70,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 85,
-      "salary": 210000,
+      "overall": 63,
+      "potential": 75,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -686,8 +686,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 83,
+      "overall": 66,
+      "potential": 81,
       "salary": 45000,
       "contractYears": 2
     },
@@ -702,8 +702,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 78,
+      "overall": 61,
+      "potential": 76,
       "salary": 35000,
       "contractYears": 2
     },
@@ -718,8 +718,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 79,
+      "overall": 66,
+      "potential": 78,
       "salary": 45000,
       "contractYears": 2
     },
@@ -734,9 +734,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -750,8 +750,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 80,
+      "overall": 63,
+      "potential": 78,
       "salary": 45000,
       "contractYears": 2
     },
@@ -766,9 +766,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 84,
-      "salary": 170000,
+      "overall": 71,
+      "potential": 83,
+      "salary": 165000,
       "contractYears": 2
     },
     {
@@ -781,8 +781,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 76,
+      "overall": 63,
+      "potential": 75,
       "salary": 45000,
       "contractYears": 2
     },
@@ -796,8 +796,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 79,
+      "overall": 62,
+      "potential": 77,
       "salary": 40000,
       "contractYears": 2
     },
@@ -813,7 +813,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 61,
       "potential": 76,
-      "salary": 30000,
+      "salary": 40000,
       "contractYears": 2
     }
   ],
@@ -829,9 +829,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 82,
-      "salary": 600000,
+      "overall": 79,
+      "potential": 81,
+      "salary": 675000,
       "contractYears": 1
     },
     {
@@ -845,9 +845,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 78,
-      "potential": 80,
-      "salary": 430000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 485000,
       "contractYears": 2
     },
     {
@@ -861,9 +861,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 77,
-      "salary": 250000,
+      "overall": 76,
+      "potential": 78,
+      "salary": 385000,
       "contractYears": 1
     },
     {
@@ -879,7 +879,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 76,
-      "salary": 210000,
+      "salary": 280000,
       "contractYears": 1
     },
     {
@@ -893,9 +893,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 78,
-      "salary": 210000,
+      "overall": 75,
+      "potential": 79,
+      "salary": 325000,
       "contractYears": 1
     },
     {
@@ -909,9 +909,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
+      "overall": 72,
       "potential": 84,
-      "salary": 170000,
+      "salary": 190000,
       "contractYears": 2
     },
     {
@@ -925,9 +925,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
+      "overall": 72,
       "potential": 74,
-      "salary": 210000,
+      "salary": 205000,
       "contractYears": 1
     },
     {
@@ -941,9 +941,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "IRL",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 72,
+      "potential": 76,
+      "salary": 185000,
       "contractYears": 1
     },
     {
@@ -957,9 +957,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 74,
-      "salary": 170000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 165000,
       "contractYears": 2
     },
     {
@@ -975,7 +975,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 69,
-      "salary": 80000,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -989,9 +989,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 145000,
       "contractYears": 2
     },
     {
@@ -1005,9 +1005,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 78,
-      "potential": 84,
-      "salary": 430000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -1021,9 +1021,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "CMR",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 85,
-      "salary": 210000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 80000,
       "contractYears": 2
     },
     {
@@ -1038,7 +1038,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 80,
-      "salary": 80000,
+      "salary": 105000,
       "contractYears": 2
     },
     {
@@ -1052,9 +1052,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 84,
-      "salary": 250000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 80000,
       "contractYears": 2
     }
   ],
@@ -1070,9 +1070,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 75,
-      "salary": 210000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 395000,
       "contractYears": 1
     },
     {
@@ -1086,9 +1086,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "IRI",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 81,
-      "salary": 210000,
+      "overall": 76,
+      "potential": 83,
+      "salary": 245000,
       "contractYears": 2
     },
     {
@@ -1102,9 +1102,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 77,
-      "salary": 170000,
+      "overall": 77,
+      "potential": 81,
+      "salary": 270000,
       "contractYears": 2
     },
     {
@@ -1118,9 +1118,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 76,
+      "potential": 78,
+      "salary": 225000,
       "contractYears": 1
     },
     {
@@ -1134,9 +1134,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 60000,
       "contractYears": 1
     },
     {
@@ -1150,9 +1150,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 70,
-      "salary": 70000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 95000,
       "contractYears": 1
     },
     {
@@ -1165,9 +1165,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 76,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -1181,9 +1181,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "CMR",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 95000,
       "contractYears": 1
     },
     {
@@ -1197,9 +1197,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -1213,8 +1213,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 85,
+      "overall": 75,
+      "potential": 86,
       "salary": 210000,
       "contractYears": 2
     },
@@ -1229,9 +1229,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 85,
-      "salary": 250000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -1247,7 +1247,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 80,
-      "salary": 80000,
+      "salary": 70000,
       "contractYears": 2
     },
     {
@@ -1261,9 +1261,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 84,
-      "salary": 250000,
+      "overall": 67,
+      "potential": 79,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -1277,9 +1277,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 84,
-      "salary": 250000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 50000,
       "contractYears": 2
     }
   ],
@@ -1294,9 +1294,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 70,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 81,
-      "salary": 600000,
+      "overall": 78,
+      "potential": 79,
+      "salary": 575000,
       "contractYears": 1
     },
     {
@@ -1310,9 +1310,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 78,
-      "potential": 79,
-      "salary": 430000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 410000,
       "contractYears": 1
     },
     {
@@ -1326,9 +1326,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 78,
-      "salary": 300000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 285000,
       "contractYears": 1
     },
     {
@@ -1342,9 +1342,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 240000,
       "contractYears": 1
     },
     {
@@ -1358,9 +1358,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 84,
-      "salary": 210000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 145000,
       "contractYears": 2
     },
     {
@@ -1374,9 +1374,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 74,
-      "salary": 210000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 170000,
       "contractYears": 1
     },
     {
@@ -1389,9 +1389,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 115,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 155000,
       "contractYears": 1
     },
     {
@@ -1405,9 +1405,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 78,
-      "salary": 300000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 180000,
       "contractYears": 1
     },
     {
@@ -1421,9 +1421,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 74,
-      "salary": 210000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 200000,
       "contractYears": 1
     },
     {
@@ -1437,9 +1437,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 84,
-      "salary": 120000,
+      "overall": 70,
+      "potential": 83,
+      "salary": 135000,
       "contractYears": 2
     },
     {
@@ -1453,9 +1453,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 83,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 130000,
       "contractYears": 2
     },
     {
@@ -1469,9 +1469,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 84,
-      "salary": 120000,
+      "overall": 66,
+      "potential": 79,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -1485,9 +1485,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 84,
-      "salary": 600000,
+      "overall": 64,
+      "potential": 76,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -1501,9 +1501,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1517,9 +1517,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 85,
-      "salary": 250000,
+      "overall": 64,
+      "potential": 76,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -1533,9 +1533,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 84,
-      "salary": 600000,
+      "overall": 64,
+      "potential": 76,
+      "salary": 65000,
       "contractYears": 2
     }
   ],
@@ -1550,9 +1550,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 84,
-      "salary": 600000,
+      "overall": 81,
+      "potential": 85,
+      "salary": 485000,
       "contractYears": 1
     },
     {
@@ -1566,9 +1566,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 78,
-      "salary": 300000,
+      "overall": 80,
+      "potential": 82,
+      "salary": 390000,
       "contractYears": 1
     },
     {
@@ -1581,9 +1581,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 275000,
       "contractYears": 1
     },
     {
@@ -1597,9 +1597,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 82,
-      "salary": 250000,
+      "overall": 78,
+      "potential": 85,
+      "salary": 280000,
       "contractYears": 2
     },
     {
@@ -1613,9 +1613,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 84,
-      "salary": 170000,
+      "overall": 77,
+      "potential": 88,
+      "salary": 220000,
       "contractYears": 2
     },
     {
@@ -1629,9 +1629,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 78,
-      "salary": 210000,
+      "overall": 80,
+      "potential": 84,
+      "salary": 375000,
       "contractYears": 2
     },
     {
@@ -1645,9 +1645,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 78,
+      "potential": 80,
+      "salary": 260000,
       "contractYears": 2
     },
     {
@@ -1661,9 +1661,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 77,
+      "potential": 81,
+      "salary": 215000,
       "contractYears": 2
     },
     {
@@ -1677,9 +1677,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 84,
-      "salary": 95000,
+      "overall": 76,
+      "potential": 90,
+      "salary": 170000,
       "contractYears": 2
     },
     {
@@ -1693,9 +1693,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 77,
+      "potential": 77,
+      "salary": 200000,
       "contractYears": 1
     },
     {
@@ -1709,9 +1709,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 75,
+      "potential": 75,
+      "salary": 145000,
       "contractYears": 1
     },
     {
@@ -1725,9 +1725,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 120,
       "nationality": "NED",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -1741,9 +1741,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 79,
-      "potential": 84,
-      "salary": 500000,
+      "overall": 71,
+      "potential": 83,
+      "salary": 100000,
       "contractYears": 2
     },
     {
@@ -1757,9 +1757,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 83,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 85,
+      "salary": 135000,
       "contractYears": 2
     },
     {
@@ -1773,9 +1773,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 78,
-      "potential": 84,
-      "salary": 430000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 85000,
       "contractYears": 2
     }
   ],
@@ -1790,9 +1790,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 77,
+      "overall": 74,
       "potential": 84,
-      "salary": 360000,
+      "salary": 330000,
       "contractYears": 2
     },
     {
@@ -1806,9 +1806,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 260000,
       "contractYears": 1
     },
     {
@@ -1822,9 +1822,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 76,
-      "potential": 76,
-      "salary": 300000,
+      "overall": 77,
+      "potential": 77,
+      "salary": 525000,
       "contractYears": 2
     },
     {
@@ -1840,7 +1840,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 78,
-      "salary": 210000,
+      "salary": 305000,
       "contractYears": 1
     },
     {
@@ -1856,7 +1856,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 74,
       "potential": 76,
-      "salary": 210000,
+      "salary": 305000,
       "contractYears": 2
     },
     {
@@ -1870,9 +1870,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 73,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 280000,
       "contractYears": 2
     },
     {
@@ -1886,9 +1886,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "BIH",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 290000,
       "contractYears": 1
     },
     {
@@ -1902,9 +1902,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 71,
-      "salary": 120000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 280000,
       "contractYears": 1
     },
     {
@@ -1918,9 +1918,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "MAD",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -1933,9 +1933,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 77,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 280000,
       "contractYears": 1
     },
     {
@@ -1948,9 +1948,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -1966,7 +1966,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 75,
-      "salary": 25000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -1982,7 +1982,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 70,
-      "salary": 80000,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -1996,9 +1996,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "BEL",
       "isItalianFormation": false,
-      "overall": 79,
-      "potential": 84,
-      "salary": 500000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 95000,
       "contractYears": 2
     },
     {
@@ -2012,9 +2012,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 85,
-      "salary": 600000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 100000,
       "contractYears": 2
     },
     {
@@ -2028,9 +2028,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 77,
-      "potential": 84,
-      "salary": 360000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 95000,
       "contractYears": 2
     }
   ],
@@ -2048,7 +2048,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 74,
       "potential": 74,
-      "salary": 210000,
+      "salary": 245000,
       "contractYears": 1
     },
     {
@@ -2062,9 +2062,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 285000,
       "contractYears": 2
     },
     {
@@ -2079,7 +2079,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 75,
       "potential": 77,
-      "salary": 250000,
+      "salary": 290000,
       "contractYears": 1
     },
     {
@@ -2093,9 +2093,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 77,
+      "potential": 78,
+      "salary": 395000,
       "contractYears": 2
     },
     {
@@ -2109,9 +2109,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
+      "overall": 74,
       "potential": 84,
-      "salary": 250000,
+      "salary": 245000,
       "contractYears": 2
     },
     {
@@ -2125,9 +2125,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 79,
-      "salary": 250000,
+      "overall": 76,
+      "potential": 80,
+      "salary": 340000,
       "contractYears": 2
     },
     {
@@ -2141,9 +2141,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 285000,
       "contractYears": 1
     },
     {
@@ -2156,9 +2156,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 78,
-      "salary": 300000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 295000,
       "contractYears": 1
     },
     {
@@ -2172,9 +2172,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 270000,
       "contractYears": 1
     },
     {
@@ -2188,9 +2188,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 82,
-      "salary": 600000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 315000,
       "contractYears": 1
     },
     {
@@ -2204,9 +2204,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 73,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 220000,
       "contractYears": 1
     },
     {
@@ -2220,9 +2220,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 72,
-      "salary": 95000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -2236,9 +2236,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 68,
-      "salary": 70000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 150000,
       "contractYears": 2
     },
     {
@@ -2252,9 +2252,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 73,
-      "salary": 30000,
+      "overall": 64,
+      "potential": 75,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -2267,9 +2267,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 58,
-      "potential": 69,
-      "salary": 20000,
+      "overall": 59,
+      "potential": 70,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -2283,9 +2283,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 84,
-      "salary": 600000,
+      "overall": 67,
+      "potential": 79,
+      "salary": 90000,
       "contractYears": 2
     }
   ],
@@ -2300,9 +2300,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 115,
       "nationality": "JAM",
       "isItalianFormation": false,
-      "overall": 79,
-      "potential": 79,
-      "salary": 500000,
+      "overall": 80,
+      "potential": 80,
+      "salary": 495000,
       "contractYears": 1
     },
     {
@@ -2316,9 +2316,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 77,
-      "salary": 300000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 405000,
       "contractYears": 1
     },
     {
@@ -2331,9 +2331,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 69,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 77,
-      "salary": 300000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 405000,
       "contractYears": 1
     },
     {
@@ -2347,8 +2347,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 74,
+      "overall": 75,
+      "potential": 75,
       "salary": 210000,
       "contractYears": 1
     },
@@ -2363,9 +2363,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "EST",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 77,
+      "potential": 78,
+      "salary": 290000,
       "contractYears": 1
     },
     {
@@ -2379,9 +2379,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 76,
-      "salary": 210000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 285000,
       "contractYears": 2
     },
     {
@@ -2394,9 +2394,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 76,
+      "potential": 76,
+      "salary": 230000,
       "contractYears": 1
     },
     {
@@ -2410,9 +2410,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 74,
-      "salary": 170000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 230000,
       "contractYears": 2
     },
     {
@@ -2426,9 +2426,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 190000,
       "contractYears": 2
     },
     {
@@ -2442,9 +2442,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 80,
-      "salary": 80000,
+      "overall": 71,
+      "potential": 82,
+      "salary": 95000,
       "contractYears": 2
     },
     {
@@ -2458,9 +2458,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 76,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 85,
-      "salary": 600000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 105000,
       "contractYears": 2
     },
     {
@@ -2474,8 +2474,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "LBN",
       "isItalianFormation": false,
-      "overall": 80,
-      "potential": 85,
+      "overall": 81,
+      "potential": 86,
       "salary": 600000,
       "contractYears": 2
     }
@@ -2492,9 +2492,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "AUS",
       "isItalianFormation": false,
-      "overall": 88,
-      "potential": 88,
-      "salary": 2200000,
+      "overall": 79,
+      "potential": 79,
+      "salary": 1100000,
       "contractYears": 1
     },
     {
@@ -2508,9 +2508,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 116,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 88,
-      "potential": 88,
-      "salary": 2200000,
+      "overall": 79,
+      "potential": 79,
+      "salary": 1100000,
       "contractYears": 1
     },
     {
@@ -2524,9 +2524,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 86,
-      "potential": 88,
-      "salary": 1650000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 825000,
       "contractYears": 2
     },
     {
@@ -2539,9 +2539,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "PUR",
       "isItalianFormation": false,
-      "overall": 86,
-      "potential": 87,
-      "salary": 1650000,
+      "overall": 78,
+      "potential": 79,
+      "salary": 975000,
       "contractYears": 2
     },
     {
@@ -2555,9 +2555,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 88,
-      "potential": 89,
-      "salary": 2200000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 1100000,
       "contractYears": 2
     },
     {
@@ -2571,9 +2571,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 84,
-      "potential": 86,
-      "salary": 1250000,
+      "overall": 79,
+      "potential": 81,
+      "salary": 1175000,
       "contractYears": 2
     },
     {
@@ -2587,9 +2587,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
+      "overall": 75,
       "potential": 85,
-      "salary": 600000,
+      "salary": 550000,
       "contractYears": 2
     },
     {
@@ -2603,9 +2603,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 85,
-      "potential": 87,
-      "salary": 1450000,
+      "overall": 77,
+      "potential": 79,
+      "salary": 850000,
       "contractYears": 2
     },
     {
@@ -2619,9 +2619,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 84,
-      "potential": 84,
-      "salary": 1250000,
+      "overall": 78,
+      "potential": 78,
+      "salary": 1000000,
       "contractYears": 2
     },
     {
@@ -2635,9 +2635,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 81,
-      "potential": 82,
-      "salary": 750000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 700000,
       "contractYears": 2
     },
     {
@@ -2651,9 +2651,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 80,
-      "potential": 82,
-      "salary": 600000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 480000,
       "contractYears": 2
     },
     {
@@ -2667,9 +2667,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 82,
+      "overall": 75,
       "potential": 86,
-      "salary": 900000,
+      "salary": 625000,
       "contractYears": 2
     },
     {
@@ -2683,9 +2683,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 81,
-      "potential": 83,
-      "salary": 750000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 600000,
       "contractYears": 2
     },
     {
@@ -2699,9 +2699,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 79,
-      "potential": 79,
-      "salary": 500000,
+      "overall": 75,
+      "potential": 75,
+      "salary": 550000,
       "contractYears": 1
     },
     {
@@ -2715,9 +2715,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 108,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 79,
-      "potential": 80,
-      "salary": 500000,
+      "overall": 75,
+      "potential": 76,
+      "salary": 550000,
       "contractYears": 2
     },
     {
@@ -2731,9 +2731,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 72,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 87,
-      "potential": 87,
-      "salary": 1900000,
+      "overall": 69,
+      "potential": 81,
+      "salary": 230000,
       "contractYears": 2
     },
     {
@@ -2747,9 +2747,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 76,
-      "potential": 76,
-      "salary": 300000,
+      "overall": 75,
+      "potential": 75,
+      "salary": 525000,
       "contractYears": 1
     },
     {
@@ -2763,9 +2763,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 110,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 86,
-      "potential": 86,
-      "salary": 1650000,
+      "overall": 70,
+      "potential": 82,
+      "salary": 275000,
       "contractYears": 2
     }
   ],
@@ -2780,9 +2780,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -2796,9 +2796,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 76,
+      "potential": 76,
+      "salary": 195000,
       "contractYears": 1
     },
     {
@@ -2812,9 +2812,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 72,
-      "salary": 140000,
+      "overall": 76,
+      "potential": 76,
+      "salary": 185000,
       "contractYears": 1
     },
     {
@@ -2828,9 +2828,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 74,
-      "salary": 210000,
+      "overall": 77,
+      "potential": 77,
+      "salary": 240000,
       "contractYears": 1
     },
     {
@@ -2844,9 +2844,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 71,
-      "salary": 120000,
+      "overall": 75,
+      "potential": 75,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -2860,9 +2860,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 75,
+      "potential": 79,
+      "salary": 160000,
       "contractYears": 2
     },
     {
@@ -2876,9 +2876,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "NZL",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -2892,8 +2892,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "NOR",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 68,
+      "overall": 70,
+      "potential": 70,
       "salary": 70000,
       "contractYears": 1
     },
@@ -2907,9 +2907,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 73,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 70,
-      "salary": 95000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -2923,9 +2923,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "SLO",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -2939,9 +2939,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 113,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 66,
-      "salary": 40000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -2957,7 +2957,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 57,
       "potential": 72,
-      "salary": 20000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -2971,9 +2971,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 82,
-      "salary": 120000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -2987,9 +2987,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 84,
-      "salary": 170000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -3005,7 +3005,7 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 63,
       "potential": 70,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 2
     }
   ],
@@ -3021,9 +3021,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 76,
-      "salary": 250000,
+      "overall": 81,
+      "potential": 82,
+      "salary": 300000,
       "contractYears": 1
     },
     {
@@ -3037,9 +3037,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 74,
-      "potential": 75,
-      "salary": 210000,
+      "overall": 79,
+      "potential": 80,
+      "salary": 215000,
       "contractYears": 1
     },
     {
@@ -3053,9 +3053,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 72,
-      "salary": 120000,
+      "overall": 74,
+      "potential": 75,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3069,9 +3069,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 77,
-      "salary": 170000,
+      "overall": 79,
+      "potential": 83,
+      "salary": 205000,
       "contractYears": 2
     },
     {
@@ -3085,9 +3085,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "SSD",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 76,
+      "potential": 77,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3101,9 +3101,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 79,
-      "salary": 45000,
+      "overall": 74,
+      "potential": 85,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -3117,9 +3117,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 70,
-      "salary": 70000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -3133,9 +3133,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 69,
-      "salary": 70000,
+      "overall": 75,
+      "potential": 76,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -3149,9 +3149,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 70,
-      "salary": 70000,
+      "overall": 74,
+      "potential": 76,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -3165,9 +3165,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "FIN",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 75,
+      "potential": 76,
+      "salary": 100000,
       "contractYears": 1
     },
     {
@@ -3180,9 +3180,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 116,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 73,
-      "salary": 50000,
+      "overall": 72,
+      "potential": 79,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -3196,9 +3196,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 76,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 73,
-      "potential": 84,
-      "salary": 170000,
+      "overall": 69,
+      "potential": 81,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -3211,9 +3211,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 113,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 85,
-      "salary": 250000,
+      "overall": 80,
+      "potential": 90,
+      "salary": 260000,
       "contractYears": 2
     },
     {
@@ -3226,9 +3226,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 74,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 84,
-      "salary": 140000,
+      "overall": 68,
+      "potential": 80,
+      "salary": 35000,
       "contractYears": 2
     }
   ],
@@ -3243,9 +3243,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 76,
+      "potential": 80,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -3258,9 +3258,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 65,
-      "salary": 45000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3274,9 +3274,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 65,
-      "salary": 45000,
+      "overall": 75,
+      "potential": 75,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3290,9 +3290,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 75,
+      "potential": 77,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3306,9 +3306,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "BAH",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 77,
+      "potential": 78,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -3322,9 +3322,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 73,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -3338,9 +3338,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -3354,9 +3354,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -3369,9 +3369,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -3385,9 +3385,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 84,
-      "salary": 250000,
+      "overall": 66,
+      "potential": 78,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -3401,9 +3401,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 87,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 66,
-      "salary": 45000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3417,9 +3417,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 120,
       "nationality": "GER",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 64,
-      "salary": 35000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -3433,9 +3433,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -3449,9 +3449,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 97,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 75,
-      "potential": 85,
-      "salary": 250000,
+      "overall": 78,
+      "potential": 88,
+      "salary": 170000,
       "contractYears": 2
     },
     {
@@ -3464,9 +3464,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 72,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 85,
-      "salary": 210000,
+      "overall": 78,
+      "potential": 89,
+      "salary": 165000,
       "contractYears": 2
     }
   ],
@@ -3482,9 +3482,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "SLO",
       "isItalianFormation": false,
-      "overall": 75,
-      "potential": 75,
-      "salary": 250000,
+      "overall": 80,
+      "potential": 80,
+      "salary": 335000,
       "contractYears": 1
     },
     {
@@ -3497,9 +3497,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 76,
+      "potential": 78,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -3513,9 +3513,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 77,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 78,
+      "salary": 70000,
       "contractYears": 2
     },
     {
@@ -3529,8 +3529,8 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 71,
+      "overall": 73,
+      "potential": 74,
       "salary": 95000,
       "contractYears": 1
     },
@@ -3545,9 +3545,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3561,9 +3561,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3577,9 +3577,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 71,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -3593,9 +3593,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 74,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3609,9 +3609,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 69,
+      "potential": 71,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -3625,9 +3625,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 109,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 76,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3641,9 +3641,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3657,9 +3657,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 84,
-      "salary": 210000,
+      "overall": 65,
+      "potential": 77,
+      "salary": 30000,
       "contractYears": 2
     }
   ],
@@ -3675,9 +3675,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "GBR",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 77,
-      "salary": 170000,
+      "overall": 75,
+      "potential": 79,
+      "salary": 235000,
       "contractYears": 1
     },
     {
@@ -3690,9 +3690,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 73,
-      "salary": 170000,
+      "overall": 72,
+      "potential": 72,
+      "salary": 145000,
       "contractYears": 1
     },
     {
@@ -3722,9 +3722,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 112,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 73,
+      "potential": 75,
+      "salary": 165000,
       "contractYears": 2
     },
     {
@@ -3738,9 +3738,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 71,
-      "salary": 95000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -3754,9 +3754,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 72,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 74,
+      "salary": 190000,
       "contractYears": 1
     },
     {
@@ -3770,9 +3770,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "NGA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 69,
-      "salary": 60000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 95000,
       "contractYears": 1
     },
     {
@@ -3802,9 +3802,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 68,
-      "salary": 60000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -3818,9 +3818,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -3834,9 +3834,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "NGA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 67,
-      "salary": 45000,
+      "overall": 66,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3850,9 +3850,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 73,
-      "potential": 75,
-      "salary": 170000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -3881,9 +3881,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 68,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 74,
-      "potential": 84,
-      "salary": 210000,
+      "overall": 64,
+      "potential": 76,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -3897,9 +3897,9 @@ export const FRA_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "FRA",
       "isItalianFormation": true,
-      "overall": 72,
-      "potential": 83,
-      "salary": 140000,
+      "overall": 64,
+      "potential": 76,
+      "salary": 40000,
       "contractYears": 2
     }
   ]

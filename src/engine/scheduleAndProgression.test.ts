@@ -663,6 +663,7 @@ describe('Calendario Berger, Simulazione per Quarti, Potenziale & Dinamica Overa
   it('sconta le pretese dei Free Agent invenduti in offseason e li fa firmare alle squadre CPU', () => {
     const richTeam = {
       ...lbaTeams[1],
+      roster: lbaTeams[1].roster.slice(0, 12),
       budget: lbaTeams[1].budget + 2_000_000,
     };
     const bigFa = {

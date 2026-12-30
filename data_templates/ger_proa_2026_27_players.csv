@@ -120,7 +120,7 @@ GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Joschka,Ferner,15,PF
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Erol,Ersek,11,SG,PG,20/04/1999,193,88,GER,true,66,68,50000,2
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Niklas,Würzner,2,SF,SG,02/02/1994,196,85,GER,true,66,66,50000,2
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Paul,Zipser,9,PF,SF,18/02/1994,203,94,GER,true,66,66,50000,1
-GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Trevor,Lacey,6,SG,PG,13/10/1991,191,94,USA,false,63,63,35000,1
+GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Trevor,Lacey,6,SG,PG,13/10/1991,191,94,USA,false,66,66,50000,1
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Lukas,Roth,29,PG,SG,09/04/2002,189,91,GER,true,63,67,35000,2
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Julius,Hoffmann,10,SG,SF,15/02/2005,196,86,GER,true,61,69,30000,3
 GER_PROA,proa_academics_heidelberg,MLP Academics Heidelberg,Oskar,Humpert,22,SF,PF,03/06/2005,202,98,GER,true,61,69,30000,3
@@ -166,7 +166,7 @@ GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Drew,Stover,42,C,PF,27/02/2003,
 GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Štepán,Ides,32,C,PF,30/04/2008,208,113,GER,true,57,71,20000,3
 GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Nino,Neubert,8,PG,SG,23/10/2009,194,82,GER,true,56,71,15000,3
 GER_PROA,proa_nurnberg_falcons,Nürnberg Falcons,Mattis,Stüben,12,PF,SF,13/01/2009,198,86,GER,true,56,71,15000,3
-GER_PROA,proa_orange_academy,OrangeAcademy,Lucas,Fischer,43,PG,SG,01/08/2004,194,91,FRA,false,69,76,80000,1
+GER_PROA,proa_orange_academy,OrangeAcademy,Lucas,Fischer,43,PG,SG,01/08/2004,194,91,FRA,false,69,76,75000,1
 GER_PROA,proa_orange_academy,OrangeAcademy,CJ,Anthony Jr,25,PG,SG,17/02/2002,186,90,USA,false,67,71,60000,2
 GER_PROA,proa_orange_academy,OrangeAcademy,Juom,Bol Meen,58,C,,08/11/2008,211,91,ESP,false,64,78,40000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Nil,Failenschmid Clavera,15,PF,C,25/10/2005,205,88,GER,true,64,71,40000,3
@@ -178,7 +178,7 @@ GER_PROA,proa_orange_academy,OrangeAcademy,Yanu,Slingerland,3,SG,PG,15/03/2008,1
 GER_PROA,proa_orange_academy,OrangeAcademy,Lennart,Zeuch,8,PF,C,22/06/2009,210,100,GER,true,59,74,35000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Felix,Stoll,13,SF,PF,10/04/2007,200,92,GER,true,58,70,20000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Joel,Lindsay,28,C,,28/02/2008,211,90,GER,true,57,71,20000,3
-GER_PROA,proa_orange_academy,OrangeAcademy,Teo,Milicic,4,PG,SG,23/05/2008,192,81,GER,true,57,71,20000,3
+GER_PROA,proa_orange_academy,OrangeAcademy,Teo,Milicic,4,PG,SG,23/05/2008,192,81,GER,true,63,77,40000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Sean-Paul,Rivera,33,PF,SF,08/12/2008,197,88,GER,true,57,71,20000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Tom,Sommerfeld,5,SG,PG,10/10/2008,193,75,GER,true,57,71,20000,3
 GER_PROA,proa_orange_academy,OrangeAcademy,Jett,Beard,2,SF,PF,19/09/2009,205,95,GER,true,56,71,15000,3

@@ -1,74 +1,74 @@
 league_id,team_id,team_name,first_name,last_name,jersey_number,primary_position,secondary_position,birth_date,height_cm,weight_kg,nationality,is_local_formation,overall,potential,salary,contract_years
-ADR_ABA,adr_vienna,BC Vienna,Aleksandar,Langović,11,PF,C,19/02/2001,205,102,SRB,false,73,76,170000,2
-ADR_ABA,adr_vienna,BC Vienna,Grant,Sherfield,25,PG,SG,29/10/1999,188,82,USA,false,73,75,170000,2
-ADR_ABA,adr_vienna,BC Vienna,Aleksa,Novaković,19,SF,PF,30/08/1996,200,96,SRB,false,72,73,140000,1
-ADR_ABA,adr_vienna,BC Vienna,Nikola,Jovanović,10,C,,06/01/1994,211,109,SRB,false,71,71,120000,2
-ADR_ABA,adr_vienna,BC Vienna,Alagie Barra,Njie,13,PG,SG,13/01/2001,191,86,SWE,false,70,73,95000,2
-ADR_ABA,adr_vienna,BC Vienna,Rodney,Gunn,22,SF,PF,24/08/1999,200,96,USA,false,68,70,70000,1
-ADR_ABA,adr_vienna,BC Vienna,Jean-David,Muila-Mwaka,8,C,PF,23/10/1999,203,100,CAN,false,67,69,60000,2
-ADR_ABA,adr_vienna,BC Vienna,Krešimir,Radovčić,3,PG,SG,19/04/1997,195,90,CRO,false,67,68,60000,2
-ADR_ABA,adr_vienna,BC Vienna,Luka,Kureš,35,SG,PG,28/09/1998,190,85,SLO,false,66,67,50000,2
-ADR_ABA,adr_vienna,BC Vienna,D'Mitrik,Trice,0,SG,PG,02/05/1996,181,88,USA,false,66,67,50000,1
-ADR_ABA,adr_vienna,BC Vienna,Bogdan,Zimonjić,5,SG,PG,27/01/2003,191,86,SRB,false,65,70,45000,2
-ADR_ABA,adr_vienna,BC Vienna,Lukas,Cvetkova,23,SG,PG,07/02/2007,192,85,AUT,true,58,70,20000,3
-ADR_ABA,adr_vienna,BC Vienna,Aron,Stazić,21,PF,SF,22/09/2007,207,102,AUT,true,58,70,20000,3
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,James,Banks,1,C,PF,16/01/1998,206,113,USA,false,72,73,140000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Marcus,Domask,3,SG,SF,09/06/2000,198,91,USA,false,72,74,140000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Deandre,Gholston,4,SG,SF,08/07/2000,197,87,USA,false,72,74,140000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Ryan,Hawkins,44,PF,SF,12/05/1997,204,94,USA,false,72,73,140000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Shawn,Pipes Jr,2,SG,PG,20/03/1999,188,84,USA,false,72,74,140000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Gary,Browne,14,PG,SG,24/03/1993,183,79,USA,false,71,71,120000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Edin,Atic,5,SG,SF,19/01/1997,201,97,BIH,true,69,70,80000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Alija,Islamovic,33,C,PF,10/05/2001,208,110,BIH,true,69,71,80000,2
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Nikola,Popovic,21,C,PF,19/07/1997,211,105,BIH,true,69,70,80000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Darko,Talic,19,SG,PG,23/02/1998,186,81,BIH,true,69,70,80000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Adin,Vrabac,7,SG,SF,27/01/1994,206,94,BIH,true,67,67,60000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Tyrese,Hunter,,PG,SG,11/08/2003,176,68,USA,false,65,70,45000,1
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Miljan,Kljestan,0,PG,SG,28/06/2007,189,81,BIH,true,57,68,20000,3
-ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Daut,Livadic,22,C,PF,28/08/2007,208,99,BIH,true,57,68,20000,3
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Kahliel,Spear,2,C,PF,02/06/2000,202,98,USA,false,72,74,140000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Jovan,Novak,30,PG,SG,08/11/1994,188,82,SRB,true,70,70,95000,2
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Ranko,Simović,8,SF,SG,07/06/1999,199,95,SRB,true,68,70,70000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Anthony,Roy Jr,9,SG,SF,06/12/2001,196,91,USA,false,67,70,60000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Marko,Radovanović,6,PF,C,03/04/1996,209,107,SRB,true,66,67,50000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Marko,Jošilo,10,SF,PF,16/10/1992,200,96,SRB,true,65,65,45000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Mihailo,Mušikić,33,C,,25/03/2002,213,111,SRB,true,65,69,45000,2
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Uroš,Čarapić,44,SG,SF,24/09/1996,195,90,SRB,true,65,66,45000,2
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Balša,Živanović,7,SG,PG,06/04/2001,188,82,MNE,false,63,66,35000,1
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Đorđe,Ćurčić,11,SG,SF,17/04/2005,195,90,SRB,true,62,70,30000,3
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Aleksandar,Krunić,37,SG,SF,25/07/2008,199,91,SRB,true,57,71,20000,3
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Aleksa,Obrenić,5,SG,PG,16/03/2008,193,84,SRB,true,57,71,20000,3
-ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Luka,Roganović,88,PF,SF,21/04/2008,200,92,SRB,true,57,71,20000,3
+ADR_ABA,adr_vienna,BC Vienna,Aleksandar,Langović,11,PF,C,19/02/2001,205,102,SRB,false,77,80,165000,2
+ADR_ABA,adr_vienna,BC Vienna,Grant,Sherfield,25,PG,SG,29/10/1999,188,82,USA,false,78,80,195000,2
+ADR_ABA,adr_vienna,BC Vienna,Aleksa,Novaković,19,SF,PF,30/08/1996,200,96,SRB,false,76,77,140000,1
+ADR_ABA,adr_vienna,BC Vienna,Nikola,Jovanović,10,C,,06/01/1994,211,109,SRB,false,74,74,100000,2
+ADR_ABA,adr_vienna,BC Vienna,Alagie Barra,Njie,13,PG,SG,13/01/2001,191,86,SWE,false,74,77,95000,2
+ADR_ABA,adr_vienna,BC Vienna,Rodney,Gunn,22,SF,PF,24/08/1999,200,96,USA,false,72,74,70000,1
+ADR_ABA,adr_vienna,BC Vienna,Jean-David,Muila-Mwaka,8,C,PF,23/10/1999,203,100,CAN,false,71,73,60000,2
+ADR_ABA,adr_vienna,BC Vienna,Krešimir,Radovčić,3,PG,SG,19/04/1997,195,90,CRO,false,69,70,45000,2
+ADR_ABA,adr_vienna,BC Vienna,Luka,Kureš,35,SG,PG,28/09/1998,190,85,SLO,false,72,73,65000,2
+ADR_ABA,adr_vienna,BC Vienna,D'Mitrik,Trice,0,SG,PG,02/05/1996,181,88,USA,false,72,73,65000,1
+ADR_ABA,adr_vienna,BC Vienna,Bogdan,Zimonjić,5,SG,PG,27/01/2003,191,86,SRB,false,69,74,45000,2
+ADR_ABA,adr_vienna,BC Vienna,Lukas,Cvetkova,23,SG,PG,07/02/2007,192,85,AUT,true,58,70,15000,3
+ADR_ABA,adr_vienna,BC Vienna,Aron,Stazić,21,PF,SF,22/09/2007,207,102,AUT,true,60,72,15000,3
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,James,Banks,1,C,PF,16/01/1998,206,113,USA,false,73,74,90000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Marcus,Domask,3,SG,SF,09/06/2000,198,91,USA,false,75,77,125000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Deandre,Gholston,4,SG,SF,08/07/2000,197,87,USA,false,75,77,125000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Ryan,Hawkins,44,PF,SF,12/05/1997,204,94,USA,false,75,76,125000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Shawn,Pipes Jr,2,SG,PG,20/03/1999,188,84,USA,false,76,78,145000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Gary,Browne,14,PG,SG,24/03/1993,183,79,USA,false,74,74,105000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Edin,Atic,5,SG,SF,19/01/1997,201,97,BIH,true,75,76,115000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Alija,Islamovic,33,C,PF,10/05/2001,208,110,BIH,true,72,74,70000,2
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Nikola,Popovic,21,C,PF,19/07/1997,211,105,BIH,true,76,77,130000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Darko,Talic,19,SG,PG,23/02/1998,186,81,BIH,true,75,76,115000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Adin,Vrabac,7,SG,SF,27/01/1994,206,94,BIH,true,73,73,85000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Tyrese,Hunter,,PG,SG,11/08/2003,176,68,USA,false,67,72,35000,1
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Miljan,Kljestan,0,PG,SG,28/06/2007,189,81,BIH,true,57,68,15000,3
+ADR_ABA,eur_bosna_sarajevo,BOSNA BH Telecom Sarajevo,Daut,Livadic,22,C,PF,28/08/2007,208,99,BIH,true,57,68,15000,3
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Kahliel,Spear,2,C,PF,02/06/2000,202,98,USA,false,74,76,105000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Jovan,Novak,30,PG,SG,08/11/1994,188,82,SRB,true,75,75,110000,2
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Ranko,Simović,8,SF,SG,07/06/1999,199,95,SRB,true,73,75,85000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Anthony,Roy Jr,9,SG,SF,06/12/2001,196,91,USA,false,71,74,60000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Marko,Radovanović,6,PF,C,03/04/1996,209,107,SRB,true,70,71,50000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Marko,Jošilo,10,SF,PF,16/10/1992,200,96,SRB,true,72,72,75000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Mihailo,Mušikić,33,C,,25/03/2002,213,111,SRB,true,69,73,45000,2
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Uroš,Čarapić,44,SG,SF,24/09/1996,195,90,SRB,true,70,71,55000,2
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Balša,Živanović,7,SG,PG,06/04/2001,188,82,MNE,false,67,70,35000,1
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Đorđe,Ćurčić,11,SG,SF,17/04/2005,195,90,SRB,true,66,74,30000,3
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Aleksandar,Krunić,37,SG,SF,25/07/2008,199,91,SRB,true,57,71,15000,3
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Aleksa,Obrenić,5,SG,PG,16/03/2008,193,84,SRB,true,57,71,15000,3
+ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Luka,Roganović,88,PF,SF,21/04/2008,200,92,SRB,true,58,72,15000,3
 ADR_ABA,adr_borac_cacak,Borac Mozzart Čačak,Martin,Đinović,18,C,PF,06/05/2009,201,93,SRB,true,56,71,15000,3
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Stefan,Dordevic,45,C,PF,04/12/1998,207,109,SRB,false,76,78,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Oleksandr,Kovliar,50,SF,PF,26/06/2002,191,85,UKR,false,76,80,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Fletcher,Magee,3,SG,PG,13/11/1996,193,91,USA,false,76,77,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Iverson,Molinar,10,SG,PG,03/12/1999,193,86,PAN,false,76,78,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Juwan,Morgan,15,SF,PF,17/04/1997,201,105,USA,false,76,77,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Justin,Smith,0,C,PF,01/03/1999,201,104,USA,false,76,78,300000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Axel,Bouteille,83,SF,PF,14/04/1995,201,92,FRA,false,75,76,250000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Jerry,Boutsiele,16,C,PF,16/12/1992,207,125,FRA,false,75,75,250000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Yogi,Ferrell,11,PG,SG,09/05/1993,183,80,USA,false,75,75,250000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Nate,Mason,2,PG,SG,25/07/1995,188,84,USA,false,75,76,250000,1
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Emir,Hadzibegovic,8,PF,C,24/08/1996,206,103,MNE,true,73,74,170000,2
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Andrija,Slavkovic,7,PF,SF,15/02/1999,203,123,MNE,true,73,75,170000,2
-ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Dordije,Jovanovic,13,SF,PF,15/05/2003,197,96,MNE,true,70,74,95000,2
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Anthony,Cowan Jr,1,PG,SG,07/10/1997,178,80,USA,false,76,77,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jordan,Gainey,4,PG,SG,26/06/2002,187,83,USA,false,76,80,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Matthew,Hurt,21,PF,SF,20/04/2000,206,109,USA,false,76,78,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jayce,Johnson,34,C,PF,01/08/1997,207,110,USA,false,76,77,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Noah,Kirkwood,22,SF,PF,27/12/1999,200,110,CAN,false,76,78,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Rihards,Lomazs,6,SG,PG,13/04/1996,190,90,LAT,false,76,77,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Brandon,Murray,0,SG,PG,07/02/2002,191,103,USA,false,76,80,300000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,David,Skara,24,C,PF,26/02/1995,205,98,CRO,false,75,76,250000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Miha,Cerkvenik,20,SF,PF,09/11/2001,201,98,SLO,true,73,75,170000,2
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Rok,Radovic,3,SF,PF,04/02/2001,200,103,SLO,true,73,75,170000,2
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jaka,Blazic,11,SG,SF,30/06/1990,196,94,SLO,true,71,71,120000,1
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Cameron,Houindo,8,C,PF,10/01/2008,206,111,FRA,false,58,73,20000,3
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Urban,Kroflic,23,SG,SF,28/03/2006,198,85,SLO,true,58,69,20000,3
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Uros,Stjepanovic,16,PG,SG,30/04/2007,191,90,SLO,true,58,69,20000,3
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Maks,Ciperle,32,SG,SF,24/09/2008,202,94,SLO,true,57,71,20000,3
-ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Besir,Briant,17,PF,C,12/10/2009,208,101,TUR,false,56,71,15000,3
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Stefan,Dordevic,45,C,PF,04/12/1998,207,109,SRB,false,78,80,280000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Oleksandr,Kovliar,50,SF,PF,26/06/2002,191,85,UKR,false,77,81,240000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Fletcher,Magee,3,SG,PG,13/11/1996,193,91,USA,false,77,78,240000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Iverson,Molinar,10,SG,PG,03/12/1999,193,86,PAN,false,78,80,280000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Juwan,Morgan,15,SF,PF,17/04/1997,201,105,USA,false,79,80,325000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Justin,Smith,0,C,PF,01/03/1999,201,104,USA,false,78,80,280000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Axel,Bouteille,83,SF,PF,14/04/1995,201,92,FRA,false,79,80,320000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Jerry,Boutsiele,16,C,PF,16/12/1992,207,125,FRA,false,77,77,235000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Yogi,Ferrell,11,PG,SG,09/05/1993,183,80,USA,false,80,80,370000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Nate,Mason,2,PG,SG,25/07/1995,188,84,USA,false,77,78,235000,1
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Emir,Hadzibegovic,8,PF,C,24/08/1996,206,103,MNE,true,75,76,160000,2
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Andrija,Slavkovic,7,PF,SF,15/02/1999,203,123,MNE,true,73,75,115000,2
+ADR_ABA,eur_buducnost,Budućnost VOLI Podgorica,Dordije,Jovanovic,13,SF,PF,15/05/2003,197,96,MNE,true,76,80,165000,2
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Anthony,Cowan Jr,1,PG,SG,07/10/1997,178,80,USA,false,76,77,175000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jordan,Gainey,4,PG,SG,26/06/2002,187,83,USA,false,75,80,225000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Matthew,Hurt,21,PF,SF,20/04/2000,206,109,USA,false,77,79,305000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jayce,Johnson,34,C,PF,01/08/1997,207,110,USA,false,75,76,225000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Noah,Kirkwood,22,SF,PF,27/12/1999,200,110,CAN,false,76,78,260000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Rihards,Lomazs,6,SG,PG,13/04/1996,190,90,LAT,false,78,79,360000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Brandon,Murray,0,SG,PG,07/02/2002,191,103,USA,false,74,80,190000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,David,Skara,24,C,PF,26/02/1995,205,98,CRO,false,76,77,255000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Miha,Cerkvenik,20,SF,PF,09/11/2001,201,98,SLO,true,73,75,150000,2
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Rok,Radovic,3,SF,PF,04/02/2001,200,103,SLO,true,74,76,175000,2
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jaka,Blazic,11,SG,SF,30/06/1990,196,94,SLO,true,72,72,125000,1
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Cameron,Houindo,8,C,PF,10/01/2008,206,111,FRA,false,68,83,85000,3
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Urban,Kroflic,23,SG,SF,28/03/2006,198,85,SLO,true,71,82,135000,3
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Uros,Stjepanovic,16,PG,SG,30/04/2007,191,90,SLO,true,60,71,25000,3
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Maks,Ciperle,32,SG,SF,24/09/2008,202,94,SLO,true,61,75,35000,3
+ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Besir,Briant,17,PF,C,12/10/2009,208,101,TUR,false,59,74,20000,3
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Jaka,Jagodnik,,SG,PG,06/07/2009,188,78,SLO,true,56,71,15000,3
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Nejc,Rožnik,,C,PF,11/06/2009,202,94,SLO,true,56,71,15000,3
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Tim,Hegić,,C,,22/10/2010,210,104,SLO,true,55,70,15000,3
@@ -76,239 +76,239 @@ ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Lamin,Keita,,SF,PF,26/
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Roman,Kolka,,PF,SF,05/04/2010,200,92,SLO,true,55,70,15000,3
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Benjamin,Kuranović,,SF,PF,16/12/2010,202,94,AUT,false,55,70,15000,3
 ADR_ABA,eur_cedevita_olimpija,Cedevita Olimpija Ljubljana,Dan Matondo,Lukanu,,PF,SF,19/06/2010,196,87,SLO,true,55,70,15000,3
-ADR_ABA,adr_cibona,Cibona Zagreb,Lovro,Mazalin,14,PF,C,28/06/1997,205,102,CRO,true,73,74,170000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Rickey,Mc Gill,2,PG,SG,19/06/1997,188,82,USA,false,73,74,170000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Roko,Badžim,18,SG,SF,18/08/1997,196,91,CRO,true,71,72,120000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Khalif,Battle,99,SG,SF,24/06/2000,195,90,USA,false,70,72,95000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Vincent,Mitchell,33,PF,SF,24/09/2000,204,101,USA,false,70,72,95000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Kamaka,Hepa,44,PF,C,27/01/2000,208,105,USA,false,68,70,70000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Antonio,Sikirić,7,SF,PF,27/10/2003,201,97,CRO,true,68,73,70000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Borna,Kapusta,3,PG,SG,24/07/1996,182,75,CRO,true,66,67,50000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Markus,Lončar,1,C,,08/04/1996,211,109,BIH,false,66,67,50000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Lovro,Gnjidić,19,PG,SG,18/04/2001,197,93,CRO,true,65,68,45000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Renato,Serdarušić,17,SF,PF,30/01/2001,202,98,CRO,true,65,68,45000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Jan,Palokaj,0,SG,SF,05/11/2000,194,89,CRO,true,64,66,40000,2
-ADR_ABA,adr_cibona,Cibona Zagreb,Domagoj,Vuković,71,PF,C,29/10/1993,209,107,CRO,true,64,64,40000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Marjan,Čakarun,9,PF,SF,27/04/1990,204,101,CRO,true,64,64,40000,1
-ADR_ABA,adr_cibona,Cibona Zagreb,Vigo,Bart,8,SG,PG,26/04/2005,195,90,CRO,true,61,69,30000,3
-ADR_ABA,adr_cibona,Cibona Zagreb,Bruno,Bubalo,12,SG,SF,02/06/2007,198,92,CRO,true,58,70,20000,3
-ADR_ABA,adr_cibona,Cibona Zagreb,Borna,Katanović,24,SF,PF,13/06/2007,200,94,CRO,true,58,70,20000,3
+ADR_ABA,adr_cibona,Cibona Zagreb,Lovro,Mazalin,14,PF,C,28/06/1997,205,102,CRO,true,79,80,235000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Rickey,Mc Gill,2,PG,SG,19/06/1997,188,82,USA,false,75,76,125000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Roko,Badžim,18,SG,SF,18/08/1997,196,91,CRO,true,76,77,140000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Khalif,Battle,99,SG,SF,24/06/2000,195,90,USA,false,75,77,110000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Vincent,Mitchell,33,PF,SF,24/09/2000,204,101,USA,false,72,74,70000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Kamaka,Hepa,44,PF,C,27/01/2000,208,105,USA,false,72,74,70000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Antonio,Sikirić,7,SF,PF,27/10/2003,201,97,CRO,true,73,78,85000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Borna,Kapusta,3,PG,SG,24/07/1996,182,75,CRO,true,72,73,70000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Markus,Lončar,1,C,,08/04/1996,211,109,BIH,false,70,71,50000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Lovro,Gnjidić,19,PG,SG,18/04/2001,197,93,CRO,true,69,72,45000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Renato,Serdarušić,17,SF,PF,30/01/2001,202,98,CRO,true,69,72,45000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Jan,Palokaj,0,SG,SF,05/11/2000,194,89,CRO,true,66,68,30000,2
+ADR_ABA,adr_cibona,Cibona Zagreb,Domagoj,Vuković,71,PF,C,29/10/1993,209,107,CRO,true,66,66,30000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Marjan,Čakarun,9,PF,SF,27/04/1990,204,101,CRO,true,66,66,30000,1
+ADR_ABA,adr_cibona,Cibona Zagreb,Vigo,Bart,8,SG,PG,26/04/2005,195,90,CRO,true,62,70,20000,3
+ADR_ABA,adr_cibona,Cibona Zagreb,Bruno,Bubalo,12,SG,SF,02/06/2007,198,92,CRO,true,58,70,15000,3
+ADR_ABA,adr_cibona,Cibona Zagreb,Borna,Katanović,24,SF,PF,13/06/2007,200,94,CRO,true,58,70,15000,3
 ADR_ABA,adr_cibona,Cibona Zagreb,Zdravko,Perić,6,SG,SF,07/09/2009,197,89,CRO,true,56,71,15000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Patrick,Baldwin,24,PF,C,18/11/2002,208,104,USA,false,84,87,1250000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Jared,Butler,6,SG,PG,25/08/2000,191,88,USA,false,84,86,1250000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Tyson,Carter,11,SG,PG,14/01/1998,193,76,USA,false,84,85,1250000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Christian,Koloko,35,C,PF,20/06/2000,211,102,CMR,false,84,86,1250000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,David,Kramer,44,SG,SF,14/01/1997,196,92,GER,false,84,85,1250000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Chima,Moneke,95,SF,PF,24/12/1995,199,101,NGA,false,84,85,1250000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Jordan,Nwora,33,PF,SF,09/09/1998,203,102,USA,false,84,85,1250000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Nick,Weiler-Babb,3,SG,PG,12/12/1995,196,96,GER,false,84,85,1250000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Chris,Jones,1,PG,SG,10/04/1993,188,99,USA,false,83,83,1050000,1
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Johnathan,Motley,0,C,PF,04/05/1995,206,109,USA,false,83,84,1050000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Semi,Ojeleye,37,SF,PF,05/12/1994,198,108,USA,false,83,84,1050000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ebuka,Izundu,15,C,PF,28/06/1996,208,105,SRB,true,81,82,750000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Stefan,Miljenovic,2,SG,PG,21/08/2001,190,95,SRB,true,81,83,750000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Dejan,Davidovac,7,PF,SF,17/01/1995,202,95,SRB,true,79,80,500000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ognjen,Dobric,13,SF,PF,27/10/1994,200,93,SRB,true,79,79,500000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Nikola,Djurisic,23,SG,SF,23/02/2004,204,91,SRB,true,78,85,430000,2
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Vojin,Medarević,25,PF,C,07/06/2002,206,103,SRB,true,77,81,360000,1
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Andrej,Bjelic,30,SG,PG,17/03/2008,194,87,SRB,true,60,75,25000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Aleksej,Nedeljkovic,5,SG,SF,05/05/2008,200,85,SRB,true,60,75,25000,3
-ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ognjen,Simjanovski,10,SG,PG,28/09/2009,191,85,SRB,true,58,73,20000,3
-ADR_ABA,eur_dubai,Dubai Basketball,Mamadi,Diakite,21,C,PF,21/01/1997,206,100,GUI,false,84,85,1250000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Mfiondu,Kabengele,17,C,PF,14/08/1997,206,120,CAN,false,84,85,1250000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Kosta,Kondic,11,SG,PG,05/08/2001,193,89,SRB,false,84,86,1250000,3
-ADR_ABA,eur_dubai,Dubai Basketball,Davion,Mintz,6,SG,SF,30/06/1998,195,88,USA,false,84,85,1250000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Dzanan,Musa,13,SG,SF,08/05/1999,204,102,BIH,false,84,86,1250000,3
-ADR_ABA,eur_dubai,Dubai Basketball,Elie,Okobo,0,PG,SG,23/10/1997,190,95,FRA,false,84,85,1250000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Filip,Petrusev,30,C,PF,15/04/2000,211,104,SRB,false,84,86,1250000,3
-ADR_ABA,eur_dubai,Dubai Basketball,McKinley,Wright IV,25,PG,SG,25/10/1998,180,90,USA,false,84,85,1250000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Dwayne,Bacon,3,PF,SF,30/08/1995,201,104,USA,false,83,84,1050000,2
-ADR_ABA,eur_dubai,Dubai Basketball,Davis,Bertans,8,PF,C,12/11/1992,208,100,LAT,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Jaron,Blossomgame,4,SF,PF,16/09/1993,200,100,USA,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Nemanja,Dangubic,2,PF,SF,13/04/1993,204,99,SRB,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Marcelinho,Huertas,9,PG,SG,25/05/1983,190,84,ITA,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Klemen,Prepelic,7,SG,PG,20/10/1992,191,92,SLO,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Tornike,Shengelia,23,PF,C,05/10/1991,206,102,GEO,false,83,83,1050000,1
-ADR_ABA,eur_dubai,Dubai Basketball,Thomas,Walkup,44,SG,PG,30/12/1992,193,90,USA,false,83,83,1050000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Nikola,Gašić,14,C,,17/11/2001,212,110,SRB,true,70,73,95000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Marko,Kovačević,17,SG,SF,29/07/1999,201,97,SRB,true,70,72,95000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Jamiya,Neal,5,SG,SF,04/04/2003,196,91,USA,false,70,75,95000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Filip,Rebrača,0,PF,C,03/09/1997,206,103,SRB,true,69,70,80000,2
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Brandon,Rush,2,SG,PG,16/06/2001,190,85,USA,false,68,71,70000,2
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Nikola,Rebić,44,PG,SG,22/01/1995,188,82,SRB,true,67,68,60000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Matija,Belić,1,SF,PF,16/05/2003,200,96,SRB,true,66,71,50000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Aleksa,Stanojević,22,PF,SF,02/09/2006,204,99,SRB,true,65,76,45000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Grojić,8,SG,SF,06/03/2001,195,90,SRB,true,64,67,40000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Radović,3,PG,SG,05/11/2007,185,77,SRB,true,64,76,40000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,John,Ojiako,15,PF,SF,15/06/2000,207,104,NGA,false,63,65,35000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Matic,Rebec,00,PG,SG,24/01/1995,181,74,SLO,false,62,63,30000,1
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Ognjen,Radošić,33,SG,SF,26/05/2006,197,91,SRB,true,60,71,25000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Kyllian,Michee,6,SG,PG,02/02/2007,190,83,FRA,false,58,70,20000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Rastko,Obradović,4,SG,SF,08/02/2007,197,91,SRB,true,58,70,20000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Ostojić,,C,,04/05/2007,215,112,SRB,true,58,70,20000,3
-ADR_ABA,adr_fmp,FMP MrBit Beograd,Matija,Popović,12,SG,PG,06/07/2007,194,87,SRB,true,58,70,20000,3
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Chavaughn,Lewis,40,SG,SF,01/02/1993,196,91,USA,false,75,75,250000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Matej,Bošnjak,34,C,PF,08/01/2002,204,101,CRO,false,72,76,140000,2
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Tayler,Persons,2,PG,SG,31/08/1995,191,86,USA,false,72,73,140000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Karlo,Žganec,9,PF,C,25/07/1995,206,103,CRO,false,72,73,140000,2
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Joshua,Ola-Joseph,1,PF,SF,15/09/2003,196,91,USA,false,69,74,80000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Jure,Zubac,31,PF,SF,15/03/1995,204,101,BIH,true,69,70,80000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Josip,Bilinovac,11,SG,PG,30/12/1990,191,86,CRO,false,68,68,70000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Ivan,Karačić,21,PF,SF,20/02/1996,204,101,CRO,false,64,65,40000,2
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Dominik,Vujanović,44,SG,PG,04/08/2003,182,75,CRO,false,64,69,40000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Josip,Čović,3,PF,SF,25/05/2001,203,100,CRO,false,64,67,40000,1
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Matej,Galić,5,SF,SG,24/07/2007,194,87,CRO,false,58,70,20000,3
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,David,Ljubić,,PF,SF,22/06/2007,198,92,BIH,true,58,70,20000,3
-ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Antonio,Reher,22,SF,PF,14/07/2007,200,94,BIH,true,58,70,20000,3
-ADR_ABA,adr_igokea,Igokea m:tel,Lazar,Stefanović,1,SF,PF,27/04/2002,201,97,SRB,false,74,78,210000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Petar,Kovačević,14,PF,SF,30/10/2002,203,100,SRB,false,73,77,170000,2
-ADR_ABA,adr_igokea,Igokea m:tel,Roman,Penn,13,PG,SG,01/09/1997,183,76,USA,false,73,74,170000,2
-ADR_ABA,adr_igokea,Igokea m:tel,Nikola,Manojlović,55,SG,SF,14/02/2002,201,97,SRB,false,71,75,120000,2
-ADR_ABA,adr_igokea,Igokea m:tel,Joel,Armotrading,3,C,,29/04/2002,208,105,GBR,false,70,74,95000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Strahinja,Gavrilović,4,PF,C,05/04/1993,206,103,SRB,false,70,70,95000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Jayden,Pierre,0,PG,SG,07/05/2003,187,81,USA,false,70,75,95000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Aleksandar,Lazić,8,PF,SF,10/06/1996,203,100,BIH,true,69,70,80000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Dragan,Milosavljević,21,SG,SF,11/05/1989,198,94,SRB,false,69,69,80000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Đorđe,Topolović,15,C,,07/07/2001,208,105,BIH,true,69,72,80000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Haris,Delalić,9,PF,SF,24/04/1994,203,100,BIH,true,68,68,70000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Sandro,Antunović,12,PF,C,07/05/1998,207,104,BIH,true,66,67,50000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Armin,Hrštić,24,SG,SF,30/05/2000,196,91,CRO,false,65,67,45000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Uroš,Paunović,7,PG,SG,15/03/2003,194,89,SRB,false,65,70,45000,1
-ADR_ABA,adr_igokea,Igokea m:tel,Milutin,Vujičić,27,SG,PG,08/03/2002,192,87,SRB,false,65,69,45000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Diante,Baldwin,5,PG,SG,17/10/1994,185,79,USA,false,72,72,140000,2
-ADR_ABA,adr_krka,Krka Novo Mesto,Blaž,Mahkovic,21,SF,PF,21/03/1990,201,97,SLO,true,70,70,95000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Galin,Smith,30,C,PF,29/12/1998,207,104,USA,false,70,71,95000,2
-ADR_ABA,adr_krka,Krka Novo Mesto,Jan,Rebec,31,SG,PG,28/09/1993,192,87,SLO,true,69,69,80000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Urban,Oman,10,SF,SG,02/12/1998,198,94,SLO,true,68,69,70000,2
-ADR_ABA,adr_krka,Krka Novo Mesto,Naje,Smith,23,PF,SF,05/04/2000,201,97,USA,false,68,70,70000,2
-ADR_ABA,adr_krka,Krka Novo Mesto,Jon,Dolničar,7,PG,SG,16/12/2004,183,76,SLO,true,67,74,60000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Jaka,Klobučar,17,SF,PF,27/03/2003,202,98,SLO,true,67,72,60000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Đorđe,Božić,9,SG,SF,15/02/2001,198,94,SRB,false,66,69,50000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Lenart,Sirc,8,PF,SF,17/12/2003,203,100,SLO,true,65,70,45000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Uroš,Šikanić,11,PF,SF,16/12/2001,202,98,SLO,true,65,68,45000,1
-ADR_ABA,adr_krka,Krka Novo Mesto,Timotej,Balažić,6,SG,SF,08/03/2008,197,89,SLO,true,57,71,20000,3
-ADR_ABA,adr_krka,Krka Novo Mesto,Jazon,Krošelj,20,PG,SG,20/09/2008,185,75,SLO,true,57,71,20000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Pavle,Bačko,15,C,,11/07/2007,213,109,SRB,true,68,80,70000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Andrej,Lučić,77,PG,SG,06/01/2007,185,77,SRB,true,68,80,70000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Mihailo,Bošković,5,PF,SF,30/06/2002,205,102,SRB,true,67,71,60000,2
-ADR_ABA,adr_mega,Mega Superbet Beograd,Ognjen,Srzentić,23,SG,SF,18/03/2007,202,96,SRB,true,67,79,60000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Ognjen,Nikolić,17,PF,C,24/05/2006,210,106,SRB,true,66,77,50000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Lucas,Nzambi Maniema,10,SG,SF,06/03/2006,193,86,SUI,false,66,77,50000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Luka,Paunov,28,C,,28/08/2003,210,108,SRB,true,65,70,45000,1
-ADR_ABA,adr_mega,Mega Superbet Beograd,Aleksandar,Vojinović,8,PG,SG,10/08/2006,198,92,SRB,true,65,76,45000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Andrej,Mušicki,7,PG,SG,14/02/2005,189,83,SRB,true,64,72,40000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Uroš,Šuput,88,SG,PG,20/07/2006,193,86,SRB,true,63,74,35000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Milan,Šuput,3,SF,SG,08/06/2004,198,94,SRB,true,61,68,30000,2
-ADR_ABA,adr_mega,Mega Superbet Beograd,Tarik,Hrelja,11,SF,SG,09/05/2006,198,92,BIH,false,60,71,25000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Vladimir,Kontić,13,PF,SF,06/01/2006,203,98,SRB,true,60,71,25000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Nikola,Karalić,,SF,PF,20/09/2008,202,94,SRB,true,57,71,20000,3
-ADR_ABA,adr_mega,Mega Superbet Beograd,Petar,Bjelica,22,C,,14/02/2009,208,101,SRB,true,56,71,15000,3
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Kyle,Allman,0,SG,PG,02/09/1997,191,83,USA,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Robert,Franks,8,PF,SF,18/12/1996,201,107,USA,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Kevarrius,Hayes,13,C,PF,05/03/1997,206,103,USA,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Carlik,Jones,1,PG,SG,23/12/1997,185,80,USA,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Alessandro,Pajola,66,SG,PG,09/11/1999,194,88,ITA,false,84,86,1250000,3
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Antonio,Reeves,12,SG,SF,20/11/2000,196,93,USA,false,84,86,1250000,3
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Chris,Silva,30,C,PF,19/09/1996,206,106,GAB,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Lamar,Stevens,11,SF,PF,09/07/1997,201,104,USA,false,84,85,1250000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Ethan,Thompson,5,SF,PF,04/05/1999,193,88,USA,false,84,86,1250000,3
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Tonye,Jekiri,23,C,,23/07/1994,212,111,NGA,false,83,83,1050000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Joffrey,Lauvergne,77,C,PF,30/09/1991,211,118,FRA,false,83,83,1050000,1
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Luca,Vildoza,3,SG,PG,11/08/1995,191,86,ITA,false,83,84,1050000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Derek,Willis,35,C,PF,21/06/1995,206,104,USA,false,83,84,1050000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Arijan,Lakic,19,SF,PF,20/01/2000,197,99,SRB,true,81,83,750000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Vanja,Marinkovic,9,SF,PF,09/01/1997,199,97,SRB,true,81,82,750000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Mario,Nakic,7,PF,SF,14/06/2001,202,99,SRB,true,81,83,750000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Nikola,Tanaskovic,10,C,PF,21/10/1997,204,98,SRB,true,81,82,750000,2
-ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Uros,Danilovic,44,PF,SF,15/09/2007,201,80,SRB,true,60,71,25000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Cameron,Shelton,20,PG,SG,28/12/1999,188,82,USA,false,70,72,95000,1
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Stefan,Todorović,7,PF,SF,04/12/2002,203,100,SRB,false,70,74,95000,1
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Edo,Murić,8,SF,PF,27/11/1991,202,98,SLO,true,69,69,80000,1
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Hunter,Dean,18,PF,C,18/06/2001,207,104,USA,false,67,70,60000,1
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Vit,Hrabar,11,PF,C,01/03/2006,206,101,SLO,true,67,78,60000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Lian,Boisa,55,SG,SF,14/08/2007,194,87,SLO,true,66,78,50000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Cole,Hargrove,13,PF,SF,13/04/2004,203,100,USA,false,66,73,50000,1
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Lovro,Faganel,9,SG,SF,05/09/2007,200,94,SLO,true,64,76,40000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Matej,Čibej,5,PG,SG,29/05/2002,186,80,SLO,true,64,68,40000,2
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Jan,Copot,24,SF,SG,09/10/2001,199,95,SLO,true,63,66,35000,2
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Bine,Gabrijel,3,SG,PG,18/05/2007,188,80,SLO,true,62,74,30000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Gal,Čop,6,PG,SG,15/06/2008,193,84,SLO,true,62,76,30000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Radoslav Stanislav,Raykov,35,SF,SG,18/04/2006,199,93,BUL,false,60,71,25000,3
-ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Gaber,Kisin,4,PG,SG,08/04/2008,186,76,SLO,true,57,71,20000,3
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Sukhmail,Mathon,41,C,PF,01/05/1998,208,102,USA,false,72,73,140000,1
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Aleksa,Uskoković,23,PG,SG,30/08/1999,189,83,SRB,false,70,72,95000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Antonio,Jordano,2,SG,PG,25/02/1999,188,82,CRO,false,69,71,80000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Dontay,Caruthers,22,PG,SG,23/06/1995,185,79,USA,false,68,69,70000,1
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Jyare,Davis,13,SF,PF,08/01/2002,200,96,USA,false,68,72,70000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Marko,Pavićević,9,C,,08/05/2001,209,107,SRB,false,68,71,70000,1
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Filip,Anđušić,5,C,PF,22/01/2002,207,104,MNE,true,67,71,60000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Keith,Wesson Jr,8,SF,SG,28/08/1997,198,94,USA,false,66,67,50000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Nikola,Šaranović,10,SF,PF,20/08/2003,200,96,SRB,false,66,71,50000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Nikola,Pavlićević,4,PG,SG,13/08/1988,192,87,MNE,true,64,64,40000,1
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Marko,Kljajević,17,SF,PF,04/05/2001,200,96,MNE,true,62,65,30000,2
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Lazar,Rakočević,7,PF,SF,16/11/2007,203,98,MNE,true,58,70,20000,3
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Vuk,Šćepanović,0,SG,SF,12/01/2007,198,92,MNE,true,58,70,20000,3
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Zvonimir,Dujaković,55,PF,C,08/05/2008,208,101,CRO,false,57,71,20000,3
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Vuk,Ivelja,44,PG,SG,07/11/2008,184,74,MNE,true,57,71,20000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Patrick,Baldwin,24,PF,C,18/11/2002,208,104,USA,false,82,87,1025000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Jared,Butler,6,SG,PG,25/08/2000,191,88,USA,false,82,84,1025000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Tyson,Carter,11,SG,PG,14/01/1998,193,76,USA,false,83,84,1175000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Christian,Koloko,35,C,PF,20/06/2000,211,102,CMR,false,83,85,1175000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,David,Kramer,44,SG,SF,14/01/1997,196,92,GER,false,80,81,750000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Chima,Moneke,95,SF,PF,24/12/1995,199,101,NGA,false,86,87,1900000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Jordan,Nwora,33,PF,SF,09/09/1998,203,102,USA,false,85,86,1625000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Nick,Weiler-Babb,3,SG,PG,12/12/1995,196,96,GER,false,82,83,1025000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Chris,Jones,1,PG,SG,10/04/1993,188,99,USA,false,84,84,1350000,1
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Johnathan,Motley,0,C,PF,04/05/1995,206,109,USA,false,79,80,625000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Semi,Ojeleye,37,SF,PF,05/12/1994,198,108,USA,false,82,83,1000000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ebuka,Izundu,15,C,PF,28/06/1996,208,105,SRB,true,80,81,700000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Stefan,Miljenovic,2,SG,PG,21/08/2001,190,95,SRB,true,77,79,445000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Dejan,Davidovac,7,PF,SF,17/01/1995,202,95,SRB,true,80,81,650000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ognjen,Dobric,13,SF,PF,27/10/1994,200,93,SRB,true,80,80,650000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Nikola,Djurisic,23,SG,SF,23/02/2004,204,91,SRB,true,79,86,550000,2
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Vojin,Medarević,25,PF,C,07/06/2002,206,103,SRB,true,79,83,550000,1
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Andrej,Bjelic,30,SG,PG,17/03/2008,194,87,SRB,true,61,76,45000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Aleksej,Nedeljkovic,5,SG,SF,05/05/2008,200,85,SRB,true,60,75,40000,3
+ADR_ABA,eur_crvena_zvezda,Crvena Zvezda Meridianbet Belgrade,Ognjen,Simjanovski,10,SG,PG,28/09/2009,191,85,SRB,true,58,73,40000,3
+ADR_ABA,eur_dubai,Dubai Basketball,Mamadi,Diakite,21,C,PF,21/01/1997,206,100,GUI,false,80,81,900000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Mfiondu,Kabengele,17,C,PF,14/08/1997,206,120,CAN,false,85,86,2000000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Kosta,Kondic,11,SG,PG,05/08/2001,193,89,SRB,false,79,81,775000,3
+ADR_ABA,eur_dubai,Dubai Basketball,Davion,Mintz,6,SG,SF,30/06/1998,195,88,USA,false,81,82,1075000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Dzanan,Musa,13,SG,SF,08/05/1999,204,102,BIH,false,82,84,1250000,3
+ADR_ABA,eur_dubai,Dubai Basketball,Elie,Okobo,0,PG,SG,23/10/1997,190,95,FRA,false,84,85,1700000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Filip,Petrusev,30,C,PF,15/04/2000,211,104,SRB,false,83,85,1450000,3
+ADR_ABA,eur_dubai,Dubai Basketball,McKinley,Wright IV,25,PG,SG,25/10/1998,180,90,USA,false,83,84,1450000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Dwayne,Bacon,3,PF,SF,30/08/1995,201,104,USA,false,84,85,1675000,2
+ADR_ABA,eur_dubai,Dubai Basketball,Davis,Bertans,8,PF,C,12/11/1992,208,100,LAT,false,79,79,775000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Jaron,Blossomgame,4,SF,PF,16/09/1993,200,100,USA,false,81,81,1050000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Nemanja,Dangubic,2,PF,SF,13/04/1993,204,99,SRB,false,79,79,775000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Marcelinho,Huertas,9,PG,SG,25/05/1983,190,84,ITA,false,79,79,775000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Klemen,Prepelic,7,SG,PG,20/10/1992,191,92,SLO,false,78,78,650000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Tornike,Shengelia,23,PF,C,05/10/1991,206,102,GEO,false,82,82,1225000,1
+ADR_ABA,eur_dubai,Dubai Basketball,Thomas,Walkup,44,SG,PG,30/12/1992,193,90,USA,false,80,80,900000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Nikola,Gašić,14,C,,17/11/2001,212,110,SRB,true,74,77,90000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Marko,Kovačević,17,SG,SF,29/07/1999,201,97,SRB,true,74,76,90000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Jamiya,Neal,5,SG,SF,04/04/2003,196,91,USA,false,74,79,90000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Filip,Rebrača,0,PF,C,03/09/1997,206,103,SRB,true,74,75,90000,2
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Brandon,Rush,2,SG,PG,16/06/2001,190,85,USA,false,72,75,65000,2
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Nikola,Rebić,44,PG,SG,22/01/1995,188,82,SRB,true,72,73,65000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Matija,Belić,1,SF,PF,16/05/2003,200,96,SRB,true,70,75,50000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Aleksa,Stanojević,22,PF,SF,02/09/2006,204,99,SRB,true,71,82,60000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Grojić,8,SG,SF,06/03/2001,195,90,SRB,true,69,72,45000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Radović,3,PG,SG,05/11/2007,185,77,SRB,true,67,79,35000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,John,Ojiako,15,PF,SF,15/06/2000,207,104,NGA,false,69,71,45000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Matic,Rebec,00,PG,SG,24/01/1995,181,74,SLO,false,69,70,45000,1
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Ognjen,Radošić,33,SG,SF,26/05/2006,197,91,SRB,true,63,74,20000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Kyllian,Michee,6,SG,PG,02/02/2007,190,83,FRA,false,61,73,15000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Rastko,Obradović,4,SG,SF,08/02/2007,197,91,SRB,true,58,70,15000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Petar,Ostojić,,C,,04/05/2007,215,112,SRB,true,58,70,15000,3
+ADR_ABA,adr_fmp,FMP MrBit Beograd,Matija,Popović,12,SG,PG,06/07/2007,194,87,SRB,true,58,70,15000,3
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Chavaughn,Lewis,40,SG,SF,01/02/1993,196,91,USA,false,79,79,245000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Matej,Bošnjak,34,C,PF,08/01/2002,204,101,CRO,false,76,80,135000,2
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Tayler,Persons,2,PG,SG,31/08/1995,191,86,USA,false,77,78,160000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Karlo,Žganec,9,PF,C,25/07/1995,206,103,CRO,false,76,77,135000,2
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Joshua,Ola-Joseph,1,PF,SF,15/09/2003,196,91,USA,false,74,79,90000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Jure,Zubac,31,PF,SF,15/03/1995,204,101,BIH,true,73,74,80000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Josip,Bilinovac,11,SG,PG,30/12/1990,191,86,CRO,false,73,73,80000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Ivan,Karačić,21,PF,SF,20/02/1996,204,101,CRO,false,68,69,40000,2
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Dominik,Vujanović,44,SG,PG,04/08/2003,182,75,CRO,false,68,73,40000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Josip,Čović,3,PF,SF,25/05/2001,203,100,CRO,false,68,71,40000,1
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Matej,Galić,5,SF,SG,24/07/2007,194,87,CRO,false,59,71,15000,3
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,David,Ljubić,,PF,SF,22/06/2007,198,92,BIH,true,58,70,15000,3
+ADR_ABA,adr_siroki,HKK Široki TT Kabeli,Antonio,Reher,22,SF,PF,14/07/2007,200,94,BIH,true,58,70,15000,3
+ADR_ABA,adr_igokea,Igokea m:tel,Lazar,Stefanović,1,SF,PF,27/04/2002,201,97,SRB,false,77,81,190000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Petar,Kovačević,14,PF,SF,30/10/2002,203,100,SRB,false,76,80,150000,2
+ADR_ABA,adr_igokea,Igokea m:tel,Roman,Penn,13,PG,SG,01/09/1997,183,76,USA,false,76,77,150000,2
+ADR_ABA,adr_igokea,Igokea m:tel,Nikola,Manojlović,55,SG,SF,14/02/2002,201,97,SRB,false,75,79,125000,2
+ADR_ABA,adr_igokea,Igokea m:tel,Joel,Armotrading,3,C,,29/04/2002,208,105,GBR,false,74,78,100000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Strahinja,Gavrilović,4,PF,C,05/04/1993,206,103,SRB,false,75,75,115000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Jayden,Pierre,0,PG,SG,07/05/2003,187,81,USA,false,74,79,100000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Aleksandar,Lazić,8,PF,SF,10/06/1996,203,100,BIH,true,73,74,85000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Dragan,Milosavljević,21,SG,SF,11/05/1989,198,94,SRB,false,75,75,115000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Đorđe,Topolović,15,C,,07/07/2001,208,105,BIH,true,71,74,60000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Haris,Delalić,9,PF,SF,24/04/1994,203,100,BIH,true,72,72,75000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Sandro,Antunović,12,PF,C,07/05/1998,207,104,BIH,true,70,71,50000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Armin,Hrštić,24,SG,SF,30/05/2000,196,91,CRO,false,69,71,45000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Uroš,Paunović,7,PG,SG,15/03/2003,194,89,SRB,false,69,74,45000,1
+ADR_ABA,adr_igokea,Igokea m:tel,Milutin,Vujičić,27,SG,PG,08/03/2002,192,87,SRB,false,68,72,40000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Diante,Baldwin,5,PG,SG,17/10/1994,185,79,USA,false,75,75,120000,2
+ADR_ABA,adr_krka,Krka Novo Mesto,Blaž,Mahkovic,21,SF,PF,21/03/1990,201,97,SLO,true,74,74,95000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Galin,Smith,30,C,PF,29/12/1998,207,104,USA,false,74,75,95000,2
+ADR_ABA,adr_krka,Krka Novo Mesto,Jan,Rebec,31,SG,PG,28/09/1993,192,87,SLO,true,73,73,80000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Urban,Oman,10,SF,SG,02/12/1998,198,94,SLO,true,73,74,85000,2
+ADR_ABA,adr_krka,Krka Novo Mesto,Naje,Smith,23,PF,SF,05/04/2000,201,97,USA,false,73,75,85000,2
+ADR_ABA,adr_krka,Krka Novo Mesto,Jon,Dolničar,7,PG,SG,16/12/2004,183,76,SLO,true,71,78,60000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Jaka,Klobučar,17,SF,PF,27/03/2003,202,98,SLO,true,71,76,60000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Đorđe,Božić,9,SG,SF,15/02/2001,198,94,SRB,false,68,71,35000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Lenart,Sirc,8,PF,SF,17/12/2003,203,100,SLO,true,70,75,55000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Uroš,Šikanić,11,PF,SF,16/12/2001,202,98,SLO,true,69,72,45000,1
+ADR_ABA,adr_krka,Krka Novo Mesto,Timotej,Balažić,6,SG,SF,08/03/2008,197,89,SLO,true,57,71,15000,3
+ADR_ABA,adr_krka,Krka Novo Mesto,Jazon,Krošelj,20,PG,SG,20/09/2008,185,75,SLO,true,59,73,15000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Pavle,Bačko,15,C,,11/07/2007,213,109,SRB,true,71,83,55000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Andrej,Lučić,77,PG,SG,06/01/2007,185,77,SRB,true,71,83,55000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Mihailo,Bošković,5,PF,SF,30/06/2002,205,102,SRB,true,73,77,75000,2
+ADR_ABA,adr_mega,Mega Superbet Beograd,Ognjen,Srzentić,23,SG,SF,18/03/2007,202,96,SRB,true,71,83,55000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Ognjen,Nikolić,17,PF,C,24/05/2006,210,106,SRB,true,72,83,65000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Lucas,Nzambi Maniema,10,SG,SF,06/03/2006,193,86,SUI,false,72,83,65000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Luka,Paunov,28,C,,28/08/2003,210,108,SRB,true,68,73,35000,1
+ADR_ABA,adr_mega,Mega Superbet Beograd,Aleksandar,Vojinović,8,PG,SG,10/08/2006,198,92,SRB,true,71,82,60000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Andrej,Mušicki,7,PG,SG,14/02/2005,189,83,SRB,true,69,77,45000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Uroš,Šuput,88,SG,PG,20/07/2006,193,86,SRB,true,69,80,45000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Milan,Šuput,3,SF,SG,08/06/2004,198,94,SRB,true,66,73,35000,2
+ADR_ABA,adr_mega,Mega Superbet Beograd,Tarik,Hrelja,11,SF,SG,09/05/2006,198,92,BIH,false,61,72,15000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Vladimir,Kontić,13,PF,SF,06/01/2006,203,98,SRB,true,60,71,15000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Nikola,Karalić,,SF,PF,20/09/2008,202,94,SRB,true,57,71,15000,3
+ADR_ABA,adr_mega,Mega Superbet Beograd,Petar,Bjelica,22,C,,14/02/2009,208,101,SRB,true,58,73,15000,3
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Kyle,Allman,0,SG,PG,02/09/1997,191,83,USA,false,80,81,850000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Robert,Franks,8,PF,SF,18/12/1996,201,107,USA,false,82,83,1150000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Kevarrius,Hayes,13,C,PF,05/03/1997,206,103,USA,false,82,83,1150000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Carlik,Jones,1,PG,SG,23/12/1997,185,80,USA,false,86,87,2175000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Alessandro,Pajola,66,SG,PG,09/11/1999,194,88,ITA,false,81,83,1000000,3
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Antonio,Reeves,12,SG,SF,20/11/2000,196,93,USA,false,81,83,1000000,3
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Chris,Silva,30,C,PF,19/09/1996,206,106,GAB,false,80,81,850000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Lamar,Stevens,11,SF,PF,09/07/1997,201,104,USA,false,81,82,1000000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Ethan,Thompson,5,SF,PF,04/05/1999,193,88,USA,false,82,84,1150000,3
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Tonye,Jekiri,23,C,,23/07/1994,212,111,NGA,false,81,81,975000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Joffrey,Lauvergne,77,C,PF,30/09/1991,211,118,FRA,false,80,80,825000,1
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Luca,Vildoza,3,SG,PG,11/08/1995,191,86,ITA,false,81,82,975000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Derek,Willis,35,C,PF,21/06/1995,206,104,USA,false,80,81,825000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Arijan,Lakic,19,SF,PF,20/01/2000,197,99,SRB,true,78,80,600000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Vanja,Marinkovic,9,SF,PF,09/01/1997,199,97,SRB,true,80,81,800000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Mario,Nakic,7,PF,SF,14/06/2001,202,99,SRB,true,80,82,800000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Nikola,Tanaskovic,10,C,PF,21/10/1997,204,98,SRB,true,81,82,950000,2
+ADR_ABA,eur_partizan,Partizan Mozzart Bet Belgrade,Uros,Danilovic,44,PF,SF,15/09/2007,201,80,SRB,true,60,71,50000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Cameron,Shelton,20,PG,SG,28/12/1999,188,82,USA,false,75,77,110000,1
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Stefan,Todorović,7,PF,SF,04/12/2002,203,100,SRB,false,75,79,110000,1
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Edo,Murić,8,SF,PF,27/11/1991,202,98,SLO,true,74,74,90000,1
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Hunter,Dean,18,PF,C,18/06/2001,207,104,USA,false,72,75,70000,1
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Vit,Hrabar,11,PF,C,01/03/2006,206,101,SLO,true,72,83,70000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Lian,Boisa,55,SG,SF,14/08/2007,194,87,SLO,true,68,80,35000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Cole,Hargrove,13,PF,SF,13/04/2004,203,100,USA,false,71,78,55000,1
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Lovro,Faganel,9,SG,SF,05/09/2007,200,94,SLO,true,66,78,30000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Matej,Čibej,5,PG,SG,29/05/2002,186,80,SLO,true,68,72,40000,2
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Jan,Copot,24,SF,SG,09/10/2001,199,95,SLO,true,68,71,40000,2
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Bine,Gabrijel,3,SG,PG,18/05/2007,188,80,SLO,true,64,76,20000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Gal,Čop,6,PG,SG,15/06/2008,193,84,SLO,true,63,77,20000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Radoslav Stanislav,Raykov,35,SF,SG,18/04/2006,199,93,BUL,false,60,71,15000,3
+ADR_ABA,adr_ilirija,Perspektiva Ilirija Ljubljana,Gaber,Kisin,4,PG,SG,08/04/2008,186,76,SLO,true,57,71,15000,3
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Sukhmail,Mathon,41,C,PF,01/05/1998,208,102,USA,false,74,75,110000,1
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Aleksa,Uskoković,23,PG,SG,30/08/1999,189,83,SRB,false,75,77,120000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Antonio,Jordano,2,SG,PG,25/02/1999,188,82,CRO,false,74,76,100000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Dontay,Caruthers,22,PG,SG,23/06/1995,185,79,USA,false,72,73,75000,1
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Jyare,Davis,13,SF,PF,08/01/2002,200,96,USA,false,72,76,75000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Marko,Pavićević,9,C,,08/05/2001,209,107,SRB,false,72,75,75000,1
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Filip,Anđušić,5,C,PF,22/01/2002,207,104,MNE,true,71,75,65000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Keith,Wesson Jr,8,SF,SG,28/08/1997,198,94,USA,false,67,68,35000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Nikola,Šaranović,10,SF,PF,20/08/2003,200,96,SRB,false,70,75,55000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Nikola,Pavlićević,4,PG,SG,13/08/1988,192,87,MNE,true,69,69,50000,1
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Marko,Kljajević,17,SF,PF,04/05/2001,200,96,MNE,true,66,69,35000,2
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Lazar,Rakočević,7,PF,SF,16/11/2007,203,98,MNE,true,58,70,15000,3
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Vuk,Šćepanović,0,SG,SF,12/01/2007,198,92,MNE,true,58,70,15000,3
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Zvonimir,Dujaković,55,PF,C,08/05/2008,208,101,CRO,false,57,71,15000,3
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Vuk,Ivelja,44,PG,SG,07/11/2008,184,74,MNE,true,57,71,15000,3
 ADR_ABA,adr_sc_derby,SC Derby Podgorica,Marko,Popović,12,SF,PF,06/08/2009,200,92,MNE,true,56,71,15000,3
-ADR_ABA,adr_sc_derby,SC Derby Podgorica,Ilija,Radović,1,SG,SF,02/08/2010,197,89,MNE,true,55,70,15000,3
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Traveon,Buchanan,2,SG,PG,02/11/1998,187,81,USA,false,75,76,250000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Niko,Bačvić,18,PG,SG,23/09/1997,191,86,SLO,false,72,73,140000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Quincy,Ford,12,PF,SF,20/01/1993,203,100,USA,false,72,72,140000,1
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Zoran,Nikolić,19,C,,01/04/1996,212,110,MNE,false,72,73,140000,1
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Brady,Skeens,22,PF,SF,08/08/1995,202,98,USA,false,72,73,140000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Trevon,Bluiett,15,SF,SG,05/11/1994,198,94,USA,false,71,71,120000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Mateo,Drežnjak,23,SG,SF,08/03/1999,195,90,CRO,false,70,72,95000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Desure,Buie,7,PG,SG,21/02/1997,180,73,USA,false,69,70,80000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Ben,Kováč,13,SF,SG,22/02/2000,195,90,SVK,true,68,70,70000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,David,Abrhám,14,SF,SG,09/10/1996,193,88,SVK,true,67,68,60000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Tomáš,Pavelka,20,C,,22/09/2000,216,115,SVK,true,67,69,60000,2
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Matej,Majerčák,5,PG,SG,21/12/1999,187,81,SVK,true,66,68,50000,1
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Róbert,Rožánek,17,SG,PG,01/04/1996,190,85,SVK,true,66,67,50000,1
-ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Milan,Szabó,21,PF,SF,21/10/1998,204,101,SVK,true,66,67,50000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Danilo,Nikolić,34,PF,C,08/04/1993,205,102,MNE,false,75,75,250000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Igor,Drobnjak,4,PG,SG,21/04/2000,188,82,MNE,false,74,76,210000,2
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Dalibor,Ilić,22,PF,SF,04/03/2000,202,98,BIH,false,74,76,210000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Alen,Omić,24,C,,06/05/1992,216,115,SLO,false,73,73,170000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Jalon,Pipkins,5,SG,PG,30/11/1998,190,85,USA,false,72,73,140000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Luka,Cerovina,13,SF,PF,08/04/2000,200,96,SRB,true,71,73,120000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Clifford,Coleman III,2,PG,SG,22/01/1998,188,82,USA,false,71,72,120000,2
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Amar,Gegić,20,SF,PF,14/02/1998,200,96,BIH,false,71,72,120000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Stefan,Lazarević,9,SF,SG,20/08/1996,198,94,SRB,true,70,71,95000,2
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Marko,Jeremić,6,SG,PG,23/11/1991,192,87,SRB,true,69,69,80000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Marko,Tofoski,12,SG,PG,10/05/2006,193,86,SRB,true,69,80,80000,3
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Nikola,Kočović,8,SG,SF,17/04/1996,197,93,SRB,true,67,68,60000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Boris,Bodrožić,33,C,,24/09/2004,211,109,SRB,true,62,69,30000,2
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Danilo,Lacmanović,18,PF,SF,18/02/2004,205,102,MNE,false,62,69,30000,1
-ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Vukašin,Kovačević,55,C,,04/03/2007,208,103,SRB,true,58,70,20000,3
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Dusan,Beslac,3,PF,SF,06/10/1998,205,103,SRB,false,76,77,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Christian,Bishop,13,C,PF,13/06/2000,200,109,USA,false,76,78,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Kristian,Kullamae,77,SG,PG,25/05/1999,195,88,EST,false,76,78,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Jalyn,Mc Creary,8,PF,SF,19/09/2000,202,96,USA,false,76,78,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Uros,Plavsic,22,C,,22/12/1998,217,108,SRB,false,76,78,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Javonte,Smart,1,SG,PG,03/06/1999,193,93,USA,false,76,78,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Leland,Walker,5,PG,SG,12/04/2003,185,87,USA,false,76,80,300000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Malcolm,Hill,21,SG,SF,26/10/1995,197,99,USA,false,75,76,250000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Ilimane,Diop Gaye,12,C,,04/04/1995,213,111,ESP,false,73,74,170000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Bobe,Nicolescu,24,SF,PF,03/01/1997,199,89,ROU,true,73,74,170000,2
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Patrick,Richard,35,SG,PG,25/01/1990,196,98,ROU,true,71,71,120000,1
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Andrei,Cepoi,7,PG,SG,09/10/2008,186,75,ROU,true,58,73,20000,3
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Luca-Ionut,Illes,88,SG,SF,08/01/2007,195,86,ROU,true,58,69,20000,3
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Thomas,Bernat,2,SG,PG,05/12/2009,194,80,ROU,true,56,71,15000,3
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Alexandru,Campean,11,SF,PF,08/05/2009,192,79,ROU,true,56,71,15000,3
-ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Tudor,Tancau,32,C,PF,01/01/2009,205,129,ROU,true,56,71,15000,3
-ADR_ABA,adr_zadar,Zadar,Vladimir,Mihailović,1,PG,SG,10/08/1990,197,93,MNE,false,73,73,170000,1
-ADR_ABA,adr_zadar,Zadar,Ivan,Vraneš,13,C,PF,29/05/1996,207,104,CRO,true,73,74,170000,2
-ADR_ABA,adr_zadar,Zadar,Mark,Ogden Jr,17,C,,07/10/1994,208,105,USA,false,72,72,140000,2
-ADR_ABA,adr_zadar,Zadar,Ross,Williams,34,SG,PG,17/07/2000,177,69,USA,false,72,74,140000,1
-ADR_ABA,adr_zadar,Zadar,Niko,Šare,12,SG,SF,20/04/2005,198,94,CRO,true,72,80,140000,3
-ADR_ABA,adr_zadar,Zadar,Dario,Drežnjak,24,PF,SF,24/03/1998,206,103,CRO,true,71,72,120000,1
-ADR_ABA,adr_zadar,Zadar,Marko,Ramljak,46,PF,SF,14/03/1993,203,100,CRO,true,71,71,120000,1
-ADR_ABA,adr_zadar,Zadar,Lovro,Buljević,8,C,,12/08/1998,211,109,CRO,true,70,71,95000,1
-ADR_ABA,adr_zadar,Zadar,Krševan,Klarica,6,PF,SF,10/11/2003,203,100,CRO,true,70,75,95000,1
-ADR_ABA,adr_zadar,Zadar,Ivan,Vučić,27,PF,SF,26/10/1996,199,95,CRO,true,68,69,70000,2
-ADR_ABA,adr_zadar,Zadar,Andro,Mirčeta,5,PG,SG,11/08/2006,186,78,CRO,true,60,71,25000,3
-ADR_ABA,adr_zadar,Zadar,Luka,Bičić,55,PG,SG,02/10/2007,190,83,CRO,true,58,70,20000,3
+ADR_ABA,adr_sc_derby,SC Derby Podgorica,Ilija,Radović,1,SG,SF,02/08/2010,197,89,MNE,true,56,71,15000,3
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Traveon,Buchanan,2,SG,PG,02/11/1998,187,81,USA,false,79,80,255000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Niko,Bačvić,18,PG,SG,23/09/1997,191,86,SLO,false,76,77,145000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Quincy,Ford,12,PF,SF,20/01/1993,203,100,USA,false,76,76,145000,1
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Zoran,Nikolić,19,C,,01/04/1996,212,110,MNE,false,75,76,125000,1
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Brady,Skeens,22,PF,SF,08/08/1995,202,98,USA,false,75,76,125000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Trevon,Bluiett,15,SF,SG,05/11/1994,198,94,USA,false,75,75,125000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Mateo,Drežnjak,23,SG,SF,08/03/1999,195,90,CRO,false,75,77,115000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Desure,Buie,7,PG,SG,21/02/1997,180,73,USA,false,76,77,130000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Ben,Kováč,13,SF,SG,22/02/2000,195,90,SVK,true,69,71,45000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,David,Abrhám,14,SF,SG,09/10/1996,193,88,SVK,true,71,72,60000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Tomáš,Pavelka,20,C,,22/09/2000,216,115,SVK,true,71,73,60000,2
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Matej,Majerčák,5,PG,SG,21/12/1999,187,81,SVK,true,67,69,30000,1
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Róbert,Rožánek,17,SG,PG,01/04/1996,190,85,SVK,true,69,70,45000,1
+ADR_ABA,adr_slovan_bratislava,Slovan Bratislava,Milan,Szabó,21,PF,SF,21/10/1998,204,101,SVK,true,69,70,45000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Danilo,Nikolić,34,PF,C,08/04/1993,205,102,MNE,false,79,79,265000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Igor,Drobnjak,4,PG,SG,21/04/2000,188,82,MNE,false,78,80,220000,2
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Dalibor,Ilić,22,PF,SF,04/03/2000,202,98,BIH,false,77,79,190000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Alen,Omić,24,C,,06/05/1992,216,115,SLO,false,76,76,155000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Jalon,Pipkins,5,SG,PG,30/11/1998,190,85,USA,false,76,77,145000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Luka,Cerovina,13,SF,PF,08/04/2000,200,96,SRB,true,75,77,125000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Clifford,Coleman III,2,PG,SG,22/01/1998,188,82,USA,false,73,74,90000,2
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Amar,Gegić,20,SF,PF,14/02/1998,200,96,BIH,false,75,76,125000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Stefan,Lazarević,9,SF,SG,20/08/1996,198,94,SRB,true,74,75,100000,2
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Marko,Jeremić,6,SG,PG,23/11/1991,192,87,SRB,true,73,73,85000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Marko,Tofoski,12,SG,PG,10/05/2006,193,86,SRB,true,73,84,85000,3
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Nikola,Kočović,8,SG,SF,17/04/1996,197,93,SRB,true,71,72,65000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Boris,Bodrožić,33,C,,24/09/2004,211,109,SRB,true,68,75,45000,2
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Danilo,Lacmanović,18,PF,SF,18/02/2004,205,102,MNE,false,66,73,30000,1
+ADR_ABA,adr_spartak_subotica,Spartak Office Shoes Subotica,Vukašin,Kovačević,55,C,,04/03/2007,208,103,SRB,true,58,70,15000,3
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Dusan,Beslac,3,PF,SF,06/10/1998,205,103,SRB,false,73,74,235000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Christian,Bishop,13,C,PF,13/06/2000,200,109,USA,false,74,76,275000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Kristian,Kullamae,77,SG,PG,25/05/1999,195,88,EST,false,75,77,320000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Jalyn,Mc Creary,8,PF,SF,19/09/2000,202,96,USA,false,74,76,275000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Uros,Plavsic,22,C,,22/12/1998,217,108,SRB,false,76,78,375000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Javonte,Smart,1,SG,PG,03/06/1999,193,93,USA,false,76,78,375000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Leland,Walker,5,PG,SG,12/04/2003,185,87,USA,false,73,80,235000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Malcolm,Hill,21,SG,SF,26/10/1995,197,99,USA,false,73,74,230000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Ilimane,Diop Gaye,12,C,,04/04/1995,213,111,ESP,false,71,72,155000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Bobe,Nicolescu,24,SF,PF,03/01/1997,199,89,ROU,true,69,70,115000,2
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Patrick,Richard,35,SG,PG,25/01/1990,196,98,ROU,true,72,72,175000,1
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Andrei,Cepoi,7,PG,SG,09/10/2008,186,75,ROU,true,58,73,25000,3
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Luca-Ionut,Illes,88,SG,SF,08/01/2007,195,86,ROU,true,61,72,40000,3
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Thomas,Bernat,2,SG,PG,05/12/2009,194,80,ROU,true,56,71,20000,3
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Alexandru,Campean,11,SF,PF,08/05/2009,192,79,ROU,true,56,71,20000,3
+ADR_ABA,eur_cluj_napoca,U-BT Cluj-Napoca,Tudor,Tancau,32,C,PF,01/01/2009,205,129,ROU,true,56,71,20000,3
+ADR_ABA,adr_zadar,Zadar,Vladimir,Mihailović,1,PG,SG,10/08/1990,197,93,MNE,false,77,77,175000,1
+ADR_ABA,adr_zadar,Zadar,Ivan,Vraneš,13,C,PF,29/05/1996,207,104,CRO,true,77,78,175000,2
+ADR_ABA,adr_zadar,Zadar,Mark,Ogden Jr,17,C,,07/10/1994,208,105,USA,false,76,76,145000,2
+ADR_ABA,adr_zadar,Zadar,Ross,Williams,34,SG,PG,17/07/2000,177,69,USA,false,76,78,145000,1
+ADR_ABA,adr_zadar,Zadar,Niko,Šare,12,SG,SF,20/04/2005,198,94,CRO,true,76,84,145000,3
+ADR_ABA,adr_zadar,Zadar,Dario,Drežnjak,24,PF,SF,24/03/1998,206,103,CRO,true,75,76,125000,1
+ADR_ABA,adr_zadar,Zadar,Marko,Ramljak,46,PF,SF,14/03/1993,203,100,CRO,true,76,76,145000,1
+ADR_ABA,adr_zadar,Zadar,Lovro,Buljević,8,C,,12/08/1998,211,109,CRO,true,73,74,85000,1
+ADR_ABA,adr_zadar,Zadar,Krševan,Klarica,6,PF,SF,10/11/2003,203,100,CRO,true,74,79,95000,1
+ADR_ABA,adr_zadar,Zadar,Ivan,Vučić,27,PF,SF,26/10/1996,199,95,CRO,true,72,73,70000,2
+ADR_ABA,adr_zadar,Zadar,Andro,Mirčeta,5,PG,SG,11/08/2006,186,78,CRO,true,61,72,15000,3
+ADR_ABA,adr_zadar,Zadar,Luka,Bičić,55,PG,SG,02/10/2007,190,83,CRO,true,59,71,15000,3
 ADR_ABA,adr_zadar,Zadar,Frane,Bajković,23,SF,SG,13/07/2009,196,87,CRO,true,56,71,15000,3
 ADR_ABA,adr_zadar,Zadar,Bruno,Baričević,25,SG,PG,26/09/2009,194,85,CRO,true,56,71,15000,3
 ADR_ABA,adr_zadar,Zadar,Luka,Jerak,77,SF,PF,14/10/2009,201,93,CRO,true,56,71,15000,3

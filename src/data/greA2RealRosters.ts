@@ -31,7 +31,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -45,9 +45,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 60000,
       "contractYears": 1
     },
     {
@@ -61,9 +61,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -77,9 +77,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -93,9 +93,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -109,9 +109,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -159,7 +159,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 73,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -225,7 +225,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -241,7 +241,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 67,
       "potential": 67,
-      "salary": 60000,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -255,9 +255,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "CYP",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -353,7 +353,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 69,
       "potential": 73,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -449,9 +449,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -497,9 +497,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -513,9 +513,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 75,
-      "salary": 70000,
+      "overall": 69,
+      "potential": 76,
+      "salary": 75000,
       "contractYears": 3
     },
     {
@@ -545,9 +545,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -577,9 +577,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -593,9 +593,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -609,9 +609,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -657,9 +657,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     }
   ],
@@ -675,9 +675,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -707,9 +707,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 70,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -803,9 +803,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 63,
-      "salary": 35000,
+      "overall": 64,
+      "potential": 64,
+      "salary": 40000,
       "contractYears": 1
     },
     {
@@ -851,9 +851,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 78,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -867,9 +867,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 61,
       "potential": 63,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 1
     }
   ],
@@ -885,9 +885,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 80,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -981,9 +981,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 64,
+      "potential": 68,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -1029,9 +1029,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 101,
       "nationality": "CAN",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1113,7 +1113,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 72,
       "potential": 76,
-      "salary": 140000,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -1129,7 +1129,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 72,
       "potential": 74,
-      "salary": 140000,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -1143,9 +1143,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1159,9 +1159,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -1481,9 +1481,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -1515,9 +1515,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 90,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -1531,9 +1531,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -1547,9 +1547,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -1579,9 +1579,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -1595,9 +1595,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 75,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -1659,9 +1659,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 65,
-      "salary": 40000,
+      "overall": 63,
+      "potential": 64,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -1691,9 +1691,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 81,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 67,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 3
     },
     {
@@ -1835,9 +1835,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 63,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -1898,9 +1898,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 63,
-      "salary": 35000,
+      "overall": 65,
+      "potential": 65,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -1946,9 +1946,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 106,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     }
   ],
@@ -2028,9 +2028,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2238,9 +2238,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
+      "overall": 65,
       "potential": 70,
-      "salary": 50000,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -2254,9 +2254,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "SRB",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 68,
-      "salary": 70000,
+      "overall": 67,
+      "potential": 67,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -2301,9 +2301,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 103,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 75000,
       "contractYears": 2
     },
     {
@@ -2319,7 +2319,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 66,
       "potential": 67,
-      "salary": 50000,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2333,9 +2333,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
+      "overall": 65,
       "potential": 70,
-      "salary": 50000,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -2349,9 +2349,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 65,
+      "potential": 67,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -2365,9 +2365,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 84,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 60,
       "potential": 70,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -2381,9 +2381,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 60,
       "potential": 70,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -2397,9 +2397,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 60,
       "potential": 70,
-      "salary": 35000,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -2413,8 +2413,8 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 65,
+      "overall": 63,
+      "potential": 64,
       "salary": 40000,
       "contractYears": 1
     },
@@ -2461,9 +2461,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 105,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 70,
+      "salary": 75000,
       "contractYears": 1
     }
   ],
@@ -2497,7 +2497,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 71,
-      "salary": 80000,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -2513,7 +2513,7 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 70,
-      "salary": 80000,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -2543,9 +2543,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2623,9 +2623,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2671,9 +2671,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 114,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2897,9 +2897,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 100,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -2931,9 +2931,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 91,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -2963,9 +2963,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 96,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
-      "salary": 80000,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -2979,9 +2979,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 95,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2995,9 +2995,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 83,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 67,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3027,9 +3027,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3075,9 +3075,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 67,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 3
     },
     {
@@ -3123,9 +3123,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 98,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3139,9 +3139,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 107,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3155,9 +3155,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 82,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     }
   ],
@@ -3173,9 +3173,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 73,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -3221,9 +3221,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 111,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3237,9 +3237,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 93,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 71,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 72,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3253,9 +3253,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 67,
-      "salary": 60000,
+      "overall": 66,
+      "potential": 66,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3285,9 +3285,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 70,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -3301,9 +3301,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
+      "overall": 65,
       "potential": 73,
-      "salary": 50000,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -3365,9 +3365,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 74,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 73,
+      "salary": 125000,
       "contractYears": 1
     },
     {
@@ -3399,9 +3399,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 85,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
-      "salary": 80000,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -3463,9 +3463,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 86,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3495,9 +3495,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 88,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 68,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 69,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -3543,9 +3543,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 102,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
-      "salary": 80000,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -3575,9 +3575,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 79,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 63,
+      "overall": 62,
       "potential": 70,
-      "salary": 35000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3591,8 +3591,8 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 99,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 56,
-      "potential": 67,
+      "overall": 57,
+      "potential": 68,
       "salary": 15000,
       "contractYears": 3
     },
@@ -3607,9 +3607,9 @@ export const GRE_A2_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 104,
       "nationality": "GRE",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 67,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 55000,
       "contractYears": 1
     }
   ]

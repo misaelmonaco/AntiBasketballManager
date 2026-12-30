@@ -2,27 +2,27 @@ league_id,team_id,team_name,first_name,last_name,jersey_number,primary_position,
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Zack,Bryant,3,PG,SG,24/11/1997,188,83,USA,false,73,74,170000,2
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Nathan,Knight,13,C,PF,20/09/1997,208,107,USA,false,73,74,170000,2
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,DJ,Brewton,23,SG,SF,15/01/2000,193,89,USA,false,71,73,120000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Darius,Days,4,SF,PF,20/10/1999,201,99,USA,false,69,71,80000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Dusty,Hannahs,9,SG,PG,02/09/1993,191,87,ISR,true,69,69,80000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Daeshon,Francis,5,SG,PG,26/01/1996,193,89,USA,false,68,69,70000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Noah,Carter,35,SF,SG,13/11/2000,198,95,USA,false,67,69,60000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Amit,Gershon,20,SG,PG,05/12/1995,191,87,ISR,true,66,67,50000,2
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,D.,J. Burns,30,C,PF,13/10/2000,206,104,USA,false,66,68,50000,2
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Lucas,Goldenberg,14,SG,SF,03/08/1993,196,93,ARG,false,65,65,45000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Shoham,Gat,,PG,SG,10/08/2002,189,84,ISR,true,64,68,40000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Amit,Menachem,12,PG,SG,14/03/2004,187,82,ISR,true,64,71,40000,1
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Itay,Akunis,21,PG,SG,13/10/2005,178,71,ISR,true,61,69,30000,3
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Emry,Kagan,41,C,,22/02/2005,210,109,ISR,true,61,69,30000,3
-ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Nitay,Shalem,34,SF,PF,07/12/2005,200,97,ISR,true,61,69,30000,3
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Darius,Days,4,SF,PF,20/10/1999,201,99,USA,false,68,70,70000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Dusty,Hannahs,9,SG,PG,02/09/1993,191,87,ISR,true,68,68,70000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Daeshon,Francis,5,SG,PG,26/01/1996,193,89,USA,false,69,70,80000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Noah,Carter,35,SF,SG,13/11/2000,198,95,USA,false,68,70,70000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Amit,Gershon,20,SG,PG,05/12/1995,191,87,ISR,true,68,69,70000,2
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,D.,J. Burns,30,C,PF,13/10/2000,206,104,USA,false,65,67,45000,2
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Lucas,Goldenberg,14,SG,SF,03/08/1993,196,93,ARG,false,67,67,60000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Shoham,Gat,,PG,SG,10/08/2002,189,84,ISR,true,63,68,35000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Amit,Menachem,12,PG,SG,14/03/2004,187,82,ISR,true,63,71,35000,1
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Itay,Akunis,21,PG,SG,13/10/2005,178,71,ISR,true,60,69,25000,3
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Emry,Kagan,41,C,,22/02/2005,210,109,ISR,true,60,69,25000,3
+ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Nitay,Shalem,34,SF,PF,07/12/2005,200,97,ISR,true,60,69,25000,3
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Kai,obziler,15,PG,SG,23/04/2007,198,93,ISR,true,58,70,20000,3
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Imri,Billet,22,PG,SG,20/10/2008,190,81,ISR,true,57,71,20000,3
 ISR_WL,isr_bnei_herzliya,Bnei Penlink Herzliya,Roy,Solomon,11,SG,PG,20/09/2008,188,79,ISR,true,57,71,20000,3
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Maurice,Kemp,9,PF,SF,02/02/1991,203,101,USA,false,74,74,210000,1
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Nate,Kingz,0,SG,SF,14/11/2002,196,93,USA,false,73,77,170000,2
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Alston,Mason,1,PG,SG,15/02/2002,188,83,USA,false,73,77,170000,1
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Yahel,Melamed,12,SF,PF,05/01/2001,199,96,ISR,true,69,72,80000,1
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Itay,Moskovits,7,PG,SG,31/03/2000,192,88,ISR,true,69,71,80000,1
-ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Max,Brooks,34,SF,PF,01/06/2001,201,99,USA,false,67,70,60000,2
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Maurice,Kemp,9,PF,SF,02/02/1991,203,101,USA,false,75,75,235000,1
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Nate,Kingz,0,SG,SF,14/11/2002,196,93,USA,false,74,78,190000,2
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Alston,Mason,1,PG,SG,15/02/2002,188,83,USA,false,72,77,140000,1
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Yahel,Melamed,12,SF,PF,05/01/2001,199,96,ISR,true,69,72,75000,1
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Itay,Moskovits,7,PG,SG,31/03/2000,192,88,ISR,true,69,71,75000,1
+ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Max,Brooks,34,SF,PF,01/06/2001,201,99,USA,false,68,71,65000,2
 ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Rani,Balaga,4,SG,SF,21/06/2006,197,92,ISR,true,66,77,50000,3
 ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Ariel,Sela,8,SF,SG,03/03/2006,195,89,ISR,true,66,77,50000,3
 ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Dori,Sahar,6,SG,SF,08/01/2001,195,91,ISR,true,65,68,45000,2
@@ -32,206 +32,206 @@ ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Kerem,Ashkenazi,43,SG,PG,
 ISR_WL,isr_galil_elion,Hapoel Alfi Benedek Galil Elion,Itay,Feldman,24,SG,PG,14/08/2008,190,81,ISR,true,57,71,20000,3
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Lovell,Cabbil,0,PG,SG,13/01/1997,188,83,USA,false,74,75,210000,1
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Tyreek,Smith,12,C,PF,20/01/2000,203,101,USA,false,72,74,140000,1
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Christian,Coleman,,PF,SF,28/08/2000,203,101,USA,false,70,72,95000,2
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Christian,Coleman,,PF,SF,28/08/2000,203,101,USA,false,69,71,80000,2
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,M.,J. Walker,23,SG,SF,28/03/1998,196,93,USA,false,70,71,95000,1
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Noam,Avivi,55,PF,SF,25/02/1999,205,103,ISR,true,68,70,70000,2
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Brian,Cameron,,SG,PG,19/05/1997,188,83,USA,false,68,69,70000,2
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Mason,Gillis,32,SF,PF,24/11/2000,200,97,USA,false,68,70,70000,2
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Shachar,Doron,25,SG,PG,22/05/2005,195,91,ISR,true,67,75,60000,3
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Shachar,Doron,25,SG,PG,22/05/2005,195,91,ISR,true,66,75,50000,3
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Ido,Flaisher,8,C,PF,27/01/1998,208,107,ISR,true,66,67,50000,1
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Golan,Gutt,7,SG,PG,07/11/1994,195,91,ISR,true,66,66,50000,2
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Nate,Hoter,22,SG,PG,20/02/2004,187,82,USA,false,65,72,45000,1
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Ofri,Shitrit,5,SF,PF,03/07/2005,199,96,ISR,true,65,73,45000,3
-ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Denver,Jones,2,SG,PG,02/11/2000,193,89,USA,false,64,66,40000,2
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Golan,Gutt,7,SG,PG,07/11/1994,195,91,ISR,true,67,67,55000,2
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Nate,Hoter,22,SG,PG,20/02/2004,187,82,USA,false,64,72,40000,1
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Ofri,Shitrit,5,SF,PF,03/07/2005,199,96,ISR,true,64,73,40000,3
+ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Denver,Jones,2,SG,PG,02/11/2000,193,89,USA,false,69,71,85000,2
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Gabe,Wiznitzer,11,C,,09/10/2001,211,110,ISR,true,64,67,40000,1
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Amari,Bailey,,SG,PG,17/02/2004,195,91,USA,false,62,69,30000,2
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Matan,Fogel,35,SF,SG,03/10/2007,197,92,ISR,true,58,70,20000,3
 ISR_WL,isr_beer_sheva_dimona,Hapoel Altshuler Shaham Beer Sheva/Dimona,Ido,Kkanterovich,6,PG,SG,17/04/2007,185,77,ISR,true,58,70,20000,3
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Malik,Hall,7,PF,SF,25/07/2000,203,101,USA,false,74,76,210000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Malik,Hall,7,PF,SF,25/07/2000,203,101,USA,false,72,74,155000,2
 ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,C.J.,Elleby,16,SF,SG,16/06/2000,198,95,USA,false,73,75,170000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Niv,Misgav,44,PG,SG,25/07/1995,181,75,ISR,true,70,71,95000,2
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Karel,Guzman,,SF,SG,07/02/1995,195,91,CUB,false,68,69,70000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Nick,Johnson,10,PG,SG,26/03/2001,190,85,USA,false,68,71,70000,2
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Christian,Mekowulu,17,PF,SF,17/03/1995,206,104,NGA,false,68,69,70000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Niv,Misgav,44,PG,SG,25/07/1995,181,75,ISR,true,68,69,70000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Karel,Guzman,,SF,SG,07/02/1995,195,91,CUB,false,71,72,110000,1
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Nick,Johnson,10,PG,SG,26/03/2001,190,85,USA,false,74,77,175000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Christian,Mekowulu,17,PF,SF,17/03/1995,206,104,NGA,false,69,70,80000,2
 ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Justin,Cobbs,1,PG,SG,16/03/1991,191,84,USA,false,67,67,60000,1
 ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,JJ,Kaplan,3,SG,SF,28/05/1997,196,93,ISR,true,67,68,60000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Gil,Noyovitch,25,PG,SG,01/09/2001,181,75,ISR,true,67,70,60000,2
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Rafi,Menco,9,SF,PF,05/03/1994,200,97,ISR,true,66,66,50000,2
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Cameron,Henry,,SG,SF,08/03/1999,198,95,USA,false,65,67,45000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Roey,Netzia,14,SF,SG,27/11/1997,191,87,ISR,true,65,66,45000,2
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Eric,Washington,33,PG,SG,23/06/1993,182,76,USA,false,63,63,35000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Shahar,Erez,50,PF,C,24/02/2004,200,97,ISR,true,62,69,30000,1
-ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Ran,Solomon,11,PG,SG,31/03/2005,185,79,ISR,true,61,69,30000,3
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Antonio,Blakeney,2,SG,PG,04/10/1996,193,89,USA,false,84,85,1215000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Amir,Coffey,7,SG,SF,17/06/1997,201,95,USA,false,84,85,1215000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Eugene,German,1,PG,SG,02/12/1997,183,84,USA,false,84,85,1215000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Dan,Oturu,25,C,PF,20/09/1999,208,102,USA,false,84,86,1215000,3
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Jacob,Toppin,0,PF,C,08/05/2000,206,91,USA,false,84,86,1215000,3
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Elijah,Bryant,3,SG,SF,19/04/1995,196,99,USA,false,83,84,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Bruno,Caboclo,51,C,PF,21/09/1995,208,102,BRA,false,83,84,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Zach,Leday,16,PF,SF,30/05/1994,201,106,USA,false,83,83,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Vasilije,Micic,22,SG,SF,13/01/1994,196,92,SRB,false,83,83,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tai,Odiase,21,C,PF,21/09/1995,206,109,USA,false,83,84,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tomas,Satoransky,13,SG,SF,30/10/1991,201,95,CZE,false,83,83,1020000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Ish,Wainright,12,SF,PF,12/09/1994,196,111,USA,false,83,83,1020000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tamir,Blatt,45,PG,SG,04/05/1997,178,82,ISR,true,81,82,730000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Khadeen,Carrington,5,PG,SG,03/10/1995,193,82,ISR,true,79,80,485000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tomer,Ginat,41,PF,C,07/11/1994,202,103,ISR,true,79,79,485000,2
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Bar,Timor,10,SG,PG,02/03/1992,190,90,ISR,true,79,79,485000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Oz,Blayzer,14,SF,PF,29/12/1992,199,96,ISR,true,72,72,140000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Frederic,Bourdillon,18,SG,PG,16/03/1991,193,89,ISR,true,72,72,140000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tyler,Ennis,,PG,SG,24/08/1994,189,84,CAN,false,72,72,140000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Max,Heidegger,33,SG,PG,05/06/1997,191,87,ISR,true,67,68,60000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Guy,Palatin,9,SG,PG,25/09/2000,192,88,ISR,true,66,68,50000,1
-ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Itay,Segev,6,C,PF,15/06/1995,204,102,ISR,true,66,67,50000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Gil,Noyovitch,25,PG,SG,01/09/2001,181,75,ISR,true,64,67,35000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Rafi,Menco,9,SF,PF,05/03/1994,200,97,ISR,true,64,64,35000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Cameron,Henry,,SG,SF,08/03/1999,198,95,USA,false,66,68,50000,1
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Roey,Netzia,14,SF,SG,27/11/1997,191,87,ISR,true,64,65,40000,2
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Eric,Washington,33,PG,SG,23/06/1993,182,76,USA,false,60,60,20000,1
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Shahar,Erez,50,PF,C,24/02/2004,200,97,ISR,true,59,69,20000,1
+ISR_WL,isr_hapoel_haemek,Hapoel Gilat Telecom Haemek,Ran,Solomon,11,PG,SG,31/03/2005,185,79,ISR,true,58,69,20000,3
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Antonio,Blakeney,2,SG,PG,04/10/1996,193,89,USA,false,82,83,1025000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Amir,Coffey,7,SG,SF,17/06/1997,201,95,USA,false,81,82,875000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Eugene,German,1,PG,SG,02/12/1997,183,84,USA,false,80,81,750000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Dan,Oturu,25,C,PF,20/09/1999,208,102,USA,false,85,87,1650000,3
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Jacob,Toppin,0,PF,C,08/05/2000,206,91,USA,false,80,82,750000,3
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Elijah,Bryant,3,SG,SF,19/04/1995,196,99,USA,false,86,87,1875000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Bruno,Caboclo,51,C,PF,21/09/1995,208,102,BRA,false,80,81,750000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Zach,Leday,16,PF,SF,30/05/1994,201,106,USA,false,83,83,1175000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Vasilije,Micic,22,SG,SF,13/01/1994,196,92,SRB,false,83,83,1175000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tai,Odiase,21,C,PF,21/09/1995,206,109,USA,false,80,81,750000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tomas,Satoransky,13,SG,SF,30/10/1991,201,95,CZE,false,81,81,875000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Ish,Wainright,12,SF,PF,12/09/1994,196,111,USA,false,80,80,750000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tamir,Blatt,45,PG,SG,04/05/1997,178,82,ISR,true,79,80,625000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Khadeen,Carrington,5,PG,SG,03/10/1995,193,82,ISR,true,76,77,350000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tomer,Ginat,41,PF,C,07/11/1994,202,103,ISR,true,81,81,750000,2
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Bar,Timor,10,SG,PG,02/03/1992,190,90,ISR,true,77,77,410000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Oz,Blayzer,14,SF,PF,29/12/1992,199,96,ISR,true,71,71,140000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Frederic,Bourdillon,18,SG,PG,16/03/1991,193,89,ISR,true,70,70,120000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Tyler,Ennis,,PG,SG,24/08/1994,189,84,CAN,false,72,72,160000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Max,Heidegger,33,SG,PG,05/06/1997,191,87,ISR,true,73,74,185000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Guy,Palatin,9,SG,PG,25/09/2000,192,88,ISR,true,72,74,150000,1
+ISR_WL,eur_hapoel_tel_aviv,Hapoel IBI Tel Aviv,Itay,Segev,6,C,PF,15/06/1995,204,102,ISR,true,71,72,130000,2
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Kendale,McCullum,10,PG,SG,31/05/1996,184,78,USA,false,73,74,170000,1
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Tzuf,Ben Moshe,8,SG,PG,31/07/1997,194,90,ISR,true,72,73,140000,2
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Tzuf,Ben Moshe,8,SG,PG,31/07/1997,194,90,ISR,true,71,72,120000,2
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,James,Dickey,11,C,PF,28/11/1996,207,106,USA,false,70,71,95000,1
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Javontae,Hawkins,13,SG,SF,13/11/1993,196,93,USA,false,70,70,95000,1
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Daniel,Rosenbaum,5,SG,SF,11/02/1997,197,94,USA,false,69,70,80000,2
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Yuval,Sznaiderman,50,PG,SG,09/12/2002,185,79,ISR,true,68,72,70000,1
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Bryant,Crawford,4,PG,SG,21/03/1997,190,85,USA,false,67,68,60000,2
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Nuni,Omot,,PF,SF,03/10/1994,204,102,SSD,false,66,66,50000,1
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Aaron,Wheeler,1,PF,SF,24/09/1998,205,103,USA,false,65,66,45000,2
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Bryant,Crawford,4,PG,SG,21/03/1997,190,85,USA,false,69,70,85000,2
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Nuni,Omot,,PF,SF,03/10/1994,204,102,SSD,false,65,65,45000,1
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Aaron,Wheeler,1,PF,SF,24/09/1998,205,103,USA,false,66,67,55000,2
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Brandon,Lieb,12,C,,19/04/2002,216,116,ISR,true,64,68,40000,1
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Ben,Ruina,7,PF,C,25/03/1998,202,100,ISR,true,63,64,35000,2
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Eliad,Tal,23,SG,PG,14/05/2002,195,91,ISR,true,63,67,35000,1
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Din,Elinger,,PG,SG,10/06/2004,185,79,ISR,true,62,69,30000,2
-ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Sagi,Pinchas,15,PG,SG,09/05/2005,185,79,ISR,true,61,69,30000,3
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Ben,Ruina,7,PF,C,25/03/1998,202,100,ISR,true,62,63,30000,2
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Eliad,Tal,23,SG,PG,14/05/2002,195,91,ISR,true,62,67,30000,1
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Din,Elinger,,PG,SG,10/06/2004,185,79,ISR,true,61,69,25000,2
+ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Sagi,Pinchas,15,PG,SG,09/05/2005,185,79,ISR,true,60,69,25000,3
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Eliya,Mizrahi,6,SF,SG,29/03/2008,193,85,ISR,true,57,71,20000,3
 ISR_WL,isr_hapoel_eilat,Hapoel Irony Eilat,Hilay,Lavi,77,SF,SG,15/11/2009,195,87,ISR,true,56,71,15000,3
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Adama,Sanogo,15,C,PF,12/02/2002,206,104,MLI,false,75,79,250000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Brandon,Johns Jr.,30,PF,SF,14/12/1999,203,101,USA,false,72,74,140000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Shahar,Amir,12,PG,SG,11/03/1999,186,81,ISR,true,70,72,95000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Netanel,Artzi,21,SF,SG,21/03/1997,197,94,ISR,true,70,71,95000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Adama,Sanogo,15,C,PF,12/02/2002,206,104,MLI,false,74,79,215000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Brandon,Johns Jr.,30,PF,SF,14/12/1999,203,101,USA,false,71,73,120000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Shahar,Amir,12,PG,SG,11/03/1999,186,81,ISR,true,69,71,80000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Netanel,Artzi,21,SF,SG,21/03/1997,197,94,ISR,true,69,70,80000,2
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Claudell,Harris Jr.,3,SG,PG,01/10/2002,193,89,USA,false,69,73,80000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Yair,Kravitz,33,PG,SG,03/03/1999,195,91,ISR,true,69,71,80000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,T.,J. Holyfield,32,PF,C,22/09/1995,203,101,USA,false,68,69,70000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Lester,Medford,,PG,SG,24/05/1993,180,73,USA,false,68,68,70000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Rivaldo,Soares,,SG,SF,29/11/1999,198,95,USA,false,68,70,70000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Victor,Sanders,9,SG,SF,16/02/1995,196,93,USA,false,67,68,60000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Stanley,Whittaker,31,PG,,21/10/1994,183,77,USA,false,67,67,60000,1
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Sam,Iorio,22,SF,PF,31/08/1998,201,99,ISR,true,66,67,50000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Liran,Azoulay,13,PG,SG,10/10/2003,178,71,ISR,true,64,69,40000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Greg,Lee,,PF,SF,04/02/1998,206,104,USA,false,64,65,40000,2
-ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Skylar,Wicks,8,SG,SF,26/05/2000,197,94,USA,false,64,66,40000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Yair,Kravitz,33,PG,SG,03/03/1999,195,91,ISR,true,68,70,70000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,T.,J. Holyfield,32,PF,C,22/09/1995,203,101,USA,false,67,68,60000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Lester,Medford,,PG,SG,24/05/1993,180,73,USA,false,67,67,60000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Rivaldo,Soares,,SG,SF,29/11/1999,198,95,USA,false,67,69,60000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Victor,Sanders,9,SG,SF,16/02/1995,196,93,USA,false,66,67,50000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Stanley,Whittaker,31,PG,,21/10/1994,183,77,USA,false,71,71,110000,1
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Sam,Iorio,22,SF,PF,31/08/1998,201,99,ISR,true,67,68,60000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Liran,Azoulay,13,PG,SG,10/10/2003,178,71,ISR,true,63,69,35000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Greg,Lee,,PF,SF,04/02/1998,206,104,USA,false,71,72,120000,2
+ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Skylar,Wicks,8,SG,SF,26/05/2000,197,94,USA,false,63,65,35000,2
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Ori,Ofir,14,SF,SG,10/09/2006,197,92,ISR,true,60,71,25000,3
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Idan,Weissbach,6,PG,SG,25/08/2006,183,75,ISR,true,60,71,25000,3
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Yam,Nevo,11,SF,SG,23/02/2007,199,94,ISR,true,58,70,20000,3
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Liad,Shmuel,1,PG,SG,14/11/2007,184,76,ISR,true,58,70,20000,3
 ISR_WL,isr_hapoel_holon,Hapoel Maoz Daniel Holon,Itai,Shnaps,17,C,PF,05/07/2007,205,101,ISR,true,58,70,20000,3
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Devontae,Cacok,0,C,PF,08/10/1996,203,102,USA,false,76,77,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Jared,Harper,1,PG,SG,14/09/1997,178,79,USA,false,76,77,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Kenny,Lofton Jr,2,SF,PF,14/08/2002,198,95,USA,false,76,80,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Dusan,Miletic,11,C,PF,30/07/1998,214,103,SRB,false,76,77,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Shake,Milton,9,SG,SF,26/09/1996,196,93,USA,false,76,77,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,David,Roddy,21,SF,PF,27/03/2001,196,95,USA,false,76,78,300000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Lorenzo,Brown,4,SG,SF,26/08/1990,196,89,USA,false,75,75,250000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Jaleen,Smith,3,PG,SG,24/11/1994,193,93,USA,false,75,75,250000,1
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Ethan,Burg,35,SG,SF,04/09/2002,191,88,ISR,true,73,77,170000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Gabriel,Chachashvili,33,C,PF,08/12/1999,210,112,ISR,true,73,75,170000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Yotam,Hanochi,8,C,PF,08/12/2000,204,113,ISR,true,73,75,170000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Roi,Huber,13,SG,SF,10/02/1997,188,88,ISR,true,73,74,170000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Yovel,Zoosman,50,SG,SF,12/05/1998,200,90,ISR,true,73,74,170000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Nimrod,Levi,15,PF,C,24/03/1995,208,86,ISR,true,71,72,120000,2
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Lior,Hershko,18,PF,SF,24/07/2008,204,98,ISR,true,57,71,20000,3
-ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Shahar,Luberboim,7,SG,PG,22/07/2008,192,84,ISR,true,57,71,20000,3
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Josh,Christopher,13,PG,SG,08/12/2001,195,91,USA,false,76,79,300000,1
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Jackson,Rowe,44,SF,SG,04/01/1997,198,95,CAN,false,74,75,210000,1
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Freddie,Gillespie,33,C,PF,14/07/1997,206,104,USA,false,73,74,170000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Paris,Lee,55,PG,SG,20/04/1995,183,77,CMR,false,73,74,170000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Jacob,Wiley,24,PF,C,04/09/1994,203,101,USA,false,73,73,170000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Vincent,Amsellem,5,SG,PG,11/03/2002,193,89,FRA,false,70,74,95000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Adam,Ariel,11,SF,SG,10/12/1994,192,88,ISR,true,69,69,80000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Spencer,Weisz,10,PG,SG,31/05/1995,193,89,ISR,true,68,69,70000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Noam,Dovrat,14,SG,PG,16/07/2002,194,90,ISR,true,67,71,60000,2
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Bnaya,Sror,23,C,PF,01/11/1999,208,107,ISR,true,67,69,60000,1
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Arinze,Chidom,25,PF,SF,09/09/1997,205,103,USA,false,66,67,50000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Devontae,Cacok,0,C,PF,08/10/1996,203,102,USA,false,80,81,225000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Jared,Harper,1,PG,SG,14/09/1997,178,79,USA,false,80,81,225000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Kenny,Lofton Jr,2,SF,PF,14/08/2002,198,95,USA,false,85,89,485000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Dusan,Miletic,11,C,PF,30/07/1998,214,103,SRB,false,82,83,305000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Shake,Milton,9,SG,SF,26/09/1996,196,93,USA,false,82,83,305000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,David,Roddy,21,SF,PF,27/03/2001,196,95,USA,false,83,85,355000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Lorenzo,Brown,4,SG,SF,26/08/1990,196,89,USA,false,80,80,220000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Jaleen,Smith,3,PG,SG,24/11/1994,193,93,USA,false,82,82,300000,1
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Ethan,Burg,35,SG,SF,04/09/2002,191,88,ISR,true,79,83,175000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Gabriel,Chachashvili,33,C,PF,08/12/1999,210,112,ISR,true,79,81,175000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Yotam,Hanochi,8,C,PF,08/12/2000,204,113,ISR,true,76,78,110000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Roi,Huber,13,SG,SF,10/02/1997,188,88,ISR,true,75,76,95000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Yovel,Zoosman,50,SG,SF,12/05/1998,200,90,ISR,true,80,81,200000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Nimrod,Levi,15,PF,C,24/03/1995,208,86,ISR,true,77,78,120000,2
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Lior,Hershko,18,PF,SF,24/07/2008,204,98,ISR,true,57,71,15000,3
+ISR_WL,eur_hapoel_jerusalem,Hapoel Midtown Jerusalem,Shahar,Luberboim,7,SG,PG,22/07/2008,192,84,ISR,true,58,72,15000,3
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Josh,Christopher,13,PG,SG,08/12/2001,195,91,USA,false,75,78,265000,1
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Jackson,Rowe,44,SF,SG,04/01/1997,198,95,CAN,false,73,74,185000,1
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Freddie,Gillespie,33,C,PF,14/07/1997,206,104,USA,false,73,74,175000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Paris,Lee,55,PG,SG,20/04/1995,183,77,CMR,false,72,73,150000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Jacob,Wiley,24,PF,C,04/09/1994,203,101,USA,false,72,72,150000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Vincent,Amsellem,5,SG,PG,11/03/2002,193,89,FRA,false,70,74,100000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Adam,Ariel,11,SF,SG,10/12/1994,192,88,ISR,true,71,71,115000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Spencer,Weisz,10,PG,SG,31/05/1995,193,89,ISR,true,71,72,115000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Noam,Dovrat,14,SG,PG,16/07/2002,194,90,ISR,true,66,71,55000,2
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Bnaya,Sror,23,C,PF,01/11/1999,208,107,ISR,true,66,68,55000,1
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Arinze,Chidom,25,PF,SF,09/09/1997,205,103,USA,false,65,66,45000,1
 ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Justin,James,1,SF,SG,24/01/1997,201,99,USA,false,66,67,50000,1
-ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Shalev,Lugashi,15,SG,PG,24/09/2001,195,91,ISR,true,66,69,50000,1
+ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Shalev,Lugashi,15,SG,PG,24/09/2001,195,91,ISR,true,68,71,70000,1
 ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Yoav,Azulay,12,PG,SG,26/09/2008,184,74,ISR,true,57,71,20000,3
 ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Omer,Galitzki,4,SG,PG,12/05/2008,187,78,ISR,true,57,71,20000,3
 ISR_WL,isr_ness_ziona,Ironi Hai Motors Ness Ziona,Gal,Rahamim,58,SG,PG,05/08/2009,192,84,ISR,true,56,71,15000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Tomer,Asayag,18,PG,SG,09/06/1999,192,88,ISR,true,69,71,80000,2
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Tyrece,Radford,,SG,PG,22/04/1999,188,83,USA,false,68,70,70000,2
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Tyrece,Radford,,SG,PG,22/04/1999,188,83,USA,false,70,72,95000,2
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Dakarai,Tucker,21,SG,SF,13/05/1994,196,93,USA,false,68,68,70000,2
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Jason,Edwards,1,PG,SG,04/02/2003,185,79,USA,false,67,72,60000,1
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Yuval,Levin,5,SF,SG,21/09/2003,202,100,ISR,true,67,72,60000,2
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Brendan,Medley-Bacon,35,C,,27/06/2000,215,115,USA,false,67,69,60000,1
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Daniel,Sharon,6,PF,SF,08/11/2005,203,101,ISR,true,67,75,60000,3
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Jason,Edwards,1,PG,SG,04/02/2003,185,79,USA,false,65,72,45000,1
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Yuval,Levin,5,SF,SG,21/09/2003,202,100,ISR,true,66,72,50000,2
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Brendan,Medley-Bacon,35,C,,27/06/2000,215,115,USA,false,68,70,70000,1
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Daniel,Sharon,6,PF,SF,08/11/2005,203,101,ISR,true,66,75,50000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Robert,Allen,3,PF,SF,24/02/2000,206,104,USA,false,66,68,50000,1
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Jordan,Cohen,15,PG,SG,31/07/1997,188,83,ISR,true,66,67,50000,1
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Maxim,Filonenko,14,C,PF,14/12/2005,208,107,ISR,true,66,74,50000,3
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Maxim,Filonenko,14,C,PF,14/12/2005,208,107,ISR,true,65,74,45000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,David,Green,,SF,PF,27/03/2002,201,99,USA,false,66,70,50000,1
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Holland,Woods,11,PG,SG,13/11/1998,182,76,USA,false,65,66,45000,1
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Oz,Huli,2,PG,SG,07/08/2002,194,90,ISR,true,64,68,40000,2
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Oren,Trushkin,7,SF,PF,06/01/2008,200,93,ISR,true,62,76,30000,3
-ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Evyatar,Cohen,8,SG,PG,13/08/2006,194,88,ISR,true,60,71,25000,3
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Oren,Trushkin,7,SF,PF,06/01/2008,200,93,ISR,true,61,75,25000,3
+ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Evyatar,Cohen,8,SG,PG,13/08/2006,194,88,ISR,true,59,71,20000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Ron,Dandiker,24,SG,PG,02/03/2007,188,81,ISR,true,58,70,20000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Itay,Movsowitz,22,PF,SF,12/03/2007,202,98,ISR,true,58,70,20000,3
 ISR_WL,isr_kiryat_ata,Ironi Lati Kiryat Ata,Inon,Ladkani,0,SG,PG,09/10/2009,188,79,ISR,true,56,71,15000,3
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Ahmad,Caver,7,PG,SG,12/09/1996,188,83,USA,false,71,72,120000,1
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Jaylen,Adams,3,PG,SG,04/05/1996,188,83,USA,false,70,71,95000,1
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Bryce,Washington,2,PF,C,25/01/1996,203,101,USA,false,70,71,95000,2
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,L.,J. Figueroa,30,SF,SG,28/03/1998,198,95,USA,false,69,70,80000,2
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Jaylen,Adams,3,PG,SG,04/05/1996,188,83,USA,false,69,70,80000,1
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Bryce,Washington,2,PF,C,25/01/1996,203,101,USA,false,69,70,80000,2
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,L.,J. Figueroa,30,SF,SG,28/03/1998,198,95,USA,false,68,69,70000,2
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Joaquin,Szuchman,5,SG,SF,29/01/1995,191,87,ISR,true,68,69,70000,2
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Lior,Carreira,10,SF,SG,14/08/1997,196,93,ISR,true,67,68,60000,2
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Justin,Lewis,11,SF,PF,12/04/2002,201,99,USA,false,67,71,60000,1
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Justin,Lewis,11,SF,PF,12/04/2002,201,99,USA,false,68,72,70000,1
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Gil,Beni,1,PG,SG,27/10/1998,180,73,ISR,true,66,67,50000,1
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Elijah,Childs,4,SF,PF,10/01/1999,201,99,USA,false,64,66,40000,2
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Justin,Allen,0,SG,PG,27/01/2002,193,89,ISR,true,63,67,35000,2
-ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Yonathan,Atias,8,PF,C,26/01/2001,205,103,ISR,true,62,65,30000,2
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Elijah,Childs,4,SF,PF,10/01/1999,201,99,USA,false,69,71,85000,2
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Justin,Allen,0,SG,PG,27/01/2002,193,89,ISR,true,62,67,30000,2
+ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Yonathan,Atias,8,PF,C,26/01/2001,205,103,ISR,true,61,64,25000,2
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Ariel,Berkowitz,9,PG,SG,29/10/2008,185,75,ISR,true,57,71,20000,3
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Roy,Eyal,15,PF,SF,15/10/2008,202,96,ISR,true,57,71,20000,3
 ISR_WL,isr_maccabi_ramat_gan,Maccabi Cnaan Group Ramat Gan,Eilay,Gabay,35,SG,PG,06/08/2008,191,83,ISR,true,57,71,20000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Armando,Bacot Jr.,5,C,PF,06/03/2000,208,109,USA,false,84,86,1125000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Kamar,Baldwin,44,PG,SG,15/09/1997,185,86,USA,false,84,85,1125000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,O'Shae J,Brissett,10,SF,PF,20/06/1998,201,95,CAN,false,84,85,1125000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Jimmy,Clark III,2,PG,SG,04/04/2001,191,83,USA,false,84,86,1125000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Bonzie,Colson,50,SF,PF,12/01/1996,198,102,USA,false,84,85,1125000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Jaylen,Hoard,1,PF,SF,30/03/1999,203,98,USA,false,84,86,1125000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Shane,Hunter,40,PF,C,27/01/2001,208,90,USA,false,84,86,1125000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Tj,Leaf,22,PF,C,30/04/1997,208,90,USA,false,84,85,1125000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Keaton,Wallace,17,SG,PG,26/02/1999,191,90,USA,false,84,86,1125000,3
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Iffe,Lundberg,0,SG,PG,04/12/1994,193,94,DEN,false,83,84,945000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Daniel,Theis,23,C,PF,04/04/1992,204,113,GER,false,83,83,945000,1
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Amit,Ebo,3,PG,SG,06/10/1999,180,90,ISR,true,81,83,675000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Gur,Lavi,4,SF,PF,27/03/2001,198,90,ISR,true,81,83,675000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Yam,Madar,26,PG,SG,21/12/2000,190,78,ISR,true,81,83,675000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,William,Rayman,11,PF,SF,01/04/1997,203,98,ISR,true,81,82,675000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Roman,Sorkin,9,PF,C,11/08/1996,208,95,ISR,true,81,82,675000,2
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,John,Dibartolomeo,12,PG,SG,20/06/1991,183,90,ISR,true,79,79,450000,1
-ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Nitay,Dodo,7,SG,PG,13/12/2007,194,88,ISR,true,58,70,20000,3
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Robert,Turner,3,SG,PG,08/04/1993,190,85,USA,false,74,74,210000,1
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Isaiah,Hill,7,PG,SG,23/10/2000,183,77,USA,false,71,73,120000,1
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Armando,Bacot Jr.,5,C,PF,06/03/2000,208,109,USA,false,77,79,775000,3
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Kamar,Baldwin,44,PG,SG,15/09/1997,185,86,USA,false,78,79,900000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,O'Shae J,Brissett,10,SF,PF,20/06/1998,201,95,CAN,false,80,81,1225000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Jimmy,Clark III,2,PG,SG,04/04/2001,191,83,USA,false,79,81,1050000,3
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Bonzie,Colson,50,SF,PF,12/01/1996,198,102,USA,false,80,81,1225000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Jaylen,Hoard,1,PF,SF,30/03/1999,203,98,USA,false,81,83,1425000,3
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Shane,Hunter,40,PF,C,27/01/2001,208,90,USA,false,78,80,900000,3
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Tj,Leaf,22,PF,C,30/04/1997,208,90,USA,false,78,79,900000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Keaton,Wallace,17,SG,PG,26/02/1999,191,90,USA,false,78,80,900000,3
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Iffe,Lundberg,0,SG,PG,04/12/1994,193,94,DEN,false,78,79,875000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Daniel,Theis,23,C,PF,04/04/1992,204,113,GER,false,80,80,1200000,1
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Amit,Ebo,3,PG,SG,06/10/1999,180,90,ISR,true,76,78,625000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Gur,Lavi,4,SF,PF,27/03/2001,198,90,ISR,true,76,78,625000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Yam,Madar,26,PG,SG,21/12/2000,190,78,ISR,true,79,81,1000000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,William,Rayman,11,PF,SF,01/04/1997,203,98,ISR,true,75,76,525000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Roman,Sorkin,9,PF,C,11/08/1996,208,95,ISR,true,80,81,1150000,2
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,John,Dibartolomeo,12,PG,SG,20/06/1991,183,90,ISR,true,76,76,575000,1
+ISR_WL,eur_maccabi_tel_aviv,Maccabi Rapyd Tel Aviv,Nitay,Dodo,7,SG,PG,13/12/2007,194,88,ISR,true,59,71,80000,3
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Robert,Turner,3,SG,PG,08/04/1993,190,85,USA,false,75,75,245000,1
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Isaiah,Hill,7,PG,SG,23/10/2000,183,77,USA,false,70,72,105000,1
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Markis,McDuffie,1,PF,SF,06/09/1997,203,101,USA,false,70,71,95000,1
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Augustine,Rubit,21,PF,C,14/08/1989,203,101,USA,false,70,70,95000,1
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Shawn,Dawson,8,SF,SG,12/12/1993,198,95,ISR,true,69,69,80000,1
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Joirdon,Nicholas,5,C,PF,23/03/1999,206,104,USA,false,69,71,80000,1
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Omer,Ben David,18,PG,SG,05/07/2001,185,79,ISR,true,68,71,70000,1
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Roy,Paretsky,6,SG,PG,24/07/2002,194,90,ISR,true,67,71,60000,2
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Qudus,Wahab,,C,,30/01/2000,211,110,NGA,false,67,69,60000,2
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Shawn,Dawson,8,SF,SG,12/12/1993,198,95,ISR,true,68,68,70000,1
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Joirdon,Nicholas,5,C,PF,23/03/1999,206,104,USA,false,70,72,95000,1
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Omer,Ben David,18,PG,SG,05/07/2001,185,79,ISR,true,67,70,60000,1
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Roy,Paretsky,6,SG,PG,24/07/2002,194,90,ISR,true,65,71,45000,2
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Qudus,Wahab,,C,,30/01/2000,211,110,NGA,false,69,71,80000,2
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Ben,Callahan Gold,32,PF,SF,09/08/2001,202,100,ISR,true,66,69,50000,2
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Ziv,Weissmann,79,SG,PG,02/11/2003,192,88,ISR,true,65,70,45000,2
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Zahi,Itah,15,C,PF,23/05/2001,205,103,ISR,true,64,67,40000,2
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Shahar,Shalmon,4,SG,SF,10/09/2003,190,85,ISR,true,64,69,40000,2
-ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Opal,Bacchar,12,PG,SG,04/01/2004,182,76,ISR,true,62,69,30000,1
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Ziv,Weissmann,79,SG,PG,02/11/2003,192,88,ISR,true,64,70,40000,2
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Zahi,Itah,15,C,PF,23/05/2001,205,103,ISR,true,63,66,35000,2
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Shahar,Shalmon,4,SG,SF,10/09/2003,190,85,ISR,true,63,69,35000,2
+ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Opal,Bacchar,12,PG,SG,04/01/2004,182,76,ISR,true,61,69,25000,1
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Uri,Berant,36,SG,PG,19/12/2007,193,87,ISR,true,58,70,20000,3
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Ilay,Lugasi,9,SG,PG,03/09/2007,187,80,ISR,true,58,70,20000,3
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Eliya,Nakar,,SG,PG,14/04/2008,192,84,ISR,true,57,71,20000,3
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Rotem,Gila,10,SG,PG,06/10/2009,193,85,ISR,true,56,71,15000,3
 ISR_WL,isr_maccabi_ashdod,Maccabi Rotshtein Ashdod,Eliott,Raphael,37,SG,PG,07/05/2009,189,80,ISR,true,56,71,15000,3
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Qua,Grant,1,PG,SG,11/12/1999,185,79,USA,false,75,77,250000,1
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Justin,Tillman,2,PF,SF,02/02/1996,203,101,USA,false,75,76,250000,2
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Chaunce,Jenkins,0,PG,SG,20/04/2002,193,89,USA,false,73,77,170000,2
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Yiftach,Ziv,99,PG,SG,09/07/1995,191,87,ISR,true,72,73,140000,2
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Qua,Grant,1,PG,SG,11/12/1999,185,79,USA,false,74,76,210000,1
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Justin,Tillman,2,PF,SF,02/02/1996,203,101,USA,false,76,77,290000,2
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Chaunce,Jenkins,0,PG,SG,20/04/2002,193,89,USA,false,72,77,145000,2
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Yiftach,Ziv,99,PG,SG,09/07/1995,191,87,ISR,true,71,72,120000,2
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Josh,Freund,22,SF,PF,14/05/1997,200,97,ISR,true,70,71,95000,2
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,V.,J. King,13,SF,SG,22/01/1997,198,95,USA,false,70,71,95000,1
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,V.,J. King,13,SF,SG,22/01/1997,198,95,USA,false,72,73,130000,1
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Tre,King,8,PF,SF,01/10/1999,203,101,USA,false,69,71,80000,2
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Idan,Zalmanson,20,C,PF,18/04/1995,206,104,ISR,true,69,70,80000,2
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Or,Cornelius,80,SF,SG,26/09/1996,199,96,ISR,true,68,69,70000,1
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Ron,Zipper,16,SG,PG,24/01/2003,194,90,ISR,true,67,72,60000,2
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Or,Cornelius,80,SF,SG,26/09/1996,199,96,ISR,true,69,70,80000,1
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Ron,Zipper,16,SG,PG,24/01/2003,194,90,ISR,true,68,73,70000,2
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Michael,Brisker,5,PG,SG,21/02/1998,185,79,ISR,true,66,67,50000,1
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Or,Gitta,33,C,PF,12/04/2000,203,101,ISR,true,66,68,50000,2
 ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Maor,Nekrashevich,3,PF,SF,04/11/2004,202,100,ISR,true,62,69,30000,1
-ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Yaron,Goldman,12,SG,PG,19/06/2006,195,89,ISR,true,60,71,25000,3
+ISR_WL,isr_rishon_lezion,Maccabi Tapuzina Rishon LeZion,Yaron,Goldman,12,SG,PG,19/06/2006,195,89,ISR,true,61,72,30000,3

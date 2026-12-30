@@ -13,9 +13,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -29,9 +29,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -46,8 +46,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "potential": 64,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -62,8 +62,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "USA",
       "isItalianFormation": false,
       "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "potential": 63,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -79,7 +79,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 62,
       "potential": 66,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -95,7 +95,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 62,
       "potential": 66,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -111,7 +111,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -126,8 +126,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "USA",
       "isItalianFormation": false,
       "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "potential": 63,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -143,7 +143,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -159,7 +159,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 65,
       "potential": 69,
-      "salary": 45000,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -175,7 +175,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 69,
       "potential": 73,
-      "salary": 80000,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -191,7 +191,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -207,7 +207,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 63,
       "potential": 67,
-      "salary": 35000,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -223,7 +223,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -239,7 +239,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     }
   ],
@@ -255,9 +255,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -271,9 +271,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -287,9 +287,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 65,
+      "potential": 66,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -305,7 +305,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 71,
       "potential": 75,
-      "salary": 120000,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -319,9 +319,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 70,
-      "salary": 50000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -335,8 +335,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
+      "overall": 62,
+      "potential": 63,
       "salary": 30000,
       "contractYears": 1
     },
@@ -351,9 +351,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 100000,
       "contractYears": 2
     },
     {
@@ -367,9 +367,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -383,8 +383,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 2
     },
@@ -399,8 +399,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 1
     },
@@ -415,8 +415,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
+      "overall": 62,
+      "potential": 66,
       "salary": 30000,
       "contractYears": 2
     },
@@ -431,8 +431,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 1
     },
@@ -447,8 +447,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 1
     },
@@ -463,8 +463,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 1
     }
@@ -481,8 +481,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
+      "overall": 63,
+      "potential": 64,
       "salary": 45000,
       "contractYears": 2
     },
@@ -497,7 +497,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
+      "overall": 64,
       "potential": 70,
       "salary": 50000,
       "contractYears": 1
@@ -513,9 +513,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -529,8 +529,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 70,
+      "overall": 64,
+      "potential": 65,
       "salary": 50000,
       "contractYears": 1
     },
@@ -545,7 +545,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
+      "overall": 62,
       "potential": 68,
       "salary": 40000,
       "contractYears": 2
@@ -561,8 +561,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
+      "overall": 59,
+      "potential": 60,
       "salary": 30000,
       "contractYears": 1
     },
@@ -577,7 +577,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
+      "overall": 60,
       "potential": 66,
       "salary": 30000,
       "contractYears": 1
@@ -593,8 +593,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
+      "overall": 65,
+      "potential": 69,
       "salary": 60000,
       "contractYears": 1
     },
@@ -609,8 +609,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 92,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
+      "overall": 60,
+      "potential": 61,
       "salary": 30000,
       "contractYears": 1
     },
@@ -625,8 +625,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
+      "overall": 59,
+      "potential": 63,
       "salary": 30000,
       "contractYears": 2
     },
@@ -641,7 +641,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
+      "overall": 66,
       "potential": 72,
       "salary": 70000,
       "contractYears": 1
@@ -657,8 +657,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
+      "overall": 60,
+      "potential": 61,
       "salary": 30000,
       "contractYears": 1
     },
@@ -673,7 +673,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -689,7 +689,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -705,7 +705,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -725,7 +725,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 66,
       "potential": 70,
-      "salary": 50000,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -739,9 +739,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -755,9 +755,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
+      "overall": 69,
       "potential": 74,
-      "salary": 95000,
+      "salary": 90000,
       "contractYears": 1
     },
     {
@@ -772,8 +772,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "potential": 70,
+      "salary": 90000,
       "contractYears": 2
     },
     {
@@ -788,8 +788,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "potential": 64,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -805,7 +805,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 61,
       "potential": 65,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -820,8 +820,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "potential": 64,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -837,7 +837,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 61,
       "potential": 65,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -853,7 +853,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -869,7 +869,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -885,7 +885,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -901,7 +901,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -917,7 +917,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     }
   ],
@@ -933,9 +933,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 95000,
       "contractYears": 2
     },
     {
@@ -949,9 +949,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -965,8 +965,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
+      "overall": 63,
+      "potential": 67,
       "salary": 40000,
       "contractYears": 1
     },
@@ -981,8 +981,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
+      "overall": 64,
+      "potential": 65,
       "salary": 45000,
       "contractYears": 2
     },
@@ -997,9 +997,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1013,8 +1013,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
+      "overall": 62,
+      "potential": 63,
       "salary": 35000,
       "contractYears": 2
     },
@@ -1029,8 +1029,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
+      "overall": 60,
+      "potential": 64,
       "salary": 30000,
       "contractYears": 2
     },
@@ -1045,8 +1045,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
+      "overall": 63,
+      "potential": 67,
       "salary": 40000,
       "contractYears": 1
     },
@@ -1061,7 +1061,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -1077,7 +1077,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -1093,7 +1093,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -1109,7 +1109,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -1125,7 +1125,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -1141,7 +1141,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -1161,7 +1161,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 71,
       "potential": 75,
-      "salary": 120000,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -1175,8 +1175,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
-      "potential": 73,
+      "overall": 70,
+      "potential": 71,
       "salary": 80000,
       "contractYears": 1
     },
@@ -1191,8 +1191,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
+      "overall": 69,
+      "potential": 70,
       "salary": 70000,
       "contractYears": 1
     },
@@ -1207,8 +1207,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
+      "overall": 66,
+      "potential": 67,
       "salary": 45000,
       "contractYears": 1
     },
@@ -1223,8 +1223,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 71,
+      "overall": 68,
+      "potential": 69,
       "salary": 60000,
       "contractYears": 2
     },
@@ -1239,8 +1239,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 63,
+      "potential": 67,
       "salary": 30000,
       "contractYears": 2
     },
@@ -1255,9 +1255,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -1271,8 +1271,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 2
     },
@@ -1287,8 +1287,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 2
     },
@@ -1304,8 +1304,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "USA",
       "isItalianFormation": false,
       "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "potential": 72,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -1319,8 +1319,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 1
     },
@@ -1335,8 +1335,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 2
     },
@@ -1351,8 +1351,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
+      "overall": 61,
+      "potential": 65,
       "salary": 25000,
       "contractYears": 2
     },
@@ -1367,8 +1367,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 63,
+      "potential": 64,
       "salary": 30000,
       "contractYears": 2
     }
@@ -1385,9 +1385,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 76,
+      "potential": 80,
+      "salary": 135000,
       "contractYears": 1
     },
     {
@@ -1401,9 +1401,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 73,
+      "potential": 74,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1417,9 +1417,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -1433,7 +1433,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
+      "overall": 66,
       "potential": 67,
       "salary": 35000,
       "contractYears": 1
@@ -1449,9 +1449,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -1465,9 +1465,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -1481,9 +1481,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1497,8 +1497,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 65,
+      "potential": 69,
       "salary": 30000,
       "contractYears": 2
     },
@@ -1515,7 +1515,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -1531,7 +1531,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 1
     },
     {
@@ -1545,8 +1545,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
+      "overall": 67,
+      "potential": 71,
       "salary": 40000,
       "contractYears": 1
     },
@@ -1561,9 +1561,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -1579,7 +1579,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -1595,7 +1595,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 1
     },
     {
@@ -1611,7 +1611,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -1625,7 +1625,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
+      "overall": 65,
       "potential": 66,
       "salary": 30000,
       "contractYears": 1
@@ -1641,7 +1641,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
+      "overall": 65,
       "potential": 66,
       "salary": 30000,
       "contractYears": 2
@@ -1661,7 +1661,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 72,
       "potential": 76,
-      "salary": 140000,
+      "salary": 115000,
       "contractYears": 1
     },
     {
@@ -1675,9 +1675,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -1691,9 +1691,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1707,9 +1707,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 66,
+      "potential": 67,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -1723,9 +1723,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1739,9 +1739,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -1755,9 +1755,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -1771,9 +1771,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -1787,8 +1787,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
+      "overall": 63,
+      "potential": 64,
       "salary": 30000,
       "contractYears": 2
     },
@@ -1803,9 +1803,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 73,
-      "salary": 80000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 85000,
       "contractYears": 2
     },
     {
@@ -1819,9 +1819,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -1837,7 +1837,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 1
     },
     {
@@ -1853,7 +1853,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -1869,7 +1869,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -1885,7 +1885,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -1899,8 +1899,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 64,
+      "potential": 68,
       "salary": 30000,
       "contractYears": 2
     }
@@ -1917,9 +1917,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
+      "overall": 69,
       "potential": 75,
-      "salary": 120000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -1935,7 +1935,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 68,
       "potential": 72,
-      "salary": 70000,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -1950,7 +1950,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 64,
-      "potential": 68,
+      "potential": 65,
       "salary": 40000,
       "contractYears": 2
     },
@@ -1966,7 +1966,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "USA",
       "isItalianFormation": false,
       "overall": 66,
-      "potential": 70,
+      "potential": 67,
       "salary": 50000,
       "contractYears": 1
     },
@@ -1981,9 +1981,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -1998,7 +1998,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 61,
-      "potential": 65,
+      "potential": 62,
       "salary": 30000,
       "contractYears": 2
     },
@@ -2013,9 +2013,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 73,
+      "potential": 77,
+      "salary": 130000,
       "contractYears": 1
     },
     {
@@ -2030,7 +2030,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "nationality": "TUR",
       "isItalianFormation": true,
       "overall": 64,
-      "potential": 68,
+      "potential": 65,
       "salary": 40000,
       "contractYears": 2
     },
@@ -2159,9 +2159,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
+      "overall": 69,
       "potential": 76,
-      "salary": 140000,
+      "salary": 120000,
       "contractYears": 1
     },
     {
@@ -2175,9 +2175,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 105000,
       "contractYears": 2
     },
     {
@@ -2191,9 +2191,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 120000,
       "contractYears": 1
     },
     {
@@ -2207,9 +2207,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -2223,9 +2223,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
+      "overall": 63,
       "potential": 68,
-      "salary": 40000,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -2239,9 +2239,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 64,
+      "potential": 68,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -2255,9 +2255,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2271,9 +2271,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
+      "overall": 60,
       "potential": 65,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -2287,9 +2287,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -2303,9 +2303,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2319,9 +2319,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 69,
+      "potential": 70,
+      "salary": 120000,
       "contractYears": 1
     },
     {
@@ -2335,9 +2335,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2351,9 +2351,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2367,9 +2367,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
+      "overall": 63,
       "potential": 68,
-      "salary": 40000,
+      "salary": 45000,
       "contractYears": 2
     },
     {
@@ -2383,9 +2383,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2399,9 +2399,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
+      "overall": 61,
       "potential": 66,
-      "salary": 30000,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -2415,9 +2415,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 62,
+      "salary": 35000,
       "contractYears": 2
     }
   ],
@@ -2433,9 +2433,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 75,
+      "potential": 79,
+      "salary": 150000,
       "contractYears": 1
     },
     {
@@ -2449,9 +2449,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 72,
       "potential": 73,
-      "salary": 80000,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -2465,9 +2465,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -2481,9 +2481,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 65000,
       "contractYears": 1
     },
     {
@@ -2497,9 +2497,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -2513,9 +2513,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
+      "overall": 69,
       "potential": 70,
-      "salary": 50000,
+      "salary": 55000,
       "contractYears": 1
     },
     {
@@ -2529,8 +2529,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
+      "overall": 64,
+      "potential": 68,
       "salary": 30000,
       "contractYears": 1
     },
@@ -2547,7 +2547,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -2563,7 +2563,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -2579,7 +2579,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -2595,7 +2595,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 1
     },
     {
@@ -2611,7 +2611,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -2625,9 +2625,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
+      "overall": 67,
       "potential": 68,
-      "salary": 40000,
+      "salary": 45000,
       "contractYears": 1
     }
   ],
@@ -2643,8 +2643,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 69,
-      "potential": 73,
+      "overall": 68,
+      "potential": 69,
       "salary": 80000,
       "contractYears": 2
     },
@@ -2659,8 +2659,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
+      "overall": 67,
+      "potential": 68,
       "salary": 70000,
       "contractYears": 1
     },
@@ -2675,7 +2675,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
       "salary": 80000,
       "contractYears": 1
@@ -2691,8 +2691,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
+      "overall": 71,
+      "potential": 75,
       "salary": 140000,
       "contractYears": 1
     },
@@ -2707,8 +2707,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
+      "overall": 60,
+      "potential": 64,
       "salary": 30000,
       "contractYears": 1
     },
@@ -2723,8 +2723,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 75,
+      "overall": 70,
+      "potential": 71,
       "salary": 120000,
       "contractYears": 1
     },
@@ -2739,8 +2739,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
+      "overall": 67,
+      "potential": 68,
       "salary": 70000,
       "contractYears": 1
     },
@@ -2755,8 +2755,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 68,
-      "potential": 72,
+      "overall": 67,
+      "potential": 68,
       "salary": 70000,
       "contractYears": 2
     },
@@ -2771,7 +2771,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -2787,7 +2787,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 69,
+      "overall": 68,
       "potential": 73,
       "salary": 80000,
       "contractYears": 1
@@ -2803,7 +2803,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -2819,7 +2819,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -2837,7 +2837,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -2851,7 +2851,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -2867,7 +2867,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -2883,7 +2883,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
+      "overall": 61,
       "potential": 66,
       "salary": 30000,
       "contractYears": 1
@@ -2901,9 +2901,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 70,
-      "potential": 74,
-      "salary": 95000,
+      "overall": 74,
+      "potential": 78,
+      "salary": 175000,
       "contractYears": 1
     },
     {
@@ -2917,9 +2917,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 68,
+      "potential": 69,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -2933,9 +2933,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 70000,
       "contractYears": 1
     },
     {
@@ -2949,9 +2949,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 67,
+      "overall": 66,
       "potential": 71,
-      "salary": 60000,
+      "salary": 55000,
       "contractYears": 2
     },
     {
@@ -2965,9 +2965,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
+      "overall": 61,
       "potential": 66,
-      "salary": 30000,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -2981,9 +2981,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 64,
+      "potential": 68,
+      "salary": 40000,
       "contractYears": 1
     },
     {
@@ -2997,9 +2997,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3013,9 +3013,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -3029,9 +3029,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 63,
+      "potential": 64,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -3045,9 +3045,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -3061,9 +3061,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -3077,9 +3077,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
+      "overall": 60,
       "potential": 65,
-      "salary": 30000,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -3093,9 +3093,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 63,
+      "potential": 67,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -3109,7 +3109,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3125,9 +3125,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 63,
+      "potential": 64,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -3141,9 +3141,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 62,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -3157,9 +3157,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 1
     },
     {
@@ -3173,7 +3173,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 59,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -3189,9 +3189,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 94,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 2
     },
     {
@@ -3205,9 +3205,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 25000,
       "contractYears": 1
     }
   ],
@@ -3223,9 +3223,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 160000,
       "contractYears": 1
     },
     {
@@ -3239,8 +3239,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
-      "potential": 70,
+      "overall": 63,
+      "potential": 67,
       "salary": 50000,
       "contractYears": 1
     },
@@ -3255,8 +3255,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
+      "overall": 65,
+      "potential": 69,
       "salary": 70000,
       "contractYears": 1
     },
@@ -3271,9 +3271,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -3287,8 +3287,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 67,
+      "overall": 60,
+      "potential": 64,
       "salary": 35000,
       "contractYears": 1
     },
@@ -3303,9 +3303,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 40000,
       "contractYears": 1
     },
     {
@@ -3319,8 +3319,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 67,
+      "overall": 60,
+      "potential": 64,
       "salary": 35000,
       "contractYears": 1
     },
@@ -3335,7 +3335,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3351,9 +3351,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
-      "salary": 25000,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3367,8 +3367,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 59,
+      "potential": 60,
       "salary": 30000,
       "contractYears": 2
     },
@@ -3383,8 +3383,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
+      "overall": 58,
+      "potential": 62,
       "salary": 30000,
       "contractYears": 2
     },
@@ -3399,8 +3399,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 70,
+      "overall": 63,
+      "potential": 64,
       "salary": 50000,
       "contractYears": 2
     },
@@ -3415,7 +3415,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3431,7 +3431,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3447,7 +3447,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -3463,7 +3463,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3479,7 +3479,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 57,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3497,9 +3497,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -3513,9 +3513,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 71,
+      "potential": 75,
+      "salary": 105000,
       "contractYears": 1
     },
     {
@@ -3529,9 +3529,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 70,
+      "potential": 74,
+      "salary": 80000,
       "contractYears": 1
     },
     {
@@ -3545,9 +3545,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -3561,9 +3561,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 67,
+      "potential": 71,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -3577,9 +3577,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 64,
+      "potential": 68,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -3593,9 +3593,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
-      "salary": 25000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3609,9 +3609,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
-      "salary": 25000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3625,9 +3625,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 64,
+      "potential": 65,
+      "salary": 35000,
       "contractYears": 1
     },
     {
@@ -3641,9 +3641,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 50000,
       "contractYears": 2
     },
     {
@@ -3657,9 +3657,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
-      "salary": 25000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 30000,
       "contractYears": 2
     },
     {
@@ -3673,9 +3673,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
-      "potential": 64,
-      "salary": 25000,
+      "overall": 62,
+      "potential": 66,
+      "salary": 30000,
       "contractYears": 1
     },
     {
@@ -3689,9 +3689,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 64,
+      "potential": 68,
+      "salary": 35000,
       "contractYears": 2
     },
     {
@@ -3705,9 +3705,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 64,
+      "potential": 65,
+      "salary": 35000,
       "contractYears": 1
     }
   ],
@@ -3723,7 +3723,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 66,
+      "overall": 64,
       "potential": 70,
       "salary": 50000,
       "contractYears": 2
@@ -3739,9 +3739,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -3755,9 +3755,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 71,
-      "potential": 75,
-      "salary": 120000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 110000,
       "contractYears": 1
     },
     {
@@ -3771,7 +3771,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 66,
+      "overall": 64,
       "potential": 70,
       "salary": 50000,
       "contractYears": 1
@@ -3787,8 +3787,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
+      "overall": 59,
+      "potential": 60,
       "salary": 30000,
       "contractYears": 1
     },
@@ -3803,8 +3803,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
+      "overall": 60,
+      "potential": 64,
       "salary": 30000,
       "contractYears": 2
     },
@@ -3819,8 +3819,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 63,
-      "potential": 67,
+      "overall": 61,
+      "potential": 62,
       "salary": 35000,
       "contractYears": 2
     },
@@ -3835,8 +3835,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 64,
-      "potential": 68,
+      "overall": 62,
+      "potential": 63,
       "salary": 40000,
       "contractYears": 2
     },
@@ -3851,7 +3851,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3867,7 +3867,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -3883,9 +3883,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 68,
-      "potential": 72,
-      "salary": 70000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 85000,
       "contractYears": 1
     },
     {
@@ -3899,7 +3899,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 1
@@ -3915,7 +3915,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -3931,8 +3931,8 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 62,
-      "potential": 66,
+      "overall": 60,
+      "potential": 61,
       "salary": 30000,
       "contractYears": 1
     },
@@ -3947,7 +3947,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
+      "overall": 58,
       "potential": 64,
       "salary": 25000,
       "contractYears": 2
@@ -3965,9 +3965,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 78,
+      "salary": 120000,
       "contractYears": 1
     },
     {
@@ -3981,9 +3981,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 72,
-      "potential": 76,
-      "salary": 140000,
+      "overall": 74,
+      "potential": 78,
+      "salary": 120000,
       "contractYears": 1
     },
     {
@@ -3997,9 +3997,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 66,
-      "potential": 70,
-      "salary": 50000,
+      "overall": 71,
+      "potential": 72,
+      "salary": 65000,
       "contractYears": 2
     },
     {
@@ -4013,9 +4013,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 62,
-      "potential": 66,
-      "salary": 30000,
+      "overall": 67,
+      "potential": 68,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -4029,9 +4029,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 61,
-      "potential": 65,
-      "salary": 30000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 40000,
       "contractYears": 2
     },
     {
@@ -4045,9 +4045,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 63,
-      "potential": 67,
-      "salary": 35000,
+      "overall": 68,
+      "potential": 72,
+      "salary": 45000,
       "contractYears": 1
     },
     {
@@ -4061,9 +4061,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 60,
-      "potential": 64,
-      "salary": 25000,
+      "overall": 61,
+      "potential": 65,
+      "salary": 20000,
       "contractYears": 2
     },
     {
@@ -4077,9 +4077,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 64,
-      "potential": 68,
-      "salary": 40000,
+      "overall": 69,
+      "potential": 73,
+      "salary": 50000,
       "contractYears": 1
     },
     {
@@ -4095,7 +4095,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -4111,7 +4111,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -4125,9 +4125,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 67,
-      "potential": 71,
-      "salary": 60000,
+      "overall": 72,
+      "potential": 73,
+      "salary": 75000,
       "contractYears": 1
     },
     {
@@ -4141,9 +4141,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "TUR",
       "isItalianFormation": true,
-      "overall": 65,
-      "potential": 69,
-      "salary": 45000,
+      "overall": 70,
+      "potential": 71,
+      "salary": 60000,
       "contractYears": 2
     },
     {
@@ -4159,7 +4159,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -4175,7 +4175,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": true,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 2
     },
     {
@@ -4189,9 +4189,9 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "weightKg": 89,
       "nationality": "USA",
       "isItalianFormation": false,
-      "overall": 61,
-      "potential": 65,
-      "salary": 30000,
+      "overall": 66,
+      "potential": 70,
+      "salary": 40000,
       "contractYears": 1
     },
     {
@@ -4207,7 +4207,7 @@ export const TUR_TBL_REAL_ROSTERS: Record<string, CustomPlayerTemplate[]> = {
       "isItalianFormation": false,
       "overall": 60,
       "potential": 64,
-      "salary": 25000,
+      "salary": 15000,
       "contractYears": 1
     }
   ]

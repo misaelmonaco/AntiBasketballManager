@@ -27,7 +27,7 @@ basketball_gallarate,BasketBall Gallarate,serie_b2_a,Mattia,Meier,5,PG,ITA,True,
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Matteo,Veronesi,6,PG,ITA,True,54,2006-01-01
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Pietro,Nasini,7,PG,ITA,True,49,2000-01-01
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Luca,Albique,10,C,ITA,True,55,1997-01-01
-basketball_gallarate,BasketBall Gallarate,serie_b2_a,Giacomo,Bonavida,11,SG,ITA,True,60,2001-01-01
+basketball_gallarate,BasketBall Gallarate,serie_b2_a,Giacomo,Bonavida,11,SG,ITA,True,58,2001-01-01
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Filippo,Clerici,11,SG,ITA,True,56,2005-01-01
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Edoardo,Pisati,14,C,ITA,True,49,2006-01-01
 basketball_gallarate,BasketBall Gallarate,serie_b2_a,Matteo,Lunardi,24,SF,ITA,True,53,2006-01-01
@@ -47,7 +47,7 @@ bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Leonardo,Torreggiani,12,PG,IT
 bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Jacopo,Ghezzi,13,C,ITA,True,50,1998-01-01
 bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Alessandro,Guizzardi,18,PF,ITA,True,52,2007-01-01
 bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Antonio,Valentini,20,PG,ITA,True,56,1999-01-01
-bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Robert,Di Sibio,33,SG,ITA,True,60,2000-01-01
+bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Robert,Di Sibio,33,SG,ITA,True,58,2000-01-01
 bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Filippo,Marchetti,39,SG,ITA,True,49,2003-01-01
 bocconi_team_milano,Bocconi Team Milano,serie_b2_a,Edoardo,Fontana,41,SG,ITA,True,57,1998-01-01
 campus_varese,Campus Varese,serie_b2_a,Gabriel,Basualdo Lautaro,1,SF,ITA,True,55,N/D
@@ -68,7 +68,7 @@ campus_varese,Campus Varese,serie_b2_a,Joaquin,Villa Mauro,,SG,ITA,True,59,2004-
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Ofure,Okadoh Lewis,1,SF,ITA,True,53,N/D
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Leonardo,Bottino,2,PF,ITA,True,49,N/D
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Filippo,Papale,4,PG,ITA,True,55,N/D
-college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Gabriele,Lastella,5,SF,ITA,True,59,2008-01-01
+college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Gabriele,Lastella,5,SF,ITA,True,58,2008-01-01
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Mario,Benzoni Daniele,6,PF,ITA,True,58,1980-01-01
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Youssouph,Badiane Laurent,7,SF,ITA,True,52,2007-01-01
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Giovanni,Granai,10,SG,ITA,True,55,2007-01-01
@@ -81,26 +81,26 @@ college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Gianmarco,Rossi
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Paolo,Alberti,38,SF,ITA,True,50,2008-01-01
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Giulio,Costamagna,44,SF,ITA,True,48,N/D
 college_basket_borgomanero,College Basket Borgomanero,serie_b2_a,Francesco,Bertero,66,SG,ITA,True,46,2007-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Luca,Morino,0,PG,ITA,True,48,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Elia,Andreutti,2,SF,ITA,True,49,1999-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Klim,Randazzo,3,SF,ITA,True,53,2007-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Alexander,Perez Daniel,4,SG,ITA,True,58,1997-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Leone,Lachello,7,PG,ITA,True,52,2008-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Luca,Morino,0,PG,ITA,True,46,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Elia,Andreutti,2,SF,ITA,True,47,1999-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Klim,Randazzo,3,SF,ITA,True,51,2007-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Alexander,Perez Daniel,4,SG,ITA,True,62,1997-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Leone,Lachello,7,PG,ITA,True,50,2008-01-01
 don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Kan,Puskas Kadosa,8,PG,ITA,True,45,2008-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,M.,Romagnoli Davide Francesco,9,SF,ITA,True,50,2005-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Federico,Sartore,10,SF,ITA,True,49,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Alessandro,Minnucci,11,SG,ITA,True,56,2007-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,M.,Romagnoli Davide Francesco,9,SF,ITA,True,48,2005-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Federico,Sartore,10,SF,ITA,True,47,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Alessandro,Minnucci,11,SG,ITA,True,54,2007-01-01
 don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Francesco,Cellino,15,SF,ITA,True,45,2007-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Daniele,Conte,20,PG,ITA,True,49,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Leonardo,Ravera,21,SG,ITA,True,49,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Luca,Antonietti,23,PF,ITA,True,58,1994-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Carlo,Trigiani,24,SF,ITA,True,52,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Andrea,Percoco,27,C,ITA,True,54,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Marco,Portannese,28,SG,ITA,True,59,1989-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Wisdom,Okoro Ebosetale,34,C,ITA,True,56,2007-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Gregorio,Brussino,,SF,ITA,True,50,2006-01-01
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Majur,Pach Emmanuel Deng,,PF,ITA,True,49,N/D
-don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Tommaso,Tibaldi,,C,ITA,True,49,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Daniele,Conte,20,PG,ITA,True,47,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Leonardo,Ravera,21,SG,ITA,True,47,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Luca,Antonietti,23,PF,ITA,True,56,1994-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Carlo,Trigiani,24,SF,ITA,True,50,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Andrea,Percoco,27,C,ITA,True,52,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Marco,Portannese,28,SG,ITA,True,57,1989-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Wisdom,Okoro Ebosetale,34,C,ITA,True,54,2007-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Gregorio,Brussino,,SF,ITA,True,48,2006-01-01
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Majur,Pach Emmanuel Deng,,PF,ITA,True,47,N/D
+don_bosco_crocetta,Don Bosco Crocetta,serie_b2_a,Tommaso,Tibaldi,,C,ITA,True,47,N/D
 esperia_cagliari,Esperia Cagliari,serie_b2_a,Luca,Porcu,0,PG,ITA,True,45,2008-01-01
 esperia_cagliari,Esperia Cagliari,serie_b2_a,Luca,Sanna,1,PG,ITA,True,54,2003-01-01
 esperia_cagliari,Esperia Cagliari,serie_b2_a,Nicola,Manca,3,PF,ITA,True,53,2000-01-01
@@ -165,7 +165,7 @@ pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Gabriele,Pellegrini,0,SF
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Matteo,Zanetti,3,SF,ITA,True,57,2001-01-01
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,P.,Cortese Eugenio Fabrizio,4,C,ITA,True,49,2002-01-01
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Filippo,Savio,5,SF,ITA,True,50,2005-01-01
-pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Marco,Ammannato,9,PF,ITA,True,57,1988-01-01
+pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Marco,Ammannato,9,PF,ITA,True,55,1988-01-01
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Niccolò,Buzzone,10,SG,ITA,True,57,2002-01-01
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Andrea,Quarisa,11,PF,ITA,True,49,1992-01-01
 pallacanestro_pavia,Pallacanestro Pavia 1933,serie_b2_a,Luca,Fazzi,15,PG,ITA,True,55,2002-01-01
@@ -178,10 +178,10 @@ pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Alessio,Fabris,4,SF,ITA,T
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Stefano,Puggioni,5,PG,ITA,True,57,2005-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Avdiu,Fetah,6,C,ITA,True,55,2002-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Diego,Sahud Juan,7,SF,ITA,True,56,1994-01-01
-pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Enrico,Merella,12,PG,ITA,True,53,1996-01-01
+pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Enrico,Merella,12,PG,ITA,True,54,1996-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Matteo,Cabras,13,C,ITA,True,52,2002-01-01
-pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Enrico,Casu,14,PG,ITA,True,53,2005-01-01
-pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Gustavo,Musso Victorio,15,PG,ITA,True,53,1984-01-01
+pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Enrico,Casu,14,PG,ITA,True,50,2005-01-01
+pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Gustavo,Musso Victorio,15,PG,ITA,True,51,1984-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Gioele,Busi,30,PF,ITA,True,46,2007-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Youssouf,Kamate,33,C,ITA,True,54,2006-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Yuri,Biolchini,45,SG,ITA,True,53,2002-01-01
@@ -190,21 +190,21 @@ pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Kostyantin,Nochovnyi,,PG,
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Riccardo,Perino,,SG,ITA,True,45,2008-01-01
 pallacanestro_sennori,Pallacanestro Sennori,serie_b2_a,Hlib,Rud,,SF,ITA,True,46,2008-01-01
 robur_saronno,Robur Saronno,serie_b2_a,Andrea,Panceri,00,SF,ITA,True,46,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Claudio,Martinalli,1,SF,ITA,True,49,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Federico,Sironi,4,SF,ITA,True,49,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Matteo,Molteni,5,PG,ITA,True,58,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Bogdan,Zimonjic,8,SG,ITA,True,53,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Casian,Alexa Teodor,10,SF,ITA,True,48,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Nicolò,Gualdi,11,SG,ITA,True,50,2008-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Claudio,Martinalli,1,SF,ITA,True,50,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Federico,Sironi,4,SF,ITA,True,50,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Matteo,Molteni,5,PG,ITA,True,59,2008-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Bogdan,Zimonjic,8,SG,ITA,True,51,2008-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Casian,Alexa Teodor,10,SF,ITA,True,49,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Nicolò,Gualdi,11,SG,ITA,True,51,2008-01-01
 robur_saronno,Robur Saronno,serie_b2_a,Thomas,Acunzo,14,C,ITA,True,59,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Riccardo,Pavese,15,C,ITA,True,53,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Federico,Bagordo,16,SF,ITA,True,53,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Pietro,Redaelli,23,SG,ITA,True,53,2008-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Gabriele,Cozza,24,SG,ITA,True,48,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Maluil,Ring Bol Lual,94,PF,ITA,True,55,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Simone,Caglio,,PF,ITA,True,56,2002-01-01
-robur_saronno,Robur Saronno,serie_b2_a,Pietro,Villa,,C,ITA,True,49,N/D
-robur_saronno,Robur Saronno,serie_b2_a,Lorenzo,Zotti Pavlovic,,PG,ITA,True,53,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Riccardo,Pavese,15,C,ITA,True,51,2008-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Federico,Bagordo,16,SF,ITA,True,54,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Pietro,Redaelli,23,SG,ITA,True,51,2008-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Gabriele,Cozza,24,SG,ITA,True,49,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Maluil,Ring Bol Lual,94,PF,ITA,True,56,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Simone,Caglio,,PF,ITA,True,57,2002-01-01
+robur_saronno,Robur Saronno,serie_b2_a,Pietro,Villa,,C,ITA,True,50,N/D
+robur_saronno,Robur Saronno,serie_b2_a,Lorenzo,Zotti Pavlovic,,PG,ITA,True,51,N/D
 varese_academy,Varese Academy,serie_b2_a,Samuele,Slimani Virgilio,0,SF,ITA,True,46,2007-01-01
 varese_academy,Varese Academy,serie_b2_a,Marco,Franceschet,1,SF,ITA,True,54,2008-01-01
 varese_academy,Varese Academy,serie_b2_a,Mirko,Ghidini,2,SF,ITA,True,46,2008-01-01
@@ -221,7 +221,7 @@ varese_academy,Varese Academy,serie_b2_a,Lotti,Ango Georges,15,SF,ITA,True,49,N/
 varese_academy,Varese Academy,serie_b2_a,Alessandro,Biaggini,18,PF,ITA,True,55,2004-01-01
 varese_academy,Varese Academy,serie_b2_a,Mathias,Feliz Torres,21,SF,ITA,True,49,N/D
 varese_academy,Varese Academy,serie_b2_a,Mattia,Verona,22,SF,ITA,True,53,N/D
-varese_academy,Varese Academy,serie_b2_a,Brad,Ewanke Ronny,23,SF,ITA,True,60,2008-01-01
+varese_academy,Varese Academy,serie_b2_a,Brad,Ewanke Ronny,23,SF,ITA,True,59,2008-01-01
 varese_academy,Varese Academy,serie_b2_a,Pietro,Schembri,26,SF,ITA,True,49,N/D
 varese_academy,Varese Academy,serie_b2_a,Alessandro,Pinzi,35,SG,ITA,True,45,2006-01-01
 varese_academy,Varese Academy,serie_b2_a,Alberto,Guiducci,44,SG,ITA,True,56,2007-01-01
@@ -232,7 +232,7 @@ virtus_cermenate,Virtus Cermenate,serie_b2_a,Nicolò,Olgiati,8,PF,ITA,True,49,N/
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Simone,Verga Phuwin,9,SG,ITA,True,54,2003-01-01
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Romeo,Ciccarelli,10,SG,ITA,True,57,2003-01-01
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Davide,Peri,11,SG,ITA,True,55,2000-01-01
-virtus_cermenate,Virtus Cermenate,serie_b2_a,Davide,Tresso,12,SF,ITA,True,59,2000-01-01
+virtus_cermenate,Virtus Cermenate,serie_b2_a,Davide,Tresso,12,SF,ITA,True,58,2000-01-01
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Maria,Lucchini Andrea,14,SF,ITA,True,57,2000-01-01
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Matteo,Carioni,16,PF,ITA,True,49,2004-01-01
 virtus_cermenate,Virtus Cermenate,serie_b2_a,Maria,Torriani Luca,18,PF,ITA,True,52,1997-01-01
@@ -258,7 +258,7 @@ basket_iseo,Basket Iseo,serie_b2_b,Gabriele,Consonni,44,PG,ITA,True,45,2006-01-0
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Luigi,Sergio,3,SF,ITA,True,57,1988-01-01
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Leonardo,Suttora,5,PG,ITA,True,48,N/D
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Leonardo,Presotto,7,SF,ITA,True,55,2007-01-01
-bottanuco_basket,Bottanuco Basket,serie_b2_b,Matteo,Turelli,8,C,ITA,True,59,1997-01-01
+bottanuco_basket,Bottanuco Basket,serie_b2_b,Matteo,Turelli,8,C,ITA,True,58,1997-01-01
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Gianmarco,Conte,10,PG,ITA,True,49,1997-01-01
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Davide,Todeschini,13,PG,ITA,True,56,1993-01-01
 bottanuco_basket,Bottanuco Basket,serie_b2_b,Davide,Ronchi,16,SF,ITA,True,45,2007-01-01
@@ -294,7 +294,7 @@ dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Pietro,Sara,11,PG,ITA,True,53,2006-01-0
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Alessandro,Birsa,17,SF,ITA,True,49,N/D
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Tobia,Venturini,18,PF,ITA,True,49,2002-01-01
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Lamine,Kaba-fofana Mohamed,22,PF,ITA,True,58,1998-01-01
-dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Noah,Giacchè,25,PG,ITA,True,59,2001-01-01
+dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Noah,Giacchè,25,PG,ITA,True,58,2001-01-01
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Sami,Sanad,27,PF,ITA,True,54,1998-01-01
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Charlie,Toffetchi,28,C,ITA,True,49,N/D
 dinamo_gorizia,Dinamo Gorizia,serie_b2_b,Enrico,Micalich,33,SF,ITA,True,56,2004-01-01
@@ -317,42 +317,42 @@ falconstar_monfalcone,Falconstar Monfalcone,serie_b2_b,Davide,Bassi,,PG,ITA,True
 falconstar_monfalcone,Falconstar Monfalcone,serie_b2_b,Emiel,Hammink,,PF,ITA,True,45,2008-01-01
 falconstar_monfalcone,Falconstar Monfalcone,serie_b2_b,Samuele,Maggiore,,SG,ITA,True,45,2008-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Maximilian,Ban,00,PG,ITA,True,48,N/D
-jadran_trieste,Jadran Trieste,serie_b2_b,Igor,Stjepanovic,2,SF,ITA,True,55,2008-01-01
+jadran_trieste,Jadran Trieste,serie_b2_b,Igor,Stjepanovic,2,SF,ITA,True,58,2008-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Matija,Batich,4,PG,ITA,True,53,1994-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Sasa,Grgic,5,PF,ITA,True,49,N/D
 jadran_trieste,Jadran Trieste,serie_b2_b,Marco,Pieri,8,C,ITA,True,52,2002-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Iacopo,Demarchi,9,PG,ITA,True,56,1999-01-01
-jadran_trieste,Jadran Trieste,serie_b2_b,Aco,Mandic,14,C,ITA,True,59,1984-01-01
+jadran_trieste,Jadran Trieste,serie_b2_b,Aco,Mandic,14,C,ITA,True,58,1984-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Gianmarco,Gobbato,15,PF,ITA,True,54,1998-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Giacomo,Sabadin,21,PG,ITA,True,46,2008-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Nikolaj,Persi,24,SF,ITA,True,52,2004-01-01
-jadran_trieste,Jadran Trieste,serie_b2_b,Maria,Gobbato Enrico,25,PG,ITA,True,59,1998-01-01
+jadran_trieste,Jadran Trieste,serie_b2_b,Maria,Gobbato Enrico,25,PG,ITA,True,58,1998-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Marko,Milisavljevic,32,C,ITA,True,56,1999-01-01
 jadran_trieste,Jadran Trieste,serie_b2_b,Gianluca,Ceppi,,SF,ITA,True,49,N/D
 jadran_trieste,Jadran Trieste,serie_b2_b,Peter,Chert,,PF,ITA,True,49,N/D
 jadran_trieste,Jadran Trieste,serie_b2_b,Marko,Gaon,,C,ITA,True,49,N/D
 jadran_trieste,Jadran Trieste,serie_b2_b,Matej,Jogan,,PG,ITA,True,48,N/D
 jadran_trieste,Jadran Trieste,serie_b2_b,Stefano,Maniacco,,SF,ITA,True,45,2007-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Talel,Fezzani,1,SF,ITA,True,50,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Talel,Fezzani,1,SF,ITA,True,49,N/D
 jbr_rovereto,JBR Rovereto,serie_b2_b,Vittorio,Triggiani,2,SF,ITA,True,52,2008-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Sam,Gaye Serigne,3,SF,ITA,True,53,1996-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Cosimo,Flauto,6,SF,ITA,True,54,N/D
-jbr_rovereto,JBR Rovereto,serie_b2_b,Nicola,Dorigotti,8,SF,ITA,True,52,2007-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Federico,Cattapan,11,SF,ITA,True,57,2008-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Mate,Czumbel Mark,12,SG,ITA,True,55,2000-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Mansour,Bayo,13,SF,ITA,True,58,N/D
-jbr_rovereto,JBR Rovereto,serie_b2_b,Jacopo,Bressanin,14,PG,ITA,True,56,2006-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Michele,Xausa,15,PF,ITA,True,49,2001-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Thomas,Pisoni,17,C,ITA,True,50,1999-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Walter,Rossaro,24,SF,ITA,True,49,2000-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Alessandro,Alba,,PF,ITA,True,49,N/D
-jbr_rovereto,JBR Rovereto,serie_b2_b,Claudio,Amarisse,,PF,ITA,True,49,N/D
-jbr_rovereto,JBR Rovereto,serie_b2_b,Mattia,Coltro,,PG,ITA,True,57,1997-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Diego,Ilardi,,PF,ITA,True,50,N/D
-jbr_rovereto,JBR Rovereto,serie_b2_b,E.,Marchisello,,SG,ITA,True,49,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Sam,Gaye Serigne,3,SF,ITA,True,52,1996-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Cosimo,Flauto,6,SF,ITA,True,53,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Nicola,Dorigotti,8,SF,ITA,True,51,2007-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Federico,Cattapan,11,SF,ITA,True,56,2008-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Mate,Czumbel Mark,12,SG,ITA,True,54,2000-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Mansour,Bayo,13,SF,ITA,True,62,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Jacopo,Bressanin,14,PG,ITA,True,55,2006-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Michele,Xausa,15,PF,ITA,True,48,2001-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Thomas,Pisoni,17,C,ITA,True,49,1999-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Walter,Rossaro,24,SF,ITA,True,48,2000-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Alessandro,Alba,,PF,ITA,True,48,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Claudio,Amarisse,,PF,ITA,True,48,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,Mattia,Coltro,,PG,ITA,True,56,1997-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Diego,Ilardi,,PF,ITA,True,49,N/D
+jbr_rovereto,JBR Rovereto,serie_b2_b,E.,Marchisello,,SG,ITA,True,48,N/D
 jbr_rovereto,JBR Rovereto,serie_b2_b,Nicola,Marcon,,SF,ITA,True,45,2008-01-01
 jbr_rovereto,JBR Rovereto,serie_b2_b,Alfred,Medina Bouza Jose,,C,ITA,True,45,2007-01-01
-jbr_rovereto,JBR Rovereto,serie_b2_b,Nikola,Milosevic,,C,ITA,True,50,2002-01-01
+jbr_rovereto,JBR Rovereto,serie_b2_b,Nikola,Milosevic,,C,ITA,True,49,2002-01-01
 jbr_rovereto,JBR Rovereto,serie_b2_b,Elia,Tesla,,PG,ITA,True,46,2008-01-01
 montebelluna_basket,Montebelluna Basket,serie_b2_b,Simone,Guazzotti,2,SG,ITA,True,46,2007-01-01
 montebelluna_basket,Montebelluna Basket,serie_b2_b,Marco,Ramponi,3,PG,ITA,True,54,2005-01-01
@@ -370,17 +370,17 @@ montebelluna_basket,Montebelluna Basket,serie_b2_b,Leonardo,Basso,20,PF,ITA,True
 montebelluna_basket,Montebelluna Basket,serie_b2_b,Davide,Zamprogno,21,SF,ITA,True,45,2006-01-01
 montebelluna_basket,Montebelluna Basket,serie_b2_b,Zeno,Mazzocco,,C,ITA,True,49,N/D
 montebelluna_basket,Montebelluna Basket,serie_b2_b,Matteo,Torre,,C,ITA,True,45,2008-01-01
-oderzo_basket,Oderzo Basket,serie_b2_b,Enrico,Vanin,00,PG,ITA,True,56,2000-01-01
+oderzo_basket,Oderzo Basket,serie_b2_b,Enrico,Vanin,00,PG,ITA,True,57,2000-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Giulio,Busato,1,SG,ITA,True,49,N/D
 oderzo_basket,Oderzo Basket,serie_b2_b,Samuele,Barro,5,SF,ITA,True,52,2007-01-01
-oderzo_basket,Oderzo Basket,serie_b2_b,Enrico,Tadiotto,7,SG,ITA,True,56,2005-01-01
+oderzo_basket,Oderzo Basket,serie_b2_b,Enrico,Tadiotto,7,SG,ITA,True,53,2005-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Andrea,Martina,9,SG,ITA,True,55,2005-01-01
-oderzo_basket,Oderzo Basket,serie_b2_b,Andrea,Sipala,16,PF,ITA,True,56,1995-01-01
+oderzo_basket,Oderzo Basket,serie_b2_b,Andrea,Sipala,16,PF,ITA,True,57,1995-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Gloris,Tambwe,21,SF,ITA,True,53,2005-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Riccardo,Segatto,25,PF,ITA,True,47,2004-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Giovanni,Bellato,27,SF,ITA,True,55,2002-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Luca,Gobbo,30,SG,ITA,True,54,2006-01-01
-oderzo_basket,Oderzo Basket,serie_b2_b,Filippo,Fazioli,33,SF,ITA,True,56,1998-01-01
+oderzo_basket,Oderzo Basket,serie_b2_b,Filippo,Fazioli,33,SF,ITA,True,57,1998-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Medoune,Gueye,34,C,ITA,True,53,2001-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Alessandro,Beggio,,PG,ITA,True,45,2007-01-01
 oderzo_basket,Oderzo Basket,serie_b2_b,Edoardo,Bei,,SF,ITA,True,45,2007-01-01
@@ -412,7 +412,7 @@ playbasket_carre,Playbasket Carrè,serie_b2_b,Alessio,Mazzuoccolo,6,SF,ITA,True,
 playbasket_carre,Playbasket Carrè,serie_b2_b,Piergiacomo,Rigon,7,SG,ITA,True,58,2001-01-01
 playbasket_carre,Playbasket Carrè,serie_b2_b,Tobia,Triggiani,8,SF,ITA,True,53,2007-01-01
 playbasket_carre,Playbasket Carrè,serie_b2_b,Simone,Tonut,10,PG,ITA,True,54,2001-01-01
-playbasket_carre,Playbasket Carrè,serie_b2_b,Denis,Dal Pos,11,PG,ITA,True,60,1999-01-01
+playbasket_carre,Playbasket Carrè,serie_b2_b,Denis,Dal Pos,11,PG,ITA,True,59,1999-01-01
 playbasket_carre,Playbasket Carrè,serie_b2_b,Antonio,Chemello,13,PG,ITA,True,56,1999-01-01
 playbasket_carre,Playbasket Carrè,serie_b2_b,Christian,Barone,16,C,ITA,True,49,N/D
 playbasket_carre,Playbasket Carrè,serie_b2_b,Corrado,Bianconi,18,SG,ITA,True,58,1994-01-01
@@ -440,12 +440,12 @@ sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Riccardo,Azzano,4,S
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Carlo,Peresson,5,SF,ITA,True,50,N/D
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Emanuele,Cravedi,6,PG,ITA,True,56,2001-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Alvise,Minincleri,7,PG,ITA,True,53,2002-01-01
-sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Daniele,D'Andrea,9,C,ITA,True,56,1996-01-01
+sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Daniele,D'Andrea,9,C,ITA,True,57,1996-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Matteo,Rinaldin,10,PG,ITA,True,57,2006-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Ricardo,Cugini Lorenzo,11,SF,ITA,True,58,1993-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Davide,Minatel,13,PG,ITA,True,49,N/D
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Lazar,Vujic,14,PF,ITA,True,52,2004-01-01
-sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Davide,Bozzetto,16,C,ITA,True,56,1989-01-01
+sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Davide,Bozzetto,16,C,ITA,True,54,1989-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Leonardo,Rossi,21,SG,ITA,True,48,N/D
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Samuel,Trentini,22,SF,ITA,True,56,2002-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Andrea,Vidali,23,SF,ITA,True,48,N/D
@@ -454,7 +454,7 @@ sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Maria,Basso Vittori
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Alessandro,Dovera Elia,,PG,ITA,True,50,2005-01-01
 sistema_basket_pordenone,Sistema Basket Pordenone,serie_b2_b,Tommaso,Meneghel,,PG,ITA,True,49,N/D
 stings_mantova,Stings Mantova,serie_b2_b,Alberto,Bovi,1,SG,ITA,True,45,2008-01-01
-stings_mantova,Stings Mantova,serie_b2_b,Leonel,Boudet Christian,2,SF,ITA,True,60,1997-01-01
+stings_mantova,Stings Mantova,serie_b2_b,Leonel,Boudet Christian,2,SF,ITA,True,58,1997-01-01
 stings_mantova,Stings Mantova,serie_b2_b,Elia,Devincenzi,3,SF,ITA,True,45,2007-01-01
 stings_mantova,Stings Mantova,serie_b2_b,Emiliano,Bortolotto,4,C,ITA,True,52,2006-01-01
 stings_mantova,Stings Mantova,serie_b2_b,Andrea,Barbieri,5,PG,ITA,True,58,2004-01-01
@@ -513,7 +513,7 @@ basket_cecina,Basket Cecina,serie_b2_c,Tommaso,Bruci,12,SG,ITA,True,53,2005-01-0
 basket_cecina,Basket Cecina,serie_b2_c,Ramiro,Guaita Leon,15,PF,ITA,True,45,2006-01-01
 basket_cecina,Basket Cecina,serie_b2_c,Tommaso,Morena,19,PF,ITA,True,57,2004-01-01
 basket_cecina,Basket Cecina,serie_b2_c,Pietro,Ticà,22,PG,ITA,True,50,2005-01-01
-basket_cecina,Basket Cecina,serie_b2_c,Tommaso,Mezzacapo,23,SF,ITA,True,58,2001-01-01
+basket_cecina,Basket Cecina,serie_b2_c,Tommaso,Mezzacapo,23,SF,ITA,True,57,2001-01-01
 basket_cecina,Basket Cecina,serie_b2_c,Lorenzo,Crocetta,28,PF,ITA,True,50,2006-01-01
 basket_cecina,Basket Cecina,serie_b2_c,Francesco,Valleriani,33,C,ITA,True,45,2008-01-01
 basket_cecina,Basket Cecina,serie_b2_c,H.,Cissè Oumane Cherif L.,77,PF,ITA,True,55,2006-01-01
@@ -523,7 +523,7 @@ basket_roma,Basket Roma,serie_b2_c,Eugenio,Fanti,6,SG,ITA,True,58,1991-01-01
 basket_roma,Basket Roma,serie_b2_c,Federico,Rossi,8,PF,ITA,True,46,2006-01-01
 basket_roma,Basket Roma,serie_b2_c,Emiliano,Busca Christopher,13,SF,ITA,True,46,2008-01-01
 basket_roma,Basket Roma,serie_b2_c,Eugenio,Boccafurni,14,PF,ITA,True,53,1997-01-01
-basket_roma,Basket Roma,serie_b2_c,Davide,Cenciarelli,33,PG,ITA,True,59,2006-01-01
+basket_roma,Basket Roma,serie_b2_c,Davide,Cenciarelli,33,PG,ITA,True,58,2006-01-01
 basket_roma,Basket Roma,serie_b2_c,Francesco,Di Mascio,36,SF,ITA,True,46,2008-01-01
 basket_roma,Basket Roma,serie_b2_c,Sean,Busca,42,SG,ITA,True,56,2003-01-01
 basket_roma,Basket Roma,serie_b2_c,Andrea,Fantone,53,SF,ITA,True,45,2008-01-01
@@ -533,14 +533,14 @@ basket_roma,Basket Roma,serie_b2_c,Tommaso,Benini,,SF,ITA,True,48,N/D
 basket_roma,Basket Roma,serie_b2_c,Cristian,Pedone,,SF,ITA,True,49,N/D
 basket_roma,Basket Roma,serie_b2_c,Enea,Perrone,,SF,ITA,True,49,N/D
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Christian,Orman,0,SF,ITA,True,53,2006-01-01
-carver_cinecitta,Carver Cinecittà,serie_b2_c,Riccardo,Murri,2,SF,ITA,True,59,2000-01-01
+carver_cinecitta,Carver Cinecittà,serie_b2_c,Riccardo,Murri,2,SF,ITA,True,58,2000-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Gabriele,Scianaro,3,PG,ITA,True,52,2001-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Alessio,Cefariello,7,SF,ITA,True,56,2007-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Jonian,Taflaj,8,SF,ITA,True,46,2006-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Edoardo,Lucarelli,9,SG,ITA,True,54,1999-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Andrea,Martino,10,PF,ITA,True,57,1995-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Francesco,Pizziconi,18,SF,ITA,True,49,2005-01-01
-carver_cinecitta,Carver Cinecittà,serie_b2_c,Edoardo,Pagnanelli,20,PG,ITA,True,59,1997-01-01
+carver_cinecitta,Carver Cinecittà,serie_b2_c,Edoardo,Pagnanelli,20,PG,ITA,True,58,1997-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Maria,Ferrari Federico,21,SF,ITA,True,50,2003-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Samuele,Ciarli,,SF,ITA,True,45,2008-01-01
 carver_cinecitta,Carver Cinecittà,serie_b2_c,Jacopo,Nasti,,SF,ITA,True,49,N/D
@@ -573,26 +573,26 @@ etrusca_san_miniato,Etrusca San Miniato,serie_b2_c,Federico,Zecchi,35,PG,ITA,Tru
 etrusca_san_miniato,Etrusca San Miniato,serie_b2_c,Alessio,Pipolo,41,SF,ITA,True,45,2008-01-01
 etrusca_san_miniato,Etrusca San Miniato,serie_b2_c,Francesco,Borghesi,52,SF,ITA,True,45,2008-01-01
 etrusca_san_miniato,Etrusca San Miniato,serie_b2_c,Giovanni,Rupil,77,PG,ITA,True,55,2007-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Simone,Cardigni,1,SF,ITA,True,54,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Daniel,Piccirillo,2,SF,ITA,True,49,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Pietro,Maiorano,5,SG,ITA,True,53,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Alessandro,Dinoia,6,SF,ITA,True,50,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Tudor,Surdu Elyys,7,SF,ITA,True,46,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Aldo,Romeo,8,SF,ITA,True,46,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Jack,Bonomi David,9,PG,ITA,True,53,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Andrea,Bresciani,10,PF,ITA,True,52,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Francesco,Carnevale,11,PG,ITA,True,53,2007-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Matteo,Santucci,14,PF,ITA,True,57,1998-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Abdoulaye,Traore,15,SF,ITA,True,50,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Marco,Sabatino,18,SF,ITA,True,49,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Simone,Cardigni,1,SF,ITA,True,55,2008-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Daniel,Piccirillo,2,SF,ITA,True,50,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Pietro,Maiorano,5,SG,ITA,True,52,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Alessandro,Dinoia,6,SF,ITA,True,51,2008-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Tudor,Surdu Elyys,7,SF,ITA,True,47,2008-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Aldo,Romeo,8,SF,ITA,True,47,2008-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Jack,Bonomi David,9,PG,ITA,True,54,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Andrea,Bresciani,10,PF,ITA,True,53,2008-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Francesco,Carnevale,11,PG,ITA,True,51,2007-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Matteo,Santucci,14,PF,ITA,True,58,1998-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Abdoulaye,Traore,15,SF,ITA,True,51,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Marco,Sabatino,18,SF,ITA,True,50,N/D
 maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Carlo,Piazza,21,PG,ITA,True,45,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Tenin,Doumbia Moussa,24,SF,ITA,True,55,2005-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Nicolò,Passalacqua,25,SF,ITA,True,53,2007-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Andrija,Dozic,77,SF,ITA,True,57,2007-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Tenin,Doumbia Moussa,24,SF,ITA,True,56,2005-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Nicolò,Passalacqua,25,SF,ITA,True,51,2007-01-01
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Andrija,Dozic,77,SF,ITA,True,58,2007-01-01
 maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Emiliano,Busca Christopher,,SF,ITA,True,45,2008-01-01
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Leonardo,De Benedictis,,SF,ITA,True,49,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Lorenzo,Sciutto Martelotto,,PF,ITA,True,49,N/D
-maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Matteo,Spescha O Spech,,SF,ITA,True,49,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Leonardo,De Benedictis,,SF,ITA,True,50,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Lorenzo,Sciutto Martelotto,,PF,ITA,True,50,N/D
+maxima_roma_academy,Maxima Roma Academy,serie_b2_c,Matteo,Spescha O Spech,,SF,ITA,True,50,N/D
 olimpia_legnaia,Olimpia Legnaia,serie_b2_c,Gianluca,Ramacciotti,1,SF,ITA,True,46,2007-01-01
 olimpia_legnaia,Olimpia Legnaia,serie_b2_c,Andrea,Martelli,3,PG,ITA,True,53,2008-01-01
 olimpia_legnaia,Olimpia Legnaia,serie_b2_c,Ignacio,Sabotig Gaston,5,SG,ITA,True,55,2003-01-01
@@ -646,7 +646,7 @@ spezia_basket_club,Spezia Basket Club,serie_b2_c,Daniele,Pesenato,20,C,ITA,True,
 spezia_basket_club,Spezia Basket Club,serie_b2_c,Francesco,Deri,22,PF,ITA,True,49,2005-01-01
 spezia_basket_club,Spezia Basket Club,serie_b2_c,Nicholas,Lamperi,24,SG,ITA,True,46,2007-01-01
 spezia_basket_club,Spezia Basket Club,serie_b2_c,Daniel,Calini,,SF,ITA,True,49,N/D
-spezia_basket_club,Spezia Basket Club,serie_b2_c,Borko,Kuvekalovic,,SF,ITA,True,60,1995-01-01
+spezia_basket_club,Spezia Basket Club,serie_b2_c,Borko,Kuvekalovic,,SF,ITA,True,59,1995-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Giorgio,Calvi,1,PF,ITA,True,54,2000-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Gianmarco,Fiusco,3,PG,ITA,True,56,2003-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Riccardo,Cittadini,5,SF,ITA,True,49,N/D
@@ -655,7 +655,7 @@ stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Marco,Giancarli,8,PG,IT
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Gioele,Moretti,10,SG,ITA,True,56,1993-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Andrea,Meroi,18,PG,ITA,True,48,1993-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Eduard,Arques,21,C,ITA,True,58,1994-01-01
-stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Nicola,Bastone,23,SF,ITA,True,59,1992-01-01
+stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Nicola,Bastone,23,SF,ITA,True,58,1992-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Leonardo,Casanova,33,SF,ITA,True,50,1998-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Ousman,Ramzi,34,PF,ITA,True,53,2006-01-01
 stella_azzurra_viterbo,Stella Azzurra Viterbo,serie_b2_c,Nicola,Giovannini,,SF,ITA,True,45,2008-01-01
@@ -664,7 +664,7 @@ tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Valerio,Becchetti,1,SF,ITA,True,4
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Giorgio,Algeri,3,PG,ITA,True,57,1995-01-01
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Matteo,Ferrara,4,PF,ITA,True,56,1997-01-01
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Valerio,Lentini,6,PG,ITA,True,53,1997-01-01
-tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Nicolò,Piazza,7,PG,ITA,True,60,2004-01-01
+tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Nicolò,Piazza,7,PG,ITA,True,58,2004-01-01
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Federico,Ridolfi,8,PF,ITA,True,58,1994-01-01
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Simone,Gentile,10,PG,ITA,True,50,2004-01-01
 tiber_basket_roma,Tiber Basket Roma,serie_b2_c,Claudio,Fantauzzi,11,SF,ITA,True,53,2006-01-01
@@ -706,7 +706,7 @@ union_basket_prato,Union Basket Prato,serie_b2_c,Francesco,Falaschi,10,C,ITA,Tru
 union_basket_prato,Union Basket Prato,serie_b2_c,Mattia,Brogi,11,PG,ITA,True,49,2006-01-01
 union_basket_prato,Union Basket Prato,serie_b2_c,Lorenzo,Rindi,13,SF,ITA,True,45,2008-01-01
 union_basket_prato,Union Basket Prato,serie_b2_c,Gianmarco,Gesualdi,15,SF,ITA,True,45,2007-01-01
-union_basket_prato,Union Basket Prato,serie_b2_c,Alessandro,Antonini,19,SG,ITA,True,59,1999-01-01
+union_basket_prato,Union Basket Prato,serie_b2_c,Alessandro,Antonini,19,SG,ITA,True,58,1999-01-01
 union_basket_prato,Union Basket Prato,serie_b2_c,Francesco,Ciacci,21,PG,ITA,True,53,2002-01-01
 union_basket_prato,Union Basket Prato,serie_b2_c,Alessandro,Coltrinari,27,PF,ITA,True,45,2007-01-01
 union_basket_prato,Union Basket Prato,serie_b2_c,Gabriele,Arrigucci,,PF,ITA,True,49,N/D
@@ -725,7 +725,7 @@ virtus_siena,Virtus Siena,serie_b2_c,Matteo,Agostini,15,SF,ITA,True,54,2008-01-0
 virtus_siena,Virtus Siena,serie_b2_c,Cosimo,Coti Zelati,16,SF,ITA,True,49,N/D
 virtus_siena,Virtus Siena,serie_b2_c,Andrea,Milani Alessandro,18,C,ITA,True,50,2008-01-01
 virtus_siena,Virtus Siena,serie_b2_c,David,Sirri,21,C,ITA,True,57,2005-01-01
-virtus_siena,Virtus Siena,serie_b2_c,Andrea,Cazzanti,24,SG,ITA,True,60,2005-01-01
+virtus_siena,Virtus Siena,serie_b2_c,Andrea,Cazzanti,24,SG,ITA,True,57,2005-01-01
 virtus_siena,Virtus Siena,serie_b2_c,Riccardo,Costantini,30,SG,ITA,True,49,N/D
 virtus_siena,Virtus Siena,serie_b2_c,Andrea,Tasselli,34,SF,ITA,True,49,N/D
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Deng,Kuot Kuot Yak,1,C,ITA,True,54,2007-01-01
@@ -736,7 +736,7 @@ bakery_piacenza,Bakery Piacenza,serie_b2_d,Modibo,Fanè Amara,10,PF,ITA,True,45,
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Pietro,Milani,11,SF,ITA,True,49,N/D
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Riccardo,Milani,12,SF,ITA,True,52,N/D
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Pietro,Callegari,17,PG,ITA,True,45,2008-01-01
-bakery_piacenza,Bakery Piacenza,serie_b2_d,Andrea,Paoletti,25,SF,ITA,True,59,2005-01-01
+bakery_piacenza,Bakery Piacenza,serie_b2_d,Andrea,Paoletti,25,SF,ITA,True,58,2005-01-01
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Almir,Turkes,26,SF,ITA,True,49,N/D
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Gianluca,Marroni Cagnoni,34,SF,ITA,True,49,N/D
 bakery_piacenza,Bakery Piacenza,serie_b2_d,Gianluca,Prosek,35,SF,ITA,True,58,2000-01-01
@@ -752,7 +752,7 @@ baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Simone,Cavalieri,9,SG,ITA,T
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Rocco,Bartelloni,11,PF,ITA,True,50,2006-01-01
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,M.,Mustapha Salawu Junior,12,C,ITA,True,46,2007-01-01
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Gianluca,Vecchiet,13,SF,ITA,True,52,2006-01-01
-baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Jonas,Bracci,14,C,ITA,True,58,1996-01-01
+baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Jonas,Bracci,14,C,ITA,True,57,1996-01-01
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Tommaso,Bassi,,SG,ITA,True,45,2007-01-01
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Lorenzo,Liverani,,SG,ITA,True,49,N/D
 baskers_forlimpopoli,Baskers Forlimpopoli,serie_b2_d,Ettore,Semprini Cesari,,PF,ITA,True,53,2001-01-01
@@ -777,7 +777,7 @@ grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Giulio,Pennicchi,2,PG,ITA
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Daniele,Seguenti Monacelli,4,SG,ITA,True,53,1995-01-01
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Alessandro,Frau,5,PG,ITA,True,46,2008-01-01
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Filippo,Speziali,6,SG,ITA,True,50,1998-01-01
-grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Vuk,Bogunovic,7,SF,ITA,True,60,2004-01-01
+grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Vuk,Bogunovic,7,SF,ITA,True,58,2004-01-01
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Umberto,Meschini,8,SG,ITA,True,52,1994-01-01
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Klemen,Vuga,9,C,ITA,True,56,2001-01-01
 grypho_basket_perugia,Grypho Basket Perugia,serie_b2_d,Adriele,Zoffoli Pier,12,SF,ITA,True,53,2002-01-01
@@ -799,7 +799,7 @@ lg_castelnovo,LG Castelnovo,serie_b2_d,Elias,Longagnani,12,SF,ITA,True,52,2002-0
 lg_castelnovo,LG Castelnovo,serie_b2_d,Herman,Mallon Federico,13,C,ITA,True,48,1984-01-01
 lg_castelnovo,LG Castelnovo,serie_b2_d,Sou,Samake Krajnc Kobe,14,PF,ITA,True,54,1999-01-01
 lg_castelnovo,LG Castelnovo,serie_b2_d,Alessandro,Trinca,15,SF,ITA,True,55,2001-01-01
-lg_castelnovo,LG Castelnovo,serie_b2_d,Daniele,Buo,18,SG,ITA,True,60,2002-01-01
+lg_castelnovo,LG Castelnovo,serie_b2_d,Daniele,Buo,18,SG,ITA,True,58,2002-01-01
 lg_castelnovo,LG Castelnovo,serie_b2_d,Pablo,Morini,28,PG,ITA,True,50,2002-01-01
 lg_castelnovo,LG Castelnovo,serie_b2_d,Nicola,Parma Benfenati,40,PF,ITA,True,50,1990-01-01
 lg_castelnovo,LG Castelnovo,serie_b2_d,Zeno,Abati,77,SF,ITA,True,45,2007-01-01
@@ -841,7 +841,7 @@ pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Alberto,Scardoni,4,SF
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Simone,Conti,5,PG,ITA,True,56,2000-01-01
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Miguel,Solazzi Alessio,6,SF,ITA,True,48,N/D
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Edoardo,Scattolin,7,PG,ITA,True,52,1998-01-01
-pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Tomas,Zanzottera,8,SG,ITA,True,60,1993-01-01
+pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Tomas,Zanzottera,8,SG,ITA,True,59,1993-01-01
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Narcisse,Babingila,9,SF,ITA,True,49,N/D
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Samuele,Grasso,10,SF,ITA,True,53,N/D
 pall2014_fulgor_fidenza,Pall2014 Fulgor Fidenza,serie_b2_d,Matteo,Stuerdo,11,SF,ITA,True,46,2008-01-01
@@ -872,7 +872,7 @@ pallacanestro_fossombrone,Pallacanestro Fossombrone,serie_b2_d,*,Diakhate Baye S
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Andres,Galletto Lamela Juan,0,PG,ITA,True,56,1996-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Lorenzo,Deri,1,PG,ITA,True,49,2001-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Luca,Ruggiero,2,SG,ITA,True,53,2003-01-01
-pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Luka,Sebrek,7,SG,ITA,True,60,2000-01-01
+pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Luka,Sebrek,7,SG,ITA,True,58,2000-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Mattia,Castellino,8,SG,ITA,True,56,2004-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Matteo,Falaschi,10,SF,ITA,True,48,2003-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Federico,Corinaldesi,11,SF,ITA,True,45,2008-01-01
@@ -885,7 +885,7 @@ pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Stefano,Pergolesi,35,SF,ITA,Tru
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Loic,Bosso Nigang,42,PF,ITA,True,55,2005-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Fabio,Giampieri,59,SG,ITA,True,53,1993-01-01
 pallacanestro_jesi,Pallacanestro Jesi,serie_b2_d,Dario,Mazzantini,75,SG,ITA,True,55,2003-01-01
-pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,German,Tolosa Facundo,2,SG,ITA,True,60,2002-01-01
+pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,German,Tolosa Facundo,2,SG,ITA,True,58,2002-01-01
 pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Edoardo,Patrignani,3,SF,ITA,True,46,2008-01-01
 pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Massimo,Macaru,7,SG,ITA,True,48,2005-01-01
 pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Matteo,Di Francesco,9,PG,ITA,True,54,2005-01-01
@@ -901,17 +901,17 @@ pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Emanuele,Del Prete,
 pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Filippo,Franceschini,,PF,ITA,True,49,N/D
 pallacanestro_senigallia,Pallacanestro Senigallia,serie_b2_d,Nicolò,Gentili,,SF,ITA,True,49,N/D
 re_basket_2000,RE Basket 2000,serie_b2_d,Arseniy,Hadzhyiev,0,SF,ITA,True,58,2008-01-01
-re_basket_2000,RE Basket 2000,serie_b2_d,Guglielmo,Baldasseroni,1,SG,ITA,True,52,N/D
+re_basket_2000,RE Basket 2000,serie_b2_d,Guglielmo,Baldasseroni,1,SG,ITA,True,51,N/D
 re_basket_2000,RE Basket 2000,serie_b2_d,Filippo,Carboni,2,PG,ITA,True,46,2007-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Omar,Mainini,3,SG,ITA,True,46,2006-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Nicolas,Alberione,6,PG,ITA,True,57,2001-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Giovanni,Abreu Pablo,14,SF,ITA,True,57,2008-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Davide,Caiti,16,SF,ITA,True,53,2002-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Mustapha,Tamba,17,SF,ITA,True,52,N/D
-re_basket_2000,RE Basket 2000,serie_b2_d,Andrea,Codeluppi,19,PF,ITA,True,52,2003-01-01
+re_basket_2000,RE Basket 2000,serie_b2_d,Andrea,Codeluppi,19,PF,ITA,True,51,2003-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Simone,Frashni,23,C,ITA,True,53,2007-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Angelo,Leoni Andrea,32,SF,ITA,True,54,2004-01-01
-re_basket_2000,RE Basket 2000,serie_b2_d,Luca,Manfredotti,,SG,ITA,True,52,2008-01-01
+re_basket_2000,RE Basket 2000,serie_b2_d,Luca,Manfredotti,,SG,ITA,True,50,2008-01-01
 re_basket_2000,RE Basket 2000,serie_b2_d,Andrea,Maranelli,,PF,ITA,True,49,N/D
 re_basket_2000,RE Basket 2000,serie_b2_d,Giacomo,Miozzo,,PF,ITA,True,49,N/D
 re_basket_2000,RE Basket 2000,serie_b2_d,Babacar,Samb,,SF,ITA,True,46,2008-01-01
@@ -940,7 +940,7 @@ virtus_imola,Virtus Imola,serie_b2_d,Theo,Anchisi,6,PG,ITA,True,52,2005-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Riccardo,Baldassarri,7,SF,ITA,True,53,2006-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Gift,Odigie,8,PF,ITA,True,50,2000-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Giorgio,Manna,9,PF,ITA,True,52,2004-01-01
-virtus_imola,Virtus Imola,serie_b2_d,Primoz,Kmetic,10,SG,ITA,True,60,2001-01-01
+virtus_imola,Virtus Imola,serie_b2_d,Primoz,Kmetic,10,SG,ITA,True,58,2001-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Alex,Cosma,18,C,ITA,True,45,2008-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Mourtada,Gaye Serigne,21,SF,ITA,True,55,2004-01-01
 virtus_imola,Virtus Imola,serie_b2_d,Giacomo,Sanguinetti,22,PG,ITA,True,56,1990-01-01
@@ -949,19 +949,19 @@ virtus_imola,Virtus Imola,serie_b2_d,Zdravko,Okiljevic,33,PF,ITA,True,49,2001-01
 virtus_imola,Virtus Imola,serie_b2_d,Joel,Fokou Ngnoudie,47,C,ITA,True,50,2000-01-01
 virtus_imola,Virtus Imola,serie_b2_d,©,Vitale Donato,77,PG,ITA,True,56,1998-01-01
 virtus_terni,Virtus Terni,serie_b2_d,Moustapha,Lo,0,SG,ITA,True,59,2003-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Albi,Metalla,4,SG,ITA,True,49,1997-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Emanuele,Montigiani,6,SF,ITA,True,49,N/D
-virtus_terni,Virtus Terni,serie_b2_d,Lorenzo,Baccetti,8,PG,ITA,True,50,2005-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Albi,Metalla,4,SG,ITA,True,50,1997-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Emanuele,Montigiani,6,SF,ITA,True,50,N/D
+virtus_terni,Virtus Terni,serie_b2_d,Lorenzo,Baccetti,8,PG,ITA,True,51,2005-01-01
 virtus_terni,Virtus Terni,serie_b2_d,Gabriele,Peruzzi,10,C,ITA,True,45,2008-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Alessandro,Paesano,12,PF,ITA,True,56,1993-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Giacomo,Comastri,13,C,ITA,True,49,2004-01-01
-virtus_terni,Virtus Terni,serie_b2_d,E.,Donkor Osei Mcraffael,14,C,ITA,True,55,2003-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Lorenzo,Manganotti,15,SG,ITA,True,55,2006-01-01
-virtus_terni,Virtus Terni,serie_b2_d,©,Amadio Francesco,16,PG,ITA,True,52,1998-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Giovanni,Carenza,17,PF,ITA,True,48,1988-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Andrea,Marra,18,SG,ITA,True,55,2003-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Mattia,Bassetti,23,PG,ITA,True,55,2000-01-01
-virtus_terni,Virtus Terni,serie_b2_d,Aleksandrov,Kovachev Martin,35,PF,ITA,True,54,2004-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Alessandro,Paesano,12,PF,ITA,True,57,1993-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Giacomo,Comastri,13,C,ITA,True,50,2004-01-01
+virtus_terni,Virtus Terni,serie_b2_d,E.,Donkor Osei Mcraffael,14,C,ITA,True,54,2003-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Lorenzo,Manganotti,15,SG,ITA,True,53,2006-01-01
+virtus_terni,Virtus Terni,serie_b2_d,©,Amadio Francesco,16,PG,ITA,True,53,1998-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Giovanni,Carenza,17,PF,ITA,True,49,1988-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Andrea,Marra,18,SG,ITA,True,54,2003-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Mattia,Bassetti,23,PG,ITA,True,57,2000-01-01
+virtus_terni,Virtus Terni,serie_b2_d,Aleksandrov,Kovachev Martin,35,PF,ITA,True,55,2004-01-01
 virtus_terni,Virtus Terni,serie_b2_d,Emmanuel,Aigbekaen,,C,ITA,True,45,2006-01-01
 virtus_terni,Virtus Terni,serie_b2_d,Maxwell,Asante,,SF,ITA,True,45,2007-01-01
 virtus_terni,Virtus Terni,serie_b2_d,Pietro,Mandrelli,,SG,ITA,True,45,2007-01-01
@@ -998,13 +998,13 @@ amatori_pescara,Amatori Pescara,serie_b2_e,Brian,Dervishi,34,SF,ITA,True,50,2006
 amatori_pescara,Amatori Pescara,serie_b2_e,Lorenzo,Capitanio,,C,ITA,True,49,N/D
 amatori_pescara,Amatori Pescara,serie_b2_e,Emanuele,Musci,,C,ITA,True,58,1992-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Joaquin,Galarza Leon,3,C,ITA,True,46,2006-01-01
-attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Joaquin,Gamazo Emilio,7,SF,ITA,True,60,1991-01-01
+attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Joaquin,Gamazo Emilio,7,SF,ITA,True,58,1991-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Maria,Manzo Umberto,11,PG,ITA,True,45,2008-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Michele,Caverni,12,SG,ITA,True,55,1996-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Pietro,Sablich,15,SF,ITA,True,49,2003-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Luca,Bettinelli,21,SF,ITA,True,49,N/D
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Gabriele,Pedrotti,37,SF,ITA,True,46,2007-01-01
-attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Patrick,Gatti,44,SF,ITA,True,59,2001-01-01
+attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Patrick,Gatti,44,SF,ITA,True,58,2001-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Matteo,Balducci,53,PG,ITA,True,53,2006-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Leonardo,Ciribeni,56,SG,ITA,True,57,1992-01-01
 attila_jr_porto_recanati,Attila Jr Porto Recanati,serie_b2_e,Filippo,Coen,68,SF,ITA,True,45,2008-01-01
@@ -1051,7 +1051,7 @@ dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Antonio,Lopez Diego,1,PG,ITA,True,49,
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Santino,Fernandez Landra,2,SG,ITA,True,48,N/D
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Mouhamed,Thioye Papa,5,PF,ITA,True,50,N/D
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Benjamin,Beyrne Gomez Santiago,7,SG,ITA,True,58,2004-01-01
-dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Chrysostom,Chukwuma,8,SG,ITA,True,59,1996-01-01
+dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Chrysostom,Chukwuma,8,SG,ITA,True,58,1996-01-01
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,©,Pulli Vincenzo,11,C,ITA,True,52,1998-01-01
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Cosimo,De Fazio,17,PG,ITA,True,48,N/D
 dinamo_brindisi,Dinamo Brindisi,serie_b2_e,Alfonso,Di Ianni,22,C,ITA,True,57,1997-01-01
@@ -1074,15 +1074,15 @@ lions_bisceglie,Lions Bisceglie,serie_b2_e,Davide,Frizzarin,23,SG,ITA,True,56,20
 lions_bisceglie,Lions Bisceglie,serie_b2_e,Giuseppe,Prascina Claudio,27,SG,ITA,True,49,N/D
 lions_bisceglie,Lions Bisceglie,serie_b2_e,Lazar,Vukobrat,28,PF,ITA,True,55,2003-01-01
 lions_bisceglie,Lions Bisceglie,serie_b2_e,Fabio,Galantino,36,PG,ITA,True,49,1996-01-01
-lions_bisceglie,Lions Bisceglie,serie_b2_e,Beni,Fungula,,SF,ITA,True,60,1999-01-01
+lions_bisceglie,Lions Bisceglie,serie_b2_e,Beni,Fungula,,SF,ITA,True,58,1999-01-01
 lions_bisceglie,Lions Bisceglie,serie_b2_e,Francesco,Pignatiello,,SG,ITA,True,49,N/D
 lions_bisceglie,Lions Bisceglie,serie_b2_e,*,Ivankovic Mark Filip,,SF,ITA,True,53,2003-01-01
-new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Uchenna,Ani,1,SF,ITA,True,59,2000-01-01
+new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Uchenna,Ani,1,SF,ITA,True,58,2000-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Karim,Idrissou Abdoul,3,C,ITA,True,53,2000-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Matteo,Montanile,6,SG,ITA,True,46,2007-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Cipriano,Nicoletti,7,C,ITA,True,45,2008-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Andrea,Arnaldo,8,SF,ITA,True,55,2002-01-01
-new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Bautista,Fouce Romani Juan,10,PG,ITA,True,60,1997-01-01
+new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Bautista,Fouce Romani Juan,10,PG,ITA,True,58,1997-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Denys,Karabets,13,SF,ITA,True,49,N/D
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Riziero,Ponziani,14,C,ITA,True,55,1994-01-01
 new_virtus_mesagne,New Virtus Mesagne,serie_b2_e,Leval,Aliluiko,20,SG,ITA,True,49,N/D
@@ -1099,17 +1099,17 @@ nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Federico,Bischetti,12,SF,
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Guido,Berardi,13,PF,ITA,True,50,2003-01-01
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Pietro,Alfonsetti,14,SF,ITA,True,46,2007-01-01
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Ivan,Cecchi Leandro,18,PF,ITA,True,58,1988-01-01
-nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Kurt,Cassar,19,C,ITA,True,59,1999-01-01
+nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Kurt,Cassar,19,C,ITA,True,58,1999-01-01
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Federico,Cabas,30,SF,ITA,True,49,N/D
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Francesco,Tuccella,77,PF,ITA,True,57,2004-01-01
 nuovo_basket_aquilano,Nuovo Basket Aquilano,serie_b2_e,Jovan,Filipovic,,SF,ITA,True,47,2004-01-01
-palla9_nardo,PallA9 Nardò,serie_b2_e,Alessio,Bolis,1,SF,ITA,True,52,1997-01-01
+palla9_nardo,PallA9 Nardò,serie_b2_e,Alessio,Bolis,1,SF,ITA,True,53,1997-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Emmanuel,Adeola Adekunle,2,PF,ITA,True,55,2004-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Mitchell,Poletti,4,C,ITA,True,56,1988-01-01
-palla9_nardo,PallA9 Nardò,serie_b2_e,Maria,Castellitto Angelo,8,PG,ITA,True,52,2005-01-01
+palla9_nardo,PallA9 Nardò,serie_b2_e,Maria,Castellitto Angelo,8,PG,ITA,True,49,2005-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Matteo,Valente,13,PG,ITA,True,46,2007-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Francesco,Morciano,14,C,ITA,True,49,1996-01-01
-palla9_nardo,PallA9 Nardò,serie_b2_e,Andrea,D'Apice,20,PF,ITA,True,52,2004-01-01
+palla9_nardo,PallA9 Nardò,serie_b2_e,Andrea,D'Apice,20,PF,ITA,True,50,2004-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Riccardo,Bartolozzi,21,PF,ITA,True,58,1995-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Ezequiel,Fraga Perez Lautaro,22,PG,ITA,True,56,1992-01-01
 palla9_nardo,PallA9 Nardò,serie_b2_e,Kostantin,Berov Chavdar,24,SF,ITA,True,49,N/D
@@ -1165,7 +1165,7 @@ virtus_civitanova,Virtus Civitanova,serie_b2_e,Alessandro,De Florio,7,PG,ITA,Tru
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Oliver,Bruni,8,SF,ITA,True,57,2005-01-01
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Giovanni,Natuzzi,9,SG,ITA,True,45,2008-01-01
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Giacomo,Baleani,10,SF,ITA,True,46,2008-01-01
-virtus_civitanova,Virtus Civitanova,serie_b2_e,Illia,Zaiets,11,SG,ITA,True,58,2001-01-01
+virtus_civitanova,Virtus Civitanova,serie_b2_e,Illia,Zaiets,11,SG,ITA,True,57,2001-01-01
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Mamoutou,Ouattara Zoubairou,12,C,ITA,True,50,2004-01-01
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Giulio,Cegna,13,SF,ITA,True,45,2008-01-01
 virtus_civitanova,Virtus Civitanova,serie_b2_e,Alessandro,Conti,14,SF,ITA,True,45,2008-01-01
@@ -1186,7 +1186,7 @@ virtus_matera,Virtus Matera,serie_b2_e,Jacopo,Soliani,17,PG,ITA,True,53,2003-01-
 virtus_matera,Virtus Matera,serie_b2_e,Christian,Belgrano,18,PG,ITA,True,45,2008-01-01
 virtus_matera,Virtus Matera,serie_b2_e,Andrea,Longobardi,29,SF,ITA,True,49,N/D
 virtus_matera,Virtus Matera,serie_b2_e,Tommaso,Contini,71,PF,ITA,True,52,1999-01-01
-virtus_matera,Virtus Matera,serie_b2_e,Marcus,Brown,,SG,ITA,True,59,1998-01-01
+virtus_matera,Virtus Matera,serie_b2_e,Marcus,Brown,,SG,ITA,True,58,1998-01-01
 virtus_matera,Virtus Matera,serie_b2_e,Giovanni,Carlucci Diego,,PF,ITA,True,49,N/D
 virtus_matera,Virtus Matera,serie_b2_e,Raffaele,Dottorini,,SF,ITA,True,49,N/D
 virtus_matera,Virtus Matera,serie_b2_e,Mario,Galli,,PG,ITA,True,49,N/D
@@ -1244,7 +1244,7 @@ basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Pasquale,Battaglia,
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Giordano,Chakir,8,C,ITA,True,56,1998-01-01
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Andrea,Procopio Pietro,9,PG,ITA,True,50,1999-01-01
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Emilio,Albertinazzi,12,SF,ITA,True,53,2007-01-01
-basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Gedrius,Sakalas,13,PF,ITA,True,59,1993-01-01
+basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Gedrius,Sakalas,13,PF,ITA,True,58,1993-01-01
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Luigi,Giovannini,20,SF,ITA,True,46,2007-01-01
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Simone,Turin,33,PF,ITA,True,50,2004-01-01
 basket_academy_catanzaro,Basket Academy Catanzaro,serie_b2_f,Francesco,Giglio,38,SF,ITA,True,50,2007-01-01
@@ -1280,36 +1280,36 @@ basket_school_messina,Basket School Messina,serie_b2_f,Andrea,Contaldo,21,SF,ITA
 basket_school_messina,Basket School Messina,serie_b2_f,Gabriele,Serraino,27,SG,ITA,True,45,2007-01-01
 basket_school_messina,Basket School Messina,serie_b2_f,Aaron,Lomele Boseli,77,SG,ITA,True,49,2004-01-01
 basket_school_messina,Basket School Messina,serie_b2_f,Bozidar,Labovic,,SG,ITA,True,57,2000-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Mario,Gagliardi,4,SF,ITA,True,49,N/D
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Antonio,Misasi,5,SG,ITA,True,49,N/D
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Stefano,Scarpone,6,PG,ITA,True,54,2004-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Gianluca,Greco,8,PG,ITA,True,55,2007-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Dino,Bocevski,9,PF,ITA,True,53,2003-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Destiny,Osagie,11,SF,ITA,True,55,2006-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Giuseppe,Logozzo,14,SG,ITA,True,49,N/D
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Michel,Petuendju Yeyap Louis,15,SF,ITA,True,57,2003-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Christian,Prelati,18,SG,ITA,True,53,2007-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Antonio,Mazzoleni Federico,28,SG,ITA,True,55,2006-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Mario,Gagliardi,4,SF,ITA,True,50,N/D
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Antonio,Misasi,5,SG,ITA,True,50,N/D
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Stefano,Scarpone,6,PG,ITA,True,55,2004-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Gianluca,Greco,8,PG,ITA,True,53,2007-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Dino,Bocevski,9,PF,ITA,True,54,2003-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Destiny,Osagie,11,SF,ITA,True,53,2006-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Giuseppe,Logozzo,14,SG,ITA,True,50,N/D
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Michel,Petuendju Yeyap Louis,15,SF,ITA,True,58,2003-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Christian,Prelati,18,SG,ITA,True,54,2007-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Antonio,Mazzoleni Federico,28,SG,ITA,True,53,2006-01-01
 bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Iker,Ciano,,PG,ITA,True,60,2004-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Samuele,Usai,,PG,ITA,True,55,2005-01-01
-bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,*,Guido Alessandro,,SG,ITA,True,57,2002-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,Samuele,Usai,,PG,ITA,True,53,2005-01-01
+bim_bum_basket_rende,Bim Bum Basket Rende,serie_b2_f,*,Guido Alessandro,,SG,ITA,True,58,2002-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Daniele,Okereke,00,C,ITA,True,52,2002-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Emanuele,Caiazza,2,PG,ITA,True,56,2003-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,J.,Paulinus Oluebubechukwu,3,SG,ITA,True,55,2002-01-01
-bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Davide,Belloni,4,SF,ITA,True,53,2004-01-01
-bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Stefan,Malkic,7,PF,ITA,True,53,2000-01-01
+bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Davide,Belloni,4,SF,ITA,True,51,2004-01-01
+bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Stefan,Malkic,7,PF,ITA,True,54,2000-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Massimo,Sebastianelli Fabio,10,SG,ITA,True,57,2001-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Tyler,Gigliotti Jason,11,C,ITA,True,57,1999-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Gioele,Sindoni,12,SG,ITA,True,45,2007-01-01
-bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Mamadou,Senghor,21,C,ITA,True,53,2005-01-01
+bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Mamadou,Senghor,21,C,ITA,True,50,2005-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Michael,Scredi,33,SG,ITA,True,54,2005-01-01
 bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Gaetan,Engolo Mbang Philippe,,PF,ITA,True,49,N/D
-bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Simone,Fiusco,,SF,ITA,True,53,1999-01-01
+bk4_0_barcellona,Bk4.0 Barcellona,serie_b2_f,Simone,Fiusco,,SF,ITA,True,54,1999-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Andrea,Ciardiello,3,SF,ITA,True,49,N/D
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Giovanni,Brescianini,6,SG,ITA,True,57,2005-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Elia,Calò Ruben,7,SF,ITA,True,53,1998-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Fabio,Puca,9,SF,ITA,True,45,2008-01-01
-pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Oziel,Gutierrez Arian,10,SG,ITA,True,60,1997-01-01
+pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Oziel,Gutierrez Arian,10,SG,ITA,True,59,1997-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Fabrizio,De Ninno,11,SG,ITA,True,57,1997-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Stefano,Razzi,16,PF,ITA,True,52,1999-01-01
 pallacanestro_piedimonte_mat,Pallacanestro Piedimonte Matese,serie_b2_f,Giovanni,Cessel,17,C,ITA,True,55,2001-01-01
@@ -1326,7 +1326,7 @@ pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Valerio,Callara Riccardo,12,PF,
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Silvio,De Pippo,17,PF,ITA,True,57,1996-01-01
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Ivan,Marchione,21,SF,ITA,True,49,N/D
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Mamadou,Seye,22,C,ITA,True,52,2004-01-01
-pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Michele,Zorat,25,SG,ITA,True,60,2001-01-01
+pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Michele,Zorat,25,SG,ITA,True,58,2001-01-01
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Lorenzo,Scandurra,34,SF,ITA,True,45,2008-01-01
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Giovanni,Ausiello,44,SF,ITA,True,55,1987-01-01
 pallacanestro_sora,Pallacanestro Sora,serie_b2_f,Giovanni,Russo,48,PG,ITA,True,49,2005-01-01
@@ -1360,16 +1360,16 @@ sb_basket_school_gela,SB Basket School Gela,serie_b2_f,Samuele,Monaco,27,PG,ITA,
 sb_basket_school_gela,SB Basket School Gela,serie_b2_f,Matteo,Cagnacci,34,PG,ITA,True,53,2000-01-01
 sb_basket_school_gela,SB Basket School Gela,serie_b2_f,Massimiliano,Cernic Roberto,75,SG,ITA,True,55,2002-01-01
 sb_basket_school_gela,SB Basket School Gela,serie_b2_f,Emanuele,Catalano,,C,ITA,True,49,N/D
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Marco,Brusaterra,1,PF,ITA,True,53,2006-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Marco,Brusaterra,1,PF,ITA,True,50,2006-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Kalidou,Kebe,3,PF,ITA,True,54,2004-01-01
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Antonio,Barbera,4,SG,ITA,True,53,1996-01-01
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Vittorio,Spada,5,PG,ITA,True,53,2004-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Antonio,Barbera,4,SG,ITA,True,55,1996-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Vittorio,Spada,5,PG,ITA,True,52,2004-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Giuseppe,Giambò,7,SG,ITA,True,56,2006-01-01
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Filippo,Paoli,8,PG,ITA,True,59,2001-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Filippo,Paoli,8,PG,ITA,True,58,2001-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Marco,Cardinali,9,PF,ITA,True,49,N/D
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Manfred,Bolletta Luca Vincent,12,PF,ITA,True,53,1992-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Manfred,Bolletta Luca Vincent,12,PF,ITA,True,52,1992-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Pio,Letizia Raffaello,14,PG,ITA,True,54,2007-01-01
-svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Dominykas,Simonis,15,SG,ITA,True,59,2006-01-01
+svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Dominykas,Simonis,15,SG,ITA,True,58,2006-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Andrea,Infantino,19,SF,ITA,True,49,N/D
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Maria,Baiardi Cesare,20,SG,ITA,True,46,2007-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Gioele Salvatore,Di Malta,35,SG,ITA,True,49,N/D
@@ -1379,21 +1379,21 @@ svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Mattia,Colica,,SG,ITA,True,49,N
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Giorgio,Lombardo,,SG,ITA,True,49,N/D
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Ifechukwu,Onwuta Chidera,,PF,ITA,True,45,2008-01-01
 svincolati_milazzo,Svincolati Milazzo,serie_b2_f,Giovanni,Viglia,,PG,ITA,True,49,N/D
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Leonardo,Bandiera,00,SF,ITA,True,53,2004-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Christian,Tumino,1,SG,ITA,True,49,N/D
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Francesco,Piscetta,5,C,ITA,True,52,2002-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Ignacio,Orrego Aguila Raimundo,6,SF,ITA,True,52,2005-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Marco,Porcu,7,SF,ITA,True,52,2006-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Agustin,Fabi,10,PF,ITA,True,58,1991-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Leonardo,Bandiera,00,SF,ITA,True,54,2004-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Christian,Tumino,1,SG,ITA,True,50,N/D
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Francesco,Piscetta,5,C,ITA,True,53,2002-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Ignacio,Orrego Aguila Raimundo,6,SF,ITA,True,50,2005-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Marco,Porcu,7,SF,ITA,True,50,2006-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Agustin,Fabi,10,PF,ITA,True,59,1991-01-01
 virtus_ragusa,Virtus Ragusa,serie_b2_f,Giovanni,Tumino,11,PG,ITA,True,46,2007-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Aurelio,Armatore,12,SG,ITA,True,49,N/D
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Joel,Vijber Caleb Deryck,14,SG,ITA,True,58,2002-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Andrea,Sorrentino,15,SG,ITA,True,52,1990-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Mait,Peterson,18,C,ITA,True,56,2002-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Gabriele,Guastella,20,PG,ITA,True,49,N/D
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Aurelio,Armatore,12,SG,ITA,True,50,N/D
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Joel,Vijber Caleb Deryck,14,SG,ITA,True,59,2002-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Andrea,Sorrentino,15,SG,ITA,True,51,1990-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Mait,Peterson,18,C,ITA,True,57,2002-01-01
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Gabriele,Guastella,20,PG,ITA,True,50,N/D
 virtus_ragusa,Virtus Ragusa,serie_b2_f,Tommaso,Lanzi,22,PG,ITA,True,59,2002-01-01
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Matteo,Piccitto,,SG,ITA,True,49,N/D
-virtus_ragusa,Virtus Ragusa,serie_b2_f,Giuseppe,Rosso,,PF,ITA,True,49,N/D
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Matteo,Piccitto,,SG,ITA,True,50,N/D
+virtus_ragusa,Virtus Ragusa,serie_b2_f,Giuseppe,Rosso,,PF,ITA,True,50,N/D
 virtus_sarno,Virtus Sarno,serie_b2_f,Gabriele Federico,Di Camillo,3,SG,ITA,True,50,2004-01-01
 virtus_sarno,Virtus Sarno,serie_b2_f,Ernesto,Beatrice,5,PG,ITA,True,52,1990-01-01
 virtus_sarno,Virtus Sarno,serie_b2_f,Gabriele,Spizzichini,7,SF,ITA,True,50,1992-01-01
@@ -1404,7 +1404,7 @@ virtus_sarno,Virtus Sarno,serie_b2_f,Giuseppe,Duranti Bruno,15,SF,ITA,True,56,19
 virtus_sarno,Virtus Sarno,serie_b2_f,Marco,Cucco,19,SG,ITA,True,57,1994-01-01
 virtus_sarno,Virtus Sarno,serie_b2_f,Emanuele,Puca,20,PG,ITA,True,53,2004-01-01
 virtus_sarno,Virtus Sarno,serie_b2_f,Ferdinando,Matrone,24,C,ITA,True,57,1995-01-01
-virtus_sarno,Virtus Sarno,serie_b2_f,Simas,Raupys,27,PF,ITA,True,60,1994-01-01
+virtus_sarno,Virtus Sarno,serie_b2_f,Simas,Raupys,27,PF,ITA,True,59,1994-01-01
 virtus_sarno,Virtus Sarno,serie_b2_f,Giovanni,Annunziata,,SF,ITA,True,49,N/D
 virtus_sarno,Virtus Sarno,serie_b2_f,Andrea,Pecoraro,,SG,ITA,True,49,N/D`;
 

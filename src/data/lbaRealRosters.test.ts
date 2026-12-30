@@ -36,16 +36,16 @@ describe('LBA real rosters', () => {
     expect(mannion).toBeDefined();
     expect(mannion?.heightCm).toBe(190);
     expect(mannion?.isItalianFormation).toBe(true);
-    expect(mannion?.overall).toBe(80);
+    expect(mannion?.overall).toBe(79);
 
     const olynyk = roma.find((p) => p.lastName === 'Olynyk');
-    expect(olynyk?.overall).toBe(84);
+    expect(olynyk?.overall).toBe(78);
 
     const strautins = roma.find((p) => p.lastName === 'Strautiņš');
     expect(strautins).toBeDefined();
     expect(strautins?.isItalianFormation).toBe(true);
     expect(strautins?.nationality).toBe('LAT');
-    expect(strautins?.overall).toBe(76);
+    expect(strautins?.overall).toBe(75);
 
     const trento = LBA_REAL_ROSTERS['ita_lba_trento_eagles'];
     const bayehe = trento.find((p) => p.lastName === 'Bayehe');
@@ -53,10 +53,10 @@ describe('LBA real rosters', () => {
     expect(bayehe?.primaryPosition).toBe('PF');
     expect(bayehe?.secondaryPosition).toBe('C');
     expect(bayehe?.isItalianFormation).toBe(true);
-    expect(bayehe?.overall).toBe(74);
+    expect(bayehe?.overall).toBe(77);
 
     const milano = LBA_REAL_ROSTERS['ita_lba_milano_rossi'];
-    expect(milano.find((p) => p.lastName === 'Gudurić')?.overall).toBe(84);
+    expect(milano.find((p) => p.lastName === 'Gudurić')?.overall).toBe(81);
 
     const bologna = LBA_REAL_ROSTERS['ita_lba_v_nera_bologna'];
     expect(bologna.find((p) => p.lastName === 'Klintman')?.overall).toBe(82);
@@ -81,8 +81,8 @@ describe('LBA real rosters', () => {
     expect(totalPlayers).toBe(230);
 
     const avellino = A2_REAL_ROSTERS['ita_a2_basket_avellino'];
-    expect(avellino.find((p) => p.lastName === 'Mussini')?.overall).toBe(74);
-    expect(avellino.find((p) => p.lastName === 'Francis')?.overall).toBe(77);
+    expect(avellino.find((p) => p.lastName === 'Mussini')?.overall).toBe(71);
+    expect(avellino.find((p) => p.lastName === 'Francis')?.overall).toBe(74);
 
     const brindisi = A2_REAL_ROSTERS['ita_a2_stella_brindisi'];
     expect(brindisi.find((p) => p.lastName === 'Cinciarini')?.overall).toBe(75);
@@ -97,14 +97,14 @@ describe('LBA real rosters', () => {
     const guduric = milano.roster.find((p) => p.lastName === 'Gudurić')!;
     const wright = milano.roster.find((p) => p.lastName === 'Wright')!;
 
-    expect(guduric.overall).toBe(84);
-    expect(wright.overall).toBe(81);
+    expect(guduric.overall).toBe(81);
+    expect(wright.overall).toBe(86);
     expect(wright.primaryPosition).toBe('C');
     expect(wright.attributes.rebounding).toBeGreaterThan(wright.attributes.ballHandling);
 
     const avellino = teams.find((t) => t.id === 'ita_a2_basket_avellino')!;
     const mussini = avellino.roster.find((p) => p.lastName === 'Mussini')!;
-    expect(mussini.overall).toBe(74);
+    expect(mussini.overall).toBe(71);
     expect(mussini.primaryPosition).toBe('PG');
     expect(mussini.attributes.passing).toBeGreaterThan(mussini.attributes.blocks);
   });
@@ -379,7 +379,7 @@ describe('LBA real rosters', () => {
     const faenza = serieBTeams.find((t) => t.id === 'ita_b2_faenza_bk')!;
     const stankevicius = faenza.roster.find((p) => p.lastName === 'Stankevicius')!;
     const rustenaj = faenza.roster.find((p) => p.lastName === 'Rustenaj')!;
-    expect(stankevicius.overall).toBe(70);
+    expect(stankevicius.overall).toBe(72);
     expect(stankevicius.nationality).toBe('LTU');
     expect(stankevicius.jerseyNumber).toBe(4);
     expect(stankevicius.birthDate).toBe('01/04/1998');
@@ -403,7 +403,7 @@ describe('LBA real rosters', () => {
     const cdo = serieBTeams.find((t) => t.id === 'ita_b_capo_d_orlando_bk')!;
     const jasaitis = cdo.roster.find((p) => p.lastName === 'Jasaitis')!;
     expect(jasaitis.nationality).toBe('LTU');
-    expect(jasaitis.overall).toBe(70);
+    expect(jasaitis.overall).toBe(65);
     expect(jasaitis.jerseyNumber).toBe(13);
     expect(jasaitis.birthDate).toBe('26/03/1982');
     expect(jasaitis.age).toBe(44);
@@ -411,7 +411,7 @@ describe('LBA real rosters', () => {
     // Virtus Roma GVM: David Jelinek + Flavio Talone (invertito corretto) + Giannis Odzebe (solo Serie B)
     const virtusRoma = serieBTeams.find((t) => t.id === 'ita_b2_vir_roma_60')!;
     const jelinek = virtusRoma.roster.find((p) => p.lastName === 'Jelinek')!;
-    expect(jelinek.overall).toBe(72);
+    expect(jelinek.overall).toBe(73);
     expect(jelinek.jerseyNumber).toBe(22);
     expect(jelinek.birthDate).toBe('07/09/1990');
     expect(jelinek.age).toBe(36);
