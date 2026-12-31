@@ -149,7 +149,10 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
                   )}
                 </div>
                 {player && (
-                  <span className="text-xs font-black text-amber-300">OVR {player.overall}</span>
+                  <span className="text-xs font-black text-amber-300 whitespace-nowrap">
+                    <span className="hidden xl:inline">OVR </span>
+                    {player.overall}
+                  </span>
                 )}
               </div>
 
@@ -161,18 +164,19 @@ export const RotationsStarterGrid: React.FC<RotationsStarterGridProps> = ({
 
               {player ? (
                 <>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenProfile(player.id);
-                        }}
-                        className="text-sm font-bold text-white hover:text-orange-400 text-left truncate w-full cursor-pointer"
-                      >
-                        {player.firstName[0]}. {player.lastName}
-                      </button>
-                      <div className="text-[11px] text-slate-400 mt-0.5">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpenProfile(player.id);
+                    }}
+                    title={`${player.firstName} ${player.lastName}`}
+                    className="text-sm font-bold text-white hover:text-orange-400 text-left leading-tight truncate w-full cursor-pointer"
+                  >
+                    {player.firstName[0]}. {player.lastName}
+                  </button>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] text-slate-400">
                         {POSITION_SHORT[player.primaryPosition]}
                         <br />
                         Condizione{' '}

@@ -27,6 +27,7 @@ export const CalendarRoundSchedulePanel: React.FC<CalendarRoundSchedulePanelProp
     <div className="flex items-center justify-between fm-card rounded-2xl p-3.5">
       <button
         onClick={onPrevRound}
+        aria-label="Giornata precedente"
         disabled={round <= 1}
         className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
       >
@@ -38,6 +39,7 @@ export const CalendarRoundSchedulePanel: React.FC<CalendarRoundSchedulePanelProp
       </div>
       <button
         onClick={onNextRound}
+        aria-label="Giornata successiva"
         disabled={round >= totalRounds}
         className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 cursor-pointer"
       >

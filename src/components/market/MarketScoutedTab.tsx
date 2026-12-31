@@ -166,7 +166,7 @@ export const MarketScoutedTab: React.FC<MarketScoutedTabProps> = ({
               : 'Nessun giocatore osservato corrisponde a questi filtri.'}
           </p>
         ) : (
-          <table className="w-full text-xs text-left">
+          <table className="fm-sticky-actions w-full text-xs text-left">
             <thead className="fm-table-head whitespace-nowrap">
               <tr>
                 <SortableTh label="Giocatore" sortKey="name" className="py-3 px-4" {...sortProps} />

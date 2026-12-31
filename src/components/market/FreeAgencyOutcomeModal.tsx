@@ -29,6 +29,7 @@ export const FreeAgencyOutcomeModal: React.FC = () => {
             </h3>
           </div>
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={closeModal}
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"

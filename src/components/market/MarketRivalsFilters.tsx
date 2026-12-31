@@ -4,9 +4,9 @@ import { BuyoutFilters } from '../../engine/buyoutMarketEngine';
 import { IndexedPlayer } from '../../engine/playerFilters';
 import { LeagueId, Team } from '../../types';
 import { LeagueDropdown } from '../LeagueDropdown';
+import { ClubSelect } from '../players/ClubSelect';
 import { FilterToggle } from '../players/FilterFields';
 import { ExtraActiveFilter, PlayerFiltersPanel } from '../players/PlayerFiltersPanel';
-import { MARKET_FIELD as FIELD } from './MarketTableCells';
 
 interface MarketRivalsFiltersProps {
   rivalTeams: Team[];
@@ -35,15 +35,6 @@ export const MarketRivalsFilters: React.FC<MarketRivalsFiltersProps> = ({
     }
     return counts;
   }, [rivalTeams]);
-
-  const clubGroups = LEAGUES.filter(
-    (league) => filters.leagueId === 'ALL' || league.id === filters.leagueId
-  )
-    .map((league) => ({
-      league,
-      teams: rivalTeams.filter((t) => (t.leagueId ?? 'ITA_LBA') === league.id),
-    }))
-    .filter((group) => group.teams.length > 0);
 
   const extraActive: ExtraActiveFilter[] = [];
   if (filters.leagueId !== 'ALL' && filters.leagueId !== userLeagueId) {
@@ -89,23 +80,12 @@ export const MarketRivalsFilters: React.FC<MarketRivalsFiltersProps> = ({
           hideEmptyLeagues
           ariaLabel="Campionato"
         />
-        <select
+        <ClubSelect
+          teams={rivalTeams}
+          leagueId={filters.leagueId}
           value={filters.teamId}
-          onChange={(e) => onChange({ teamId: e.target.value })}
-          aria-label="Club"
-          className={`${FIELD} max-w-[220px]`}
-        >
-          <option value="ALL">Tutti i club</option>
-          {clubGroups.map(({ league, teams }) => (
-            <optgroup key={league.id} label={league.name}>
-              {teams.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          onChange={(teamId) => onChange({ teamId })}
+        />
         </>
       }
       toggles={

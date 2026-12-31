@@ -44,6 +44,7 @@ export const PlayerCompareModal: React.FC<PlayerCompareModalProps> = ({ players,
             <h3 className="text-base font-black text-white">Confronto Giocatori</h3>
           </div>
           <button
+            aria-label="Chiudi"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
           >

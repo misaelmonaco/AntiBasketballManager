@@ -214,6 +214,7 @@ export const InteractionChatModal: React.FC = () => {
           </div>
 
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={closeChatModal}
             className="relative z-10 p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"

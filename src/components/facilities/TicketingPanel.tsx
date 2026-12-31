@@ -104,6 +104,7 @@ export const TicketingPanel: React.FC<
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                aria-label="Abbassa il prezzo"
                 onClick={() =>
                   setDraftPrice((p) => Math.max(bounds.min, p - 1))
                 }
@@ -116,6 +117,7 @@ export const TicketingPanel: React.FC<
               </span>
               <button
                 type="button"
+                aria-label="Alza il prezzo"
                 onClick={() =>
                   setDraftPrice((p) => Math.min(bounds.max, p + 1))
                 }

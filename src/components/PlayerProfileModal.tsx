@@ -29,6 +29,7 @@ import { ShotChartCourt } from './ShotChartCourt';
 export const PlayerProfileModal: React.FC = () => {
   const {
     career,
+    screen,
     inspectedPlayerId,
     closePlayerProfile,
     startScoutingPlayer,
@@ -71,6 +72,7 @@ export const PlayerProfileModal: React.FC = () => {
   if (!foundPlayer) return null;
 
   const player = foundPlayer;
+  const inMatch = screen === 'match';
   const isObserver = Boolean(career.observerMode);
   const userTeam = career.teams.find((t) => t.id === career.userTeamId);
   const isUserPlayer = Boolean(userTeam && ownerTeam?.id === userTeam.id);
@@ -118,9 +120,15 @@ export const PlayerProfileModal: React.FC = () => {
   const bannerSecondary = ownerTeam?.secondaryColor ?? '#94a3b8';
 
   return (
-    <div className="fixed inset-0 top-9 z-40 tactical-grid-bg flex flex-col overflow-hidden animate-view-in">
+    <>
+    {/* In carriera occupa l'area delle schermate: barra in alto e menu restano usabili */}
+    <div
+      className={`fixed inset-0 bg-[#050811] tactical-grid-bg flex flex-col overflow-hidden animate-view-in ${
+        inMatch ? 'top-9 z-40' : 'top-14 left-64 z-30'
+      }`}
+    >
       {/* Top Action Bar */}
-      <div className="bg-[#070b15]/95 backdrop-blur-xl border-b border-white/10 px-5 py-3 flex items-center justify-between shrink-0">
+      <div className="bg-[#070b15]/95 backdrop-blur-xl border-b border-white/10 px-5 py-3 flex items-center justify-between gap-3 whitespace-nowrap shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={closePlayerProfile}
@@ -129,7 +137,7 @@ export const PlayerProfileModal: React.FC = () => {
             <ArrowLeft className="w-3.5 h-3.5" />
             Chiudi Dossier
           </button>
-          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden sm:inline">
+          <span className="text-xs font-bold text-slate-400 uppercase tracking-wider hidden xl:inline">
             {ownerTeam ? ownerTeam.name : 'Mercato Svincolati'}
           </span>
         </div>
@@ -164,7 +172,8 @@ export const PlayerProfileModal: React.FC = () => {
               )}
             </button>
           )}
-          {isUserPlayer ? (
+          {/* In simulazione non si allena nessuno: solo consultazione */}
+          {isObserver ? null : isUserPlayer ? (
             <>
               <button
                 type="button"
@@ -172,7 +181,7 @@ export const PlayerProfileModal: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-200 font-bold text-xs cursor-pointer transition-colors"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                Colloquio Individuale
+                Colloquio
               </button>
               <button
                 onClick={() => setShowNegModal(true)}
@@ -182,7 +191,7 @@ export const PlayerProfileModal: React.FC = () => {
                 {career.phase === 'regular' &&
                 player.contractYears <= 2 &&
                 player.extendedSeasonYear !== career.seasonYear
-                  ? 'Estensione Anticipata'
+                  ? 'Estendi contratto'
                   : 'Offri Rinnovo'}
               </button>
               {player.sixMonthExitClause && (
@@ -298,6 +307,7 @@ export const PlayerProfileModal: React.FC = () => {
           />
         </div>
       </div>
+    </div>
 
       {/* Quick Contract Negotiation Modal */}
       {showNegModal && userTeam && (
@@ -390,6 +400,6 @@ export const PlayerProfileModal: React.FC = () => {
           }}
         />
       )}
-    </div>
+    </>
   );
 };

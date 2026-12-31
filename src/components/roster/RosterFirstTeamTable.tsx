@@ -69,7 +69,7 @@ export const RosterFirstTeamTable: React.FC<RosterFirstTeamTableProps> = ({
     <div className="fm-card rounded-2xl overflow-clip">
       {/* Su schermi larghi niente scroll interno: così l'intestazione resta agganciata alla pagina */}
       <div className="overflow-x-auto min-[1360px]:overflow-visible">
-        <table className="w-full text-xs text-left">
+        <table className="fm-sticky-actions w-full text-xs text-left">
           <thead className="fm-table-head sticky -top-6 z-10">
             <tr>
               <SortableTh

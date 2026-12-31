@@ -1,4 +1,5 @@
 import {
+  ArrowLeftRight,
   Award,
   BarChart3,
   Binoculars,
@@ -7,12 +8,18 @@ import {
   Coins,
   Dumbbell,
   Globe2,
+  Handshake,
   LayoutDashboard,
+  ListOrdered,
   type LucideIcon,
   Mail,
+  Search,
   Shield,
   Sliders,
+  Timer,
+  Trophy,
   UserCog,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import type { DashboardTab } from '../../store/storeTypes';
@@ -20,6 +27,7 @@ import type { DashboardTab } from '../../store/storeTypes';
 export interface NavTab {
   tab: DashboardTab;
   label: string;
+  icon?: LucideIcon;
 }
 
 /** Una voce del menu laterale. Con più schermate, diventano schede nel titolo della pagina. */
@@ -42,8 +50,8 @@ const single = (tab: DashboardTab, label: string, icon: LucideIcon): NavSection 
   tabs: [{ tab, label }],
 });
 
-const FREE_AGENTS: NavTab = { tab: 'free_agents', label: 'Svincolati' };
-const SEARCH: NavTab = { tab: 'search', label: 'Ricerca' };
+const FREE_AGENTS: NavTab = { tab: 'free_agents', label: 'Svincolati', icon: UserPlus };
+const SEARCH: NavTab = { tab: 'search', label: 'Ricerca', icon: Search };
 
 const LEAGUE_SECTIONS: NavSection[] = [
   {
@@ -51,9 +59,9 @@ const LEAGUE_SECTIONS: NavSection[] = [
     label: 'Campionato',
     icon: CalendarDays,
     tabs: [
-      { tab: 'calendar', label: 'Calendario' },
-      { tab: 'standings', label: 'Classifiche' },
-      { tab: 'playoffs_hub', label: 'Playoff' },
+      { tab: 'calendar', label: 'Calendario', icon: CalendarDays },
+      { tab: 'standings', label: 'Classifiche', icon: ListOrdered },
+      { tab: 'playoffs_hub', label: 'Playoff', icon: Trophy },
     ],
   },
   single('euro_cups', 'Coppe', Globe2),
@@ -78,8 +86,8 @@ const COACH_GROUPS: NavGroup[] = [
         label: 'Roster',
         icon: Users,
         tabs: [
-          { tab: 'roster', label: 'Giocatori' },
-          { tab: 'rotations', label: 'Rotazioni' },
+          { tab: 'roster', label: 'Giocatori', icon: Users },
+          { tab: 'rotations', label: 'Rotazioni', icon: Timer },
         ],
       },
       single('tactics', 'Tattiche', Sliders),
@@ -89,7 +97,7 @@ const COACH_GROUPS: NavGroup[] = [
         key: 'market',
         label: 'Mercato',
         icon: Binoculars,
-        tabs: [{ tab: 'market', label: 'Trattative' }, FREE_AGENTS, SEARCH],
+        tabs: [{ tab: 'market', label: 'Trattative', icon: Handshake }, FREE_AGENTS, SEARCH],
       },
       single('finances', 'Finanze', Coins),
       single('facilities', 'Club', Building2),
@@ -108,7 +116,7 @@ const OBSERVER_GROUPS: NavGroup[] = [
         key: 'market',
         label: 'Mercato',
         icon: Binoculars,
-        tabs: [{ tab: 'transfers', label: 'Movimenti' }, FREE_AGENTS, SEARCH],
+        tabs: [{ tab: 'transfers', label: 'Movimenti', icon: ArrowLeftRight }, FREE_AGENTS, SEARCH],
       },
     ],
   },

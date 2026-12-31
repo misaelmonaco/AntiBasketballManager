@@ -573,6 +573,8 @@ describe('Meccanica Ritiri (35-38 anni) & Regen', () => {
     });
     const careerWithYouth = {
       ...c0,
+      // Tra gli osservati: lo sfoltimento casuale degli svincolati di fine estate non lo tocca
+      shortlistPlayerIds: ['youth_expiring_fa'],
       teams: c0.teams.map((t) =>
         t.id === c0.userTeamId
           ? {

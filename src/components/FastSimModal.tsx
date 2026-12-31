@@ -217,6 +217,7 @@ export const FastSimModal: React.FC = () => {
 
           {!running && (
             <button
+              aria-label="Chiudi"
               onClick={handleClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
             >

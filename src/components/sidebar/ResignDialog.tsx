@@ -24,6 +24,7 @@ export const ResignDialog: React.FC<ResignDialogProps> = ({
           Conferma Dimissioni
         </h3>
         <button
+          aria-label="Chiudi"
           type="button"
           onClick={() => setConfirmResignOpen(false)}
           className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"

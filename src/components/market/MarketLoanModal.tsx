@@ -42,6 +42,7 @@ export const MarketLoanModal: React.FC<MarketLoanModalProps> = ({
             <p className="text-xs text-slate-400">Club proprietario: {fromTeamName}</p>
           </div>
           <button
+            aria-label="Chiudi"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
           >

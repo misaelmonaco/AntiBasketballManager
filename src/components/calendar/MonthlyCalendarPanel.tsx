@@ -75,6 +75,7 @@ export const MonthlyCalendarPanel: React.FC<MonthlyCalendarPanelProps> = ({
     <div className="flex items-center justify-between fm-card rounded-2xl px-3.5 py-2">
       <button
         onClick={onPrevMonth}
+        aria-label="Mese precedente"
         className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
       >
         <ChevronLeft className="w-4 h-4" />
@@ -88,6 +89,7 @@ export const MonthlyCalendarPanel: React.FC<MonthlyCalendarPanelProps> = ({
       </div>
       <button
         onClick={onNextMonth}
+        aria-label="Mese successivo"
         className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
       >
         <ChevronRight className="w-4 h-4" />

@@ -99,6 +99,7 @@ export const CreateTeamModal: React.FC<CreateTeamModalProps> = ({
             </div>
           </div>
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer"

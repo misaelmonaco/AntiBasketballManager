@@ -3,8 +3,10 @@ import { generateFreeAgents, generateLeagueTeams } from '../data/generator';
 import { Player } from '../types';
 import {
   EMPTY_PLAYER_FILTERS,
+  EMPTY_SEARCH_SCOPE,
   indexPlayers,
   matchesPlayerFilters,
+  matchesSearchScope,
   midpoint,
   PlayerFilterContext,
   PlayerFilters,
@@ -92,6 +94,30 @@ describe('Filtri giocatori', () => {
   it('cerca nomi senza badare ad accenti e maiuscole', () => {
     expect(matches({ firstName: 'Šarūnas', lastName: 'Đoković' }, { query: ' sarunas dok' })).toBe(true);
     expect(matches({ firstName: 'Šarūnas', lastName: 'Đoković' }, { query: 'zzz' })).toBe(false);
+  });
+
+  it('cerca le parole in qualunque ordine, anche con il club', () => {
+    const name = { firstName: "D'Angelo", lastName: 'Smith-Rivera' };
+    for (const query of ['smith dangelo', "d'angelo smith", 'rivera', 'SmithRivera D']) {
+      expect(matches(name, { query }), query).toBe(true);
+    }
+    expect(matches(name, { query: `smith ${withPlayer({}).clubName}` })).toBe(true);
+    expect(matches(name, { query: 'smith zzz' })).toBe(false);
+  });
+
+  it('trova anche la propria squadra e i giovani, e restringe per club', () => {
+    const scoped = (patch: Partial<typeof EMPTY_SEARCH_SCOPE>) =>
+      all.filter((i) => matchesSearchScope(i, { ...EMPTY_SEARCH_SCOPE, ...patch }));
+    const youth = user.youthRoster ?? [];
+    expect(youth.length).toBeGreaterThan(0);
+    expect(scoped({})).toHaveLength(all.length);
+    expect(scoped({ who: 'MINE' })).toHaveLength(user.roster.length + youth.length);
+    expect(scoped({ who: 'MINE', squad: 'YOUTH' })).toHaveLength(youth.length);
+    expect(scoped({ clubId: user.id, squad: 'FIRST' })).toHaveLength(user.roster.length);
+    expect(scoped({ who: 'OTHERS' }).some((i) => i.isUserClub || !i.clubId)).toBe(false);
+    expect(scoped({ who: 'FREE_AGENTS' }).every((i) => i.clubId === null)).toBe(true);
+    expect(matches({ loanedFromTeamId: 'x' }, { contract: 'LOAN' })).toBe(true);
+    expect(matches({ loanedFromTeamId: undefined }, { contract: 'LOAN' })).toBe(false);
   });
 
   it('ordina per valore visibile senza alterare la lista di partenza', () => {

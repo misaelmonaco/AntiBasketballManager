@@ -166,11 +166,12 @@ export const useGameStore = create<GameStore>(withTransferLog(withUniqueJerseys(
 
   clearToast: () => set({ toast: null }),
   setToast: (msg) => set({ toast: msg }),
-  setActiveTab: (tab) => set({ activeTab: tab }),
+  setActiveTab: (tab) => set({ activeTab: tab, inspectedPlayerId: null }),
   setAutoSubUser: (val) => set({ autoSubUser: val }),
   openPlayerProfile: (playerId) => set({ inspectedPlayerId: playerId }),
   closePlayerProfile: () => set({ inspectedPlayerId: null }),
-  openTeamProfile: (teamId) => set({ inspectedTeamId: teamId, activeTab: 'opponents' }),
+  openTeamProfile: (teamId) =>
+    set({ inspectedTeamId: teamId, activeTab: 'opponents', inspectedPlayerId: null }),
   openRosterComplianceModal: () => set({ rosterComplianceModalOpen: true }),
   closeRosterComplianceModal: () => set({ rosterComplianceModalOpen: false }),
   proceedFromSeasonRecapToRosterModal: () =>

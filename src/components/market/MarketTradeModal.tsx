@@ -40,6 +40,7 @@ export const MarketTradeModal: React.FC<MarketTradeModalProps> = ({
             </p>
           </div>
           <button
+            aria-label="Chiudi"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
           >

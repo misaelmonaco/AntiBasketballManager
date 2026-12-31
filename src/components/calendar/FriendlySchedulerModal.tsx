@@ -92,6 +92,7 @@ export const FriendlySchedulerModal: React.FC<FriendlySchedulerModalProps> = ({
             </h3>
           </div>
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"

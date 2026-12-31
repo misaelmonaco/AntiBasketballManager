@@ -28,6 +28,7 @@ export const MatchSubstitutionsModal: React.FC<MatchSubstitutionsModalProps> = (
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <h3 className="text-base font-bold text-white">Sostituzioni — {teamName}</h3>
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"

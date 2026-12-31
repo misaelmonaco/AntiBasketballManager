@@ -49,6 +49,7 @@ export const YouthLoanModal: React.FC<YouthLoanModalProps> = ({
           </div>
 
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-400 hover:text-white cursor-pointer"

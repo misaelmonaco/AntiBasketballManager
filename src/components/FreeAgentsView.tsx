@@ -249,7 +249,7 @@ export const FreeAgentsView: React.FC = () => {
       {/* TABLE */}
       <div className="fm-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-left">
+          <table className="fm-sticky-actions w-full text-xs text-left">
             <FreeAgentsTableHead sortKey={sortKey} sortDir={sortDir} handleSort={(clicked) => {
                 const next = nextSortState(sortKey, sortDir, clicked, DESC_SORT_KEYS);
                 changeSort(next.key, next.dir);

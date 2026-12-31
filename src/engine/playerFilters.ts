@@ -54,7 +54,7 @@ export interface PlayerFilters {
   minSalary: number | null;
   maxSalary: number | null;
   maxBuyout: number | null;
-  contract: 'ALL' | 'EXPIRING' | 'MULTI';
+  contract: 'ALL' | 'EXPIRING' | 'MULTI' | 'LOAN';
   minGames: number | null;
   minPoints: number | null;
   minRebounds: number | null;
@@ -105,6 +105,8 @@ export interface IndexedPlayer {
   clubName: string;
   leagueId: LeagueId | null;
   isUserClub: boolean;
+  /** Gioca nel settore giovanile del club */
+  isYouth?: boolean;
 }
 
 export interface PlayerFilterContext {
@@ -156,18 +158,23 @@ export interface ValueRange {
   max: number;
 }
 
-/** Tutti i giocatori sotto contratto, seguiti dagli svincolati. */
+/** Tutti i giocatori sotto contratto, giovanili comprese, seguiti dagli svincolati. */
 export function indexPlayers(career: Pick<CareerSave, 'teams' | 'freeAgents' | 'userTeamId'>): IndexedPlayer[] {
   return [
-    ...career.teams.flatMap((team) =>
-      team.roster.map((player) => ({
+    ...career.teams.flatMap((team) => {
+      const toItem = (player: Player, isYouth: boolean): IndexedPlayer => ({
         player,
         clubId: team.id,
         clubName: team.name,
         leagueId: team.leagueId ?? 'ITA_LBA',
         isUserClub: team.id === career.userTeamId,
-      }))
-    ),
+        isYouth,
+      });
+      return [
+        ...team.roster.map((p) => toItem(p, false)),
+        ...(team.youthRoster ?? []).map((p) => toItem(p, true)),
+      ];
+    }),
     ...career.freeAgents.map(indexFreeAgent),
   ];
 }
@@ -179,6 +186,31 @@ export const indexFreeAgent = (player: Player): IndexedPlayer => ({
   leagueId: null,
   isUserClub: false,
 });
+
+/** Dove cercare: chi, in quale campionato e club, prima squadra o giovanili. */
+export interface PlayerSearchScope {
+  who: 'ALL' | 'MINE' | 'OTHERS' | 'FREE_AGENTS';
+  /** Contano solo per chi ha un club, quindi non con MINE e FREE_AGENTS */
+  leagueId: 'ALL' | LeagueId;
+  clubId: string;
+  squad: 'ALL' | 'FIRST' | 'YOUTH';
+}
+
+export const EMPTY_SEARCH_SCOPE: PlayerSearchScope = {
+  who: 'ALL',
+  leagueId: 'ALL',
+  clubId: 'ALL',
+  squad: 'ALL',
+};
+
+export function matchesSearchScope(item: IndexedPlayer, scope: PlayerSearchScope): boolean {
+  if (scope.squad !== 'ALL' && Boolean(item.isYouth) !== (scope.squad === 'YOUTH')) return false;
+  if (scope.who === 'FREE_AGENTS') return item.clubId === null;
+  if (scope.who === 'MINE') return item.isUserClub;
+  if (scope.who === 'OTHERS' && (item.isUserClub || item.clubId === null)) return false;
+  if (scope.clubId !== 'ALL') return item.clubId === scope.clubId;
+  return scope.leagueId === 'ALL' || item.leagueId === scope.leagueId;
+}
 
 const POSITION_ORDER: Record<Position, number> = { PG: 0, SG: 1, SF: 2, PF: 3, C: 4 };
 /** Le tabelle stimano questi valori con una chiave propria: va usata la stessa. */
@@ -199,8 +231,23 @@ export const normalizeSearchText = (text: string) =>
     .replace(/đ/gi, 'd')
     .replace(/ł/gi, 'l')
     .replace(/ı/g, 'i')
+    .replace(/ø/gi, 'o')
+    .replace(/æ/gi, 'ae')
+    .replace(/ß/g, 'ss')
     .replace(/’/g, "'")
     .toLowerCase();
+
+const withoutPunctuation = (text: string) => text.replace(/[.'-]/g, '');
+
+/** Ogni parola deve comparire in nome, cognome o club, in qualunque ordine ("Rossi Mario Milano"). */
+function matchesQuery(item: IndexedPlayer, rawQuery: string): boolean {
+  const words = normalizeSearchText(rawQuery).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const { firstName, lastName } = item.player;
+  const text = normalizeSearchText(`${firstName} ${lastName} ${item.clubName}`);
+  const plain = withoutPunctuation(text);
+  return words.every((word) => text.includes(word) || plain.includes(withoutPunctuation(word)));
+}
 
 export function isPlayerKnown(item: IndexedPlayer, ctx: PlayerFilterContext): boolean {
   return item.isUserClub || ctx.scoutedIds.has(item.player.id);
@@ -289,6 +336,7 @@ export function matchesPlayerFilters(
   const isFreeAgent = clubId === null;
   if (f.contract === 'EXPIRING' && !isFreeAgent && p.contractYears > 1) return false;
   if (f.contract === 'MULTI' && (isFreeAgent || p.contractYears < 2)) return false;
+  if (f.contract === 'LOAN' && !p.loanedFromTeamId) return false;
   if (f.maxBuyout !== null && !isFreeAgent) {
     const price = getPlayerBuyoutClause(p) * (1 - (ctx.buyoutDiscountPct ?? 0) / 100);
     if (Math.round(price) > f.maxBuyout) return false;
@@ -300,13 +348,7 @@ export function matchesPlayerFilters(
   if (f.minAssists !== null && getSeasonAverage(p, 'assists') < f.minAssists) return false;
   if (f.minPir !== null && getSeasonAverage(p, 'pir') < f.minPir) return false;
 
-  const query = normalizeSearchText(f.query.trim());
-  if (
-    query &&
-    !normalizeSearchText(`${p.firstName} ${p.lastName} ${item.clubName}`).includes(query)
-  ) {
-    return false;
-  }
+  if (!matchesQuery(item, f.query)) return false;
 
   if (f.minOverall !== null || f.maxOverall !== null) {
     if (!within(midpoint(getVisibleOverall(item, ctx)), f.minOverall, f.maxOverall)) return false;

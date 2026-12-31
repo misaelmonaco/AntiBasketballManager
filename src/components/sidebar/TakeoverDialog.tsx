@@ -35,6 +35,7 @@ export const TakeoverDialog: React.FC<TakeoverDialogProps> = ({
           </p>
         </div>
         <button
+          aria-label="Chiudi"
           type="button"
           onClick={() => setTakeoverModalOpen(false)}
           className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"

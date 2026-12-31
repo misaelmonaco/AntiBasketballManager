@@ -56,7 +56,7 @@ export const RosterYouthTable: React.FC<RosterYouthTableProps> = ({
         )}
       </div>
       <div className="overflow-x-auto min-[1420px]:overflow-visible">
-        <table className="w-full text-xs text-left">
+        <table className="fm-sticky-actions w-full text-xs text-left">
           <thead className="fm-table-head sticky -top-6 z-10">
             <tr>
               <SortableTh label="Giocatore U19" sortKey="name" activeKey={youthSortKey} sortDir={youthSortDir} onSort={onSort} className="py-3 px-4" />

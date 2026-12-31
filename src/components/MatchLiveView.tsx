@@ -255,6 +255,7 @@ export const MatchLiveView: React.FC = () => {
 
           {userTeamState.nextAtoPlayId && (
             <button
+              aria-label="Annulla lo schema chiamato"
               type="button"
               onClick={() => callLiveSidelinePlay(null)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[11px] font-extrabold text-amber-300 hover:text-white cursor-pointer"

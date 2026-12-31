@@ -114,6 +114,7 @@ export const EndOfSeasonContractsModal: React.FC = () => {
             </p>
           </div>
           <button
+            aria-label="Chiudi"
             type="button"
             onClick={closeEndOfSeasonContractsModal}
             className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"

@@ -1,33 +1,41 @@
 import React, { useMemo, useState } from 'react';
-import { getBuyoutPrice } from '../engine/buyoutMarketEngine';
+import { evaluateBuyoutAffordability, getBuyoutPrice } from '../engine/buyoutMarketEngine';
 import { computeCoachTreeBonuses } from '../engine/managerSkillTree';
 import {
   DESC_SORT_KEYS,
   EMPTY_PLAYER_FILTERS,
+  EMPTY_SEARCH_SCOPE,
+  getVisibleSalary,
   indexPlayers,
   matchesPlayerFilters,
+  matchesSearchScope,
+  midpoint,
   PlayerFilterContext,
   PlayerFilters,
+  PlayerSearchScope,
   PlayerSortKey,
   sortIndexedPlayers,
+  IndexedPlayer,
 } from '../engine/playerFilters';
 import { getSearchPresets, SearchPreset } from '../engine/playerFilterLabels';
+import { getTeamCash } from '../engine/facilitiesEngine';
 import { calculateWageBill } from '../engine/ratings';
 import { getLeagueConfig } from '../data/teams';
 import { useGameStore } from '../store/gameStore';
+import { usePlayerSearch } from '../store/playerSearch';
 import { LeagueId, Player } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { MarketLoanModal } from './market/MarketLoanModal';
 import { MarketTradeModal } from './market/MarketTradeModal';
 import { LeagueDropdown } from './LeagueDropdown';
 import { PageHeader } from './PageHeader';
-import { FilterToggle } from './players/FilterFields';
-import { PlayerFiltersPanel } from './players/PlayerFiltersPanel';
+import { ClubSelect } from './players/ClubSelect';
+import { FilterSelect, FilterToggle } from './players/FilterFields';
+import { ExtraActiveFilter, PlayerFiltersPanel } from './players/PlayerFiltersPanel';
 import { PlayerSortSelect } from './players/PlayerSortSelect';
 import { ActiveScoutingBar } from './search/ActiveScoutingBar';
 import { PlayerSearchTable } from './search/PlayerSearchTable';
 import { nextSortState, SortDir } from './SortableHeader';
-type SearchSource = 'ALL' | 'FREE_AGENTS' | 'CONTRACTED' | LeagueId;
 
 const PAGE_SIZE = 100;
 
@@ -44,11 +52,7 @@ export const PlayerSearchView: React.FC = () => {
     openPlayerProfile,
   } = useGameStore();
 
-  const [filters, setFilters] = useState<PlayerFilters>(EMPTY_PLAYER_FILTERS);
-  const [source, setSource] = useState<SearchSource>('ALL');
-  const [includeUserTeam, setIncludeUserTeam] = useState(false);
-  const [sortKey, setSortKey] = useState<PlayerSortKey>('overall');
-  const [sortDir, setSortDir] = useState<SortDir>('desc');
+  const [{ filters, scope, onlyAffordable, sortKey, sortDir }, setSearch] = usePlayerSearch();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [negotiation, setNegotiation] = useState<{
@@ -72,21 +76,20 @@ export const PlayerSearchView: React.FC = () => {
   } | null>(null);
 
   const changeFilters = (patch: Partial<PlayerFilters>) => {
-    setFilters((current) => ({ ...current, ...patch }));
+    setSearch({ filters: { ...filters, ...patch } });
     setVisibleCount(PAGE_SIZE);
   };
-  const changeSource = (next: SearchSource) => {
-    setSource(next);
+  const changeScope = (patch: Partial<PlayerSearchScope>) => {
+    setSearch({ scope: { ...scope, ...patch } });
     setVisibleCount(PAGE_SIZE);
   };
   const changeSort = (key: PlayerSortKey, dir: SortDir) => {
-    setSortKey(key);
-    setSortDir(dir);
+    setSearch({ sortKey: key, sortDir: dir });
     setVisibleCount(PAGE_SIZE);
   };
   const resetFilters = () => {
-    changeFilters(EMPTY_PLAYER_FILTERS);
-    changeSource('ALL');
+    setSearch({ filters: EMPTY_PLAYER_FILTERS, scope: EMPTY_SEARCH_SCOPE, onlyAffordable: false });
+    setVisibleCount(PAGE_SIZE);
   };
   const applyPreset = (preset: SearchPreset) => {
     changeFilters({ ...EMPTY_PLAYER_FILTERS, ...preset.filters });
@@ -98,6 +101,8 @@ export const PlayerSearchView: React.FC = () => {
   const scoutRating = isObserver
     ? 99
     : userTeam?.staff?.scout?.rating ?? userTeam?.staff?.scout_director?.rating ?? 60;
+
+  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
 
   const allIndexed = useMemo(() => (career ? indexPlayers(career) : []), [career]);
   const context = useMemo<PlayerFilterContext>(
@@ -115,21 +120,32 @@ export const PlayerSearchView: React.FC = () => {
     [career, allIndexed, isObserver, scoutRating, userTeam?.leagueId]
   );
   const results = useMemo(() => {
-    const found = allIndexed.filter((item) => {
-      if (item.isUserClub && !includeUserTeam) return false;
-      if (source === 'FREE_AGENTS' && item.clubId !== null) return false;
-      if (source === 'CONTRACTED' && item.clubId === null) return false;
-      if (!['ALL', 'FREE_AGENTS', 'CONTRACTED'].includes(source) && item.leagueId !== source) {
-        return false;
-      }
-      return matchesPlayerFilters(item, filters, context);
-    });
+    const rosterSizes = new Map(career?.teams.map((t) => [t.id, t.roster.length]));
+    const isAffordable = (item: IndexedPlayer) => {
+      if (item.isUserClub || !userTeam) return false;
+      const salary = midpoint(getVisibleSalary(item, context));
+      if (item.clubId === null) return salary <= freeCap;
+      return (
+        evaluateBuyoutAffordability({
+          price: getBuyoutPrice(item.player, context.buyoutDiscountPct),
+          salary,
+          freeCap,
+          cash: getTeamCash(userTeam),
+          sellerRosterSize: item.isYouth ? undefined : rosterSizes.get(item.clubId),
+        }).status === 'ok'
+      );
+    };
+    const found = allIndexed.filter(
+      (item) =>
+        matchesSearchScope(item, scope) &&
+        matchesPlayerFilters(item, filters, context) &&
+        (!onlyAffordable || isAffordable(item))
+    );
     return sortIndexedPlayers(found, sortKey, sortDir, context);
-  }, [allIndexed, includeUserTeam, source, filters, context, sortKey, sortDir]);
+  }, [career, allIndexed, userTeam, freeCap, scope, filters, onlyAffordable, context, sortKey, sortDir]);
 
   if (!career) return null;
 
-  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
   const activeScoutSet = new Set(career.activeScouting.map((s) => s.playerId));
   const presets = getSearchPresets(
     getLeagueConfig(userTeam?.leagueId ?? 'ITA_LBA').avgOverall,
@@ -137,16 +153,53 @@ export const PlayerSearchView: React.FC = () => {
       ? calculateWageBill(userTeam.roster) / userTeam.roster.length
       : 100_000
   );
-  const sourceLabel =
-    source === 'FREE_AGENTS'
-      ? 'Solo svincolati'
-      : source === 'CONTRACTED'
-      ? 'Solo sotto contratto'
-      : source === 'ALL'
-      ? ''
-      : getLeagueConfig(source).name;
+  // Campionato e club non contano per la propria squadra e per gli svincolati
+  const canPickClub = scope.who === 'ALL' || scope.who === 'OTHERS';
+  const clubTeams =
+    scope.who === 'OTHERS' ? career.teams.filter((t) => t.id !== career.userTeamId) : career.teams;
+  const scopeChips: ExtraActiveFilter[] = [];
+  if (canPickClub && scope.leagueId !== 'ALL') {
+    scopeChips.push({
+      id: 'league',
+      label: getLeagueConfig(scope.leagueId).name,
+      onRemove: () => changeScope({ leagueId: 'ALL', clubId: 'ALL' }),
+    });
+  }
+  if (canPickClub && scope.clubId !== 'ALL') {
+    scopeChips.push({
+      id: 'club',
+      label: career.teams.find((t) => t.id === scope.clubId)?.name ?? 'Club',
+      onRemove: () => changeScope({ clubId: 'ALL' }),
+    });
+  }
+  if (scope.squad !== 'ALL') {
+    scopeChips.push({
+      id: 'squad',
+      label: scope.squad === 'YOUTH' ? 'Solo giovanili U19' : 'Solo prima squadra',
+      onRemove: () => changeScope({ squad: 'ALL' }),
+    });
+  }
+  if (onlyAffordable) {
+    scopeChips.push({
+      id: 'affordable',
+      label: 'Alla mia portata',
+      onRemove: () => setSearch({ onlyAffordable: false }),
+    });
+  }
+  const whoOptions: [PlayerSearchScope['who'], string][] = isObserver
+    ? [
+        ['ALL', 'Tutti'],
+        ['OTHERS', 'Sotto contratto'],
+        ['FREE_AGENTS', 'Senza club'],
+      ]
+    : [
+        ['ALL', 'Tutti'],
+        ['MINE', 'La mia squadra'],
+        ['OTHERS', 'Altri club'],
+        ['FREE_AGENTS', 'Senza club'],
+      ];
 
-  const count = `${results.length.toLocaleString('it-IT')} giocatori trovati tra club e svincolati`;
+  const count = `${results.length.toLocaleString('it-IT')} ${results.length === 1 ? 'giocatore trovato' : 'giocatori trovati'}`;
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
@@ -170,6 +223,26 @@ export const PlayerSearchView: React.FC = () => {
         />
       )}
 
+      <div className="fm-tabs" role="group" aria-label="Dove cercare">
+        {whoOptions.map(([who, label]) => (
+          <button
+            key={who}
+            type="button"
+            aria-pressed={scope.who === who}
+            onClick={() => {
+              setSearch({
+                scope: { ...EMPTY_SEARCH_SCOPE, who },
+                onlyAffordable: onlyAffordable && who !== 'MINE',
+              });
+              setVisibleCount(PAGE_SIZE);
+            }}
+            className={`fm-tab ${scope.who === who ? 'fm-tab-active' : ''}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
       <PlayerFiltersPanel
         filters={filters}
         onChange={changeFilters}
@@ -179,32 +252,52 @@ export const PlayerSearchView: React.FC = () => {
         shortlistCount={context.shortlistIds.size}
         presets={presets}
         onApplyPreset={applyPreset}
-        extraActive={
-          sourceLabel
-            ? [{ id: 'source', label: sourceLabel, onRemove: () => changeSource('ALL') }]
-            : []
-        }
+        extraActive={scopeChips}
         leading={
-          <LeagueDropdown<SearchSource>
-            value={source}
-            onChange={changeSource}
-            extraOptions={[
-              { value: 'ALL', label: 'Tutti i giocatori' },
-              { value: 'FREE_AGENTS', label: 'Solo svincolati' },
-              { value: 'CONTRACTED', label: 'Solo sotto contratto' },
-            ]}
-            ariaLabel="Campionato o svincolati"
-          />
+          canPickClub && (
+            <>
+              <LeagueDropdown<'ALL' | LeagueId>
+                value={scope.leagueId}
+                onChange={(leagueId) => changeScope({ leagueId, clubId: 'ALL' })}
+                extraOptions={[{ value: 'ALL', label: 'Tutti i campionati' }]}
+                ariaLabel="Campionato"
+              />
+              <ClubSelect
+                teams={clubTeams}
+                leagueId={scope.leagueId}
+                value={scope.clubId}
+                onChange={(clubId) => changeScope({ clubId })}
+              />
+            </>
+          )
         }
         toggles={
-          !isObserver && (
-            <FilterToggle
-              active={includeUserTeam}
-              onClick={() => setIncludeUserTeam((v) => !v)}
-            >
-              Includi la mia squadra
-            </FilterToggle>
-          )
+          <>
+            {scope.who !== 'FREE_AGENTS' && (
+              <FilterSelect
+                label="Prima squadra o giovanili"
+                value={scope.squad}
+                onChange={(squad) => changeScope({ squad })}
+                options={[
+                  { value: 'ALL', label: 'Prima squadra e U19' },
+                  { value: 'FIRST', label: 'Solo prima squadra' },
+                  { value: 'YOUTH', label: 'Solo giovanili U19' },
+                ]}
+              />
+            )}
+            {!isObserver && scope.who !== 'MINE' && (
+              <FilterToggle
+                active={onlyAffordable}
+                title="Clausola e ingaggio che puoi permetterti adesso"
+                onClick={() => {
+                  setSearch({ onlyAffordable: !onlyAffordable });
+                  setVisibleCount(PAGE_SIZE);
+                }}
+              >
+                Alla mia portata
+              </FilterToggle>
+            )}
+          </>
         }
         trailing={<PlayerSortSelect sortKey={sortKey} onChange={changeSort} />}
       />
@@ -218,6 +311,7 @@ export const PlayerSearchView: React.FC = () => {
         sortKey={sortKey}
         sortDir={sortDir}
         activeScoutSet={activeScoutSet}
+        isObserver={isObserver}
         onSort={(clicked) => {
           const next = nextSortState(sortKey, sortDir, clicked, DESC_SORT_KEYS);
           changeSort(next.key, next.dir);

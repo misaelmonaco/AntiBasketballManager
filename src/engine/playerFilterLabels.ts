@@ -123,7 +123,12 @@ export function describeActiveFilters(
   range('Ingaggio', 'minSalary', 'maxSalary', thousands);
   if (f.maxBuyout !== null) add('maxBuyout', `Clausola fino a ${thousands(f.maxBuyout)}`, ['maxBuyout']);
   if (f.contract !== 'ALL') {
-    add('contract', f.contract === 'EXPIRING' ? 'In scadenza o svincolato' : 'Contratto pluriennale', ['contract']);
+    const contractLabels = {
+      EXPIRING: 'In scadenza o svincolato',
+      MULTI: 'Contratto pluriennale',
+      LOAN: 'In prestito',
+    };
+    add('contract', contractLabels[f.contract], ['contract']);
   }
   if (f.minGames !== null) add('minGames', `Almeno ${f.minGames} partite`, ['minGames']);
   if (f.minPoints !== null) add('minPoints', `Almeno ${f.minPoints} punti`, ['minPoints']);

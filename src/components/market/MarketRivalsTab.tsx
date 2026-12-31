@@ -152,7 +152,7 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
       />
 
       <div className="fm-card rounded-2xl overflow-x-auto">
-        <table className="w-full text-xs text-left">
+        <table className="fm-sticky-actions w-full text-xs text-left">
           <thead className="fm-table-head whitespace-nowrap">
             <tr>
               <SortableTh label="Giocatore" sortKey="name" className="py-3 px-4" {...sortProps} />

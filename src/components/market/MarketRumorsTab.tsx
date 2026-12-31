@@ -92,7 +92,7 @@ export const MarketRumorsTab: React.FC<MarketRumorsTabProps> = ({
             Nessuna voce di questo tipo al momento.
           </p>
         ) : (
-          <table className="w-full text-xs text-left">
+          <table className="fm-sticky-actions w-full text-xs text-left">
             <thead className="fm-table-head whitespace-nowrap">
               <tr>
                 <th className="py-3 px-4">Giocatore</th>

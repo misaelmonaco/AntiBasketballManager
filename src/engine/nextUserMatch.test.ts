@@ -4,7 +4,7 @@ import { useGameStore } from '../store/gameStore';
 import { CareerSave } from '../types';
 import { createDefaultManagerProfile } from './managerEngine';
 import { prepareUserMatch } from './liveMatch/matchSetup';
-import { getNextUserMatch } from './nextUserMatch';
+import { getNextUserMatch, getUserFixtures } from './nextUserMatch';
 
 describe('Prossima partita dell’utente', () => {
   let career: CareerSave;
@@ -37,6 +37,17 @@ describe('Prossima partita dell’utente', () => {
       career = useGameStore.getState().career!;
     }
     expect([...kinds].sort()).toEqual(['euro', 'league']);
+  });
+
+  it('gli impegni in calendario partono dalla prossima partita e seguono le date', () => {
+    const fixtures = getUserFixtures(career);
+    const upcoming = fixtures.filter((f) => !f.score);
+    const next = getNextUserMatch(career)!;
+    expect(upcoming[0].opponentName).toBe(next.opponent!.name);
+    expect(upcoming[0].isHome).toBe(next.isHome);
+    expect(fixtures.some((f) => f.competition === 'EuroLega' && f.score)).toBe(true);
+    const dates = fixtures.map((f) => f.date);
+    expect(dates).toEqual([...dates].sort());
   });
 
   it('fuori dalla stagione non c’è nessuna partita', () => {

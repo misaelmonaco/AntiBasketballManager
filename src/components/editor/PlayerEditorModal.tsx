@@ -147,6 +147,7 @@ export const PlayerEditorModal: React.FC<PlayerEditorModalProps> = ({
               Randomizza Tutto
             </button>
             <button
+              aria-label="Chiudi"
               onClick={onClose}
               className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
             >

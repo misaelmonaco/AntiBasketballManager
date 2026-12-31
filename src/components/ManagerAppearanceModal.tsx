@@ -84,6 +84,7 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
             </h2>
           </div>
           <button
+            aria-label="Chiudi"
             onClick={onClose}
             className="p-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-white cursor-pointer"
           >

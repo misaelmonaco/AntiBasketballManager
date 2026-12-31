@@ -75,6 +75,7 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
             </div>
           </div>
           <button
+            aria-label="Chiudi"
             onClick={onClose}
             className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
           >

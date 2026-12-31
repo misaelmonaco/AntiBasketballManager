@@ -35,6 +35,8 @@ interface PlayerSearchTableProps {
   sortKey: PlayerSortKey;
   sortDir: SortDir;
   activeScoutSet: Set<string>;
+  /** In simulazione si consulta soltanto: niente offerte */
+  isObserver: boolean;
   onSort: (key: PlayerSortKey) => void;
   onToggleShortlist: (playerId: string) => void;
   onOpenProfile: (playerId: string) => void;
@@ -54,6 +56,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
   sortKey,
   sortDir,
   activeScoutSet,
+  isObserver,
   onSort,
   onToggleShortlist,
   onOpenProfile,
@@ -68,7 +71,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
   return (
     <div className="fm-card rounded-2xl overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-xs text-left">
+        <table className="fm-sticky-actions w-full text-xs text-left">
           <thead className="fm-table-head">
             <tr>
               <SortableTh label="Giocatore" sortKey="name" activeKey={sortKey} sortDir={sortDir} onSort={onSort} className="py-3 px-2" />
@@ -95,7 +98,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
               </tr>
             ) : (
               rows.map((item) => {
-                const { player: p, clubId, clubName, isUserClub } = item;
+                const { player: p, clubId, clubName, isUserClub, isYouth } = item;
                 const isScouted = isPlayerKnown(item, context);
                 const isScouting = activeScoutSet.has(p.id);
                 const fullName = `${p.firstName} ${p.lastName}`;
@@ -114,7 +117,8 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                     onSelect: () => onStartScouting(p.id, fullName, clubName),
                   });
                 }
-                if (clubId !== null && !isUserClub) {
+                // Scambi e prestiti riguardano solo la prima squadra
+                if (!isObserver && clubId !== null && !isUserClub && !isYouth) {
                   actions.push(
                     {
                       label: 'Proponi scambio',
@@ -138,6 +142,11 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                         >
                           {p.firstName} {p.lastName}
                         </button>
+                        {isYouth && (
+                          <span className="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 text-[11px] font-bold">
+                            U19
+                          </span>
+                        )}
                         {isScouted && !isUserClub && (
                           <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
                             Osservato
@@ -228,7 +237,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                           isShortlisted={context.shortlistIds.has(p.id)}
                           onToggle={() => onToggleShortlist(p.id)}
                         />
-                        {clubId === null ? (
+                        {!isObserver && clubId === null ? (
                           <button
                             onClick={() => onOfferFreeAgent(p)}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold cursor-pointer"
@@ -236,7 +245,7 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                             <Handshake className="w-3 h-3" />
                             Offri
                           </button>
-                        ) : !isUserClub ? (
+                        ) : !isObserver && clubId !== null && !isUserClub ? (
                           <button
                             onClick={() =>
                               onOfferBuyout(p, clubId, clubName, getPlayerBuyoutClause(p))
@@ -245,7 +254,14 @@ export const PlayerSearchTable: React.FC<PlayerSearchTableProps> = ({
                           >
                             Buyout
                           </button>
-                        ) : null}
+                        ) : (
+                          <button
+                            onClick={() => onOpenProfile(p.id)}
+                            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold cursor-pointer"
+                          >
+                            Dossier
+                          </button>
+                        )}
                         <RowActionsMenu label={`Altre azioni per ${fullName}`} actions={actions} />
                       </div>
                     </td>

@@ -196,6 +196,7 @@ export const CoachProfileModal: React.FC = () => {
             </div>
 
             <button
+              aria-label="Chiudi"
               onClick={closeCoachCardModal}
               className="p-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-white/15 text-slate-300 hover:text-white cursor-pointer"
             >

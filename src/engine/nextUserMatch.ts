@@ -95,3 +95,56 @@ export function getNextUserMatch(career: CareerSave): NextUserMatch | null {
     ? build('playoffs', getSeriesGameLabel(series), date, getNextPlayoffGameTeams(series))
     : build('playoffs', 'Playoff', date, undefined);
 }
+
+export interface UserFixture {
+  id: string;
+  date: string;
+  competition: string;
+  opponentName: string;
+  isHome: boolean;
+  /** Solo per le partite giocate */
+  score?: { own: number; opponent: number };
+}
+
+interface FixtureGame {
+  id: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  played: boolean;
+  homeScore?: number;
+  awayScore?: number;
+}
+
+/** Partite dell'utente già in calendario, coppe comprese, in ordine di data. */
+export function getUserFixtures(career: CareerSave): UserFixture[] {
+  const userId = career.userTeamId;
+  const names = new Map(career.teams.map((t) => [t.id, t.name]));
+  const leagueId = career.teams.find((t) => t.id === userId)?.leagueId ?? 'ITA_LBA';
+  const { totalRounds } = getLeagueConfig(leagueId);
+  const fixtures: UserFixture[] = [];
+  const add = (game: FixtureGame, date: string | undefined, competition: string) => {
+    const isHome = game.homeTeamId === userId;
+    if (!date || (!isHome && game.awayTeamId !== userId)) return;
+    const [own, opponent] = isHome
+      ? [game.homeScore, game.awayScore]
+      : [game.awayScore, game.homeScore];
+    fixtures.push({
+      id: game.id,
+      date,
+      competition,
+      opponentName: names.get(isHome ? game.awayTeamId : game.homeTeamId) ?? '-',
+      isHome,
+      score: game.played ? { own: own ?? 0, opponent: opponent ?? 0 } : undefined,
+    });
+  };
+
+  for (const g of career.schedule) {
+    add(g, getRoundDate(career.seasonYear, g.round, totalRounds), `G. ${g.round}`);
+  }
+  for (const m of career.euroLeagues?.EL?.matches ?? []) add(m, m.date, 'EuroLega');
+  for (const m of career.euroLeagues?.EC?.matches ?? []) add(m, m.date, 'EuroCup');
+  for (const cup of Object.values(career.nationalCups ?? {})) {
+    for (const m of cup?.matches ?? []) add(m, m.date, `Coppa • ${m.stage}`);
+  }
+  return fixtures.sort((a, b) => a.date.localeCompare(b.date));
+}

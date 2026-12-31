@@ -179,6 +179,7 @@ export const AdvancedPlayerFilters: React.FC<AdvancedPlayerFiltersProps> = ({
                 { value: 'ALL', label: 'Ogni contratto' },
                 { value: 'EXPIRING', label: 'In scadenza o svincolato' },
                 { value: 'MULTI', label: 'Pluriennale' },
+                { value: 'LOAN', label: 'In prestito' },
               ]}
             />
             <label className="flex items-center justify-between gap-2 text-xs text-slate-400">

@@ -41,6 +41,7 @@ export const RosterPlayerQuickModal: React.FC<{
           </p>
         </div>
         <button
+          aria-label="Chiudi"
           onClick={onClose}
           className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
         >

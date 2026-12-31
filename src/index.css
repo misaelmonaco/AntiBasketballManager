@@ -158,6 +158,18 @@
   border-bottom: 1px solid var(--hairline);
 }
 
+/* L'ultima colonna (i comandi) resta visibile quando la tabella scorre di lato */
+.fm-sticky-actions tr > :last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background-color: var(--surface-2);
+}
+
+.fm-sticky-actions thead tr > :last-child {
+  background-color: var(--surface-1);
+}
+
 table tbody tr {
   transition: background-color 120ms ease;
 }

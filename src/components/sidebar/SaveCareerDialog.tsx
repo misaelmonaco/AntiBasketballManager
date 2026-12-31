@@ -21,6 +21,7 @@ export const SaveCareerDialog: React.FC<SaveCareerDialogProps> = ({
       <div className="flex items-center justify-between">
         <h3 className="font-display text-lg font-bold text-white">Conferma Salvataggio</h3>
         <button
+          aria-label="Chiudi"
           onClick={() => setConfirmSaveOpen(false)}
           className="p-1.5 rounded-lg hover:bg-white/5 text-slate-400 hover:text-white cursor-pointer"
         >
