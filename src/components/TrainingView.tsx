@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 import {
   AlertTriangle,
-  ClipboardList,
   Dumbbell,
   HeartHandshake,
   MessageSquare,
   Sparkles,
-  UserCog,
 } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import {
-  OffensivePlayId,
   TrainingFocus,
   TrainingIntensity,
 } from '../types';
@@ -31,63 +28,11 @@ const INTENSITY_OPTIONS: { value: TrainingIntensity; badge: string }[] = [
   { value: 'Intensa', badge: 'Crescita rapida • Rischio affaticamento' },
 ];
 
-const PLAYBOOK_OPTIONS: {
-  id: OffensivePlayId;
-  name: string;
-  tag: string;
-  desc: string;
-}[] = [
-  {
-    id: 'pick_and_roll_centrale',
-    name: 'Pick & Roll Centrale',
-    tag: 'P&R',
-    desc: 'Blocco alto del centro per il playmaker con roll profondo verso il ferro.',
-  },
-  {
-    id: 'horns',
-    name: 'Horns (Corna)',
-    tag: 'P&R / Gomiti',
-    desc: 'Due lunghi ai gomiti della lunetta: doppio blocco per attaccare il centro area.',
-  },
-  {
-    id: 'spain_pnr',
-    name: 'Spain Pick & Roll',
-    tag: 'Back-Screen',
-    desc: 'Blocco sulla palla + back-screen della guardia sul difensore del rollante.',
-  },
-  {
-    id: 'floppy',
-    name: 'Floppy / Staggered',
-    tag: 'Tiro da 3',
-    desc: 'Uscita dai blocchi consecutivi lungo la linea di fondo per il tiratore.',
-  },
-  {
-    id: 'drive_kick_3pt',
-    name: 'Drive & Kick 3PT',
-    tag: 'Spaziature',
-    desc: 'Penetrazione e scarico sul perimetro per tiri piedi a terra da 3 punti.',
-  },
-  {
-    id: 'high_low',
-    name: 'High-Low / Post Basso',
-    tag: 'Interno',
-    desc: 'Palla in post alto per il taglio e ricezione profonda del centro in area.',
-  },
-  {
-    id: 'transizione',
-    name: 'Transizione 3 Corsie',
-    tag: 'Ritmo',
-    desc: 'Contropiede organizzato con corsie laterali aperte per conclusioni rapide.',
-  },
-];
-
 export const TrainingView: React.FC = () => {
   const [tab, setTab] = useState<'team' | 'individual'>('team');
   const {
     career,
     updateTrainingPlan,
-    updateTactics,
-    applyAssistantTacticsNow,
     openPlayerProfile,
     openChatModal,
   } = useGameStore();
@@ -112,35 +57,16 @@ export const TrainingView: React.FC = () => {
       ? 'Basso'
       : 'Molto Basso';
 
-  const selectedPlaybook: OffensivePlayId[] = userTeam.tactics.playbook ?? [
-    'pick_and_roll_centrale',
-    'horns',
-    'floppy',
-  ];
-
-  const togglePlay = (playId: OffensivePlayId) => {
-    const exists = selectedPlaybook.includes(playId);
-    let next: OffensivePlayId[];
-    if (exists) {
-      if (selectedPlaybook.length <= 1) return; // Mantieni almeno 1 schema attivo
-      next = selectedPlaybook.filter((id) => id !== playId);
-    } else {
-      next = [...selectedPlaybook, playId];
-    }
-    updateTactics({ playbook: next });
-  };
-
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Area Tecnica"
-        title="Allenamento & Schemi Partita"
-        subtitle="Pianifica il lavoro settimanale, assegna gli allenamenti individuali e scegli gli schemi offensivi per la partita"
+        tab="training"
+        subtitle="Lavoro settimanale della squadra e programmi dei singoli giocatori"
         right={
           <div className="fm-tabs">
             {(
               [
-                ['team', 'Squadra & Schemi'],
+                ['team', 'Squadra'],
                 ['individual', 'Programmi individuali'],
               ] as const
             ).map(([id, label]) => (
@@ -258,7 +184,7 @@ export const TrainingView: React.FC = () => {
               Alta chimica aumenta gli assist e riduce le palle perse.
             </div>
 
-            <div className="flex-1 overflow-y-auto space-y-2 max-h-56 pr-1">
+            <div className="flex-1 overflow-y-auto space-y-2 max-h-80 pr-1">
               {userTeam.roster.map((p) => (
                 <div
                   key={p.id}
@@ -306,60 +232,6 @@ export const TrainingView: React.FC = () => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* SCELTA SCHEMI DA UTILIZZARE IN PARTITA */}
-        <div className="fm-card rounded-2xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold text-white">
-                <ClipboardList className="w-4 h-4 text-orange-400" />
-                Playbook Partita — Schemi Offensivi Attivi ({selectedPlaybook.length})
-              </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Seleziona gli schemi che la squadra eseguirà in partita sulla Lavagna Tattica 2D.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={applyAssistantTacticsNow}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 cursor-pointer"
-            >
-              <UserCog className="w-3.5 h-3.5" />
-              Delega al Vice Allenatore
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {PLAYBOOK_OPTIONS.map((play) => {
-              const active = selectedPlaybook.includes(play.id);
-              return (
-                <button
-                  key={play.id}
-                  onClick={() => togglePlay(play.id)}
-                  className={`text-left p-3.5 rounded-xl border transition-all cursor-pointer ${
-                    active
-                      ? 'bg-orange-500/15 border-orange-500 text-white'
-                      : 'fm-subcard text-slate-300 hover:border-slate-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold">{play.name}</span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${
-                        active
-                          ? 'bg-orange-500 text-slate-950'
-                          : 'bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {play.tag}
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-1 leading-snug">{play.desc}</div>
-                </button>
-              );
-            })}
           </div>
         </div>
       </div>

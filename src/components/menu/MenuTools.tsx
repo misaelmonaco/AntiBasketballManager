@@ -16,38 +16,28 @@ export const MenuTools: React.FC<MenuToolsProps> = ({
   setAppearanceModalOpen,
   setSettingsModalOpen,
 }) => {
+  const tools = [
+    { icon: Database, label: 'Editor Database', onClick: () => setMode('editor') },
+    {
+      icon: UserCog,
+      label: 'Tesserino Coach',
+      onClick: () => (latestCareer ? setAppearanceModalOpen(true) : setMode('new')),
+    },
+    { icon: Settings, label: 'Impostazioni', onClick: () => setSettingsModalOpen(true) },
+  ];
+
   return (
-    <div className="pt-2.5 border-t border-white/10 space-y-1.5">
-      <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-slate-400 px-1">
-        Strumenti
-      </div>
-      <div className="grid grid-cols-3 gap-2">
+    <div className="flex items-center justify-between gap-1 border-t border-white/10 pt-3">
+      {tools.map(({ icon: Icon, label, onClick }) => (
         <button
-          onClick={() => setMode('editor')}
-          className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-white/[0.04] hover:bg-emerald-500/15 border border-white/10 hover:border-emerald-400/45 transition-all cursor-pointer text-[11px] font-bold text-slate-200 hover:text-white"
+          key={label}
+          onClick={onClick}
+          className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors cursor-pointer whitespace-nowrap"
         >
-          <Database className="w-4 h-4 text-emerald-400" />
-          <span>Editor DB</span>
+          <Icon className="w-3.5 h-3.5 text-slate-400" />
+          {label}
         </button>
-
-        <button
-          onClick={() =>
-            latestCareer ? setAppearanceModalOpen(true) : setMode('new')
-          }
-          className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-white/[0.04] hover:bg-orange-500/15 border border-white/10 hover:border-orange-400/45 transition-all cursor-pointer text-[11px] font-bold text-slate-200 hover:text-white"
-        >
-          <UserCog className="w-4 h-4 text-orange-400" />
-          <span>Tesserino Coach</span>
-        </button>
-
-        <button
-          onClick={() => setSettingsModalOpen(true)}
-          className="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl bg-white/[0.04] hover:bg-sky-500/15 border border-white/10 hover:border-sky-400/45 transition-all cursor-pointer text-[11px] font-bold text-slate-200 hover:text-white"
-        >
-          <Settings className="w-4 h-4 text-sky-400" />
-          <span>Impostazioni</span>
-        </button>
-      </div>
+      ))}
     </div>
   );
 };

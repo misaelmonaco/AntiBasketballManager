@@ -1,3 +1,4 @@
+import { getLockerRoomMoraleBonus } from './coachSkills';
 import { MatchState, NewsItem, Player, Team } from '../types';
 import { clamp } from '../utils/math';
 import {
@@ -289,7 +290,7 @@ export function updateMoraleAndChemistryAfterMatch(
       let delta = won ? 3 : -3;
 
       if (team.id === userTeamId) {
-        if (managerLockerRoom >= 12) delta += 1;
+        delta += getLockerRoomMoraleBonus(managerLockerRoom, won);
         if (!won && managerReputation < 45 && player.overall >= 78) {
           // Bassa reputazione iniziale: le stelle possono spazientirsi se si perde
           delta -= 1;

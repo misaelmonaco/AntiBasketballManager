@@ -287,7 +287,7 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-orange-400 shrink-0" />
                 <span className="text-xs font-extrabold uppercase tracking-wider text-white">
-                  Basket Manager Italia
+                  Anti Basketball Manager
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -308,7 +308,7 @@ export const MainMenuSettingsModal: React.FC<MainMenuSettingsModalProps> = ({
               <li className="flex items-start gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1.5 shrink-0" />
                 <span>
-                  <strong className="text-white">14 Campionati &amp; Coppe Europee:</strong>{' '}
+                  <strong className="text-white">Campionati &amp; Coppe Europee:</strong>{' '}
                   piramide italiana (LBA → Serie B2), leghe europee, EuroLega (20) ed EuroCup (32) con gare live.
                 </span>
               </li>

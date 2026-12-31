@@ -54,9 +54,8 @@ export const TacticsView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Area Tecnica"
-        title="Lavagna Tattica Avanzata"
-        subtitle={`Configura identità di gioco, schemi, coperture difensive e piano partita sull'avversario per ${userTeam.name}.`}
+        tab="tactics"
+        subtitle="Identità di gioco, schemi, difesa e piano sull'avversario"
       />
 
       {/* Delega al Vice Allenatore */}

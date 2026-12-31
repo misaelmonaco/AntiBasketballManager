@@ -277,6 +277,15 @@ export const CoachSkillTreePanel: React.FC<CoachSkillTreePanelProps> = ({
           Sconto strutture: <strong className="text-[#eef0f5]">-{bonuses.facilityDiscountPct}%</strong>
         </span>
         <span>
+          Resa schemi: <strong className="text-[#eef0f5]">+{bonuses.tacticsLearnBonusPct}%</strong>
+        </span>
+        <span>
+          Tiro dopo timeout: <strong className="text-[#eef0f5]">+{bonuses.timeoutExecutionBonusPct}%</strong>
+        </span>
+        <span>
+          Tiro nel finale: <strong className="text-[#eef0f5]">+{bonuses.clutchBonusPct}%</strong>
+        </span>
+        <span>
           Budget stagionale: <strong className="text-[#eef0f5]">+{bonuses.seasonBudgetBonusPct}%</strong>
         </span>
       </div>

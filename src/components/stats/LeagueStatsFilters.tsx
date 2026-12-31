@@ -14,6 +14,8 @@ export const STAT_CATS: { id: PlayerStatCategory; label: string; short: string }
 ];
 
 export type PlayerStatCategory =
+  | 'gp'
+  | 'mpg'
   | 'ppg'
   | 'rpg'
   | 'apg'

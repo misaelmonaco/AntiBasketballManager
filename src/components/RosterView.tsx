@@ -178,8 +178,7 @@ export const RosterView: React.FC = () => {
   return (
     <div className="p-6 space-y-3 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Gestione Squadra"
-        title="Roster & Convocazioni"
+        tab="roster"
         right={
           <>
             <button

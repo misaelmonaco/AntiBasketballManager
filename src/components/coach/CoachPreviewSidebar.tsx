@@ -1,10 +1,10 @@
 import React from 'react';
 import { Award, LogOut, Save } from 'lucide-react';
-import { getCoachPreset } from '../../engine/managerEngine';
 import { getCoachTitle, getXpForNextLevel, MAX_COACH_LEVEL } from '../../engine/managerSkillTree';
 import { ManagerAvatarConfig, ManagerProfile, Nationality } from '../../types';
 import { COUNTRY_NAMES, CountryFlag } from '../CountryFlag';
 import { ManagerAvatar } from '../ManagerAvatar';
+import { CoachFigurePreview } from '../avatar/CoachFigurePreview';
 
 interface CoachPreviewSidebarProps {
   baseProfile: ManagerProfile;
@@ -57,18 +57,7 @@ export const CoachPreviewSidebar: React.FC<CoachPreviewSidebarProps> = ({
           </span>
         </div>
 
-        <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-white/15 shadow-xl bg-slate-900">
-          <img
-            src="/images/main-menu-bg.jpg"
-            alt="Anteprima Spogliatoio"
-            className="absolute inset-0 w-full h-full object-cover object-left"
-          />
-          <img
-            src={getCoachPreset(avatar.coachPresetId).imagePath}
-            alt="Coach"
-            className="absolute inset-0 w-full h-full object-cover object-left drop-shadow-[0_12px_18px_rgba(0,0,0,0.7)]"
-          />
-        </div>
+        <CoachFigurePreview avatar={avatar} />
 
         <div className="fm-subcard rounded-2xl p-3.5 flex items-center gap-3">
           <ManagerAvatar avatar={avatar} clubColor={primaryColor} size="lg" />

@@ -69,6 +69,7 @@ import { createScoutingSlice } from './slices/scoutingSlice';
 import { createClubSlice } from './slices/clubSlice';
 import { createInboxSlice } from './slices/inboxSlice';
 import { createLiveMatchSlice } from './slices/liveMatchSlice';
+import { withCoachSkills } from './coachSkillsSync';
 import { withTransferLog } from './transferTracking';
 import { withUniqueJerseys } from './uniqueJerseys';
 import { createCalendarAdvanceSlice } from './slices/calendarAdvanceSlice';
@@ -143,7 +144,7 @@ function buildTeamsAfterClubSwitch(
   });
 }
 
-export const useGameStore = create<GameStore>(withTransferLog(withUniqueJerseys((set, get) => ({
+export const useGameStore = create<GameStore>(withTransferLog(withUniqueJerseys(withCoachSkills((set, get) => ({
   screen: 'menu',
   activeTab: 'office',
   career: null,
@@ -946,7 +947,7 @@ export const useGameStore = create<GameStore>(withTransferLog(withUniqueJerseys(
       title: `DIMISSIONI: Coach ${career.managerName} lascia ${oldClub?.shortName ?? 'il club'}`,
       body: `${career.managerName} ha rassegnato le dimissioni da ${oldClub?.name ?? 'la squadra'}. Il club torna sotto gestione della società.`,
     };
-    const message = `Ti sei dimesso da ${oldClub?.name ?? 'il club'}. Ora sei in Modalità Osservatore: candidati per una nuova panchina da Squadre & Roster.`;
+    const message = `Ti sei dimesso da ${oldClub?.name ?? 'il club'}. Ora sei in Modalità Osservatore: candidati per una nuova panchina da Squadre.`;
 
     set({
       career: {
@@ -1050,4 +1051,4 @@ export const useGameStore = create<GameStore>(withTransferLog(withUniqueJerseys(
   ...createInboxSlice(set, get),
   ...createLiveMatchSlice(set, get),
   ...createCalendarAdvanceSlice(set, get),
-}))));
+})))));

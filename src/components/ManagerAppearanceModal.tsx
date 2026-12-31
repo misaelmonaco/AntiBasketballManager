@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { Save, X } from 'lucide-react';
 import { CareerSave, ManagerAvatarConfig, ManagerProfile, Nationality } from '../types';
-import {
-  createDefaultManagerProfile,
-  getCoachPreset,
-} from '../engine/managerEngine';
+import { createDefaultManagerProfile } from '../engine/managerEngine';
 import {
   saveCareerToSlot,
 } from '../services/saveService';
 import { useManagerPhotoUpload } from './coach/useManagerPhotoUpload';
 import { WizardStepIdentity } from './wizard/WizardStepIdentity';
 import { ManagerAvatar } from './ManagerAvatar';
+import { CoachFigurePreview } from './avatar/CoachFigurePreview';
 
 interface ManagerAppearanceModalProps {
   career: CareerSave;
@@ -102,6 +100,7 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
               age={age}
               nationality={nationality}
               avatar={avatar}
+              clubColor={primaryColor}
               fileInputRef={fileInputRef}
               onFirstNameChange={setFirstName}
               onLastNameChange={setLastName}
@@ -119,18 +118,8 @@ export const ManagerAppearanceModal: React.FC<ManagerAppearanceModalProps> = ({
             </div>
 
             <div className="w-full my-auto space-y-4 flex flex-col items-center">
-              {/* Mini Locker Room Preview */}
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden border border-white/15 shadow-xl bg-slate-900">
-                <img
-                  src="/images/main-menu-bg.jpg"
-                  alt="Anteprima Spogliatoio"
-                  className="absolute inset-0 w-full h-full object-cover object-left"
-                />
-                <img
-                  src={getCoachPreset(avatar.coachPresetId).imagePath}
-                  alt="Coach"
-                  className="absolute inset-0 w-full h-full object-cover object-left drop-shadow-[0_10px_14px_rgba(0,0,0,0.65)]"
-                />
+              <div className="w-full">
+                <CoachFigurePreview avatar={avatar} />
               </div>
 
               <div className="flex items-center gap-3 w-full p-3 rounded-xl bg-slate-900/90 border border-slate-800">

@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Basket Manager Italia",
+  "productName": "Anti Basketball Manager",
   "version": "1.0.0",
   "identifier": "it.basketmanager.desktop",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Basket Manager Italia",
+        "title": "Anti Basketball Manager",
         "width": 1400,
         "height": 880,
         "minWidth": 1180,

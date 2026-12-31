@@ -44,9 +44,18 @@ export type ManagerPhilosophy =
   | 'pick_and_roll_master'
   | 'player_motivator';
 
-export type ManagerHairStyle = 'short' | 'classic' | 'curly' | 'receding' | 'bald';
-export type ManagerBeardStyle = 'none' | 'stubble' | 'full' | 'mustache';
-export type ManagerOutfit = 'suit' | 'blazer' | 'polo';
+export type ManagerHairStyle =
+  | 'short'
+  | 'classic'
+  | 'curly'
+  | 'receding'
+  | 'bald'
+  | 'buzz'
+  | 'slicked'
+  | 'long';
+export type ManagerBeardStyle = 'none' | 'stubble' | 'full' | 'mustache' | 'goatee';
+export type ManagerOutfit = 'suit' | 'blazer' | 'polo' | 'tracksuit' | 'sweater';
+export type ManagerFaceShape = 'oval' | 'round' | 'square';
 
 export interface ManagerAvatarConfig {
   skinTone: string;
@@ -55,6 +64,8 @@ export interface ManagerAvatarConfig {
   beardStyle: ManagerBeardStyle;
   glasses: boolean;
   outfit: ManagerOutfit;
+  /** Assente nei salvataggi precedenti: vale 'oval'. */
+  faceShape?: ManagerFaceShape;
   customPhotoDataUrl?: string;
   coachPresetId?: string;
 }
@@ -66,6 +77,17 @@ export interface ManagerAttributes {
   youthDev: number; // 1-20
   liveTactics: number; // 1-20
   scoutingMarket: number; // 1-20
+}
+
+/** Attributi del coach utente che entrano nella simulazione della partita (1-20). */
+export interface CoachMatchSkills {
+  offense: number;
+  defense: number;
+  live: number;
+  /** Bonus dell'Albero Abilità, presenti solo se sbloccati (percentuali). */
+  playQualityPct?: number;
+  timeoutShotPct?: number;
+  clutchShotPct?: number;
 }
 
 export type CoachBranchId = 'allenamento' | 'affari' | 'tattica';

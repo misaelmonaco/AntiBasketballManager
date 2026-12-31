@@ -9,10 +9,25 @@ import { LeagueId, Position, Team } from '../types';
 import { LeagueDropdown } from './LeagueDropdown';
 import { LeagueTeamRankingsPanel, TeamSortMetric } from './calendar/LeagueTeamRankingsPanel';
 import { PageHeader } from './PageHeader';
+import { SortableTh } from './SortableHeader';
 import { LineupStatsPanel } from './stats/LineupStatsPanel';
 import { LeaderPodium } from './stats/LeaderPodium';
 import { LeagueStatsFilters, PlayerStatCategory } from './stats/LeagueStatsFilters';
 import { LeagueLeaderRow } from './stats/LeagueLeaderRow';
+
+/** Ogni colonna ordina la classifica, dal valore più alto. */
+const STAT_COLUMNS: [PlayerStatCategory, string][] = [
+  ['gp', 'GP'],
+  ['mpg', 'MIN'],
+  ['ppg', 'PPG'],
+  ['rpg', 'RPG'],
+  ['apg', 'APG'],
+  ['spg', 'SPG'],
+  ['bpg', 'BPG'],
+  ['fgPct', 'FG%'],
+  ['tpPct', '3P%'],
+  ['pir', 'PIR'],
+];
 
 export const LeagueStatsView: React.FC = () => {
   const { career, openPlayerProfile, openTeamProfile } = useGameStore();
@@ -185,9 +200,8 @@ export const LeagueStatsView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Analytics & Rendimento"
-        title="Centro Statistiche di Lega"
-        subtitle={`Classifiche individuali, percentuali al tiro ed efficienza offensiva/difensiva dei club di ${leagueInfo.name}${
+        tab="stats_center"
+        subtitle={`${leagueInfo.name}${
           minGames > 1 ? ` • Classifiche individuali: almeno ${minGames} presenze` : ''
         }`}
         right={
@@ -269,16 +283,18 @@ export const LeagueStatsView: React.FC = () => {
                     <th className="py-3 px-3">Giocatore</th>
                     <th className="py-3 px-3">Club</th>
                     <th className="py-3 px-2 text-center">Ruolo</th>
-                    <th className="py-3 px-2 text-center">GP</th>
-                    <th className="py-3 px-2 text-center">MIN</th>
-                    <th className="py-3 px-2 text-center">PPG</th>
-                    <th className="py-3 px-2 text-center">RPG</th>
-                    <th className="py-3 px-2 text-center">APG</th>
-                    <th className="py-3 px-2 text-center">SPG</th>
-                    <th className="py-3 px-2 text-center">BPG</th>
-                    <th className="py-3 px-2 text-center">FG%</th>
-                    <th className="py-3 px-2 text-center">3P%</th>
-                    <th className="py-3 px-3 text-center">PIR</th>
+                    {STAT_COLUMNS.map(([key, label]) => (
+                      <SortableTh
+                        key={key}
+                        label={label}
+                        sortKey={key}
+                        activeKey={statCat}
+                        sortDir="desc"
+                        onSort={setStatCat}
+                        align="center"
+                        className="py-3 px-2"
+                      />
+                    ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.05]">

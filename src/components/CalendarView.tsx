@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { CalendarPlus } from 'lucide-react';
+import { useBrowsedLeague } from '../store/browsedLeague';
 import { useGameStore } from '../store/gameStore';
 import { computeStandings } from '../engine/seasonEngine';
 import { getIsoYearMonth, getRoundDate } from '../engine/calendarUtils';
@@ -14,17 +15,15 @@ import { CalendarRoundSchedulePanel } from './calendar/CalendarRoundSchedulePane
 import { AbaStandingsPanel } from './calendar/AbaStandingsPanel';
 import { CalendarStandingsPanel } from './calendar/CalendarStandingsPanel';
 import { FriendlySchedulerModal } from './calendar/FriendlySchedulerModal';
-import { LeaderCategory, LeagueLeadersPanel } from './calendar/LeagueLeadersPanel';
-import { PlayoffBracketPanel } from './calendar/PlayoffBracketPanel';
 import { MatchBoxScoreModal } from './calendar/MatchBoxScoreModal';
 import { PageHeader } from './PageHeader';
 import { getLeaguePlayoffFormat } from '../engine/playoffFormats';
 
 interface CalendarViewProps {
-  defaultTab?: 'monthly' | 'standings';
+  section: 'calendar' | 'standings';
 }
 
-export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthly' }) => {
+export const CalendarView: React.FC<CalendarViewProps> = ({ section }) => {
   const {
     career,
     requestFastSim,
@@ -35,20 +34,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
     startFriendlyMatch,
     setToast,
   } = useGameStore();
-  const [subTab, setSubTab] = useState<
-    'standings' | 'schedule' | 'monthly' | 'leaders' | 'playoffs'
-  >(defaultTab);
-  const [leaderCat, setLeaderCat] = useState<LeaderCategory>('ppg');
+  const [calendarMode, setCalendarMode] = useState<'schedule' | 'monthly'>('monthly');
+  const subTab = section === 'standings' ? 'standings' : calendarMode;
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [friendlyModalOpen, setFriendlyModalOpen] = useState(false);
 
-  useEffect(() => {
-    setSubTab(defaultTab);
-  }, [defaultTab]);
-
   const userTeam = career?.teams.find((t) => t.id === career.userTeamId);
   const userLeagueId: LeagueId = userTeam?.leagueId ?? 'ITA_LBA';
-  const [selectedLeagueId, setSelectedLeagueId] = useState<LeagueId>(userLeagueId);
+  const [selectedLeagueId, setSelectedLeagueId] = useBrowsedLeague();
 
   const selectedLeagueCfg = getLeagueConfig(selectedLeagueId);
   const isAba = selectedLeagueId === ABA_LEAGUE_ID;
@@ -118,49 +111,41 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Stagione & Risultati"
-        title="Calendario & Competizioni"
+        tab={section}
         subtitle={`${selectedLeagueCfg.name} (${selectedLeagueCfg.totalRounds} giornate) • ${
           getLeaguePlayoffFormat(selectedLeagueId)?.summary ?? 'Playoff Top 8 al meglio delle 5 gare'
         }`}
         right={
           <>
-            {(subTab === 'standings' ||
-              subTab === 'schedule' ||
-              subTab === 'monthly' ||
-              subTab === 'leaders' ||
-              subTab === 'playoffs') && (
-              <LeagueDropdown
-                size="sm"
-                value={selectedLeagueId}
-                onChange={(nextLid) => {
-                  setSelectedLeagueId(nextLid);
-                  const nextCfg = getLeagueConfig(nextLid);
-                  setViewRound((r) => Math.min(r, nextCfg.totalRounds));
-                }}
-              />
-            )}
+            <LeagueDropdown
+              size="sm"
+              value={selectedLeagueId}
+              onChange={(nextLid) => {
+                setSelectedLeagueId(nextLid);
+                const nextCfg = getLeagueConfig(nextLid);
+                setViewRound((r) => Math.min(r, nextCfg.totalRounds));
+              }}
+            />
 
-            <div className="fm-tabs">
-              {(
-                [
-                  ['standings', 'Classifica'],
-                  ['schedule', 'Giornate'],
-                  ['monthly', 'Mensile'],
-                  ['leaders', 'Leader'],
-                  ['playoffs', 'Playoff'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  onClick={() => setSubTab(id)}
-                  className={`fm-tab ${subTab === id ? 'fm-tab-active' : ''}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            {career.phase === 'offseason' && (
+            {section === 'calendar' && (
+              <div className="fm-tabs">
+                {(
+                  [
+                    ['monthly', 'Mese'],
+                    ['schedule', 'Giornate'],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setCalendarMode(id)}
+                    className={`fm-tab ${subTab === id ? 'fm-tab-active' : ''}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {section === 'calendar' && career.phase === 'offseason' && (
               <button
                 type="button"
                 onClick={() => setFriendlyModalOpen(true)}
@@ -174,7 +159,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
         }
       />
 
-      {career.phase === 'offseason' && (
+      {section === 'calendar' && career.phase === 'offseason' && (
         <CalendarOffseasonFriendliesCard
           friendlies={career.friendlies ?? []}
           teamMap={teamMap}
@@ -236,20 +221,6 @@ export const CalendarView: React.FC<CalendarViewProps> = ({ defaultTab = 'monthl
           onRequestFastSim={requestFastSim}
           onSelectPlayedGame={setSelectedGameId}
         />
-      )}
-
-      {subTab === 'leaders' && (
-        <LeagueLeadersPanel
-          teams={leagueTeams}
-          userTeamId={career.userTeamId}
-          leaderCat={leaderCat}
-          onSelectCategory={setLeaderCat}
-          onOpenPlayerProfile={openPlayerProfile}
-        />
-      )}
-
-      {subTab === 'playoffs' && (
-        <PlayoffBracketPanel leagueId={selectedLeagueId} />
       )}
 
       {selectedGame && (

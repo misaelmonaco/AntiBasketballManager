@@ -132,58 +132,40 @@ export const ClubTrophyCabinet: React.FC<{ career: CareerSave }> = ({
     },
   ];
 
-  return (
-    <div className="fm-card rounded-2xl p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div className="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-            <Trophy className="w-3.5 h-3.5" />
-            Galleria Ufficiale Trofei
-          </div>
-          <h2 className="text-base font-black text-white mt-0.5">
-            Bacheca Trofei Nazionali &amp; Internazionali
-          </h2>
-        </div>
-        <span className="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-extrabold text-amber-300">
-          Trofei conquistati dal tuo Club / Carriera:{' '}
-          {Math.max(userTitlesCount, career.managerProfile?.trophiesWon ?? 0)}
-        </span>
-      </div>
+  const wonCount = Math.max(userTitlesCount, career.managerProfile?.trophiesWon ?? 0);
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        {items.map(({ kind, status }) => {
-          const meta = TROPHY_META[kind];
-          return (
-            <div
-              key={kind}
-              className={`rounded-2xl bg-[#070b15] border ${meta.accentBorder} overflow-hidden flex flex-col`}
-            >
-              <div className="h-36 w-full bg-[#050811] relative overflow-hidden flex items-center justify-center">
-                <img
-                  src={meta.imgSrc}
-                  alt={meta.title}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-              <div className="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
-                <div>
-                  <div
-                    className={`text-[11px] font-extrabold uppercase tracking-wider ${meta.accentText}`}
-                  >
-                    {meta.subtitle}
-                  </div>
-                  <div className="text-sm font-black text-white mt-0.5">
-                    {meta.title}
-                  </div>
-                </div>
-                <div className="text-[11px] text-slate-300 font-semibold pt-1.5 border-t border-white/[0.06] truncate">
-                  {status}
-                </div>
-              </div>
-            </div>
-          );
-        })}
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="fm-card rounded-2xl p-3.5 flex items-center gap-3.5 border border-amber-500/35">
+        <div className="w-16 h-16 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0 text-2xl font-black text-amber-300 tabular-nums">
+          {wonCount}
+        </div>
+        <div className="min-w-0">
+          <div className="text-sm font-bold text-white">I tuoi trofei</div>
+          <div className="text-[11px] text-slate-400">
+            {wonCount === 0 ? 'Il primo è ancora da vincere' : 'Vinti in carriera'}
+          </div>
+        </div>
       </div>
+      {items.map(({ kind, status }) => {
+        const meta = TROPHY_META[kind];
+        return (
+          <div
+            key={kind}
+            className={`fm-card rounded-2xl p-3.5 flex items-center gap-3.5 border ${meta.accentBorder}`}
+          >
+            <img
+              src={meta.imgSrc}
+              alt=""
+              className="w-16 h-16 rounded-xl object-cover shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-white">{meta.title}</div>
+              <div className="text-[11px] text-slate-400 line-clamp-2">{status}</div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

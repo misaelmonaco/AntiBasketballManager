@@ -7,14 +7,13 @@ import {
   Play,
   Shield,
 } from 'lucide-react';
+import { formatShortDate, NextUserMatch } from '../../engine/nextUserMatch';
 import { ScheduledGame, Team } from '../../types';
 import { ClubBadge } from '../ClubBadge';
 
 interface OfficeMatchdayHeroCardProps {
-  matchLabel: string;
+  nextMatch: NextUserMatch | null;
   userTeam: Team;
-  nextOpponent: Team | null;
-  isHome: boolean;
   schedule: ScheduledGame[];
   validation: {
     valid: boolean;
@@ -29,10 +28,8 @@ interface OfficeMatchdayHeroCardProps {
 }
 
 export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
-  matchLabel,
+  nextMatch,
   userTeam,
-  nextOpponent,
-  isHome,
   schedule,
   validation,
   onGoToRoster,
@@ -40,6 +37,8 @@ export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
   onPlayDirect,
   onOpenPreMatch,
 }) => {
+  const nextOpponent = nextMatch?.opponent ?? null;
+  const isHome = nextMatch?.isHome ?? true;
   const homeTeam = nextOpponent ? (isHome ? userTeam : nextOpponent) : null;
   const awayTeam = nextOpponent ? (isHome ? nextOpponent : userTeam) : null;
 
@@ -70,9 +69,20 @@ export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
     <div className="lg:col-span-2 fm-panel rounded-2xl p-6 flex flex-col justify-between relative overflow-hidden">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span className="text-xs font-medium text-orange-300 bg-orange-500/15 px-3 py-1 rounded-lg border border-orange-500/30">
-            {matchLabel}
-          </span>
+          <h2 className="font-display text-sm font-bold text-white">
+            {nextMatch
+              ? nextMatch.days === 0
+                ? 'Si gioca oggi'
+                : nextMatch.days === 1
+                ? 'Si gioca domani'
+                : `Prossima partita • ${formatShortDate(nextMatch.date)}`
+              : 'Prossima partita'}
+            {nextMatch && (
+              <span className="block text-xs font-normal text-[#a3a9b8] mt-0.5">
+                {nextMatch.label}
+              </span>
+            )}
+          </h2>
           {validation.valid ? (
             <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/25">
               <CheckCircle2 strokeWidth={1.5} className="w-3.5 h-3.5 text-emerald-400" />
@@ -106,32 +116,23 @@ export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
                   size="lg"
                 />
                 <div className="min-w-0">
-                  <div className="text-[11px] text-orange-400 font-medium">
-                    Squadra casa
-                  </div>
-                  <div className="font-broadcast text-2xl sm:text-3xl font-bold text-[#eef0f5] truncate leading-tight">
+                  <div className="font-broadcast text-2xl xl:text-3xl font-bold text-[#eef0f5] line-clamp-2 leading-tight">
                     {homeTeam.name}
                   </div>
-                  <div className="text-xs text-[#7a8296] truncate">{homeTeam.city}</div>
+                  <div className="text-xs text-[#7a8296] flex items-center gap-1 mt-0.5">
+                    <MapPin strokeWidth={1.5} className="w-3 h-3 shrink-0" />
+                    <span className="truncate">{homeTeam.arena}</span>
+                  </div>
                 </div>
               </div>
 
-              {/* VS Medallion */}
-              <div className="text-center px-4 py-2 rounded-xl bg-[#151922] border border-[rgba(238,240,245,0.08)] mx-auto">
-                <div className="font-broadcast text-lg font-bold text-orange-400 leading-none">
-                  VS
-                </div>
-                <div className="text-[11px] text-[#7a8296] mt-1 flex items-center justify-center gap-1 max-w-[145px] truncate">
-                  <MapPin strokeWidth={1.5} className="w-3 h-3 shrink-0" />
-                  <span className="truncate">{homeTeam.arena}</span>
-                </div>
-              </div>
+              {/* VS */}
+              <div className="font-broadcast text-lg font-bold text-[#7a8296] text-center">VS</div>
 
               {/* Away */}
               <div className="flex items-center justify-end gap-3.5 min-w-0 text-right">
                 <div className="min-w-0">
-                  <div className="text-[11px] text-[#a3a9b8] font-medium">Ospiti</div>
-                  <div className="font-broadcast text-2xl sm:text-3xl font-bold text-[#eef0f5] truncate leading-tight">
+                  <div className="font-broadcast text-2xl xl:text-3xl font-bold text-[#eef0f5] line-clamp-2 leading-tight">
                     {awayTeam.name}
                   </div>
                   <div className="text-xs text-[#7a8296] truncate">{awayTeam.city}</div>
@@ -178,17 +179,16 @@ export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
                   </div>
                 )}
               </div>
-              {oppTopScorer && (
+              {oppTopScorer && oppPpg && (
                 <div className="flex flex-wrap items-center gap-3 text-[#a3a9b8]">
                   <span className="inline-flex items-center gap-1">
                     <Flame strokeWidth={1.5} className="w-3.5 h-3.5 text-orange-400" />
-                    Star:{' '}
+                    Miglior marcatore:{' '}
                     <span className="font-medium text-[#eef0f5]">
                       {oppTopScorer.firstName[0]}. {oppTopScorer.lastName}
                     </span>{' '}
                     <span className="font-mono text-[#7a8296]">
-                      (OVR {oppTopScorer.overall}
-                      {oppPpg ? ` • ${oppPpg} PT` : ''})
+                      ({oppPpg} punti)
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1">
@@ -234,14 +234,14 @@ export const OfficeMatchdayHeroCard: React.FC<OfficeMatchdayHeroCardProps> = ({
             disabled={!validation.valid}
             className="px-4 h-9 rounded-lg bg-[#1d222e] hover:bg-[#252b3a] disabled:opacity-40 border border-[rgba(238,240,245,0.08)] text-[#eef0f5] text-xs font-medium transition-colors cursor-pointer"
           >
-            Salta Briefing (Diretta)
+            Gioca subito
           </button>
           <button
             onClick={onOpenPreMatch}
             className="fm-btn-primary flex items-center gap-2 px-5 h-9 rounded-lg text-xs cursor-pointer"
           >
             <Play strokeWidth={1.5} className="w-3.5 h-3.5 fill-current" />
-            <span>Pre-Partita &amp; Palla a Due</span>
+            <span>Prepara la partita</span>
           </button>
         </div>
       )}

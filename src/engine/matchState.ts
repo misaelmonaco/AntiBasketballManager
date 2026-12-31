@@ -135,6 +135,7 @@ function buildTeamState(team: Team, opponentTeam?: Team): MatchTeamState {
     primaryColor: team.primaryColor,
     secondaryColor: team.secondaryColor,
     tactics: { ...team.tactics },
+    ...(team.coachSkills ? { coachSkills: team.coachSkills } : {}),
     score: 0,
     quarterScores: [0, 0, 0, 0],
     teamFoulsThisQuarter: 0,

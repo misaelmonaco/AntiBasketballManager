@@ -1,4 +1,4 @@
-# Guida Template Campionati Esteri — Basket Manager Italia
+# Guida Template Campionati Esteri — Anti Basketball Manager
 
 In questa cartella trovi i due file CSV pronti per essere compilati in Excel o Google Sheets:
 

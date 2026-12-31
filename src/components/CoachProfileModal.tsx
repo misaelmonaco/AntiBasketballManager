@@ -214,6 +214,7 @@ export const CoachProfileModal: React.FC = () => {
                 age={age}
                 nationality={nationality}
                 avatar={avatar}
+                clubColor={primaryColor}
                 fileInputRef={fileInputRef}
                 onFirstNameChange={setFirstName}
                 onLastNameChange={setLastName}
@@ -243,7 +244,7 @@ export const CoachProfileModal: React.FC = () => {
                 totalPool={totalPool}
                 remainingPoints={remainingPoints}
                 earnedBonus={earnedBonus}
-                backgroundTitle={bgDef.title}
+                backgroundPoints={bgDef.bonusPoints}
                 allowFiring={allowFiring}
                 onPhilosophyChange={setPhilosophy}
                 onApplyPhilTacticsChange={setApplyPhilTactics}

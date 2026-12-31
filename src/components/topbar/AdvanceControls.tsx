@@ -6,7 +6,7 @@ import { DashboardTab, FastSimTarget } from '../../store/storeTypes';
 interface AdvanceControlsProps {
   handleAdvanceOne: () => void;
   career: CareerSave;
-  daysToNextMatch: number;
+  isMatchday: boolean;
   menuRef: React.RefObject<HTMLDivElement>;
   setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   menuOpen: boolean;
@@ -22,7 +22,7 @@ interface AdvanceControlsProps {
 export const AdvanceControls: React.FC<AdvanceControlsProps> = ({
   handleAdvanceOne,
   career,
-  daysToNextMatch,
+  isMatchday,
   menuRef,
   setMenuOpen,
   menuOpen,
@@ -42,7 +42,7 @@ export const AdvanceControls: React.FC<AdvanceControlsProps> = ({
       >
         <Play strokeWidth={1.5} className="w-3.5 h-3.5 fill-current" />
         <span>
-          {daysToNextMatch === 0 ? 'Gioca / Avanza' : 'Continua'}
+          {isMatchday ? 'Gioca / Avanza' : 'Continua'}
         </span>
       </button>
 

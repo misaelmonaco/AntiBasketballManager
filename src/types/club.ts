@@ -1,6 +1,7 @@
 import { Nationality, Player, Position, RosterSlot, TrainingPlan } from './player';
 import { LbaRosterFormat, Tactics } from './tactics';
 import type { GameSummaryBox } from './match';
+import type { CoachMatchSkills } from './career';
 
 export type LeagueId =
   | 'ITA_LBA'
@@ -516,6 +517,8 @@ export interface Team {
   cash?: number;
   prestige: number;
   headCoach?: OpponentCoachProfile;
+  /** Solo sul club dell'utente: tenuto allineato al profilo da `syncCoachSkills`. */
+  coachSkills?: CoachMatchSkills;
   facilities?: ClubFacilities;
   /** Partner & Imprenditori locali (contratti annuali legati alle prestazioni, max 3 slot) */
   localSponsors?: LocalSponsorDeal[];

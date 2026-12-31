@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import { getLeagueConfig } from '../data/teams';
 import { getPlayerPreviousLeagues } from '../engine/careerStatsUtils';
 import { useGameStore } from '../store/gameStore';
-import { formatItalianDate, getMarketOpenDate } from '../engine/calendarUtils';
 import {
   DESC_SORT_KEYS,
   EMPTY_PLAYER_FILTERS,
@@ -17,7 +16,7 @@ import {
   sortIndexedPlayers,
 } from '../engine/playerFilters';
 import { getSearchPresets, SearchPreset } from '../engine/playerFilterLabels';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { calculateWageBill } from '../engine/ratings';
 import { LeagueId, Player } from '../types';
 import { ContractNegotiationModal } from './ContractNegotiationModal';
 import { LeagueDropdown } from './LeagueDropdown';
@@ -43,7 +42,6 @@ export const FreeAgentsView: React.FC = () => {
     toggleShortlistPlayer,
     startScoutingPlayer,
     openPlayerProfile,
-    setActiveTab,
   } = useGameStore();
 
   const [filters, setFilters] = useState<PlayerFilters>(EMPTY_PLAYER_FILTERS);
@@ -167,38 +165,20 @@ export const FreeAgentsView: React.FC = () => {
       : []),
   ];
 
+  const count = `${results.length} svincolati su ${career.freeAgents.length}`;
+
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Svincolati"
-        title={`Free Agent (${results.length}/${career.freeAgents.length})`}
+        tab="free_agents"
         subtitle={
           isObserver ? (
-            <>
-              Modalità Simulazione • Visualizzazione globale di tutti gli svincolati e regen
-            </>
+            count
           ) : (
             <>
-              Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
-              <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
-                {formatEuro(freeCap)}
-              </span>{' '}
-              • Mercato estivo:{' '}
-              <span className="text-sky-400 font-semibold">
-                apertura {formatItalianDate(getMarketOpenDate(career.seasonYear))}
-              </span>
+              {count} • Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b>
             </>
           )
-        }
-        right={
-          !isObserver ? (
-            <button
-              onClick={() => setActiveTab('market')}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
-            >
-              Vai a Mercato & Offerte →
-            </button>
-          ) : undefined
         }
       />
 

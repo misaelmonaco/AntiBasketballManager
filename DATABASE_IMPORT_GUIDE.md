@@ -1,4 +1,4 @@
-# Guida Importazione Database Esterno — Basket Manager Italia
+# Guida Importazione Database Esterno — Anti Basketball Manager
 
 Puoi modificare **tutte le squadre e tutti i giocatori** esternamente (con **Excel**, **Google Sheets**, **VS Code** o script) e importarli direttamente dall'**Editor Database** nel Menu Principale tramite il pulsante **"Import / Export Esterno (JSON / CSV)"**.
 

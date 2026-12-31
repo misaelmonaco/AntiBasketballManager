@@ -10,8 +10,7 @@ export const TransfersView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Mercato"
-        title="Movimenti di Mercato"
+        tab="transfers"
         subtitle="Acquisti, firme, prestiti, scambi e svincoli di tutti i club, dal più recente."
       />
       <TransferLogPanel career={career} />

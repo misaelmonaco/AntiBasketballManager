@@ -18,7 +18,6 @@ export function formatRelativeTime(isoDate: string): string {
 }
 
 export interface RecentCareerContext {
-  teamName: string;
   shortName: string;
   primaryColor: string;
   secondaryColor: string;
@@ -34,12 +33,26 @@ interface LatestCareerCardProps {
   recentContext: RecentCareerContext;
 }
 
-/** Ripresa rapida dell'ultima carriera. */
-export const LatestCareerCard: React.FC<LatestCareerCardProps> = ({ loadCareer, latestSlot, recentContext }) => {
+/** Ripresa rapida dell'ultima carriera: è l'azione principale della schermata iniziale. */
+export const LatestCareerCard: React.FC<LatestCareerCardProps> = ({
+  loadCareer,
+  latestSlot,
+  recentContext,
+}) => {
+  const moment =
+    latestSlot.phase === 'offseason'
+      ? 'Mercato estivo'
+      : latestSlot.phase === 'regular'
+      ? `Giornata ${latestSlot.currentRound}`
+      : latestSlot.phase === 'playoffs'
+      ? 'Playoff'
+      : 'Fine stagione';
+  const position = [recentContext.rankLabel, recentContext.leagueName].filter(Boolean).join(' in ');
+
   return (
     <button
       onClick={() => loadCareer(latestSlot.slotId)}
-      className="group w-full text-left p-3.5 rounded-2xl bg-[#070b15]/90 hover:bg-[#0c1324]/95 border border-white/15 hover:border-orange-400/70 backdrop-blur-xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.85)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex items-center gap-3.5"
+      className="group w-full text-left p-4 rounded-2xl bg-[#070b15]/90 hover:bg-[#0c1324]/95 border border-orange-400/45 hover:border-orange-400 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.85)] transition-colors cursor-pointer flex items-center gap-4"
     >
       <ClubBadge
         shortName={recentContext.shortName}
@@ -48,36 +61,22 @@ export const LatestCareerCard: React.FC<LatestCareerCardProps> = ({ loadCareer, 
         size="lg"
       />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-orange-300">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span>Continua • {formatRelativeTime(latestSlot.savedAt)}</span>
-        </div>
-        <div className="font-display text-base font-bold text-white truncate mt-0.5 group-hover:text-orange-200 transition-colors">
-          {latestSlot.teamName}
-        </div>
-        <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-1.5 mt-0.5">
-          <span className="text-slate-400">{latestSlot.managerName}</span>
-          <span className="text-slate-600">•</span>
-          {recentContext.rankLabel && (
-            <span className="px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 font-mono font-bold text-[11px]">
-              {recentContext.rankLabel}
-            </span>
-          )}
-          <span>{recentContext.leagueName}</span>
-          <span className="text-slate-600">•</span>
-          <span className="font-mono text-[11px] text-slate-300">
-            {latestSlot.phase === 'offseason'
-              ? 'Offseason'
-              : latestSlot.phase === 'regular'
-              ? `G.${latestSlot.currentRound}`
-              : latestSlot.phase === 'playoffs'
-              ? 'Playoff'
-              : 'Fine Stag.'}
+        <div className="text-xs font-bold text-orange-300">
+          Continua
+          <span className="font-normal text-slate-400">
+            {' '}
+            • {formatRelativeTime(latestSlot.savedAt).toLowerCase()}
           </span>
         </div>
+        <div className="font-display text-lg font-bold text-white truncate leading-snug">
+          {latestSlot.teamName}
+        </div>
+        <div className="text-xs text-slate-300 truncate">
+          {[position, moment].filter(Boolean).join(' • ')}
+        </div>
       </div>
-      <div className="w-9 h-9 rounded-xl fm-btn-primary flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
-        <Play className="w-4 h-4 fill-current" />
+      <div className="w-11 h-11 rounded-xl fm-btn-primary flex items-center justify-center shrink-0">
+        <Play className="w-5 h-5 fill-current" />
       </div>
     </button>
   );

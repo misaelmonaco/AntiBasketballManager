@@ -177,8 +177,7 @@ export const MarketView: React.FC = () => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b15]/95 via-[#070b15]/75 to-[#070b15]/90" />
         <div className="relative z-10">
           <PageHeader
-            eyebrow="Area Mercato"
-            title="Mercato & Scouting"
+            tab="market"
             subtitle={
               <>
                 Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}

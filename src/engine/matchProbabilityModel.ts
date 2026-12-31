@@ -1,4 +1,9 @@
 import {
+  getCoachShotEdge,
+  getPlayQualityMultiplier,
+  getSkillTreeShotBonus,
+} from './coachSkills';
+import {
   ClutchSettings,
   CourtActionType,
   CustomPlay,
@@ -486,7 +491,14 @@ function computeSharedShotMod(
       ? clamp(((58 - m.defender.stamina) / 40) * 0.028, 0, 0.028)
       : 0;
   const isClutch = state.quarter >= 4 && state.clockRemaining <= 180;
-  const coachEdge = (coachRating(offClub, isClutch) - coachRating(defClub, isClutch)) * 0.00055;
+  const coachEdge =
+    (coachRating(offClub, isClutch) - coachRating(defClub, isClutch)) * 0.00055 +
+    getCoachShotEdge(offTeam.coachSkills, defTeam.coachSkills, isClutch) +
+    getSkillTreeShotBonus(offTeam.coachSkills, {
+      isClutch,
+      isPlayoff: Boolean(state.isPlayoff),
+      afterTimeout: Boolean(offTeam.afterTimeout),
+    });
   const training =
     (offClub.training?.focus === 'Tiro e Spaziature' ? 0.008 : 0) +
     (defClub.training?.focus === 'Difesa di Squadra' ? -0.008 : 0);
@@ -542,7 +554,9 @@ function computeSharedShotMod(
     mod(INTENSITY_SHOT, defTeam.tactics.defensiveIntensity) +
     motionIQ +
     (m.offRuleOnDefender === 'Caccia Mismatch' ? 0.03 : 0) +
-    (playAnalysis?.shotQualityBonus ?? 0) * PLAY_QUALITY_WEIGHT +
+    (playAnalysis?.shotQualityBonus ?? 0) *
+      PLAY_QUALITY_WEIGHT *
+      getPlayQualityMultiplier(offTeam.coachSkills) +
     playVsDefense -
     ctx.playReadLevel * PLAY_READ_SHOT_PENALTY
   );

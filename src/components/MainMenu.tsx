@@ -9,13 +9,13 @@ import {
 import { McpBridgeSnapshot, subscribeMcpBridgeStatus } from '../services/mcpBridgeClient';
 import { useGameStore } from '../store/gameStore';
 import { CareerSave } from '../types';
-import { DEFAULT_AVATAR, getCoachPreset } from '../engine/managerEngine';
+import { getCoachFigure } from '../engine/coachAppearance';
+import { DEFAULT_AVATAR } from '../engine/managerEngine';
 import { computeStandings } from '../engine/seasonEngine';
 import { LEAGUES } from '../data/teams';
 import { ManagerAppearanceModal } from './ManagerAppearanceModal';
 import { MainMenuLoadCareerView } from './menu/MainMenuLoadCareerView';
 import { MainMenuSettingsModal } from './menu/MainMenuSettingsModal';
-import { MenuHudOverlay } from './menu/MenuHudOverlay';
 import { MenuMasthead } from './menu/MenuMasthead';
 import { LatestCareerCard } from './menu/LatestCareerCard';
 import { MenuModeCards } from './menu/MenuModeCards';
@@ -100,22 +100,20 @@ export const MainMenu: React.FC = () => {
   const recentContext = useMemo(() => {
     if (!latestCareer || !latestSlot) {
       return {
-        teamName: 'Basket Manager Italia',
-        shortName: 'BMI',
+        shortName: 'ABM',
         primaryColor: '#ea580c',
         secondaryColor: '#fbbf24',
         managerName: 'Coach Italia',
         avatar: DEFAULT_AVATAR,
         rankLabel: null as string | null,
-        leagueName: '5 Leghe Italiane',
+        leagueName: '',
       };
     }
 
     const userTeam = latestCareer.teams.find((t) => t.id === latestCareer.userTeamId);
     const primaryColor = userTeam?.primaryColor ?? '#ea580c';
     const secondaryColor = userTeam?.secondaryColor ?? '#fbbf24';
-    const shortName = userTeam?.shortName ?? 'BMI';
-    const teamName = userTeam?.name ?? latestSlot.teamName;
+    const shortName = userTeam?.shortName ?? 'ABM';
     const leagueId = userTeam?.leagueId ?? 'ITA_LBA';
     const leagueName = LEAGUES.find((l) => l.id === leagueId)?.name ?? 'Serie A LBA';
 
@@ -128,7 +126,6 @@ export const MainMenu: React.FC = () => {
     }
 
     return {
-      teamName,
       shortName,
       primaryColor,
       secondaryColor,
@@ -145,7 +142,7 @@ export const MainMenu: React.FC = () => {
         {/* Custom Locker Room Background Image */}
         <img
           src="/images/main-menu-bg.jpg"
-          alt="Spogliatoio Basket Manager Italia"
+          alt=""
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left scale-[1.01]"
         />
         {/* Ambient Club Rim Light */}
@@ -157,17 +154,14 @@ export const MainMenu: React.FC = () => {
         />
         {/* Selected Coach Full-Body Cutout aligned on locker room floor */}
         <img
-          src={getCoachPreset(recentContext.avatar.coachPresetId).imagePath}
+          src={getCoachFigure(recentContext.avatar).imagePath}
           alt={recentContext.managerName}
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover object-left drop-shadow-[0_18px_28px_rgba(0,0,0,0.75)] transition-all duration-300"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050811]/85 via-[#050811]/15 to-[#050811]/40" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#050811]/80" />
 
-        {/* Left Broadcast HUD Overlay */}
-        <MenuHudOverlay />
-
-        {/* Right Diagonal FM26 Broadcast Panel */}
+        {/* Pannello diagonale con il menu */}
         <div className="ml-auto relative z-20 w-full sm:w-[490px] lg:w-[565px] h-full flex flex-col justify-center">
           {/* Translucent Diagonal Club-Colored Backdrop */}
           <div
@@ -195,12 +189,12 @@ export const MainMenu: React.FC = () => {
           />
 
           {/* Sidebar Inner Content */}
-          <div className="relative z-10 px-7 sm:pl-24 sm:pr-10 py-5 flex flex-col justify-between h-full max-h-[820px] overflow-y-auto">
+          <div className="relative z-10 px-7 sm:pl-24 sm:pr-10 py-5 flex flex-col justify-center gap-8 h-full overflow-y-auto">
             {/* Top Masthead */}
             <MenuMasthead />
 
             {/* Middle: Floating Quick-Load Card + Main Menu Stack */}
-            <div className="space-y-3 my-auto py-2">
+            <div className="space-y-3">
               {/* Most Recent Career Quick-Load Card */}
               {latestSlot ? (
                 <LatestCareerCard
@@ -229,16 +223,6 @@ export const MainMenu: React.FC = () => {
                 setAppearanceModalOpen={setAppearanceModalOpen}
                 setSettingsModalOpen={setSettingsModalOpen}
               />
-            </div>
-
-            {/* Bottom Info Pill */}
-            <div className="p-3 rounded-xl bg-black/40 border border-white/10 backdrop-blur-md flex items-center justify-between gap-3 text-[11px]">
-              <div className="text-slate-300">
-                <strong className="text-orange-300">Quote FIP:</strong> 6+6 / 4+4+4 LBA • 8+2 A2 • 9+1 Serie B
-              </div>
-              <span className="px-2 py-0.5 rounded-md bg-orange-500/20 border border-orange-500/30 text-orange-300 font-mono font-extrabold text-[11px] shrink-0">
-                STAGIONE 26/27
-              </span>
             </div>
           </div>
         </div>
@@ -301,7 +285,7 @@ export const MainMenu: React.FC = () => {
     <div className="flex-1 bg-[#050811] flex items-center justify-center p-4 sm:p-6 overflow-y-auto relative">
       <img
         src="/images/scenes/menu-hero.jpg"
-        alt="Basket Manager Italia Arena"
+        alt=""
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-35"
       />
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#050811]/75 via-[#050811]/55 to-[#050811]/90" />

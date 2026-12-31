@@ -128,6 +128,10 @@ export function simulateNextPossession(
 
   const { play, wasAtoCall } = selectCustomPlay(state, offTeam, defTeam);
   playPossession(state, env, play, wasAtoCall);
+  // Il vantaggio del timeout vale per un solo attacco: dopo un fallo con rimessa resta valido
+  if (offTeam.afterTimeout && state.possessionOrigin !== 'sideline_foul') {
+    offTeam.afterTimeout = false;
+  }
 
   const elapsedSec =
     state.quarter === quarterBefore

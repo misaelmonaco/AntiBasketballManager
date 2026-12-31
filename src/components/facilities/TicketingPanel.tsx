@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   Check,
-  Coins,
   Edit3,
   Flame,
-  Handshake,
   Minus,
   Plus,
   Sparkles,
@@ -19,32 +17,26 @@ import {
 import { formatEuro } from '../../engine/ratings';
 import { StandingRow, Team, TicketPricingStrategy } from '../../types';
 
-interface TicketingAndSponsorPanelProps {
+interface TicketingPanelProps {
   team: Team;
   standings: StandingRow[];
   homeGamesTotal: number;
   savedTicketPrice: number;
   savedStrategy: TicketPricingStrategy;
-  sponsorName?: string;
-  sponsorAnnualBonus?: number;
   onSaveTicketing: (price: number, strategy: TicketPricingStrategy) => void;
   onRenameArena: (newName: string) => void;
-  onSelectSponsor: (name: string, bonus: number) => void;
 }
 
-export const TicketingAndSponsorPanel: React.FC<
-  TicketingAndSponsorPanelProps
+export const TicketingPanel: React.FC<
+  TicketingPanelProps
 > = ({
   team,
   standings,
   homeGamesTotal,
   savedTicketPrice,
   savedStrategy,
-  sponsorName,
-  sponsorAnnualBonus,
   onSaveTicketing,
   onRenameArena,
-  onSelectSponsor,
 }) => {
   const bounds = getTicketPriceBoundsForLeague(team.leagueId);
   const [draftPrice, setDraftPrice] = useState<number>(savedTicketPrice);
@@ -71,24 +63,6 @@ export const TicketingAndSponsorPanel: React.FC<
 
   const hasUnsavedPricing =
     draftPrice !== savedTicketPrice || draftStrategy !== savedStrategy;
-
-  const sponsorOptions = [
-    {
-      name: 'Banco Nazionale Sport',
-      bonus: Math.round(team.budget * 0.08),
-      desc: 'Istituto bancario solido • Premio firma garantito',
-    },
-    {
-      name: 'TechArena Energia',
-      bonus: Math.round(team.budget * 0.11),
-      desc: 'Main partner tecnologico ad alto rendimento',
-    },
-    {
-      name: `Consorzio ${team.city} Imprese`,
-      bonus: Math.round(team.budget * 0.065),
-      desc: 'Partner territoriale legato alla tifoseria locale',
-    },
-  ];
 
   const occupancyPct = Math.round(simEcon.occupancyRate * 100);
 
@@ -282,7 +256,7 @@ export const TicketingAndSponsorPanel: React.FC<
         </div>
       </div>
 
-      {/* Right 5 cols: Naming Rights Palazzetto & Main Sponsor */}
+      {/* Right 5 cols: Naming Rights Palazzetto */}
       <div className="lg:col-span-5 space-y-5">
         {/* Naming Arena */}
         <div className="fm-card rounded-2xl p-5 space-y-3">
@@ -333,61 +307,6 @@ export const TicketingAndSponsorPanel: React.FC<
               >
                 Rinomina
               </button>
-            </div>
-          )}
-        </div>
-
-        {/* Main Sponsor */}
-        <div className="fm-card rounded-2xl p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-            <Handshake className="w-4 h-4" />
-            Main Sponsor &amp; Partner Arena
-          </div>
-
-          {sponsorName ? (
-            <div className="fm-subcard rounded-xl p-4 space-y-1.5 border border-emerald-500/30">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
-                Contratto Sponsorizzazione Attivo
-              </div>
-              <div className="text-base font-black text-white">
-                {sponsorName}
-              </div>
-              <div className="text-xs text-slate-300 flex items-center gap-1.5">
-                <Coins className="w-3.5 h-3.5 text-emerald-400" />
-                Contributo versato nel budget:{' '}
-                <b className="font-mono text-emerald-300">
-                  {formatEuro(sponsorAnnualBonus ?? 0)}
-                </b>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2.5 text-xs">
-              <p className="text-slate-400 text-[11.5px]">
-                Scegli il Main Sponsor stagionale per incassare subito liquidità fresca da investire sul roster o nei lavori per le strutture:
-              </p>
-              {sponsorOptions.map((sp) => (
-                <div
-                  key={sp.name}
-                  className="fm-subcard rounded-xl p-3 flex items-center justify-between gap-3"
-                >
-                  <div>
-                    <div className="font-bold text-white">{sp.name}</div>
-                    <div className="text-[11px] text-slate-400">
-                      {sp.desc} • Bonus:{' '}
-                      <b className="font-mono text-emerald-400">
-                        +{formatEuro(sp.bonus)}
-                      </b>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSponsor(sp.name, sp.bonus)}
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shrink-0 cursor-pointer"
-                  >
-                    Firma
-                  </button>
-                </div>
-              ))}
             </div>
           )}
         </div>

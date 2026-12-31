@@ -44,9 +44,8 @@ export const StaffView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Area Tecnica & Medica"
-        title="Staff Tecnico"
-        subtitle={`Gestisci i membri dello staff di ${userTeam.name} e ingaggia sostituti dal mercato`}
+        tab="staff"
+        subtitle="I tuoi collaboratori e i sostituti da ingaggiare"
         right={
           <div className="fm-subcard px-4 py-2 rounded-xl text-xs text-slate-300 tabular-nums">
             Costo Staff Annuo: <b className="text-orange-400">{formatEuro(staffBill)}</b>

@@ -5,7 +5,6 @@ import {
   Flame,
   MapPin,
   Users,
-  Wallet,
 } from 'lucide-react';
 import {
   computeArenaMatchdayEconomics,
@@ -21,14 +20,14 @@ import { ClubBadge } from './ClubBadge';
 import { ClubHallOfFameCard } from './facilities/ClubHallOfFameCard';
 import { ClubIdentityCard } from './facilities/ClubIdentityCard';
 import { FacilityUpgradesGrid } from './facilities/FacilityUpgradesGrid';
-import { TicketingAndSponsorPanel } from './facilities/TicketingAndSponsorPanel';
+import { TicketingPanel } from './facilities/TicketingPanel';
 import { PageHeader } from './PageHeader';
 
 type ClubTab = 'facilities' | 'tickets' | 'identity' | 'history';
 
 const CLUB_TABS: { id: ClubTab; label: string }[] = [
   { id: 'facilities', label: 'Impianti' },
-  { id: 'tickets', label: 'Biglietti & Sponsor' },
+  { id: 'tickets', label: 'Biglietti' },
   { id: 'identity', label: 'Identità & Colori' },
   { id: 'history', label: 'Storia & Maglie' },
 ];
@@ -44,7 +43,6 @@ export const FacilitiesView: React.FC = () => {
     updateTicketPricing,
     renameClubArena,
     updateClubIdentity,
-    selectSeasonSponsor,
     retireClubJersey,
     setActiveTab,
   } = useGameStore();
@@ -80,29 +78,10 @@ export const FacilitiesView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Società & Infrastrutture"
-        title="Club & Strutture"
-        subtitle="Impianti, biglietti, sponsor e identità della società."
+        tab="facilities"
+        subtitle="Impianti, biglietti, identità e storia della società"
         right={
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="fm-subcard px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-amber-400" />
-              <span className="text-slate-400">Cassa Club:</span>
-              <span className="font-mono font-extrabold text-amber-300">
-                {formatEuro(clubCash)}
-              </span>
-            </div>
-            <div className="fm-subcard px-3.5 py-2 rounded-xl text-xs flex items-center gap-2">
-              <Wallet className="w-4 h-4 text-emerald-400" />
-              <span className="text-slate-400">Cap Libero:</span>
-              <span
-                className={`font-mono font-extrabold ${
-                  freeCap >= 0 ? 'text-emerald-400' : 'text-red-400'
-                }`}
-              >
-                {formatEuro(freeCap)}
-              </span>
-            </div>
             <button
               type="button"
               onClick={() => setActiveTab('finances')}
@@ -234,7 +213,7 @@ export const FacilitiesView: React.FC = () => {
                 </h3>
                 <p className="text-xs text-slate-400">
                   Oggi ne ha {arenaOffer.currentCapacity.toLocaleString('it-IT')}, sotto la media
-                  della categoria. Si paga dalla Cassa e più posti portano più incassi.
+                  della categoria. Si paga dalla Cassa ({formatEuro(clubCash)}) e più posti portano più incassi.
                 </p>
               </div>
             </div>
@@ -273,18 +252,14 @@ export const FacilitiesView: React.FC = () => {
       </div>
 
       <div className={tab === 'tickets' ? '' : 'hidden'}>
-        {/* Ticketing Console + Arena Naming + Sponsor */}
-        <TicketingAndSponsorPanel
+        <TicketingPanel
           team={userTeam}
           standings={standings}
           homeGamesTotal={homeGamesTotal}
           savedTicketPrice={facilities.ticketPrice}
           savedStrategy={facilities.pricingStrategy}
-          sponsorName={facilities.sponsorName}
-          sponsorAnnualBonus={facilities.sponsorAnnualBonus}
           onSaveTicketing={updateTicketPricing}
           onRenameArena={renameClubArena}
-          onSelectSponsor={selectSeasonSponsor}
         />
       </div>
 

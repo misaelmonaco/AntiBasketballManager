@@ -27,27 +27,31 @@ export const PlayoffRulesNote: React.FC<PlayoffRulesNoteProps> = ({
         <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-orange-400 px-1">
           Ottavi di Finale (Bo3 • 1-1-1)
         </div>
-        {ofSeries.map((ser, idx) =>
-          renderSeriesNode(
-            ser,
-            `Ottavo ${idx + 1}`,
-            'Seed Superiore',
-            'Seed Inferiore'
-          )
-        )}
+        {ofSeries.map((ser, idx) => (
+          <React.Fragment key={ser?.id ?? idx}>
+            {renderSeriesNode(
+              ser,
+              `Ottavo ${idx + 1}`,
+              'Seed Superiore',
+              'Seed Inferiore'
+            )}
+          </React.Fragment>
+        ))}
       </div>
       <div className="xl:col-span-3 space-y-4">
         <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-sky-400 px-1">
           Quarti di Finale (Bo3)
         </div>
-        {qfSeries.map((ser, idx) =>
-          renderSeriesNode(
-            ser,
-            `Quarto ${idx + 1}`,
-            `Vincente Ottavo ${idx * 2 + 1}`,
-            `Vincente Ottavo ${idx * 2 + 2}`
-          )
-        )}
+        {qfSeries.map((ser, idx) => (
+          <React.Fragment key={ser?.id ?? idx}>
+            {renderSeriesNode(
+              ser,
+              `Quarto ${idx + 1}`,
+              `Vincente Ottavo ${idx * 2 + 1}`,
+              `Vincente Ottavo ${idx * 2 + 2}`
+            )}
+          </React.Fragment>
+        ))}
       </div>
       <div className="xl:col-span-3 space-y-6">
         <div className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-indigo-400 px-1">

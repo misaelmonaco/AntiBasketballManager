@@ -281,3 +281,30 @@ export function evaluateBoardExtraBudgetRequest(params: {
     message: `La proprietà concede un'integrazione prudenziale: +€${budgetAdded.toLocaleString('it-IT')} sul Budget Ingaggi e +€${cashAdded.toLocaleString('it-IT')} in Cassa, mantenendo invariato l'obiettivo "${currentObjective}".`,
   };
 }
+
+export interface MainSponsorOffer {
+  name: string;
+  bonus: number;
+  desc: string;
+}
+
+/** Le tre proposte di main sponsor della stagione: se ne firma una sola. */
+export function getMainSponsorOffers(team: Pick<Team, 'budget' | 'city'>): MainSponsorOffer[] {
+  return [
+    {
+      name: 'TechArena Energia',
+      bonus: Math.round(team.budget * 0.11),
+      desc: 'Partner tecnologico',
+    },
+    {
+      name: 'Banco Nazionale Sport',
+      bonus: Math.round(team.budget * 0.08),
+      desc: 'Istituto bancario',
+    },
+    {
+      name: `Consorzio ${team.city} Imprese`,
+      bonus: Math.round(team.budget * 0.065),
+      desc: 'Aziende del territorio',
+    },
+  ];
+}

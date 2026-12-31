@@ -100,8 +100,7 @@ export const MessagesView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full flex flex-col">
       <PageHeader
-        eyebrow="Comunicazioni & Posta"
-        title="Mail"
+        tab="messages"
         subtitle={
           unreadCount > 0
             ? `${unreadCount} mail da leggere da Dirigenza, Staff e Mercato`
@@ -137,7 +136,7 @@ export const MessagesView: React.FC = () => {
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-xs font-bold text-sky-300 cursor-pointer transition-colors"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              Apri Chat
+              Colloqui
             </button>
             {unreadCount > 0 && (
               <button

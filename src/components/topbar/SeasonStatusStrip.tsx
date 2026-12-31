@@ -1,98 +1,112 @@
-import { Calendar, Eye, Palmtree, Wallet } from 'lucide-react';
+import { CalendarDays, Eye, Palmtree, Wallet } from 'lucide-react';
 import React from 'react';
 import { formatItalianDate } from '../../engine/calendarUtils';
-import { formatEuro } from '../../engine/ratings';
+import { formatShortDate, NextUserMatch } from '../../engine/nextUserMatch';
+import { calculateWageBill, formatEuro } from '../../engine/ratings';
 import { DashboardTab } from '../../store/storeTypes';
 import { CareerSave, Team } from '../../types';
 
 interface SeasonStatusStripProps {
-  setActiveTab: (tab: DashboardTab) => void;
-  currentDate: string;
   career: CareerSave;
-  daysToNextMatch: number;
+  currentDate: string;
+  nextMatch: NextUserMatch | null;
   userTeam: Team | undefined;
-  freeCap: number;
-  vacationOn: boolean;
+  setActiveTab: (tab: DashboardTab) => void;
 }
 
-/** Data, prossima partita e spazio salariale. */
+function describeNextMatch(career: CareerSave, next: NextUserMatch | null) {
+  if (career.phase === 'finished') return { title: 'Stagione conclusa', detail: '' };
+  if (!next) return { title: 'Mercato estivo', detail: '' };
+  const when =
+    next.days === 0 ? 'Oggi' : next.days === 1 ? 'Domani' : formatShortDate(next.date);
+  const title = next.opponent
+    ? `${when} ${next.isHome ? 'vs' : '@'} ${next.opponent.name}`
+    : when;
+  return { title, detail: next.label };
+}
+
+const CELL =
+  'flex items-center gap-2.5 h-10 px-3 rounded-lg hover:bg-white/[0.05] text-left transition-colors cursor-pointer min-w-0';
+
+/** Data, prossima partita e spazio salariale: le uniche informazioni sempre visibili. */
 export const SeasonStatusStrip: React.FC<SeasonStatusStripProps> = ({
-  setActiveTab,
-  currentDate,
   career,
-  daysToNextMatch,
+  currentDate,
+  nextMatch,
   userTeam,
-  freeCap,
-  vacationOn,
+  setActiveTab,
 }) => {
+  const { title, detail } = describeNextMatch(career, nextMatch);
+  const freeCap = userTeam ? userTeam.budget - calculateWageBill(userTeam.roster) : 0;
+
   return (
-    <div className="relative z-10 flex items-center gap-2.5 min-w-0">
+    <div className="flex items-center gap-1 min-w-0">
       <button
         type="button"
         onClick={() => setActiveTab('calendar')}
-        title="Apri Calendario"
-        className="flex items-center gap-2 px-3 h-8 rounded-lg bg-[#151922] hover:bg-[#1d222e] border border-[rgba(238,240,245,0.08)] text-xs font-medium text-[#eef0f5] transition-colors cursor-pointer"
+        title="Apri il calendario"
+        className={`${CELL} shrink-0`}
       >
-        <Calendar strokeWidth={1.5} className="w-3.5 h-3.5 text-[#a3a9b8] shrink-0" />
-        <span className="font-mono text-xs tabular-nums">
+        <CalendarDays strokeWidth={1.5} className="w-4 h-4 text-[#7a8296]" />
+        <span className="text-xs font-semibold text-[#eef0f5] tabular-nums">
           {formatItalianDate(currentDate)}
-        </span>
-        <span className="text-[#7a8296]">|</span>
-        <span className="text-xs text-[#a3a9b8] tabular-nums">
-          {career.seasonYear}/{String(career.seasonYear + 1).slice(-2)}
         </span>
       </button>
 
-      <div className="hidden md:flex items-center gap-2 text-xs text-[#a3a9b8] truncate">
-        {career.phase === 'finished' ? (
-          <span className="px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-medium text-xs">
-            Stagione conclusa
+      <span className="w-px h-6 bg-white/10 shrink-0" />
+
+      <button
+        type="button"
+        onClick={() => setActiveTab(career.observerMode ? 'calendar' : 'office')}
+        title={[title, detail].filter(Boolean).join(' • ')}
+        className={CELL}
+      >
+        <span
+          className={`w-2 h-2 rounded-full shrink-0 ${
+            nextMatch?.days === 0 ? 'bg-orange-400' : 'bg-white/20'
+          }`}
+        />
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold text-[#eef0f5] truncate leading-tight">
+            {title}
           </span>
-        ) : career.phase === 'offseason' ? (
-          <span className="px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-[#a3a9b8] font-medium text-xs">
-            Offseason • Mercato estivo
-          </span>
-        ) : daysToNextMatch === 0 ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-500/15 border border-orange-500/30 text-orange-300 font-medium text-xs">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-400" />
-            Matchday • {career.phase === 'regular' ? `Giornata ${career.currentRound}` : 'Playoff'}
-          </span>
-        ) : (
-          <span className="px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-xs text-[#a3a9b8]">
-            Prossima gara tra{' '}
-            <span className="font-mono font-medium text-[#eef0f5] tabular-nums">{daysToNextMatch}</span>{' '}
-            {daysToNextMatch === 1 ? 'giorno' : 'giorni'}
-          </span>
-        )}
-      </div>
+          {detail && (
+            <span className="block text-[11px] text-[#7a8296] truncate leading-tight">
+              {detail}
+            </span>
+          )}
+        </span>
+      </button>
 
       {userTeam && (
-        <button
-          type="button"
-          onClick={() => setActiveTab('finances')}
-          title="Spazio Salariale residuo"
-          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-[#151922] hover:bg-[#1d222e] border border-[rgba(238,240,245,0.08)] text-xs transition-colors cursor-pointer"
-        >
-          <Wallet strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
-          <span className="text-[#7a8296]">Cap:</span>
-          <span
-            className={`font-mono font-medium tabular-nums ${
-              freeCap >= 0 ? 'text-[#4cc38a]' : 'text-[#e5484d]'
-            }`}
+        <>
+          <span className="hidden lg:block w-px h-6 bg-white/10 shrink-0" />
+          <button
+            type="button"
+            onClick={() => setActiveTab('finances')}
+            title="Spazio salariale: apri le Finanze"
+            className={`${CELL} hidden lg:flex shrink-0`}
           >
-            {formatEuro(freeCap)}
-          </span>
-        </button>
+            <Wallet strokeWidth={1.5} className="w-4 h-4 text-[#7a8296]" />
+            <span
+              className={`text-xs font-semibold tabular-nums ${
+                freeCap >= 0 ? 'text-[#4cc38a]' : 'text-[#e5484d]'
+              }`}
+            >
+              {formatEuro(freeCap)}
+            </span>
+          </button>
+        </>
       )}
 
       {career.observerMode ? (
-        <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-purple-500/15 border border-purple-500/35 text-purple-300 text-xs font-medium">
+        <span className="hidden lg:inline-flex items-center gap-1.5 px-2 text-xs text-purple-300 shrink-0">
           <Eye strokeWidth={1.5} className="w-3.5 h-3.5" />
           Osservatore
         </span>
       ) : (
-        vacationOn && (
-          <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#151922] border border-[rgba(238,240,245,0.08)] text-[#4cc38a] text-xs font-medium">
+        career.ignoreFastSimAlerts && (
+          <span className="hidden lg:inline-flex items-center gap-1.5 px-2 text-xs text-[#4cc38a] shrink-0">
             <Palmtree strokeWidth={1.5} className="w-3.5 h-3.5" />
             Vacanza
           </span>

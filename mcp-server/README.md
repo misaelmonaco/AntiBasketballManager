@@ -1,6 +1,6 @@
-# Basket Manager Italia — MCP Server (Live Bridge)
+# Anti Basketball Manager — MCP Server (Live Bridge)
 
-Server MCP (Model Context Protocol) a zero dipendenze esterne che collega **Antigravity**, **Claude Desktop** o qualsiasi client MCP compatibile direttamente alla tua partita aperta di **Basket Manager Italia** (sia su app desktop Tauri sia in browser dev) tramite bridge HTTP locale su `127.0.0.1:47821`.
+Server MCP (Model Context Protocol) a zero dipendenze esterne che collega **Antigravity**, **Claude Desktop** o qualsiasi client MCP compatibile direttamente alla tua partita aperta di **Anti Basketball Manager** (sia su app desktop Tauri sia in browser dev) tramite bridge HTTP locale su `127.0.0.1:47821`.
 
 ## Come collegarlo in Antigravity / Claude Desktop
 

@@ -69,10 +69,22 @@ export const LeagueLeaderRow: React.FC<LeagueLeaderRowProps> = ({
       <td className="py-2.5 px-2 text-center font-mono text-slate-300">
         {row.player.primaryPosition}
       </td>
-      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+      <td
+        className={`py-2.5 px-2 text-center font-mono ${
+          statCat === 'gp'
+            ? 'font-extrabold text-orange-400'
+            : 'text-slate-400'
+        }`}
+      >
         {row.gp}
       </td>
-      <td className="py-2.5 px-2 text-center font-mono text-slate-400">
+      <td
+        className={`py-2.5 px-2 text-center font-mono ${
+          statCat === 'mpg'
+            ? 'font-extrabold text-orange-400'
+            : 'text-slate-400'
+        }`}
+      >
         {row.mpg.toFixed(1)}
       </td>
       <td

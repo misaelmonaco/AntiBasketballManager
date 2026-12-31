@@ -12,7 +12,8 @@ import {
 } from '../engine/customClubEngine';
 import {
   createDefaultManagerProfile,
-  MANAGER_PHILOSOPHIES,
+  getAutoAllocatedAttributes,
+  getTotalAttributePool,
 } from '../engine/managerEngine';
 import {
   formatEuro,
@@ -114,14 +115,15 @@ export const RoadToGloryWizard: React.FC<Props> = ({ onBack }) => {
       const baseProfile = createDefaultManagerProfile(
         `${coachFirstName.trim() || 'Coach'} ${coachLastName.trim() || 'Rossi'}`
       );
-      const philDef = MANAGER_PHILOSOPHIES.find((p) => p.id === philosophy);
       const managerProfile = {
         ...baseProfile,
         firstName: coachFirstName.trim() || 'Marco',
         lastName: coachLastName.trim() || 'Rossi',
         philosophy,
-        attributes: baseProfile.attributes,
-        personalPlaybook: philDef?.tactics.playbook ? [] : [],
+        attributes: getAutoAllocatedAttributes(
+          philosophy,
+          getTotalAttributePool(baseProfile.background)
+        ),
       };
 
       const config: RoadToGloryClubConfig = {

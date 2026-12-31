@@ -187,9 +187,8 @@ export const OpponentsView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Scouting & Analisi Leghe"
-        title="Squadre Avversarie"
-        subtitle="Esplora roster, statistiche collettive e individuali, assetto tattico, staff, strutture e calendario di ogni club avversario."
+        tab="opponents"
+        subtitle="Roster, statistiche, tattiche, staff e calendario di ogni club"
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

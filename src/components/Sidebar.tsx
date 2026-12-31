@@ -1,99 +1,26 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeftRight,
-  Award,
-  BarChart3,
-  Binoculars,
-  Building2,
-  CalendarDays,
-  ChevronDown,
-  ChevronRight,
-  Coins,
-  Dumbbell,
-  GitBranch,
-  Globe2,
-  LayoutDashboard,
-  ListOrdered,
-  Mail,
-  MessageSquare,
-  Search,
-  Shield,
-  Sliders,
-  Trophy,
-  type LucideIcon,
-  UserCog,
-  UserPlus,
-  Users,
-} from 'lucide-react';
-import { DashboardTab, useGameStore } from '../store/gameStore';
+import { useGameStore } from '../store/gameStore';
 import { leaveGame } from '../store/leaveGame';
 import { exportCareerToFileDialog } from '../services/saveService';
 import { LEAGUES } from '../data/teams';
 import { LeagueId } from '../types';
+import { getNavGroups, getNavSection, NavSection } from './navigation/sections';
 import { SidebarObserverCard } from './sidebar/SidebarObserverCard';
 import { SidebarClubCard } from './sidebar/SidebarClubCard';
 import { SidebarSaveDock } from './sidebar/SidebarSaveDock';
 import { SaveCareerDialog } from './sidebar/SaveCareerDialog';
 import { TakeoverDialog } from './sidebar/TakeoverDialog';
 
-interface SidebarItem {
-  key: string;
-  tab: DashboardTab;
-  label: string;
-  icon: LucideIcon;
-}
-
-const TOP_ITEMS: SidebarItem[] = [
-  { key: 'partite', tab: 'office', label: 'Ufficio & Matchday', icon: LayoutDashboard },
-  { key: 'messaggi', tab: 'messages', label: 'Centro Mail', icon: Mail },
-];
-
-const CLUB_ITEMS: SidebarItem[] = [
-  { key: 'giocatori', tab: 'roster', label: 'Roster & Giovanili', icon: Users },
-  { key: 'rotazioni', tab: 'rotations', label: 'Rotazioni & Minuti', icon: ListOrdered },
-  { key: 'tattiche', tab: 'tactics', label: 'Tattiche & Schemi', icon: Sliders },
-  { key: 'allenamento', tab: 'training', label: 'Allenamento', icon: Dumbbell },
-  { key: 'staff', tab: 'staff', label: 'Staff Tecnico', icon: UserCog },
-  { key: 'reclutamento', tab: 'market', label: 'Mercato & Offerte', icon: Binoculars },
-  { key: 'strutture', tab: 'facilities', label: 'Club', icon: Building2 },
-  { key: 'finanze', tab: 'finances', label: 'Finanze & Budget', icon: Coins },
-];
-
-const LEAGUE_ITEMS: SidebarItem[] = [
-  { key: 'calendario', tab: 'calendar', label: 'Calendario', icon: CalendarDays },
-  { key: 'classifiche', tab: 'standings', label: 'Classifiche', icon: Trophy },
-  { key: 'centro_stat', tab: 'stats_center', label: 'Centro Statistiche', icon: BarChart3 },
-  { key: 'playoff_bracket', tab: 'playoffs_hub', label: 'Tabellone Playoff', icon: GitBranch },
-  { key: 'coppe_europee', tab: 'euro_cups', label: 'Coppe Europee', icon: Globe2 },
-  { key: 'albo', tab: 'awards', label: "Albo d'Oro", icon: Award },
-];
-
-const WORLD_ITEMS: SidebarItem[] = [
-  { key: 'avversarie', tab: 'opponents', label: 'Squadre & Roster', icon: Shield },
-  { key: 'free_agent', tab: 'free_agents', label: 'Mercato Free Agent', icon: UserPlus },
-  { key: 'ricerca', tab: 'search', label: 'Ricerca & Scouting', icon: Search },
-];
-
-/** In simulazione manca il Mercato di un club: il registro dei movimenti ha una voce propria. */
-const OBSERVER_WORLD_ITEMS: SidebarItem[] = [
-  { key: 'movimenti', tab: 'transfers', label: 'Movimenti di Mercato', icon: ArrowLeftRight },
-  ...WORLD_ITEMS,
-];
-
 export const Sidebar: React.FC = () => {
   const {
     activeTab,
     setActiveTab,
     career,
-    activeChatModal,
-    openChatModal,
     takeOverTeamFromObserver,
     saveCurrentCareer,
     setToast,
   } = useGameStore();
 
-  const [selectedKey, setSelectedKey] = useState<string>('partite');
-  const [worldOpen, setWorldOpen] = useState<boolean>(true);
   const [confirmSaveOpen, setConfirmSaveOpen] = useState(false);
   const [takeoverModalOpen, setTakeoverModalOpen] = useState(false);
   const [takeoverLeagueId, setTakeoverLeagueId] = useState<LeagueId>('ITA_LBA');
@@ -106,19 +33,7 @@ export const Sidebar: React.FC = () => {
   const leagueLabel =
     LEAGUES.find((l) => l.id === userTeam?.leagueId)?.name ?? 'Serie A LBA';
 
-  const handleSelect = (item: SidebarItem) => {
-    setSelectedKey(item.key);
-    setActiveTab(item.tab);
-  };
-
-  const isItemActive = (item: SidebarItem): boolean => {
-    if (selectedKey === item.key && activeTab === item.tab) return true;
-    const allItems = [...TOP_ITEMS, ...CLUB_ITEMS, ...LEAGUE_ITEMS, ...OBSERVER_WORLD_ITEMS];
-    const selectedObj = allItems.find((i) => i.key === selectedKey);
-    if (selectedObj && selectedObj.tab === activeTab) return false;
-    const firstMatch = allItems.find((i) => i.tab === activeTab);
-    return firstMatch?.key === item.key;
-  };
+  const activeSection = getNavSection(activeTab, isObserver);
 
   const handleConfirmSave = async () => {
     setConfirmSaveOpen(false);
@@ -133,14 +48,15 @@ export const Sidebar: React.FC = () => {
     }
   };
 
-  const renderNavItem = (item: SidebarItem) => {
+  const renderNavItem = (item: NavSection) => {
     const Icon = item.icon;
-    const active = isItemActive(item);
+    const active = activeSection?.key === item.key;
     return (
       <button
         key={item.key}
-        onClick={() => handleSelect(item)}
-        className={`group relative w-full h-[31px] flex items-center gap-2.5 px-3 rounded-lg text-xs transition-colors cursor-pointer ${
+        onClick={() => setActiveTab(item.tabs[0].tab)}
+        aria-current={active ? 'page' : undefined}
+        className={`group relative w-full h-[30px] flex items-center gap-2.5 px-3 rounded-lg text-xs transition-colors cursor-pointer ${
           active
             ? 'bg-[#1d222e] text-[#eef0f5] font-medium border border-[rgba(238,240,245,0.1)]'
             : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04] font-normal border border-transparent'
@@ -159,12 +75,12 @@ export const Sidebar: React.FC = () => {
           }`}
         />
         <span className="truncate flex-1 text-left">{item.label}</span>
-        {item.key === 'messaggi' && unreadMessages > 0 && (
+        {item.key === 'messages' && unreadMessages > 0 && (
           <span className="text-[11px] font-mono text-orange-400 tabular-nums">
             {unreadMessages}
           </span>
         )}
-        {item.key === 'reclutamento' && incomingOffersCount > 0 && (
+        {item.key === 'market' && incomingOffersCount > 0 && (
           <span className="text-[11px] font-mono text-amber-400 tabular-nums">
             {incomingOffersCount}
           </span>
@@ -190,75 +106,17 @@ export const Sidebar: React.FC = () => {
           )
         )}
 
-        {isObserver ? (
-          <div className="mt-4">
-            <div className="px-3 pb-1.5 text-[11px] font-medium text-[#7a8296]">
-              Campionati &amp; Competizioni
-            </div>
-            <div className="space-y-0.5">{LEAGUE_ITEMS.map(renderNavItem)}</div>
-          </div>
-        ) : (
-          <>
-            {/* Scrivania Coach */}
-            <div className="mt-4">
-              <div className="px-3 pb-1.5 text-[11px] font-medium text-[#7a8296]">
-                Scrivania Coach
-              </div>
-              <div className="space-y-0.5">
-                {TOP_ITEMS.map(renderNavItem)}
-                <button
-                  type="button"
-                  onClick={() => openChatModal({ channel: 'player' })}
-                  className={`group relative w-full h-[31px] flex items-center gap-2.5 px-3 rounded-lg text-xs transition-colors cursor-pointer ${
-                    activeChatModal !== null
-                      ? 'bg-[#1d222e] text-[#eef0f5] font-medium border border-[rgba(238,240,245,0.1)]'
-                      : 'text-[#a3a9b8] hover:text-[#eef0f5] hover:bg-white/[0.04] font-normal border border-transparent'
-                  }`}
-                >
-                  <MessageSquare
-                    strokeWidth={1.5}
-                    className={`w-4 h-4 shrink-0 ${
-                      activeChatModal !== null ? 'text-[#eef0f5]' : 'text-[#7a8296] group-hover:text-[#a3a9b8]'
-                    }`}
-                  />
-                  <span className="truncate flex-1 text-left">Chat &amp; Colloqui</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Gestione Squadra */}
-            <div className="mt-3 pt-3 border-t border-[rgba(238,240,245,0.06)]">
-              <div className="px-3 pb-1.5 text-[11px] font-medium text-[#7a8296]">
-                Gestione Squadra
-              </div>
-              <div className="space-y-px">{CLUB_ITEMS.map(renderNavItem)}</div>
-            </div>
-
-            {/* Campionato & Coppe */}
-            <div className="mt-3 pt-3 border-t border-[rgba(238,240,245,0.06)]">
-              <div className="px-3 pb-1.5 text-[11px] font-medium text-[#7a8296]">
-                Campionato &amp; Coppe
-              </div>
-              <div className="space-y-px">{LEAGUE_ITEMS.map(renderNavItem)}</div>
-            </div>
-          </>
-        )}
-
-        {/* Mondo & Scouting */}
-        <div className="mt-3 pt-3 border-t border-[rgba(238,240,245,0.06)]">
-          <button
-            onClick={() => setWorldOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-3 pb-1.5 text-[11px] font-medium text-[#7a8296] hover:text-[#a3a9b8] transition-colors cursor-pointer"
+        {getNavGroups(isObserver).map((group, idx) => (
+          <div
+            key={group.label}
+            className={idx === 0 ? 'mt-3' : 'mt-2 pt-2 border-t border-[rgba(238,240,245,0.06)]'}
           >
-            <span>Mondo &amp; Scouting</span>
-            {worldOpen ? (
-              <ChevronDown strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
-            ) : (
-              <ChevronRight strokeWidth={1.5} className="w-3.5 h-3.5 text-[#7a8296]" />
-            )}
-          </button>
-          {worldOpen && <div className="space-y-px">{(isObserver ? OBSERVER_WORLD_ITEMS : WORLD_ITEMS).map(renderNavItem)}</div>}
-        </div>
+            <div className="px-3 pb-1 text-[11px] font-medium text-[#7a8296]">
+              {group.label}
+            </div>
+            <div className="space-y-px">{group.sections.map(renderNavItem)}</div>
+          </div>
+        ))}
       </div>
 
       {/* Bottom Save / Export / Exit Dock */}

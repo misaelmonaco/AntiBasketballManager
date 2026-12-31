@@ -1,9 +1,7 @@
 import React, { useMemo } from 'react';
-import { Wallet } from 'lucide-react';
 import { LEAGUES } from '../../data/teams';
 import { BuyoutFilters } from '../../engine/buyoutMarketEngine';
 import { IndexedPlayer } from '../../engine/playerFilters';
-import { formatEuro } from '../../engine/ratings';
 import { LeagueId, Team } from '../../types';
 import { LeagueDropdown } from '../LeagueDropdown';
 import { FilterToggle } from '../players/FilterFields';
@@ -16,8 +14,6 @@ interface MarketRivalsFiltersProps {
   players: IndexedPlayer[];
   userLeagueId: LeagueId;
   shortlistCount: number;
-  cash: number;
-  freeCap: number;
   onChange: (patch: Partial<BuyoutFilters>) => void;
   onReset: () => void;
 }
@@ -28,8 +24,6 @@ export const MarketRivalsFilters: React.FC<MarketRivalsFiltersProps> = ({
   players,
   userLeagueId,
   shortlistCount,
-  cash,
-  freeCap,
   onChange,
   onReset,
 }) => {
@@ -121,20 +115,6 @@ export const MarketRivalsFilters: React.FC<MarketRivalsFiltersProps> = ({
         >
           Alla mia portata
         </FilterToggle>
-      }
-      trailing={
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-400">
-          <span className="inline-flex items-center gap-2">
-            <Wallet className="w-4 h-4 text-slate-500" />
-            Cassa <b className="text-white tabular-nums">{formatEuro(cash)}</b>
-          </span>
-          <span>
-            Spazio salariale{' '}
-            <b className={`tabular-nums ${freeCap >= 0 ? 'text-white' : 'text-red-400'}`}>
-              {formatEuro(freeCap)}
-            </b>
-          </span>
-        </div>
       }
     />
   );

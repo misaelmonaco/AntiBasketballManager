@@ -165,8 +165,7 @@ export const RotationsView: React.FC = () => {
   return (
     <div className="p-6 space-y-3 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Area Tecnica"
-        title="Rotazioni & Minutaggio"
+        tab="rotations"
         right={
           <>
             {injuredInActive.length > 0 && (

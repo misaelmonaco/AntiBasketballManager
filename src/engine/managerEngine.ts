@@ -28,7 +28,7 @@ export const MANAGER_BACKGROUNDS: BackgroundDef[] = [
     title: 'Ex Stella Eurolega / Nazionale',
     subtitle: 'Reputazione Alta (82) • Pool Base 60 pt',
     description:
-      'Rispetto immediato da parte di veterani e stelle del roster, minor rischio di ammutinamenti nello spogliatoio.',
+      'Le stelle ti rispettano da subito: il morale tiene meglio e i giocatori firmano più volentieri.',
     reputation: 82,
     bonusPoints: 0,
   },
@@ -37,7 +37,7 @@ export const MANAGER_BACKGROUNDS: BackgroundDef[] = [
     title: 'Ex Giocatore Serie A / Leghe Minori',
     subtitle: 'Reputazione Media (58) • +6 pt Attributi',
     description:
-      'Buon equilibrio tra credibilità in spogliatoio e conoscenze tattiche maturate sul parquet.',
+      'Credibile in spogliatoio e preparato: nessun bonus e nessun problema con le stelle.',
     reputation: 58,
     bonusPoints: 6,
   },
@@ -46,7 +46,7 @@ export const MANAGER_BACKGROUNDS: BackgroundDef[] = [
     title: 'Allenatore "Gavetta" (Settore Giovanile)',
     subtitle: 'Reputazione Bassa (35) • +12 pt Attributi',
     description:
-      'Nessun passato da pro: le stelle potrebbero metterti alla prova all’inizio, ma hai +12 punti extra sugli attributi tecnici.',
+      'Il più preparato, ma sconosciuto: le stelle si spazientiscono di più quando si perde.',
     reputation: 35,
     bonusPoints: 12,
   },
@@ -192,7 +192,7 @@ export const COACH_FACE_PRESETS: CoachFacePreset[] = [
       hairColor: '#78350f',
       beardStyle: 'full',
       glasses: false,
-      outfit: 'blazer',
+      outfit: 'tracksuit',
       coachPresetId: 'balkan_sergeant',
     },
   },
@@ -238,36 +238,34 @@ export const COACH_FACE_PRESETS: CoachFacePreset[] = [
       skinTone: '#6e4228',
       hairStyle: 'short',
       hairColor: '#1c1917',
-      beardStyle: 'mustache',
+      beardStyle: 'goatee',
       glasses: false,
-      outfit: 'polo',
+      outfit: 'blazer',
       coachPresetId: 'us_mentor',
     },
   },
 ];
 
-export function getCoachPreset(presetId?: string): CoachFacePreset {
-  return COACH_FACE_PRESETS.find((p) => p.id === presetId) ?? COACH_FACE_PRESETS[0];
-}
+export const BASE_ATTRIBUTE_POINTS = 60;
 
 export function getTotalAttributePool(
   background: ManagerBackground,
   earnedBonusPoints = 0
 ): number {
   const def = MANAGER_BACKGROUNDS.find((b) => b.id === background);
-  return 60 + (def?.bonusPoints ?? 0) + Math.max(0, earnedBonusPoints);
+  return BASE_ATTRIBUTE_POINTS + (def?.bonusPoints ?? 0) + Math.max(0, earnedBonusPoints);
 }
 
-/** Sposta un attributo dell'allenatore; lo lascia invariato fuori da 1-20 o senza punti disponibili. */
+/** Sposta un attributo dell'allenatore, restando tra 1 e 20 e nei punti disponibili. */
 export function adjustManagerAttribute(
   attributes: ManagerAttributes,
   key: keyof ManagerAttributes,
   delta: number,
   remainingPoints: number
 ): ManagerAttributes {
-  const next = attributes[key] + delta;
-  if (next < 1 || next > 20 || (delta > 0 && remainingPoints <= 0)) return attributes;
-  return { ...attributes, [key]: next };
+  const allowed = Math.min(delta, Math.max(0, remainingPoints));
+  const next = Math.max(1, Math.min(20, attributes[key] + allowed));
+  return next === attributes[key] ? attributes : { ...attributes, [key]: next };
 }
 
 export function getAutoAllocatedAttributes(

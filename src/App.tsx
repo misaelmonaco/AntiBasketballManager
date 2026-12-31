@@ -77,7 +77,7 @@ export const App: React.FC = () => {
         isDesktopApp ? 'border border-slate-800/80' : ''
       }`}
     >
-      <TitleBar />
+      {screen !== 'dashboard' && <TitleBar />}
 
       {screen === 'menu' && <MainMenu />}
 
@@ -104,8 +104,8 @@ export const App: React.FC = () => {
                   {activeTab === 'transfers' && <TransfersView />}
                   {activeTab === 'search' && <PlayerSearchView />}
                   {activeTab === 'opponents' && <OpponentsView />}
-                  {activeTab === 'calendar' && <CalendarView defaultTab="monthly" />}
-                  {activeTab === 'standings' && <CalendarView defaultTab="standings" />}
+                  {activeTab === 'calendar' && <CalendarView section="calendar" />}
+                  {activeTab === 'standings' && <CalendarView section="standings" />}
                   {activeTab === 'stats_center' && <LeagueStatsView />}
                   {activeTab === 'playoffs_hub' && <PlayoffsHubView />}
                   {activeTab === 'euro_cups' && <EuroCupsView />}

@@ -12,7 +12,7 @@ import {
   sortIndexedPlayers,
 } from '../engine/playerFilters';
 import { getSearchPresets, SearchPreset } from '../engine/playerFilterLabels';
-import { calculateWageBill, formatEuro } from '../engine/ratings';
+import { calculateWageBill } from '../engine/ratings';
 import { getLeagueConfig } from '../data/teams';
 import { useGameStore } from '../store/gameStore';
 import { LeagueId, Player } from '../types';
@@ -146,21 +146,18 @@ export const PlayerSearchView: React.FC = () => {
       ? ''
       : getLeagueConfig(source).name;
 
+  const count = `${results.length.toLocaleString('it-IT')} giocatori trovati tra club e svincolati`;
+
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Database & Osservatori"
-        title={`Ricerca Avanzata & Scouting (${results.length.toLocaleString('it-IT')} trovati)`}
+        tab="search"
         subtitle={
           isObserver ? (
-            <>Modalità Simulazione • Database globale: tutti i {career.teams.length} club + svincolati</>
+            count
           ) : (
             <>
-              Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b> • Spazio salariale:{' '}
-              <span className={freeCap >= 0 ? 'text-emerald-400 font-bold' : 'text-red-400 font-bold'}>
-                {formatEuro(freeCap)}
-              </span>{' '}
-              • Database globale: tutti i club + svincolati
+              {count} • Resp. Scouting: <b className="text-amber-400">VAL {scoutRating}</b>
             </>
           )
         }

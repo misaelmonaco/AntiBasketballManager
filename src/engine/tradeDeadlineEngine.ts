@@ -222,13 +222,13 @@ export function runTradeDeadlineDayEvent(params: {
       senderName: 'Direttore Sportivo',
       senderRole: 'Trade Deadline Day (15 Feb)',
       subject: `Chiusura Mercato Invernale: ${generatedProposals.length + generatedOffers.length} proposte sul tavolo`,
-      body: `È scattato il Trade Deadline Day! Oggi è l'ultimo giorno per concludere scambi, prestiti e buyout in campionato.\n\nProposte arrivate:\n${parts.join('\n')}\n\nValutale subito nella scheda Mercato & Offerte prima della chiusura alle 23:59.`,
+      body: `È scattato il Trade Deadline Day! Oggi è l'ultimo giorno per concludere scambi, prestiti e buyout in campionato.\n\nProposte arrivate:\n${parts.join('\n')}\n\nValutale subito in Mercato prima della chiusura alle 23:59.`,
       date: currentDate,
       round: career.currentRound,
       read: false,
       urgent: true,
       actionTab: 'market',
-      actionLabel: 'Vai a Mercato & Offerte',
+      actionLabel: 'Vai al Mercato',
     });
   } else if (!career.observerMode) {
     inboxMessages.push({

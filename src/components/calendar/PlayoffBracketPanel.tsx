@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Crown, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
 import { ABA_LEAGUE_ID } from '../../data/abaLeague';
 import { getLeagueConfig, getSerieB2ConferenceForLeague, isSerieB2League } from '../../data/teams';
 import {
@@ -328,12 +328,8 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
 
   return (
     <div className="space-y-5">
-      {/* Status / Projection Banner */}
       <PlayoffStatusBanner
         hasLivePlayoffs={hasLivePlayoffs}
-        leagueCfg={leagueCfg}
-        isB2Bracket={isB2Bracket}
-        b2Conf={b2Conf}
         championTeam={championTeam}
         directPromotedTeam={directPromotedTeam}
       />
@@ -402,26 +398,6 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
                 'Vincente Semifinale 1',
                 'Vincente Semifinale 2'
               )}
-
-              {championTeam && (
-                <div className="fm-panel rounded-2xl p-5 border-amber-400/50 text-center space-y-2">
-                  <Crown className="w-7 h-7 text-amber-400 mx-auto" />
-                  <div className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-300">
-                    Vincitore Playoff
-                  </div>
-                  <div className="flex items-center justify-center gap-2.5">
-                    <ClubBadge
-                      shortName={championTeam.shortName}
-                      primaryColor={championTeam.primaryColor}
-                      secondaryColor={championTeam.secondaryColor}
-                      size="md"
-                    />
-                    <span className="font-broadcast text-2xl font-black uppercase text-white">
-                      {championTeam.name}
-                    </span>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
 
@@ -446,7 +422,6 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
         </>
       )}
 
-      {/* Interactive Series Inspector */}
       {activeSelectedSeries && (
         <PlayoffSeriesInspector
           series={activeSelectedSeries}
@@ -460,6 +435,14 @@ export const PlayoffBracketPanel: React.FC<PlayoffBracketPanelProps> = ({ league
           onOpenPreMatchModal={openPreMatchModal}
         />
       )}
+
+      <p className="text-xs text-[#7a8296] leading-relaxed px-1">
+        <b className="text-[#a3a9b8]">Formula:</b>{' '}
+        {isB2Bracket
+          ? `${b2Conf?.label}, 16 squadre e serie al meglio delle 3 gare (1-1-1). La vincente sale in Serie B Nazionale; le 3 finaliste perdenti si giocano la 4ª promozione.`
+          : format?.description ??
+            'serie al meglio delle 5 gare, con sequenza casa/trasferta 2-2-1.'}
+      </p>
     </div>
   );
 };

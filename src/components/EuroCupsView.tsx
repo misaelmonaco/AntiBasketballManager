@@ -83,9 +83,8 @@ export const EuroCupsView: React.FC = () => {
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Coppe Europee & Coppe Nazionali"
-        title="EuroLega, BKT EuroCup & Coppe Nazionali"
-        subtitle={`Stagione ${career.seasonYear}/${String(career.seasonYear + 1).slice(-2)} — 52 club europei (EuroLega 20 • EuroCup 32) & Coppe Nazionali con Final Eight`}
+        tab="euro_cups"
+        subtitle="EuroLega, EuroCup e Coppe Nazionali"
         right={
           <div className="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-1 text-xs font-bold">
             <button

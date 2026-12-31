@@ -20,9 +20,14 @@ import { BoardBudgetRequestCard } from './finances/BoardBudgetRequestCard';
 import { CashMovementsCard } from './finances/CashMovementsCard';
 import { CashProjectionChart } from './finances/CashProjectionChart';
 import { LocalSponsorsCard } from './finances/LocalSponsorsCard';
+import { MainSponsorCard } from './finances/MainSponsorCard';
 import { PlayerContractsTable } from './finances/PlayerContractsTable';
 import { projectSeasonCash } from '../engine/financialLedgerEngine';
-import { generateLocalSponsorOffers, MAX_LOCAL_SPONSORS } from '../engine/localSponsorsEngine';
+import {
+  generateLocalSponsorOffers,
+  getMainSponsorOffers,
+  MAX_LOCAL_SPONSORS,
+} from '../engine/localSponsorsEngine';
 import { getTeamBoardObjective } from '../engine/managerEngine';
 import { calculateWageBill, formatEuro } from '../engine/ratings';
 import { computeLeagueStandings } from '../engine/seasonEngine';
@@ -39,6 +44,7 @@ export const FinancesView: React.FC = () => {
     setActiveTab,
     adjustBudgetAllocation,
     signLocalSponsor,
+    selectSeasonSponsor,
     requestBoardExtraBudget,
   } = useGameStore();
   if (!career) return null;
@@ -134,13 +140,14 @@ export const FinancesView: React.FC = () => {
     (sum, s) => sum + s.objectiveBonus,
     0
   );
-  const sponsorSlotsLeft = Math.max(0, MAX_LOCAL_SPONSORS - activeLocalSponsors.length);
+  const sponsorOffersCount =
+    (facilities.sponsorName ? 0 : getMainSponsorOffers(userTeam).length) +
+    (activeLocalSponsors.length < MAX_LOCAL_SPONSORS ? availableLocalSponsorOffers.length : 0);
 
   return (
     <div className="p-6 space-y-5 overflow-y-auto h-full">
       <PageHeader
-        eyebrow="Area Economica"
-        title="Finanze & Contratti"
+        tab="finances"
         subtitle={`Bilancio di ${userTeam.name} • Stagione ${career.seasonYear}/${career.seasonYear + 1}`}
         right={
           <button
@@ -161,8 +168,8 @@ export const FinancesView: React.FC = () => {
             ['overview', 'Panoramica'],
             [
               'sponsors',
-              sponsorSlotsLeft > 0
-                ? `Sponsor & Proprietà (${availableLocalSponsorOffers.length})`
+              sponsorOffersCount > 0
+                ? `Sponsor & Proprietà (${sponsorOffersCount})`
                 : 'Sponsor & Proprietà',
             ],
             ['movements', 'Movimenti'],
@@ -376,6 +383,13 @@ export const FinancesView: React.FC = () => {
 
       {tab === 'sponsors' && (
         <>
+          <MainSponsorCard
+            sponsorName={facilities.sponsorName}
+            sponsorBonus={facilities.sponsorAnnualBonus}
+            offers={getMainSponsorOffers(userTeam)}
+            onSelect={selectSeasonSponsor}
+          />
+
           {/* Consorzio & Imprenditori Locali (3 slot annuali) */}
           <LocalSponsorsCard
             activeSponsors={activeLocalSponsors}

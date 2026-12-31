@@ -1,6 +1,7 @@
 import { EuropeanCupId, LeagueId, LineupStintStat, NationalCupId } from './club';
 import { Position, ShotChartAttempt } from './player';
 import { CustomPlayUsageStats, OpponentPlayerRule, Tactics } from './tactics';
+import type { CoachMatchSkills } from './career';
 
 export interface MatchShotAttempt extends ShotChartAttempt {
   side: 'home' | 'away';
@@ -210,6 +211,9 @@ export interface MatchTeamState {
   nextAtoPlayId?: string | null;
   customPlayUsage?: Record<string, CustomPlayUsageStats>;
   clutchSettings?: ClutchSettings;
+  coachSkills?: CoachMatchSkills;
+  /** Il prossimo attacco è il primo dopo un timeout chiamato da questa squadra */
+  afterTimeout?: boolean;
   lineupStats?: Record<string, LineupStintStat>;
   players: PlayerBoxScore[];
 }

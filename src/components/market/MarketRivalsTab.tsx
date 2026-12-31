@@ -147,8 +147,6 @@ export const MarketRivalsTab: React.FC<MarketRivalsTabProps> = ({
         players={indexed}
         userLeagueId={userLeagueId}
         shortlistCount={indexed.filter((e) => context.shortlistIds.has(e.player.id)).length}
-        cash={cash}
-        freeCap={freeCap}
         onChange={(patch) => changeState({ filters: { ...filters, ...patch } })}
         onReset={resetFilters}
       />

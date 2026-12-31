@@ -1,3 +1,4 @@
+import { getTimeoutStaminaBonus } from './coachSkills';
 import {
   DefenseType,
   DefensiveIntensity,
@@ -182,10 +183,12 @@ export function callTimeout(state: MatchState, side: 'home' | 'away'): MatchStat
   team.timeoutsRemaining -= 1;
   opp.momentum = Math.max(0, opp.momentum - 5);
   team.momentum = Math.min(4, team.momentum + 2);
+  if (team.coachSkills?.timeoutShotPct) team.afterTimeout = true;
 
+  const recovery = 11 + getTimeoutStaminaBonus(team.coachSkills);
   for (const p of team.players) {
     if (!p.fouledOut) {
-      p.stamina = clamp(p.stamina + 11, 0, 100);
+      p.stamina = clamp(p.stamina + recovery, 0, 100);
     }
   }
   for (const p of opp.players) {

@@ -1,3 +1,4 @@
+import { getScoutingDaysSaved } from './coachSkills';
 import { LEAGUES } from '../data/teams';
 import {
   CompetitionScoutingAssignment,
@@ -33,7 +34,7 @@ export function getScoutingDurationDays(
   if (scoutRating >= 82) days = 4;
   else if (scoutRating >= 72) days = 5;
   else if (scoutRating >= 62) days = 6;
-  if (managerScouting >= 14) days = Math.max(3, days - 1);
+  days = Math.max(3, days - getScoutingDaysSaved(managerScouting));
   if (scoutingReductionPct > 0) {
     days = Math.max(2, Math.round(days * (1 - scoutingReductionPct / 100)));
   }
@@ -294,7 +295,7 @@ export function getCompetitionCycleDays(
   let d = 6;
   if (scoutRating >= 80) d = 4;
   else if (scoutRating >= 68) d = 5;
-  if (managerScouting >= 15) d = Math.max(3, d - 1);
+  d = Math.max(3, d - getScoutingDaysSaved(managerScouting));
   if (scoutingReductionPct > 0) {
     d = Math.max(2, Math.round(d * (1 - scoutingReductionPct / 100)));
   }
@@ -421,7 +422,7 @@ export function getAttributeSearchDays(
   if (scoutRating >= 82) days = 2;
   else if (scoutRating >= 70) days = 3;
   else if (scoutRating >= 60) days = 4;
-  if (managerScouting >= 15) days = Math.max(2, days - 1);
+  days = Math.max(2, days - getScoutingDaysSaved(managerScouting));
   if (scoutingReductionPct > 0) {
     days = Math.max(1, Math.round(days * (1 - scoutingReductionPct / 100)));
   }
